@@ -1,3 +1,4 @@
+// ZYRAXON command plugin - guided setup and review commands
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 export * as CommandPlugin from "./command"
