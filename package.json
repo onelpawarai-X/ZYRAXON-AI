@@ -23,7 +23,7 @@
     "test": "echo 'do not run tests from root' && exit 1",
     "zyraxon:stream": "bun run --cwd packages/desktop electron/main.js --stream",
     "zyraxon:mcp": "bun run --cwd packages/cli src/mcp/server.ts",
-    "zyraxon:build": "echo Build skipped - source release only",
+    "zyraxon:build": "echo Build skipped",
     "zyraxon:build:all": "bun run scripts/zyraxon-build-all.ts",
     "zyraxon:build:editor:win": "cd packages/zyraxon-code && npm install --force && node build/npm/postinstall.ts && npm run compile && node --experimental-strip-types --max-old-space-size=8192 ./scripts/package.ts",
     "zyraxon:build:editor:linux": "cd packages/zyraxon-code && npm install --force && node build/npm/postinstall.ts && npm run compile && node --experimental-strip-types --max-old-space-size=8192 ./scripts/package.ts",
