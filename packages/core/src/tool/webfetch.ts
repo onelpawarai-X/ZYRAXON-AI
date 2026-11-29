@@ -2,7 +2,7 @@
 
 export * as WebFetchTool from "./webfetch"
 
-import { ToolFailure } from "@zyraxon-ai/llm"
+import { ToolFailure } from "@zyraxon-ai/ai"
 import { Duration, Effect, Layer, Schema } from "effect"
 import { HttpClient, HttpClientRequest, HttpClientResponse } from "effect/unstable/http"
 import { Parser } from "htmlparser2"

@@ -8,7 +8,7 @@ import {
   type ContentPart,
   type Model,
   type ProviderMetadata,
-} from "@zyraxon-ai/llm"
+} from "@zyraxon-ai/ai"
 import { SessionMessage } from "../message"
 import type { FileAttachment } from "../prompt"
 
@@ -168,6 +168,6 @@ ${message.recent}
   }
 }
 
-/** Translate projected V2 Session history into canonical @zyraxon-ai/llm context. */
+/** Translate projected V2 Session history into canonical @zyraxon-ai/ai context. */
 export const toLLMMessages = (messages: readonly SessionMessage.Message[], model: Model) =>
   messages.flatMap((message) => toLLMMessage(message, model))

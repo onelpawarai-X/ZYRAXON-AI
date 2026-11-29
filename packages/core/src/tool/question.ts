@@ -2,7 +2,7 @@
 
 export * as QuestionTool from "./question"
 
-import { ToolFailure } from "@zyraxon-ai/llm"
+import { ToolFailure } from "@zyraxon-ai/ai"
 import { Effect, Layer, Schema } from "effect"
 import { makeLocationNode } from "../effect/app-node"
 import { PermissionV2 } from "../permission"

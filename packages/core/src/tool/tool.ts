@@ -2,7 +2,7 @@
 
 export * as Tool from "./tool"
 
-import { ToolDefinition, ToolFailure, ToolOutput, type ToolCall } from "@zyraxon-ai/llm"
+import { ToolDefinition, ToolFailure, ToolOutput, type ToolCall } from "@zyraxon-ai/ai"
 import { Effect, JsonSchema, Schema } from "effect"
 import type { AgentV2 } from "../agent"
 import type { SessionMessage } from "../session/message"

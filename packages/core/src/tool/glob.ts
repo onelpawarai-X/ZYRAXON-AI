@@ -2,7 +2,7 @@
 
 export * as GlobTool from "./glob"
 
-import { ToolFailure } from "@zyraxon-ai/llm"
+import { ToolFailure } from "@zyraxon-ai/ai"
 import { Effect, Layer, Schema } from "effect"
 import path from "path"
 import { makeLocationNode } from "../effect/app-node"

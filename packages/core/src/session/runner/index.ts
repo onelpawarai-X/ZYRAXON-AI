@@ -2,7 +2,7 @@
 
 export * as SessionRunner from "./index"
 
-import type { LLMError } from "@zyraxon-ai/llm"
+import type { LLMError } from "@zyraxon-ai/ai"
 import { Context, Effect } from "effect"
 import { SessionSchema } from "../schema"
 import type { ContextSnapshotDecodeError, MessageDecodeError } from "../error"

@@ -2,7 +2,7 @@
 
 export * as ApplyPatchTool from "./apply-patch"
 
-import { ToolFailure } from "@zyraxon-ai/llm"
+import { ToolFailure } from "@zyraxon-ai/ai"
 import { FileDiff } from "@zyraxon-ai/schema/file-diff"
 import { createTwoFilesPatch, diffLines } from "diff"
 import { Effect, Layer, Schema } from "effect"

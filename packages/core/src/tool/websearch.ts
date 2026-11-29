@@ -2,7 +2,7 @@
 
 export * as WebSearchTool from "./websearch"
 
-import { ToolFailure } from "@zyraxon-ai/llm"
+import { ToolFailure } from "@zyraxon-ai/ai"
 import { Context, Duration, Effect, Layer, Schema } from "effect"
 import { HttpClient, HttpClientRequest } from "effect/unstable/http"
 import { makeLocationNode } from "../effect/app-node"

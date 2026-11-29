@@ -240,7 +240,7 @@ const unsupportedCompaction = (model: LanguageModel, mechanism: string | undefin
   })
 }
 
-export class LLMClientService extends Context.Service<LLMClientService, Interface>()("@zyraxon-ai/LLMClient") {}
+export class LLMClientService extends Context.Service<LLMClientService, Interface>()("@zyraxon-ai/aiClient") {}
 export const Service = LLMClientService
 export type Service = LLMClientService
 
