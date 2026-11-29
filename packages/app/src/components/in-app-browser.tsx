@@ -66,17 +66,24 @@ export function InAppBrowserOverlay() {
   return (
     <Show when={open()}>
       <div
-        class="fixed inset-0 z-[9999] flex min-h-0 flex-col bg-v2-background-bg-base"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Browser"
+        class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-3 sm:p-5"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) closeInAppBrowser()
+        }}
       >
-        <Show
-          when={hasEmbeddedBrowser()}
-          fallback={<RemoteBrowser initialUrl={url()} onClose={closeInAppBrowser} path="/search-browser-ws" />}
+        <div
+          class="flex h-[min(720px,100%)] w-[min(1000px,100%)] min-h-0 flex-col overflow-hidden rounded-xl border border-v2-border-border-weak-base shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Browser"
         >
-          <BrowserSurface variant="overlay" initialUrl={url()} onClose={closeInAppBrowser} />
-        </Show>
+          <Show
+            when={hasEmbeddedBrowser()}
+            fallback={<RemoteBrowser initialUrl={url()} onClose={closeInAppBrowser} path="/search-browser-ws" />}
+          >
+            <BrowserSurface variant="overlay" initialUrl={url()} onClose={closeInAppBrowser} />
+          </Show>
+        </div>
       </div>
     </Show>
   )

@@ -446,7 +446,7 @@ export function RemoteBrowser(props: { initialUrl?: string; onClose?: () => void
             ref={image}
             src={`data:image/jpeg;base64,${frame()}`}
             class="h-full w-full select-none"
-            style={{ "object-fit": "contain" }}
+            style={{ "object-fit": "fill" }}
             draggable={false}
             alt=""
           />
