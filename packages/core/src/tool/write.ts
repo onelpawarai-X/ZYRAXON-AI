@@ -8,7 +8,7 @@
  */
 export * as WriteTool from "./write"
 
-import { ToolFailure } from "@zyraxon-ai/ai"
+import { ToolFailure } from "@zyraxon-ai/llm"
 import { Effect, Layer, Schema } from "effect"
 import { makeLocationNode } from "../effect/app-node"
 import { FileMutation } from "../file-mutation"

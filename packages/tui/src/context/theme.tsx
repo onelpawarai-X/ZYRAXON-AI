@@ -1,423 +1,309 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { CliRenderEvents, SyntaxStyle, type TerminalColors } from "@opentui/core"
 import { useRenderer } from "@opentui/solid"
 import {
-  generateSyntax,
-  resolveThemeDocument,
-  themeModes,
-  type ResolvedTheme,
-  type SurfaceName,
-} from "@zyraxon-ai/theme/tui"
-import {
+  DEFAULT_THEMES,
+  addTheme,
   allThemes,
+  generateSubtleSyntax,
+  generateSyntax,
+  generateSystem,
   hasTheme,
-  parseTheme,
+  isTheme,
+  resolveTheme,
+  selectedForeground,
   setCustomThemes,
   setSystemTheme,
   subscribeThemes,
-  type ThemeDocumentSource,
+  terminalMode,
+  tint,
+  upsertTheme,
+  type ThemeJson,
 } from "../theme"
-import { generateSystem, terminalMode } from "../theme/system"
-import { discoverThemes } from "../theme/discovery"
-import { createComponentTheme, type ComponentTheme } from "../theme/component"
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  on,
-  onCleanup,
-  onMount,
-  type Accessor,
-  type ParentProps,
-} from "solid-js"
+import { createEffect, createMemo, onCleanup, onMount } from "solid-js"
 import { createStore, produce } from "solid-js/store"
 import { createSimpleContext } from "./helper"
-import { useConfig, useNewDesigns } from "../config"
-import { useStorageOptional } from "./storage"
-import { DevTools } from "../devtools"
-import { configDirectories } from "../util/config-directories"
-
-const themePerformance = DevTools.register({ id: "theme-performance", title: "Theme performance" })
-export type ThemeError = { name: string; error: Error }
-type ThemeErrorHandler = (event: ThemeError) => void
-
-function createThemeErrors() {
-  let handler: ThemeErrorHandler | undefined
-  let pending: ThemeError | undefined
-
-  return {
-    emit(name: string, cause: unknown) {
-      const event = { name, error: cause instanceof Error ? cause : new Error(String(cause)) }
-      if (handler) {
-        handler(event)
-        return
-      }
-      pending = event
-    },
-    onError(next: ThemeErrorHandler) {
-      handler = next
-      if (pending) {
-        next(pending)
-        pending = undefined
-      }
-      return () => {
-        if (handler === next) handler = undefined
-      }
-    },
-  }
-}
-
-const themeErrors = createThemeErrors()
+import { useKV } from "./kv"
+import { useTuiConfig } from "../config"
+import { Global } from "@zyraxon-ai/core/global"
+import { Glob } from "@zyraxon-ai/core/util/glob"
+import { readFile } from "node:fs/promises"
+import path from "node:path"
 
 export type ThemeSource = Readonly<{
   discover(): Promise<Record<string, unknown>>
   subscribeRefresh?(refresh: () => void): () => void
 }>
 
-export const createThemeSource = (config: string): ThemeSource => ({
+const themeSource: ThemeSource = {
   async discover() {
-    return discoverThemes(configDirectories(config, process.cwd()))
+    const directories = [Global.Path.config]
+    for (let current = process.cwd(); ; current = path.dirname(current)) {
+      directories.push(path.join(current, ".zyraxon"))
+      if (path.dirname(current) === current) break
+    }
+    return discoverThemes(directories)
   },
   subscribeRefresh(refresh) {
     process.on("SIGUSR2", refresh)
     return () => process.off("SIGUSR2", refresh)
   },
-})
+}
+
+export async function discoverThemes(directories: string[]) {
+  const result: Record<string, unknown> = {}
+  for (const directory of directories) {
+    const files = await Glob.scan("themes/*.json", { cwd: directory, absolute: true, dot: true, symlink: true })
+    for (const file of files) {
+      result[path.basename(file, ".json")] = JSON.parse(await readFile(file, "utf8")) as unknown
+    }
+  }
+  return result
+}
+
+export {
+  DEFAULT_THEMES,
+  addTheme,
+  allThemes,
+  generateSubtleSyntax,
+  generateSyntax,
+  generateSystem,
+  hasTheme,
+  isTheme,
+  resolveTheme,
+  selectedForeground,
+  terminalMode,
+  tint,
+  upsertTheme,
+  type Theme,
+  type ThemeJson,
+  type SyntaxStyleOverrides,
+} from "../theme"
 
 const THEME_REFRESH_DELAYS = [250, 1000] as const
 
 type State = {
+  themes: Record<string, ThemeJson>
   mode: "dark" | "light"
   lock: "dark" | "light" | undefined
   active: string
   ready: boolean
 }
 
-type Themes = {
-  current: ComponentTheme
-  currentTokens: Accessor<ResolvedTheme>
-  readonly selected: string
-  all: typeof allThemes
-  has: typeof hasTheme
-  currentSyntax: Accessor<SyntaxStyle>
-  mode: Accessor<"dark" | "light">
-  modes: Accessor<readonly ("dark" | "light")[]>
-  supports(mode: "dark" | "light"): boolean
-  locked: Accessor<boolean>
-  lock(): void
-  unlock(): void
-  setMode(mode?: "dark" | "light", persist?: boolean): boolean
-  set(theme: string): boolean
-  afterPaint(): void
-  onError(handler: ThemeErrorHandler): () => void
-  readonly ready: boolean
-}
-
-type ThemeContextValue = {
-  current: ComponentTheme
-  themes: Themes
-  readonly ready: boolean
-}
-
 const [store, setStore] = createStore<State>({
+  themes: allThemes(),
   mode: "dark",
   lock: undefined,
   active: "zyraxon",
   ready: false,
 })
-const [themeSources, setThemeSources] = createSignal(allThemes())
 
-subscribeThemes(setThemeSources)
+subscribeThemes((themes) => setStore("themes", themes))
 
-const themeContext = createSimpleContext({
+export const { use: useTheme, provider: ThemeProvider } = createSimpleContext({
   name: "Theme",
-  init: (props: { mode: "dark" | "light"; source: ThemeSource }): ThemeContextValue => {
+  init: (props: { mode: "dark" | "light"; source?: ThemeSource }) => {
     const renderer = useRenderer()
-    const configState = useConfig()
-    const newDesigns = useNewDesigns()
-    const config = configState.data
-    const themes = props.source
-    const cache = useStorageOptional()?.store<{ colors?: TerminalColors }>("system-theme", { initial: {} })
+    const config = useTuiConfig()
+    const kv = useKV()
+    const themes = props.source ?? themeSource
+    const pick = (value: unknown) => {
+      if (value === "dark" || value === "light") return value
+      return
+    }
 
     setStore(
       produce((draft) => {
-        const lock = config.theme?.mode === "dark" || config.theme?.mode === "light" ? config.theme.mode : undefined
-        const mode = lock ?? renderer.themeMode ?? props.mode
+        const lock = pick(kv.get("theme_mode_lock"))
+        const mode = lock ?? pick(renderer.themeMode) ?? props.mode
+        if (!lock && pick(kv.get("theme_mode")) !== undefined) kv.set("theme_mode", undefined)
         draft.mode = mode
         draft.lock = lock
-        draft.active = config.theme?.name || "zyraxon"
+        const active = config.theme ?? kv.get("theme", "zyraxon")
+        draft.active = typeof active === "string" ? active : "zyraxon"
         draft.ready = false
       }),
     )
 
-    createEffect(
-      on(
-        () => config.theme?.name,
-        (name) => {
-          const theme = name || "zyraxon"
-          if (store.active === theme) return
-          setStore("active", theme)
-          if (theme === "system") refreshPalette()
-        },
-        { defer: true },
-      ),
-    )
-
     createEffect(() => {
-      const mode = config.theme?.mode
-      if (mode === "dark" || mode === "light") {
-        pin(mode, false)
-        return
-      }
-      if (mode === "system" && store.lock !== undefined) free(false)
+      const theme = config.theme
+      if (theme) setStore("active", theme)
     })
 
     function syncCustomThemes() {
       return themes
         .discover()
         .then((themes) => {
-          setCustomThemes(themes)
+          setCustomThemes(
+            Object.entries(themes).reduce<Record<string, ThemeJson>>((result, [name, theme]) => {
+              if (isTheme(theme)) result[name] = theme
+              return result
+            }, {}),
+          )
         })
         .catch(() => setStore("active", "zyraxon"))
     }
 
     onMount(() => {
-      // Terminal palette queries serialize with frame output. First paint uses the cached palette or built-in fallback.
-      void syncCustomThemes().finally(() => {
-        tokens()
+      void Promise.allSettled([resolveSystemTheme(store.mode), syncCustomThemes()]).finally(() => {
         setStore("ready", true)
       })
     })
 
-    const cachedPalette = cache?.[0].colors
-    let palette = usablePalette(cachedPalette) ? cachedPalette : undefined
-    const applyPalette = () => {
-      if (palette) setSystemTheme(generateSystem(palette, store.mode))
-    }
-    if (palette) {
-      const mode = store.lock ?? renderer.themeMode ?? terminalMode(palette) ?? store.mode
-      if (store.mode !== mode) setStore("mode", mode)
-      applyPalette()
-    } else setSystemTheme(undefined)
-
-    let canProbe = false
-    let probing = false
-    let queued = false
-    let disposed = false
-    // OpenTUI emits palette for each query result and again for a reply that arrives after its query ended.
-    const handlePalette = (colors: TerminalColors) => {
-      if (disposed || !usablePalette(colors)) return
-      palette = colors
-      const mode = store.lock ?? terminalMode(colors) ?? store.mode
-      if (store.mode !== mode) setStore("mode", mode)
-      applyPalette()
-      void cache?.[1]((draft) => {
-        draft.colors = colors
-      }).catch(() => {})
-    }
-    renderer.on(CliRenderEvents.PALETTE, handlePalette)
-    function refreshPalette() {
-      if (store.active !== "system") return
-      queued = true
-      if (!canProbe || probing || disposed) return
-
-      queued = false
-      probing = true
-      // Clearing does not cancel a query already owned by the renderer. Share it, then run one fresh query.
-      const retry = renderer.paletteDetectionStatus === "detecting"
-      renderer.clearPaletteCache()
-      void renderer
+    let systemThemeSignature: string | undefined
+    let systemThemeMode: "dark" | "light" | undefined
+    let hasResolvedSystemTheme = false
+    function resolveSystemTheme(mode: "dark" | "light" = store.mode) {
+      return renderer
         .getPalette({ size: 16 })
-        .then(handlePalette)
-        .catch(() => {})
-        .finally(() => {
-          probing = false
-          if (disposed || (!retry && !queued)) return
-          refreshPalette()
+        .then((colors: TerminalColors) => {
+          if (!colors.palette[0]) {
+            if (hasResolvedSystemTheme) return
+            setSystemTheme(undefined)
+            if (store.active === "system") setStore("active", "zyraxon")
+            return
+          }
+          const next = store.lock ?? terminalMode(colors) ?? mode
+          if (store.mode !== next) setStore("mode", next)
+          const signature = JSON.stringify(colors)
+          hasResolvedSystemTheme = true
+          if (store.themes.system && systemThemeSignature === signature && systemThemeMode === next) return
+          systemThemeSignature = signature
+          systemThemeMode = next
+          setSystemTheme(generateSystem(colors, next))
+        })
+        .catch(() => {
+          if (hasResolvedSystemTheme) return
+          setSystemTheme(undefined)
+          if (store.active === "system") setStore("active", "zyraxon")
         })
     }
 
-    function afterPaint() {
-      canProbe = true
-      refreshPalette()
+    let systemRefreshRunning = false
+    let systemRefreshQueued = false
+    let systemRefreshMode = store.mode
+    function refreshSystemTheme(mode: "dark" | "light" = store.mode) {
+      systemRefreshMode = mode
+      if (systemRefreshRunning) {
+        systemRefreshQueued = true
+        return
+      }
+
+      systemRefreshRunning = true
+      const retry = renderer.paletteDetectionStatus === "detecting"
+      renderer.clearPaletteCache()
+      void resolveSystemTheme(mode).finally(() => {
+        systemRefreshRunning = false
+        if (!retry && !systemRefreshQueued) return
+        systemRefreshQueued = false
+        refreshSystemTheme(systemRefreshMode)
+      })
     }
 
     function apply(mode: "dark" | "light") {
-      if (store.mode !== mode) {
-        setStore("mode", mode)
-        applyPalette()
-      }
-      refreshPalette()
+      if (store.lock !== undefined) kv.set("theme_mode", mode)
+      if (store.mode === mode) return
+      setStore("mode", mode)
+      refreshSystemTheme(mode)
     }
 
-    function pin(mode: "dark" | "light" = store.mode, persist = true) {
+    function pin(mode: "dark" | "light" = store.mode) {
       setStore("lock", mode)
+      kv.set("theme_mode_lock", mode)
       apply(mode)
-      if (!persist) return
-      void configState
-        .update((draft) => {
-          draft.theme = { ...draft.theme, mode }
-        })
-        .catch(() => {})
     }
 
-    function free(persist = true) {
+    function free() {
       setStore("lock", undefined)
-      apply(renderer.themeMode ?? store.mode)
-      if (!persist) return
-      void configState
-        .update((draft) => {
-          draft.theme = { ...draft.theme, mode: "system" }
-        })
-        .catch(() => {})
+      kv.set("theme_mode_lock", undefined)
+      kv.set("theme_mode", undefined)
+      refreshSystemTheme(renderer.themeMode ?? store.mode)
     }
 
-    const handleMode = (mode: "dark" | "light") => {
+    const handle = (mode: "dark" | "light") => {
       if (store.lock) return
       apply(mode)
     }
-    renderer.on(CliRenderEvents.THEME_MODE, handleMode)
+    renderer.on(CliRenderEvents.THEME_MODE, handle)
 
     const handleThemeNotification = (sequence: string) => {
       if (sequence !== "\x1b[?997;1n" && sequence !== "\x1b[?997;2n") return false
-      queueMicrotask(refreshPalette)
+      queueMicrotask(() => refreshSystemTheme())
       return false
     }
     renderer.prependInputHandler(handleThemeNotification)
 
     let themeRefreshTimeouts: ReturnType<typeof setTimeout>[] = []
-    const refreshThemes = () => {
+    const refresh = () => {
       for (const timeout of themeRefreshTimeouts) clearTimeout(timeout)
       themeRefreshTimeouts = THEME_REFRESH_DELAYS.map((delay) =>
         setTimeout(() => {
-          refreshPalette()
+          refreshSystemTheme()
           if (delay === THEME_REFRESH_DELAYS[THEME_REFRESH_DELAYS.length - 1]) void syncCustomThemes()
         }, delay),
       )
     }
-    const unsubscribeRefresh = themes.subscribeRefresh?.(refreshThemes)
+    let unsubscribeRefresh: (() => void) | undefined
+    unsubscribeRefresh = themes.subscribeRefresh?.(refresh)
 
     onCleanup(() => {
-      disposed = true
-      renderer.off(CliRenderEvents.THEME_MODE, handleMode)
-      renderer.off(CliRenderEvents.PALETTE, handlePalette)
+      renderer.off(CliRenderEvents.THEME_MODE, handle)
       renderer.removeInputHandler(handleThemeNotification)
       unsubscribeRefresh?.()
       for (const timeout of themeRefreshTimeouts) clearTimeout(timeout)
       themeRefreshTimeouts.length = 0
     })
 
-    const available = themeSources
-    // "zyraxon2" was the new theme's name before it became "zyraxon".
-    const alias = (name: string) => (name === "zyraxon2" && !available().zyraxon2 ? "zyraxon" : name)
-    const has = (name: string) => Boolean(name) && available()[alias(name)] !== undefined
+    const values = createMemo(() => {
+      const active = store.themes[store.active]
+      if (active) return resolveTheme(active, store.mode)
 
-    const initStarted = performance.now()
-    const selected = createMemo(() => {
-      const sources = available()
-      const active = alias(store.active)
-      const name = sources[active] ? active : "zyraxon"
-      try {
-        return loadTheme(sources[name], name, store.mode, newDesigns())
-      } catch (error) {
-        if (name === "zyraxon") throw error
-        themeErrors.emit(name, error)
-        setStore("active", "zyraxon")
-        return loadTheme(sources.zyraxon, "zyraxon", store.mode, newDesigns())
+      const saved = kv.get("theme")
+      if (typeof saved === "string") {
+        const theme = store.themes[saved]
+        if (theme) return resolveTheme(theme, store.mode)
       }
+
+      return resolveTheme(store.themes.zyraxon, store.mode)
     })
-    const modes = () => selected().modes
-    const mode = () => selected().mode
-    const tokens = () => selected().theme
-    tokens()
-    themePerformance.set("Init", `${(performance.now() - initStarted).toFixed(2)} ms`)
-    const current = createComponentTheme(tokens)
 
-    createEffect(() => renderer.setBackgroundColor(tokens().background.base))
-    createEffect(() => renderer.setSelectionColors(tokens().background.selection, tokens().text.selection))
+    createEffect(() => renderer.setBackgroundColor(values().background))
 
-    const currentSyntax = createSyntaxStyleMemo(() => generateSyntax(tokens(), renderer.nativeScene))
-    const service: Themes = {
-      current,
-      currentTokens: tokens,
-      currentSyntax,
+    const syntax = createSyntaxStyleMemo(() => generateSyntax(values()))
+    const subtleSyntax = createSyntaxStyleMemo(() => generateSubtleSyntax(values()))
+
+    return {
+      theme: new Proxy(values(), {
+        get(_target, prop) {
+          // @ts-expect-error Properties are forwarded to the current reactive value.
+          return values()[prop]
+        },
+      }),
       get selected() {
-        return alias(store.active)
+        return store.active
       },
-      all: available,
-      has,
-      mode,
-      modes,
-      supports: (requested) => modes().includes(requested),
+      all: allThemes,
+      has: hasTheme,
+      syntax,
+      subtleSyntax,
+      mode: () => store.mode,
       locked: () => store.lock !== undefined,
-      lock: () => pin(mode()),
+      lock: () => pin(store.mode),
       unlock: free,
-      setMode(requested = mode(), persist = true) {
-        if (!modes().includes(requested)) return false
-        pin(requested, persist)
-        return true
-      },
-      set(requested: string) {
-        if (!has(requested)) return false
-        const theme = alias(requested)
+      setMode: pin,
+      set(theme: string) {
+        if (!hasTheme(theme)) return false
         setStore("active", theme)
-        if (theme === "system") refreshPalette()
-        void configState
-          .update((draft) => {
-            draft.theme = { ...draft.theme, name: theme }
-          })
-          .catch(() => {})
+        kv.set("theme", theme)
         return true
       },
-      afterPaint,
-      onError: themeErrors.onError,
       get ready() {
         return store.ready
       },
     }
-    return {
-      current,
-      themes: service,
-      get ready() {
-        return service.ready
-      },
-    }
   },
 })
-
-export function useThemes() {
-  return themeContext.use().themes
-}
-export function useTheme(): ComponentTheme {
-  return themeContext.use().current
-}
-export const ThemeProvider = themeContext.provider
-
-/** Switches the ambient theme surface without remounting children; undefined inherits the enclosing view. */
-export function ThemeContextProvider(props: ParentProps<{ context: SurfaceName | undefined }>) {
-  const value = themeContext.use()
-  const current = createComponentTheme(() => {
-    const name = props.context
-    return name ? value.themes.currentTokens().surface(name) : value.current
-  })
-  return (
-    <themeContext.context.Provider value={{ current, themes: value.themes, ready: value.ready }}>
-      {props.children}
-    </themeContext.context.Provider>
-  )
-}
-
-function usablePalette(colors: TerminalColors | undefined): colors is TerminalColors {
-  return Boolean(
-    colors && (colors.defaultBackground ?? colors.palette[0]) && (colors.defaultForeground ?? colors.palette[7]),
-  )
-}
-
-function loadTheme(source: ThemeDocumentSource, name: string, requested: "dark" | "light", newDesigns: boolean) {
-  const document = parseTheme(source, name, { newDesigns })
-  const modes = themeModes(document)
-  const mode = modes.includes(requested) ? requested : (modes[0] ?? requested)
-  return { modes, mode, theme: resolveThemeDocument(document, mode) }
-}
 
 export function createSyntaxStyleMemo(factory: () => SyntaxStyle) {
   const renderer = useRenderer()

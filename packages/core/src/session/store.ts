@@ -25,7 +25,7 @@ export interface Interface {
   ) => Effect.Effect<{ readonly sessionID: SessionSchema.ID; readonly message: SessionMessage.Message } | undefined>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionStore") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionStore") {}
 
 const layer = Layer.effect(
   Service,

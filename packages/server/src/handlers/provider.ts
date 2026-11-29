@@ -1,8 +1,10 @@
-import { Provider } from "@zyraxon-ai/core/provider"
-import { ProviderNotFoundError } from "@zyraxon-ai/protocol/errors"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import { Catalog } from "@zyraxon-ai/core/catalog"
 import { Effect } from "effect"
-import { HttpApiBuilder } from "effect/http-api"
+import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"
+import { ProviderNotFoundError } from "@zyraxon-ai/protocol/errors"
 import { response } from "../location"
 
 export const ProviderHandler = HttpApiBuilder.group(Api, "server.provider", (handlers) =>
@@ -11,15 +13,15 @@ export const ProviderHandler = HttpApiBuilder.group(Api, "server.provider", (han
       .handle(
         "provider.list",
         Effect.fn(function* () {
-          const providers = yield* Provider.Service
-          return yield* response(providers.available())
+          const catalog = yield* Catalog.Service
+          return yield* response(catalog.provider.all())
         }),
       )
       .handle(
         "provider.get",
         Effect.fn(function* (ctx) {
-          const providers = yield* Provider.Service
-          const provider = yield* providers.get(ctx.params.providerID)
+          const catalog = yield* Catalog.Service
+          const provider = yield* catalog.provider.get(ctx.params.providerID)
           if (!provider)
             return yield* new ProviderNotFoundError({
               providerID: ctx.params.providerID,

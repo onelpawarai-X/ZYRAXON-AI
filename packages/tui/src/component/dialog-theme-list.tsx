@@ -1,12 +1,13 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { DialogSelect, type DialogSelectRef } from "../ui/dialog-select"
-import { useThemes } from "../context/theme"
+import { useTheme } from "../context/theme"
 import { useDialog } from "../ui/dialog"
 import { onCleanup } from "solid-js"
 
-/** `onClose` returns to the caller, e.g. Settings, instead of closing every dialog. */
-export function DialogThemeList(props: { onClose?: () => void }) {
-  const themes = useThemes()
-  const options = Object.keys(themes.all())
+export function DialogThemeList() {
+  const theme = useTheme()
+  const options = Object.keys(theme.all())
     .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }))
     .map((value) => ({
       title: value,
@@ -15,27 +16,23 @@ export function DialogThemeList(props: { onClose?: () => void }) {
   const dialog = useDialog()
   let confirmed = false
   let ref: DialogSelectRef<string>
-  const initial = themes.selected
+  const initial = theme.selected
 
   onCleanup(() => {
-    if (!confirmed) themes.set(initial)
+    if (!confirmed) theme.set(initial)
   })
 
   return (
     <DialogSelect
       title="Themes"
-      searchInTitle
-      titlePlaceholder="Search themes"
       options={options}
       current={initial}
-      onCancel={props.onClose}
       onMove={(opt) => {
-        themes.set(opt.value)
+        theme.set(opt.value)
       }}
       onSelect={(opt) => {
-        themes.set(opt.value)
+        theme.set(opt.value)
         confirmed = true
-        if (props.onClose) return props.onClose()
         dialog.clear()
       }}
       ref={(r) => {
@@ -43,12 +40,12 @@ export function DialogThemeList(props: { onClose?: () => void }) {
       }}
       onFilter={(query) => {
         if (query.length === 0) {
-          themes.set(initial)
+          theme.set(initial)
           return
         }
 
         const first = ref.filtered[0]
-        if (first) themes.set(first.value)
+        if (first) theme.set(first.value)
       }}
     />
   )

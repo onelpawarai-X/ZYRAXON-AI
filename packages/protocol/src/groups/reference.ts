@@ -1,34 +1,21 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Location } from "@zyraxon-ai/schema/location"
 import { Reference } from "@zyraxon-ai/schema/reference"
-import { Schema, Struct } from "effect"
-import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
-import { LocationQuery, locationQueryOpenApi } from "./location.js"
-
-const PublicLocalSource = Schema.Struct(Struct.omit(Reference.LocalSource.fields, ["description", "hidden"])).annotate({
-  identifier: "Reference.LocalSource",
-})
-const PublicGitSource = Schema.Struct(Struct.omit(Reference.GitSource.fields, ["description", "hidden"])).annotate({
-  identifier: "Reference.GitSource",
-})
-const PublicSource = Schema.Union([PublicLocalSource, PublicGitSource])
-  .pipe(Schema.toTaggedUnion("type"))
-  .annotate({ identifier: "Reference.Source" })
-
-const PublicInfo = Schema.Struct({
-  ...Struct.omit(Reference.Info.fields, ["source"]),
-  source: PublicSource,
-}).annotate({ identifier: "Reference.Info" })
+import { Schema } from "effect"
+import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
+import { LocationQuery, locationQueryOpenApi } from "./location"
 
 export const ReferenceGroup = HttpApiGroup.make("server.reference")
   .add(
     HttpApiEndpoint.get("reference.list", "/api/reference", {
       query: LocationQuery,
-      success: Location.response(Schema.Array(PublicInfo)),
+      success: Location.response(Schema.Array(Reference.Info)),
     })
       .annotateMerge(locationQueryOpenApi)
       .annotateMerge(
         OpenApi.annotations({
-          identifier: "reference.list",
+          identifier: "v2.reference.list",
           summary: "List references",
           description: "List references available in the requested location.",
         }),

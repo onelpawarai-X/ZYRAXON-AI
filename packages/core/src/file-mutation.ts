@@ -66,7 +66,7 @@ export interface Interface {
   readonly remove: (input: RemoveInput) => Effect.Effect<RemoveResult, FSUtil.Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/FileMutation") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/FileMutation") {}
 
 /**
  * Serialize file changes by canonical target. Conditional writes compare and

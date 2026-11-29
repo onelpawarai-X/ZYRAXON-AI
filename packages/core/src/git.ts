@@ -172,7 +172,7 @@ export interface Interface {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/GitV2") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/GitV2") {}
 
 const layer = Layer.effect(
   Service,

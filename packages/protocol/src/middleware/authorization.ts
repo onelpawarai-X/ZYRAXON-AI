@@ -1,6 +1,8 @@
-import { HttpApiMiddleware } from "effect/http-api"
-import { UnauthorizedError } from "../errors.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-export class Authorization extends HttpApiMiddleware.Service<Authorization>()("@zyraxon-ai/HttpApiAuthorization", {
+import { HttpApiMiddleware } from "effect/unstable/httpapi"
+import { UnauthorizedError } from "../errors"
+
+export class Authorization extends HttpApiMiddleware.Service<Authorization>()("@zyraxon/HttpApiAuthorization", {
   error: UnauthorizedError,
 }) {}

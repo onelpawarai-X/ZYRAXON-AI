@@ -1,14 +1,8 @@
-import { createSimpleContext } from "./helper"
-import type { SessionEpilogue } from "../util/presentation"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-// What the banner printed after the TUI closes should mention.
-export type Epilogue = {
-  session(value?: SessionEpilogue): void
-  // The version a local update installed while the TUI was running.
-  updatedVersion(version: string): void
-}
+import { createSimpleContext } from "./helper"
 
 export const { use: useEpilogue, provider: EpilogueProvider } = createSimpleContext({
   name: "Epilogue",
-  init: (props: { value: Epilogue }) => props.value,
+  init: (props: { set(value?: string): void }) => props.set,
 })

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** @jsxImportSource @opentui/solid */
 import {
   TuiPathsProvider,
@@ -6,42 +8,27 @@ import {
   type TuiPaths,
 } from "../../src/context/runtime"
 import type { ParentProps } from "solid-js"
-import { LogProvider, type LogSink } from "../../src/context/log"
-import { ClipboardProvider, type ClipboardService } from "../../src/context/clipboard"
-
-const clipboard: ClipboardService = {
-  async read() {
-    return undefined
-  },
-  async write() {},
-}
 
 export function TestTuiContexts(
   props: ParentProps<{
     cwd?: string
     directory?: string
     paths?: Partial<TuiPaths>
-    log?: LogSink
-    clipboard?: ClipboardService
   }>,
 ) {
   return (
-    <LogProvider log={props.log ?? (() => {})}>
-      <TuiPathsProvider
-        value={{
-          cwd: props.cwd ?? props.directory ?? "/tmp/zyraxon/packages/tui",
-          home: "/tmp/zyraxon/home",
-          state: "/tmp/zyraxon/state",
-          worktree: "/tmp/zyraxon",
-          ...props.paths,
-        }}
-      >
-        <TuiTerminalEnvironmentProvider value={{ platform: "linux" }}>
-          <TuiStartupProvider value={{ skipInitialLoading: false }}>
-            <ClipboardProvider value={props.clipboard ?? clipboard}>{props.children}</ClipboardProvider>
-          </TuiStartupProvider>
-        </TuiTerminalEnvironmentProvider>
-      </TuiPathsProvider>
-    </LogProvider>
+    <TuiPathsProvider
+      value={{
+        cwd: props.cwd ?? props.directory ?? "/tmp/zyraxon/packages/tui",
+        home: "/tmp/zyraxon/home",
+        state: "/tmp/zyraxon/state",
+        worktree: "/tmp/zyraxon",
+        ...props.paths,
+      }}
+    >
+      <TuiTerminalEnvironmentProvider value={{ platform: "linux" }}>
+        <TuiStartupProvider value={{ skipInitialLoading: false }}>{props.children}</TuiStartupProvider>
+      </TuiTerminalEnvironmentProvider>
+    </TuiPathsProvider>
   )
 }

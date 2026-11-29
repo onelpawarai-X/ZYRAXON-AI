@@ -1,14 +1,14 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig.json",
-  "extends": "@tsconfig/bun/tsconfig.json",
+  "extends": "@tsconfig/node22/tsconfig.json",
   "compilerOptions": {
-    "types": ["bun"],
-    "noUnusedLocals": true,
     "rootDir": "src",
     "outDir": "dist",
+    "module": "nodenext",
     "declaration": true,
-    "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "noUncheckedIndexedAccess": false
+    "moduleResolution": "nodenext",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "types": ["node"]
   },
   "include": ["src"]
 }

@@ -28,7 +28,7 @@ export namespace RipgrepBinary {
     readonly filepath: Effect.Effect<string, Error>
   }
 
-  export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/RipgrepBinary") {}
+  export class Service extends Context.Service<Service, Interface>()("@zyraxon/RipgrepBinary") {}
 
   const layer = Layer.effect(
     Service,

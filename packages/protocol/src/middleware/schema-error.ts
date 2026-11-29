@@ -1,7 +1,9 @@
-import { HttpApiMiddleware } from "effect/http-api"
-import { InvalidRequestError } from "../errors.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import { HttpApiMiddleware } from "effect/unstable/httpapi"
+import { InvalidRequestError } from "../errors"
 
 export class SchemaErrorMiddleware extends HttpApiMiddleware.Service<SchemaErrorMiddleware>()(
-  "@zyraxon-ai/HttpApiSchemaError",
+  "@zyraxon/HttpApiSchemaError",
   { error: InvalidRequestError },
 ) {}

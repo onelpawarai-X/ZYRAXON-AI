@@ -1,8 +1,10 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Command } from "@zyraxon-ai/schema/command"
 import { Location } from "@zyraxon-ai/schema/location"
 import { Schema } from "effect"
-import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
-import { LocationQuery, locationQueryOpenApi } from "./location.js"
+import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
+import { LocationQuery, locationQueryOpenApi } from "./location"
 
 export const CommandGroup = HttpApiGroup.make("server.command")
   .add(
@@ -13,7 +15,7 @@ export const CommandGroup = HttpApiGroup.make("server.command")
       .annotateMerge(locationQueryOpenApi)
       .annotateMerge(
         OpenApi.annotations({
-          identifier: "command.list",
+          identifier: "v2.command.list",
           summary: "List commands",
           description: "Retrieve currently registered commands.",
         }),
@@ -21,7 +23,7 @@ export const CommandGroup = HttpApiGroup.make("server.command")
   )
   .annotateMerge(
     OpenApi.annotations({
-      title: "command",
+      title: "commands",
       description: "Experimental command routes.",
     }),
   )

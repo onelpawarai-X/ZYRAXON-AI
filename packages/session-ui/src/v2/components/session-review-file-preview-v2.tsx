@@ -1,14 +1,16 @@
-import { getDirectory, getFilename } from "@zyraxon-ai/util/path"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import { getDirectory, getFilename } from "@zyraxon-ai/core/util/path"
 import type { SelectedLineRange } from "@pierre/diffs"
-import { DiffChanges } from "@zyraxon-ai/ui/diff-changes"
+import { DiffChanges } from "@zyraxon-ai/ui/v2/diff-changes-v2"
 import { FileIcon } from "@zyraxon-ai/ui/file-icon"
 import { useFileComponent } from "@zyraxon-ai/ui/context/file"
 import { useI18n } from "@zyraxon-ai/ui/context/i18n"
 import { mediaKindFromPath } from "../../pierre/media"
-import { previewSelectedLines } from "../../pierre/selection-bridge"
-import type { FileDiffInfo } from "@zyraxon-ai/client/promise"
-import type { PresentationFileContent, PresentationFileDiff } from "../../file-presentation"
-import { children, createMemo, Show, type JSX } from "solid-js"
+import { cloneSelectedLineRange, previewSelectedLines } from "../../pierre/selection-bridge"
+import type { FileContent, SnapshotFileDiff, VcsFileDiff } from "@zyraxon-ai/sdk/v2"
+import { createEffect, createMemo, onCleanup, Show, untrack } from "solid-js"
+import { createStore } from "solid-js/store"
 import { Dynamic } from "solid-js/web"
 import { normalize, text, type ViewDiff } from "../../components/session-diff"
 import type {
@@ -21,46 +23,38 @@ import type {
   SessionReviewLineComment,
 } from "../../components/session-review"
 import type { SessionReviewExpandMode } from "./session-review-v2"
-import { createLineCommentControllerV2, type LineCommentSendAction } from "./line-comment-annotations-v2"
-import { createReviewFocusDriver } from "../../components/review-focus-driver"
+import { createLineCommentControllerV2 } from "./line-comment-annotations-v2"
 import { shouldVirtualizeReviewDiff } from "./session-review-file-preview-v2-virtualize"
-import { LineCommentOverflowIcon } from "@zyraxon-ai/ui/line-comment"
-import { Menu } from "@zyraxon-ai/ui/menu"
+import { LineCommentV2OverflowIcon } from "@zyraxon-ai/ui/v2/line-comment-v2"
+import { MenuV2 } from "@zyraxon-ai/ui/v2/menu-v2"
 import "./session-review-v2.css"
 
-type ReviewDiff = (PresentationFileDiff & { file: string }) | FileDiffInfo
+type ReviewDiff = (SnapshotFileDiff & { file: string }) | VcsFileDiff
 
 export type SessionReviewFilePreviewV2Props = {
   file: string
   diff: ReviewDiff
   diffStyle: SessionReviewDiffStyle
   expandMode?: SessionReviewExpandMode
-  readFile?: (path: string) => Promise<PresentationFileContent | undefined>
+  readFile?: (path: string) => Promise<FileContent | undefined>
   onLineComment?: (comment: SessionReviewLineComment) => void
   onLineCommentUpdate?: (comment: SessionReviewCommentUpdate) => void
   onLineCommentDelete?: (comment: SessionReviewCommentDelete) => void
   lineCommentActions?: SessionReviewCommentActions
-  lineCommentSend?: LineCommentSendAction
   comments?: SessionReviewComment[]
   focusedComment?: SessionReviewFocus | null
   onFocusedCommentChange?: (focus: SessionReviewFocus | null) => void
-  /** Shown in place of the diff, under the file's header, while the full diff loads or after it failed to load. */
-  placeholder?: JSX.Element
 }
 
 function statusLabel(status: ViewDiff["status"]) {
   if (status === "added") return "A"
-
   if (status === "deleted") return "D"
-
   return "M"
 }
 
 function statusType(status: ViewDiff["status"]) {
   if (status === "added") return "added"
-
   if (status === "deleted") return "deleted"
-
   return "modified"
 }
 
@@ -71,35 +65,33 @@ function selectionSide(range: SelectedLineRange) {
 function selectionPreview(diff: ViewDiff, range: SelectedLineRange) {
   const side = selectionSide(range)
   const contents = text(diff, side)
-
   if (contents.length === 0) return undefined
-
   return previewSelectedLines(contents, range)
 }
 
-function ReviewCommentMenu(props: {
+function ReviewCommentMenuV2(props: {
   labels: SessionReviewCommentActions
   onEdit: VoidFunction
   onDelete: VoidFunction
 }) {
   return (
     <div onMouseDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
-      <Menu gutter={4}>
-        <Menu.Trigger
+      <MenuV2 gutter={4}>
+        <MenuV2.Trigger
           as="button"
           type="button"
           data-slot="line-comment-v2-overflow"
           aria-label={props.labels.moreLabel}
         >
-          <LineCommentOverflowIcon />
-        </Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Content>
-            <Menu.Item onSelect={props.onEdit}>{props.labels.editLabel}</Menu.Item>
-            <Menu.Item onSelect={props.onDelete}>{props.labels.deleteLabel}</Menu.Item>
-          </Menu.Content>
-        </Menu.Portal>
-      </Menu>
+          <LineCommentV2OverflowIcon />
+        </MenuV2.Trigger>
+        <MenuV2.Portal>
+          <MenuV2.Content>
+            <MenuV2.Item onSelect={props.onEdit}>{props.labels.editLabel}</MenuV2.Item>
+            <MenuV2.Item onSelect={props.onDelete}>{props.labels.deleteLabel}</MenuV2.Item>
+          </MenuV2.Content>
+        </MenuV2.Portal>
+      </MenuV2>
     </div>
   )
 }
@@ -108,12 +100,18 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
   const i18n = useI18n()
   const fileComponent = useFileComponent()
   let scrollRef: HTMLDivElement | undefined
+  let focusToken = 0
+
+  const [store, setStore] = createStore({
+    selection: null as SelectedLineRange | null,
+    commenting: null as SelectedLineRange | null,
+    opened: null as string | null,
+  })
 
   const view = createMemo(() => ({
     ...normalize(props.diff),
     preloaded: "preloaded" in props.diff ? props.diff.preloaded : undefined,
   }))
-
   const diffCanRender = createMemo(() => view().additions !== 0 || view().deletions !== 0)
   const mediaKind = createMemo(() => mediaKindFromPath(props.file))
   const comments = createMemo(() => (props.comments ?? []).filter((comment) => comment.file === props.file))
@@ -124,27 +122,32 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
     comments,
     label: i18n.t("ui.lineComment.submit"),
     draftKey: () => props.file,
+    state: {
+      opened: () => store.opened,
+      setOpened: (id) => setStore("opened", id),
+      selected: () => store.selection,
+      setSelected: (range) => setStore("selection", range),
+      commenting: () => store.commenting,
+      setCommenting: (range) => setStore("commenting", range),
+    },
     getSide: selectionSide,
-    onSubmit: ({ comment, selection, send }) => {
+    onSubmit: ({ comment, selection }) => {
       props.onLineComment?.({
         file: props.file,
         selection,
         comment,
         preview: selectionPreview(view(), selection),
-        send,
       })
     },
-    onUpdate: ({ id, comment, selection, send }) => {
+    onUpdate: ({ id, comment, selection }) => {
       props.onLineCommentUpdate?.({
         id,
         file: props.file,
         selection,
         comment,
         preview: selectionPreview(view(), selection),
-        send,
       })
     },
-    send: () => props.lineCommentSend,
     onDelete: (comment) => {
       props.onLineCommentDelete?.({
         id: comment.id,
@@ -154,32 +157,62 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
     editSubmitLabel: props.lineCommentActions?.saveLabel,
     renderCommentActions: props.lineCommentActions
       ? (comment, controls) => (
-          <ReviewCommentMenu labels={props.lineCommentActions!} onEdit={controls.edit} onDelete={controls.remove} />
+          <ReviewCommentMenuV2 labels={props.lineCommentActions!} onEdit={controls.edit} onDelete={controls.remove} />
         )
       : undefined,
   })
 
-  const focus = createReviewFocusDriver({
-    focusedComment: () => props.focusedComment,
-    // A focus on another file has no comment here; settle it so it cannot hijack a later diff refresh.
-    isAvailable: (target) => target.file === props.file && (diffCanRender() || !!mediaKind()),
-    root: () => scrollRef,
-    findComment: (_, commentId) => {
-      const anchor = scrollRef?.querySelector(`[data-comment-id="${CSS.escape(commentId)}"]`)
+  onCleanup(() => {
+    focusToken++
+  })
 
-      return anchor instanceof HTMLElement ? anchor : undefined
-    },
-    scrollTo: (target) => target.scrollIntoView({ block: "center" }),
-    onOpenComment: (_, commentId) => {
-      const comment = comments().find((item) => item.id === commentId)
+  createEffect(() => {
+    const focus = props.focusedComment
+    if (!focus) return
+    if (focus.file !== props.file) {
+      // The focused file has no mounted preview (e.g. not in the current diff
+      // set); clear the focus anyway so it cannot hijack a later diff refresh.
+      // V1 clears unconditionally the same way.
+      untrack(() => {
+        const token = focusToken
+        requestAnimationFrame(() => {
+          if (token !== focusToken) return
+          props.onFocusedCommentChange?.(null)
+        })
+      })
+      return
+    }
 
-      if (comment) commentsUi.focusComment(comment.id, comment.selection)
-    },
-    onAcknowledge: () => props.onFocusedCommentChange?.(null),
+    untrack(() => {
+      setStore("opened", focus.id)
+
+      const comment = (props.comments ?? []).find((item) => item.file === focus.file && item.id === focus.id)
+      if (comment) setStore("selection", cloneSelectedLineRange(comment.selection))
+
+      // The diff renders asynchronously, so poll for the comment anchor before
+      // scrolling; clear the focus once handled so revisiting the file does not
+      // re-open a stale comment (mirrors the v1 review behavior).
+      focusToken++
+      const token = focusToken
+      const scrollTo = (attempt: number) => {
+        if (token !== focusToken) return
+        const anchor = scrollRef?.querySelector(`[data-comment-id="${focus.id}"]`)
+        if (anchor instanceof HTMLElement) {
+          anchor.scrollIntoView({ block: "center" })
+          return
+        }
+        if (attempt >= 120) return
+        requestAnimationFrame(() => scrollTo(attempt + 1))
+      }
+      requestAnimationFrame(() => scrollTo(0))
+      requestAnimationFrame(() => {
+        if (token !== focusToken) return
+        props.onFocusedCommentChange?.(null)
+      })
+    })
   })
 
   const expandUnchanged = () => props.expandMode === "expand"
-  const placeholder = children(() => props.placeholder)
 
   const diffViewer = () => (
     <Dynamic
@@ -188,13 +221,12 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
       fileDiff={view().fileDiff}
       preloadedDiff={view().preloaded}
       diffStyle={props.diffStyle}
-      expandUnchanged={expandUnchanged() && !view().fileDiff.isPartial}
+      expandUnchanged={expandUnchanged()}
       virtualize={shouldVirtualizeReviewDiff({
         additionLines: view().fileDiff.additionLines.length,
         deletionLines: view().fileDiff.deletionLines.length,
       })}
       hunkSeparators={view().fileDiff.isPartial ? "simple" : "line-info-basic"}
-      onRendered={focus.poke}
       enableLineSelection={lineCommentsEnabled()}
       enableGutterUtility={lineCommentsEnabled()}
       onLineSelected={(range: SelectedLineRange | null) => {
@@ -205,11 +237,11 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
         if (!lineCommentsEnabled()) return
         commentsUi.onLineSelectionEnd(range)
       }}
+      onLineNumberSelectionEnd={commentsUi.onLineNumberSelectionEnd}
       annotations={commentsUi.annotations()}
       renderAnnotation={commentsUi.renderAnnotation}
       renderGutterUtility={lineCommentsEnabled() ? commentsUi.renderGutterUtility : undefined}
-      onCommentSelection={lineCommentsEnabled() ? commentsUi.commentSelection() : undefined}
-      selectedLines={commentsUi.selected()}
+      selectedLines={store.selection}
       commentedLines={commentedLines()}
       media={{
         mode: "auto",
@@ -244,21 +276,14 @@ export function SessionReviewFilePreviewV2(props: SessionReviewFilePreviewV2Prop
         data-slot="session-review-v2-diff-scroll"
       >
         <Show
-          when={placeholder()}
+          when={diffCanRender() || mediaKind()}
           fallback={
-            <Show
-              when={diffCanRender() || mediaKind()}
-              fallback={
-                <div data-slot="session-review-v2-empty">
-                  <span class="text-12-regular text-text-weak">{i18n.t("ui.fileMedia.binary.title")}</span>
-                </div>
-              }
-            >
-              {diffViewer()}
-            </Show>
+            <div data-slot="session-review-v2-empty">
+              <span class="text-12-regular text-text-weak">{i18n.t("ui.fileMedia.binary.title")}</span>
+            </div>
           }
         >
-          <div data-slot="session-review-v2-empty">{placeholder()}</div>
+          {diffViewer()}
         </Show>
       </div>
     </>

@@ -1,10 +1,12 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Context } from "effect"
 
 const zyraxonOrigin = /^https:\/\/([a-z0-9-]+\.)*zyraxon\.ai$/
 
 export type CorsOptions = { readonly cors?: ReadonlyArray<string> }
 
-export const CorsConfig = Context.Reference<CorsOptions | undefined>("@zyraxon-ai/ServerCorsConfig", {
+export const CorsConfig = Context.Reference<CorsOptions | undefined>("@zyraxon/ServerCorsConfig", {
   defaultValue: () => undefined,
 })
 

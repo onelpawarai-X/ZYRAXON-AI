@@ -1,28 +1,27 @@
-// ZYRAXON storage path normalization - cross-platform path handling
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import nodePath from "path"
 import { customType } from "drizzle-orm/sqlite-core"
 import { AbsolutePath } from "../schema"
 
-function normalizeStoragePath(input: string): string {
+function storagePath(input: string) {
   if (process.platform !== "win32") return input
   return input.replaceAll("\\", "/")
 }
 
-function isWindowsStoragePath(input: string): boolean {
+function isWindowsStoragePath(input: string) {
   return /^[A-Za-z]:\//.test(input) || input.startsWith("//")
 }
 
-function validateAbsolute(input: string): string {
-  const result = normalizeStoragePath(input)
+function absolute(input: string) {
+  const result = storagePath(input)
   if (!nodePath.posix.isAbsolute(result) && !(process.platform === "win32" && isWindowsStoragePath(result))) {
     throw new Error(`Path is not absolute: ${input}`)
   }
   return result
 }
 
-function toPlatformPath(input: string): string {
+function toPlatform(input: string) {
   if (process.platform !== "win32" || !isWindowsStoragePath(input)) return input
   return input.replaceAll("/", "\\")
 }
@@ -36,13 +35,15 @@ export const absoluteColumn = customType<{
     return "text"
   },
   toDriver(input) {
-    return validateAbsolute(input)
+    return absolute(input)
   },
   fromDriver(input) {
-    return AbsolutePath.make(toPlatformPath(validateAbsolute(input)))
+    return AbsolutePath.make(toPlatform(absolute(input)))
   },
 })
 
+// Legacy sessions may persist an empty directory. Keep that existing value
+// readable while normalizing and validating every real directory.
 export const directoryColumn = customType<{
   data: string
   driverData: string
@@ -52,10 +53,10 @@ export const directoryColumn = customType<{
     return "text"
   },
   toDriver(input) {
-    return input ? validateAbsolute(input) : input
+    return input ? absolute(input) : input
   },
   fromDriver(input) {
-    return input ? toPlatformPath(validateAbsolute(input)) : input
+    return input ? toPlatform(absolute(input)) : input
   },
 })
 
@@ -68,10 +69,10 @@ export const pathColumn = customType<{
     return "text"
   },
   toDriver(input) {
-    return normalizeStoragePath(input)
+    return storagePath(input)
   },
   fromDriver(input) {
-    return normalizeStoragePath(input)
+    return storagePath(input)
   },
 })
 
@@ -84,9 +85,9 @@ export const absoluteArrayColumn = customType<{
     return "text"
   },
   toDriver(input) {
-    return JSON.stringify(input.map(validateAbsolute))
+    return JSON.stringify(input.map(absolute))
   },
   fromDriver(input) {
-    return (JSON.parse(input) as string[]).map((item) => AbsolutePath.make(toPlatformPath(validateAbsolute(item))))
+    return (JSON.parse(input) as string[]).map((item) => AbsolutePath.make(toPlatform(absolute(item))))
   },
 })
