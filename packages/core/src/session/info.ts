@@ -1,3 +1,4 @@
+// ZYRAXON session info - converts database rows to session info objects
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { DateTime } from "effect"
