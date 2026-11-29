@@ -42,8 +42,6 @@
       "packages/*",
       "packages/console/*",
       "packages/stats/*",
-      "packages/sdk/js",
-      "packages/slack"
     ],
     "catalog": {
       "@effect/opentelemetry": "4.0.0-beta.83",
