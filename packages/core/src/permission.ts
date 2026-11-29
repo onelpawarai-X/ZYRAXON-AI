@@ -100,7 +100,7 @@ export interface Interface {
   readonly list: () => EffectRuntime.Effect<ReadonlyArray<Request>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Permission") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Permission") {}
 
 interface Pending {
   readonly request: Request

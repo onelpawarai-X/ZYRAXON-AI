@@ -23,7 +23,7 @@ export interface Interface {
   readonly get: (sessionID: SessionSchema.ID) => Effect.Effect<ReadonlyArray<Info>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionTodo") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionTodo") {}
 
 const layer = Layer.effect(
   Service,

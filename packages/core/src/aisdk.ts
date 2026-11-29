@@ -146,7 +146,7 @@ export interface Interface {
   readonly language: (model: ModelV2.Info) => Effect.Effect<LanguageModelV3, InitError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/AISDK") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/AISDK") {}
 
 export const locationLayer = Layer.effect(
   Service,

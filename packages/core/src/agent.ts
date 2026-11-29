@@ -43,7 +43,7 @@ export interface Interface extends State.Transformable<Draft> {
   readonly all: () => Effect.Effect<Info[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Agent") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Agent") {}
 
 function isSelectable(agent: Info | undefined): agent is Info {
   if (!agent) return false

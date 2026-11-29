@@ -40,7 +40,7 @@ export interface Settlement {
   readonly outputPaths?: ReadonlyArray<string>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/ToolRegistry") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/ToolRegistry") {}
 
 const registryLayer = Layer.effect(
   Service,

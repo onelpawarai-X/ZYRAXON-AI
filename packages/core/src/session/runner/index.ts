@@ -27,4 +27,4 @@ export interface Interface {
   }) => Effect.Effect<void, RunError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionRunner") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionRunner") {}

@@ -99,7 +99,7 @@ export interface Interface {
   readonly cancel: (id: string) => Effect.Effect<Info | undefined>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/BackgroundJob") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/BackgroundJob") {}
 
 function snapshot(job: Active): Info {
   return {

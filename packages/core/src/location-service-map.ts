@@ -9,7 +9,7 @@ import type { LocationError, LocationServices } from "./location-services"
 export class Service extends Context.Service<
   Service,
   LayerMap.LayerMap<Location.Ref, LocationServices, LocationError>
->()("@zyraxon/example/LocationServiceMap") {
+>()("@zyraxon-ai/example/LocationServiceMap") {
   static get(ref: Location.Ref) {
     return Layer.unwrap(Effect.map(Service, (locations) => locations.get(ref)))
   }

@@ -20,7 +20,7 @@ export interface Interface {
 }
 
 /** Routes execution from a Session ID to the runner owned by that Session's Location. */
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionExecution") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionExecution") {}
 
 export const node = LayerNode.unbound(Service, Node.tags.values.global)
 

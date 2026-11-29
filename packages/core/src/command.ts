@@ -26,7 +26,7 @@ export interface Interface extends State.Transformable<Draft> {
   readonly list: () => Effect.Effect<Info[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Command") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Command") {}
 
 const layer = Layer.effect(
   Service,

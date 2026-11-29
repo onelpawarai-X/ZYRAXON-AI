@@ -19,7 +19,7 @@ export namespace Database {
     db: DatabaseShape
   }
 
-  export class Service extends Context.Service<Service, Interface>()("@zyraxon/storage/Database") {}
+  export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/storage/Database") {}
 
   const buildLayer = Layer.effect(
     Service,

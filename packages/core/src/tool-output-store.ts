@@ -47,7 +47,7 @@ export interface Interface {
   readonly cleanup: () => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/ToolOutputStore") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/ToolOutputStore") {}
 
 const takePrefix = (input: string, maximumBytes: number) => {
   let bytes = 0

@@ -62,7 +62,7 @@ export interface Interface {
   readonly list: () => Effect.Effect<ReadonlyArray<Request>>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Question") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Question") {}
 
 interface Pending {
   readonly request: Request

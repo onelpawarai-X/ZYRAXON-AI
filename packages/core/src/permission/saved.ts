@@ -34,7 +34,7 @@ export interface Interface {
   readonly remove: (id: ID) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/PermissionSaved") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/PermissionSaved") {}
 
 const layer = Layer.effect(
   Service,

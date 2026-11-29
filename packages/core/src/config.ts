@@ -132,7 +132,7 @@ export interface Interface {
   readonly entries: () => Effect.Effect<Entry[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Config") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Config") {}
 
 const layer = Layer.effect(
   Service,

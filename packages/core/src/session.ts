@@ -181,7 +181,7 @@ export interface Interface {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Session") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Session") {}
 
 const layer = Layer.effect(
   Service,

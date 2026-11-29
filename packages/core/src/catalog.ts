@@ -61,7 +61,7 @@ export interface Interface extends State.Transformable<Draft> {
   }
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Catalog") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Catalog") {}
 
 const layer = Layer.effect(
   Service,

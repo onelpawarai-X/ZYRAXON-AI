@@ -16,7 +16,7 @@ export interface Interface extends Info {
   readonly vcs?: Project.Vcs
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/Location") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/Location") {}
 
 export const node = LayerNode.unbound(Service, tags.values.location)
 

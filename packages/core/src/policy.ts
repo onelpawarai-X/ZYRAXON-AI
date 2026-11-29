@@ -22,7 +22,7 @@ export interface Interface {
   readonly hasStatements: () => boolean
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Policy") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/Policy") {}
 
 const layer = Layer.effect(
   Service,
