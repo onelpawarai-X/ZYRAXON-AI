@@ -1,3 +1,4 @@
+// ZYRAXON sovereign agent registry
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 export * as AgentV2 from "./agent"
@@ -21,7 +22,7 @@ export interface Selection {
   readonly info: Info | undefined
 }
 
-type Data = {
+type RegistryData = {
   agents: Map<ID, Types.DeepMutable<Info>>
   default?: ID
 }
@@ -44,10 +45,28 @@ export interface Interface extends State.Transformable<Draft> {
 
 export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/Agent") {}
 
-const layer = Layer.effect(
+function isSelectable(agent: Info | undefined): agent is Info {
+  if (!agent) return false
+  return agent.mode !== "subagent" && !agent.hidden
+}
+
+function pickDefault(data: RegistryData): Info | undefined {
+  const configured = data.default ? data.agents.get(data.default) : undefined
+  if (isSelectable(configured)) return configured
+
+  const buildAgent = data.agents.get(ID.make("build"))
+  if (isSelectable(buildAgent)) return buildAgent
+
+  for (const candidate of data.agents.values()) {
+    if (isSelectable(candidate)) return candidate
+  }
+  return undefined
+}
+
+const buildLayer = Layer.effect(
   Service,
   Effect.gen(function* () {
-    const state = State.create<Data, Draft>({
+    const state = State.create<RegistryData, Draft>({
       initial: () => ({ agents: new Map() }),
       draft: (draft) => ({
         list: () => Array.fromIterable(draft.agents.values()) as Info[],
@@ -66,19 +85,6 @@ const layer = Layer.effect(
         },
       }),
     })
-    const selectable = (agent: Info | undefined) =>
-      agent && agent.mode !== "subagent" && !agent.hidden ? agent : undefined
-    const selectedDefault = () => {
-      const data = state.get()
-      const configured = data.default ? selectable(data.agents.get(data.default)) : undefined
-      if (configured) return configured
-      const build = selectable(data.agents.get(ID.make("build")))
-      if (build) return build
-      for (const agent of data.agents.values()) {
-        const fallback = selectable(agent)
-        if (fallback) return fallback
-      }
-    }
 
     return Service.of({
       transform: state.transform,
@@ -87,18 +93,18 @@ const layer = Layer.effect(
         return state.get().agents.get(id)
       }),
       default: Effect.fn("AgentV2.default")(function* () {
-        return selectedDefault()
+        return pickDefault(state.get())
       }),
       resolve: Effect.fn("AgentV2.resolve")(function* (id) {
         if (id !== undefined) return state.get().agents.get(ID.make(id))
-        return selectedDefault()
+        return pickDefault(state.get())
       }),
       select: Effect.fn("AgentV2.select")(function* (id) {
         if (id !== undefined) {
           const selected = ID.make(id)
           return { id: selected, info: state.get().agents.get(selected) }
         }
-        const info = selectedDefault()
+        const info = pickDefault(state.get())
         return { id: info?.id ?? defaultID, info }
       }),
       all: Effect.fn("AgentV2.all")(function* () {
@@ -108,6 +114,6 @@ const layer = Layer.effect(
   }),
 )
 
-export const locationLayer = layer
+export const locationLayer = buildLayer
 
-export const node = makeLocationNode({ service: Service, layer, deps: [] })
+export const node = makeLocationNode({ service: Service, layer: buildLayer, deps: [] })

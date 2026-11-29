@@ -1,3 +1,4 @@
+// ZYRAXON event storage schema
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core"
@@ -19,6 +20,7 @@ export const EventTable = sqliteTable(
     seq: integer().notNull(),
     type: text().notNull(),
     data: text({ mode: "json" }).$type<Record<string, unknown>>().notNull(),
+    created: integer().notNull().default(0),
   },
   (table) => [
     uniqueIndex("event_aggregate_seq_idx").on(table.aggregate_id, table.seq),
