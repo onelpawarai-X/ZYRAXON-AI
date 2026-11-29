@@ -38,7 +38,6 @@
     "effect": "catalog:"
   },
   "devDependencies": {
-    "@zyraxon-ai/pty": "0.6.0",
     "@zyraxon-ai/client": "workspace:*",
     "@zyraxon-ai/plugin": "workspace:*",
     "@tsconfig/bun": "catalog:",
