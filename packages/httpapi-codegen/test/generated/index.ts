@@ -1,2 +1,4 @@
-export { ClientError } from "./client-error.js"
-export * as zyraxon from "./client.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+export { ClientError } from "./client-error"
+export * as Zyraxon from "./client"

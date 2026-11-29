@@ -102,7 +102,7 @@ export interface Interface {
   readonly list: (path: AbsolutePath, page?: PageInput) => Effect.Effect<ListPage, FSUtil.Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/ReadToolFileSystem") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/ReadToolFileSystem") {}
 
 const extensions = new Set([
   ".zip",

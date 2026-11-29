@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import path from "node:path"
 
 export const LANGUAGE_EXTENSIONS: Record<string, string> = {
@@ -15,11 +17,6 @@ export const LANGUAGE_EXTENSIONS: Record<string, string> = {
   ".cxx": "cpp",
   ".cc": "cpp",
   ".c++": "cpp",
-  ".cppm": "cpp",
-  ".ccm": "cpp",
-  ".cxxm": "cpp",
-  ".c++m": "cpp",
-  ".ixx": "cpp",
   ".cs": "csharp",
   ".csx": "csharp",
   ".css": "css",
@@ -94,10 +91,10 @@ export const LANGUAGE_EXTENSIONS: Record<string, string> = {
   ".sass": "sass",
   ".scala": "scala",
   ".shader": "shaderlab",
-  ".sh": "bash",
-  ".bash": "bash",
-  ".zsh": "bash",
-  ".ksh": "bash",
+  ".sh": "shellscript",
+  ".bash": "shellscript",
+  ".zsh": "shellscript",
+  ".ksh": "shellscript",
   ".sql": "sql",
   ".svelte": "svelte",
   ".swift": "swift",

@@ -1,102 +1,54 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@zyraxon-ai/plugin",
-  "version": "2.4.1",
+  "version": "20.6.1",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "test": "bun test --only-failures",
-    "typecheck": "bun check --no-script",
-    "typecheck:tsc": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json",
-    "pack": "bun run script/pack.ts",
-    "generate": "bun script/icon-name.ts"
+    "typecheck": "tsgo --noEmit",
+    "build": "tsc"
   },
   "exports": {
-    ".": "./src/promise/index.ts",
-    "./effect": "./src/effect/index.ts",
-    "./host": "./src/host.ts",
-    "./runtime": "./src/runtime.ts",
-    "./tui": "./src/tui/index.ts",
-    "./gui": "./src/gui/index.ts",
-    "./gui/main": "./src/gui/main.ts",
-    "./gui/host": "./src/gui/host.ts",
-    "./gui/builtin": "./src/gui/builtin.ts",
-    "./gui/file": "./src/gui/file.ts",
-    "./gui/review": "./src/gui/review.ts",
-    "./gui/browser": "./src/gui/browser.ts",
-    "./gui/updater": "./src/gui/updater.ts",
-    "./gui/vite": "./src/gui/vite.ts",
-    "./gui/*": null,
-    "./*": "./src/*.ts"
-  },
-  "imports": {
-    "#plugin-source": {
-      "bun": "./src/source.bun.ts",
-      "node": "./src/source.node.ts",
-      "default": "./src/source.node.ts"
-    }
+    ".": "./src/index.ts",
+    "./tool": "./src/tool.ts",
+    "./tui": "./src/tui.ts",
+    "./v2/effect": "./src/v2/effect/index.ts",
+    "./v2/effect/integration": "./src/v2/effect/integration.ts",
+    "./v2/effect/plugin": "./src/v2/effect/plugin.ts",
+    "./v2/promise": "./src/v2/promise/index.ts"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
     "@ai-sdk/provider": "3.0.8",
-    "@zyraxon-ai/ai": "workspace:*",
-    "@zyraxon-ai/client": "workspace:*",
-    "@zyraxon-ai/protocol": "workspace:*",
-    "@zyraxon-ai/schema": "workspace:*",
-    "@zyraxon-ai/util": "workspace:*",
-    "effect": "catalog:"
+    "@zyraxon-ai/sdk": "workspace:*",
+    "effect": "catalog:",
+    "zod": "catalog:"
   },
   "peerDependencies": {
-    "@zyraxon-ai/theme": "workspace:*",
-    "@opentui/core": ">=0.8.0",
-    "@opentui/solid": ">=0.8.0",
-    "electron": "*",
-    "solid-js": ">=1.9.0",
-    "vite": ">=6",
-    "vite-plugin-solid": ">=2.11"
+    "@opentui/core": ">=0.4.5",
+    "@opentui/keymap": ">=0.4.5",
+    "@opentui/solid": ">=0.4.5"
   },
   "peerDependenciesMeta": {
-    "@zyraxon-ai/theme": {
+    "@opentui/core": {
       "optional": true
     },
-    "@opentui/core": {
+    "@opentui/keymap": {
       "optional": true
     },
     "@opentui/solid": {
       "optional": true
-    },
-    "electron": {
-      "optional": true
-    },
-    "solid-js": {
-      "optional": true
-    },
-    "vite": {
-      "optional": true
-    },
-    "vite-plugin-solid": {
-      "optional": true
     }
   },
   "devDependencies": {
-    "@zyraxon-ai/theme": "workspace:*",
     "@opentui/core": "catalog:",
+    "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",
-    "@tsconfig/bun": "catalog:",
-    "@types/bun": "catalog:",
+    "@tsconfig/node22": "catalog:",
     "@types/node": "catalog:",
-    "electron": "44.9.1",
-    "solid-js": "catalog:",
     "typescript": "catalog:",
-    "vite": "catalog:",
-    "vite-plugin-solid": "catalog:",
-      },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/anomalyco/zyraxon.git",
-    "directory": "packages/plugin"
+    "@typescript/native-preview": "catalog:"
   }
 }

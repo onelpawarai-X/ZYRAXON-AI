@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { EditorTraits } from "@opentui/core"
 
 export type PromptMode = "normal" | "shell"

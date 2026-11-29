@@ -1,4 +1,23 @@
-import { logo } from "../logo"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+const logo = {
+  left: [
+    "                 ",
+    "                 ",
+    "                 ",
+    "                 ",
+    "                 ",
+    "                 ",
+  ],
+  right: [
+    "█     █",
+    " █   █ ",
+    "  █ █  ",
+    "  █ █  ",
+    " █   █ ",
+    "█     █",
+  ],
+}
 
 const reset = "\x1b[0m"
 const bold = "\x1b[1m"
@@ -23,20 +42,13 @@ function wordmark(pad = "") {
   })
 }
 
-export type SessionEpilogue = { readonly title: string; readonly sessionID?: string }
-
-// Printed after the TUI closes.
-export function epilogue(input: { readonly session?: SessionEpilogue; readonly updatedVersion?: string }) {
-  if (!input.session && !input.updatedVersion) return
-  const row = (label: string, value: string) => `  ${dim}${label.padEnd(10, " ")}${reset}${bold}${value}${reset}`
+export function sessionEpilogue(input: { title: string; sessionID?: string }) {
+  const weak = (text: string) => `${dim}${text.padEnd(10, " ")}${reset}`
   return [
     ...wordmark("  "),
     "",
-    ...(input.updatedVersion
-      ? [`  ${dim}Run ${reset}${bold}zyraxon${reset}${dim} to use ${reset}${bold}${input.updatedVersion}${reset}`, ""]
-      : []),
-    ...(input.session
-      ? [row("Session", input.session.title), row("Continue", `zyraxon -s ${input.session.sessionID}`), ""]
-      : []),
+    `  ${weak("Session")}${bold}${input.title}${reset}`,
+    `  ${weak("Continue")}${bold}zyraxon -s ${input.sessionID}${reset}`,
+    "",
   ].join("\n")
 }

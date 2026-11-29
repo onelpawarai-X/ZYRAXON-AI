@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 [data-component="tool-status-title"] {
   display: inline-flex;
   align-items: baseline;
@@ -55,7 +57,7 @@
   }
 
   [data-slot="tool-status-done"] {
-    color: var(--v2-text-text-base);
+    color: var(--text-strong);
     opacity: 1;
     filter: blur(0);
     transform: translateY(0);
@@ -76,7 +78,7 @@
   }
 }
 
-:root[data-motion="reduce"] {
+@media (prefers-reduced-motion: reduce) {
   [data-component="tool-status-title"] [data-slot="tool-status-swap"],
   [data-component="tool-status-title"] [data-slot="tool-status-tail"] {
     transition-duration: 0ms;

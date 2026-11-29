@@ -1,4 +1,6 @@
-import { Accordion } from "@zyraxon-ai/ui/accordion"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import { Accordion } from "./accordion"
 import { ParentProps } from "solid-js"
 
 export function StickyAccordionHeader(

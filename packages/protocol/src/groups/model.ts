@@ -1,52 +1,31 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Model } from "@zyraxon-ai/schema/model"
 import { Location } from "@zyraxon-ai/schema/location"
 import { Schema } from "effect"
-import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/http-api"
-import { ServiceUnavailableError } from "../errors.js"
-import { LocationQuery, locationQueryOpenApi } from "./location.js"
-
-const ListQuery = Schema.Struct({
-  ...LocationQuery.fields,
-  types: Schema.optional(Schema.ArrayEnsure(Model.Type)).annotate({
-    description: "Only list models of these types. Defaults to chat, the only type offered for sessions.",
-  }),
-})
+import { HttpApiEndpoint, HttpApiGroup, OpenApi } from "effect/unstable/httpapi"
+import { ServiceUnavailableError } from "../errors"
+import { LocationQuery, locationQueryOpenApi } from "./location"
 
 export const ModelGroup = HttpApiGroup.make("server.model")
   .add(
     HttpApiEndpoint.get("model.list", "/api/model", {
-      query: ListQuery,
+      query: LocationQuery,
       success: Location.response(Schema.Array(Model.Info)),
       error: ServiceUnavailableError,
     })
       .annotateMerge(locationQueryOpenApi)
       .annotateMerge(
         OpenApi.annotations({
-          identifier: "model.list",
+          identifier: "v2.model.list",
           summary: "List models",
-          description:
-            "Retrieve the current snapshot of available models of the requested types, chat by default, ordered by release date within each type. The snapshot may precede initial plugin settlement.",
-        }),
-      ),
-  )
-  .add(
-    HttpApiEndpoint.get("model.default", "/api/model/default", {
-      query: LocationQuery,
-      success: Location.response(Schema.UndefinedOr(Model.Info)),
-      error: ServiceUnavailableError,
-    })
-      .annotateMerge(locationQueryOpenApi)
-      .annotateMerge(
-        OpenApi.annotations({
-          identifier: "model.default",
-          summary: "Get default model",
-          description: "Retrieve the model used when a session has no explicit model selection.",
+          description: "Retrieve available models ordered by release date.",
         }),
       ),
   )
   .annotateMerge(
     OpenApi.annotations({
-      title: "model",
+      title: "models",
       description: "Experimental model routes.",
     }),
   )

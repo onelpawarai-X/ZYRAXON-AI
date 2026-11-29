@@ -1,10 +1,10 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { MacOSScrollAccel, type ScrollAcceleration } from "@opentui/core"
 
 export type ScrollConfig = {
-  scroll?: {
-    acceleration?: boolean
-    speed?: number
-  }
+  scroll_acceleration?: { enabled?: boolean }
+  scroll_speed?: number
 }
 
 export class CustomSpeedScroll implements ScrollAcceleration {
@@ -17,12 +17,12 @@ export class CustomSpeedScroll implements ScrollAcceleration {
   reset(): void {}
 }
 
-export function getScrollAcceleration(config?: ScrollConfig): ScrollAcceleration {
-  if (config?.scroll?.acceleration) {
+export function getScrollAcceleration(tuiConfig?: ScrollConfig): ScrollAcceleration {
+  if (tuiConfig?.scroll_acceleration?.enabled) {
     return new MacOSScrollAccel()
   }
-  if (config?.scroll?.speed !== undefined) {
-    return new CustomSpeedScroll(config.scroll.speed)
+  if (tuiConfig?.scroll_speed !== undefined) {
+    return new CustomSpeedScroll(tuiConfig.scroll_speed)
   }
 
   return new CustomSpeedScroll(3)

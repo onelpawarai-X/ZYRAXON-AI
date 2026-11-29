@@ -1,2 +1,3 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { run, type TuiInput } from "./app"
-export { LogProvider, useLog, type LogLevel, type LogSink, type LogTags } from "./context/log"

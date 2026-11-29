@@ -1,26 +1,33 @@
-import { TextAttributes } from "@opentui/core"
-import type { ResolvedTheme } from "@zyraxon-ai/theme/tui"
-import { todoMarker, type Todo } from "../util/todo"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-export function TodoItem(props: { theme: ResolvedTheme; todo: Todo }) {
-  const fg = () => {
-    if (props.todo.status === "in_progress") return props.theme.text.feedback.warning.base
-    if (props.todo.status === "cancelled") return props.theme.text.faint
-    return props.theme.text.muted
-  }
+import { useTheme } from "../context/theme"
+
+export interface TodoItemProps {
+  status: string
+  content: string
+}
+
+export function TodoItem(props: TodoItemProps) {
+  const { theme } = useTheme()
 
   return (
     <box flexDirection="row" gap={0}>
-      <text flexShrink={0} fg={fg()}>
-        {todoMarker(props.todo.status)}{" "}
+      <text
+        flexShrink={0}
+        style={{
+          fg: props.status === "in_progress" ? theme.warning : theme.textMuted,
+        }}
+      >
+        [{props.status === "completed" ? "✓" : props.status === "in_progress" ? "•" : " "}]{" "}
       </text>
       <text
         flexGrow={1}
         wrapMode="word"
-        fg={fg()}
-        attributes={props.todo.status === "cancelled" ? TextAttributes.STRIKETHROUGH : undefined}
+        style={{
+          fg: props.status === "in_progress" ? theme.warning : theme.textMuted,
+        }}
       >
-        {props.todo.content}
+        {props.content}
       </text>
     </box>
   )

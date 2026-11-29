@@ -2,7 +2,7 @@
 
 export * as MarketplaceTool from "./marketplace"
 
-import { ToolFailure } from "@zyraxon-ai/ai"
+import { ToolFailure } from "@zyraxon-ai/llm"
 import { Context, Effect, Layer, Schema } from "effect"
 import { HttpClient } from "effect/unstable/http"
 import { makeLocationNode } from "../effect/app-node"

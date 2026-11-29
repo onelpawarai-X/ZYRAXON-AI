@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/app",
-  "version": "20.6.0",
+  "version": "20.6.1",
   "description": "",
   "type": "module",
   "exports": {
@@ -81,6 +81,7 @@
     "@zyraxon-ai/sdk": "workspace:*",
     "@zyraxon-ai/session-ui": "workspace:*",
     "@zyraxon-ai/ui": "workspace:*",
+    "@zyraxon/ecosystem": "workspace:*",
     "diff": "catalog:",
     "effect": "catalog:",
     "flag-icons": "7.5.0",

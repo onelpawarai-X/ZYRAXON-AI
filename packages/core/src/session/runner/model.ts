@@ -3,11 +3,11 @@
 export * as SessionRunnerModel from "./model"
 
 import { makeLocationNode } from "../../effect/app-node"
-import { type Model } from "@zyraxon-ai/ai"
-import * as AnthropicMessages from "@zyraxon-ai/ai/protocols/anthropic-messages"
-import * as OpenAICompatibleChat from "@zyraxon-ai/ai/protocols/openai-compatible-chat"
-import * as OpenAIResponses from "@zyraxon-ai/ai/protocols/openai-responses"
-import { Auth, type AnyRoute } from "@zyraxon-ai/ai/route"
+import { type Model } from "@zyraxon-ai/llm"
+import * as AnthropicMessages from "@zyraxon-ai/llm/protocols/anthropic-messages"
+import * as OpenAICompatibleChat from "@zyraxon-ai/llm/protocols/openai-compatible-chat"
+import * as OpenAIResponses from "@zyraxon-ai/llm/protocols/openai-responses"
+import { Auth, type AnyRoute } from "@zyraxon-ai/llm/route"
 import { Context, Effect, Layer, Schema } from "effect"
 import { produce } from "immer"
 import { Catalog } from "../../catalog"
@@ -77,7 +77,7 @@ export interface Interface {
   readonly resolve: (session: SessionSchema.Info) => Effect.Effect<Model, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionRunnerModel") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionRunnerModel") {}
 
 /** Test or embedding seam for supplying a model resolver directly. */
 export const layerWith = (resolve: Interface["resolve"]) => Layer.succeed(Service, Service.of({ resolve }))

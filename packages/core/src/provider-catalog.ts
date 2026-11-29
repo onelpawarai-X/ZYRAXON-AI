@@ -142,7 +142,7 @@ export interface Interface {
   readonly refresh: (force?: boolean) => Effect.Effect<void>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/ProviderCatalog") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/ProviderCatalog") {}
 
 const layer = Layer.effect(
   Service,

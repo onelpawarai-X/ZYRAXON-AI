@@ -57,7 +57,7 @@ export interface Interface {
   readonly remove: (input: RemoveInput, tx?: Transaction) => Effect.Effect<boolean>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/ProjectDirectories") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/ProjectDirectories") {}
 
 const layer = Layer.effect(
   Service,

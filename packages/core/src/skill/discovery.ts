@@ -68,7 +68,7 @@ export interface Interface {
   readonly pull: (url: string) => Effect.Effect<AbsolutePath[]>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SkillDiscovery") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SkillDiscovery") {}
 
 const layer = Layer.effect(
   Service,
