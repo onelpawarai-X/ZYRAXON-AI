@@ -93,8 +93,7 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-solid": "catalog:",
-    "@typescript/native": "catalog:"
-  },
+      },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/anomalyco/zyraxon.git",

@@ -65,8 +65,7 @@
     "@playwright/test": "catalog:",
     "@tsconfig/node22": "catalog:",
     "@types/bun": "catalog:",
-    "@typescript/native": "catalog:",
-    "vite": "catalog:",
+        "vite": "catalog:",
     "vite-plugin-solid": "catalog:"
   },
   "dependencies": {

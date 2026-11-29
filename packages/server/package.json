@@ -42,7 +42,6 @@
     "@zyraxon-ai/plugin": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-    "@typescript/native": "catalog:",
-    "fast-check": "catalog:"
+        "fast-check": "catalog:"
   }
 }

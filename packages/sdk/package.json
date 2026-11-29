@@ -44,6 +44,5 @@
     "@zyraxon-ai/protocol": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-    "@typescript/native": "catalog:"
-  }
+      }
 }
