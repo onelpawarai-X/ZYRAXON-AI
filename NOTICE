@@ -10,21 +10,22 @@ ZYRAXON is the work of onelpawarai.
 Copyright (c) 2026 onelpawarai. All rights reserved.
 Trademark: ZYRAXON, MEKRA, MYRA. Registered marks of onelpawarai.
 
-The application — its shell, window and panel layout, session interface,
-console, build and packaging pipeline, product design and branding — is
-owned by onelpawarai and is distributed under the ZYRAXON Sovereign
-License, X Edition (ZSL-X). See [LICENSE](LICENSE).
+The application, the interface, the window and panel layout, the session
+view, the console, the tool system, the build and packaging pipeline, the
+product design and the branding are onelpawarai's own work, and are
+distributed under the ZYRAXON Sovereign License, X Edition (ZSL-X).
+See [LICENSE](LICENSE).
 
 ## Built on
 
-ZYRAXON Desktop is an Electron application. Its agent runtime and terminal
-interface are derived from opencode. It bundles two open-source MCP servers
-for computer control. Those parts remain under their own licenses. They are
-listed here, not claimed.
+A small number of foundations are open source and are used under their own
+licenses. The agent runtime layer is derived from opencode, and two
+open-source MCP servers are bundled for computer control. These are
+foundations and libraries, not the product.
 
-| Component | Provides | License |
+| Component | What it provides | License |
 | --- | --- | --- |
-| opencode (SST) | agent runtime, provider layer, TUI | MIT |
+| opencode (SST) | foundation of the agent runtime and terminal rendering | MIT |
 | opentui | terminal UI primitives | MIT |
 | Desktop Commander | file and process tools | MIT |
 | Playwright MCP (Microsoft) | browser control | Apache-2.0 |
@@ -41,12 +42,12 @@ listed here, not claimed.
 Every other npm dependency, with its license, is listed in
 THIRD-PARTY-LICENSES.txt, generated from package.json.
 
-## What ZYRAXON adds
+## What is ZYRAXON's
 
 The application shell, the window and panel layout, the session UI, the
-console, the build and packaging pipeline, the product design and the
-branding are ZYRAXON's own work and are covered by ZSL-X. The components in
-the table above are not.
+console, the tool registry, the build and packaging pipeline, the product
+design and the branding are ZYRAXON's own work and are covered by ZSL-X.
+The components in the table above are not claimed.
 
 ## Changes to third-party code
 
