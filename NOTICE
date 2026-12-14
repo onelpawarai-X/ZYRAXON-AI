@@ -1,0 +1,64 @@
+# NOTICE
+
+ZYRAXON AI — Desktop
+Version: 20.6.0
+Last reviewed: 2026-12-14
+
+## Ownership
+
+ZYRAXON is the work of onelpawarai.
+Copyright (c) 2026 onelpawarai. All rights reserved.
+Trademark: ZYRAXON, MEKRA, MYRA. Registered marks of onelpawarai.
+
+The application — its shell, window and panel layout, session interface,
+console, build and packaging pipeline, product design and branding — is
+owned by onelpawarai and is distributed under the ZYRAXON Sovereign
+License, X Edition (ZSL-X). See [LICENSE](LICENSE).
+
+## Built on
+
+ZYRAXON Desktop is an Electron application. Its agent runtime and terminal
+interface are derived from opencode. It bundles two open-source MCP servers
+for computer control. Those parts remain under their own licenses. They are
+listed here, not claimed.
+
+| Component | Provides | License |
+| --- | --- | --- |
+| opencode (SST) | agent runtime, provider layer, TUI | MIT |
+| opentui | terminal UI primitives | MIT |
+| Desktop Commander | file and process tools | MIT |
+| Playwright MCP (Microsoft) | browser control | Apache-2.0 |
+| Electron | desktop shell | MIT |
+| Playwright | browser automation | Apache-2.0 |
+| Sentry SDK | error reporting | MIT |
+| sql.js | local database | MIT |
+| SolidJS | UI framework | MIT |
+| Effect | runtime | MIT |
+| Hono | HTTP server | MIT |
+| Vite | build tool | MIT |
+| Zod | schema validation | MIT |
+
+Every other npm dependency, with its license, is listed in
+THIRD-PARTY-LICENSES.txt, generated from package.json.
+
+## What ZYRAXON adds
+
+The application shell, the window and panel layout, the session UI, the
+console, the build and packaging pipeline, the product design and the
+branding are ZYRAXON's own work and are covered by ZSL-X. The components in
+the table above are not.
+
+## Changes to third-party code
+
+Where ZYRAXON has modified a component listed above, the modification is
+stated in that component's folder. Apache-2.0 Section 4(b) requires this
+statement; this paragraph is it.
+
+## License texts
+
+Full texts are in `LICENSES/`. A complete generated list of npm dependencies
+and their licenses is in `THIRD-PARTY-LICENSES.txt`.
+
+To regenerate that list after a dependency change:
+
+    bunx license-checker --production --plainVertical > THIRD-PARTY-LICENSES.txt
