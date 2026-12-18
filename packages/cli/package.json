@@ -21,7 +21,7 @@
     "@opentui/solid": "catalog:",
     "@parcel/watcher": "2.5.1",
     "@zyraxon-ai/core": "workspace:*",
-    "@zyraxon-ai/sdk": "workspace:*",
+    "@zyraxon-ai/sdk": "19.0.6",
     "@zyraxon-ai/server": "workspace:*",
     "@zyraxon-ai/tui": "workspace:*",
     "effect": "catalog:",

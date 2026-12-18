@@ -78,7 +78,7 @@
     "@zyraxon-ai/collab": "workspace:*",
     "@zyraxon-ai/core": "workspace:*",
     "@zyraxon-ai/schema": "workspace:*",
-    "@zyraxon-ai/sdk": "workspace:*",
+    "@zyraxon-ai/sdk": "19.0.6",
     "@zyraxon-ai/session-ui": "workspace:*",
     "@zyraxon-ai/ui": "workspace:*",
     "diff": "catalog:",

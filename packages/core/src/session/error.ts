@@ -5,7 +5,7 @@ import { Schema } from "effect"
 import { SessionMessage } from "./message"
 import { SessionSchema } from "./schema"
 
-export class MessageDecodeError extends Schema.TaggedErrorClass<MessageDecodeError>()("Session.MessageDecodeError", {
+export class MessageDecodeError extends Schema.TaggedError<MessageDecodeError>()("Session.MessageDecodeError", {
   sessionID: SessionSchema.ID,
   messageID: SessionMessage.ID,
 }) {
@@ -14,7 +14,7 @@ export class MessageDecodeError extends Schema.TaggedErrorClass<MessageDecodeErr
   }
 }
 
-export class ContextSnapshotDecodeError extends Schema.TaggedErrorClass<ContextSnapshotDecodeError>()(
+export class ContextSnapshotDecodeError extends Schema.TaggedError<ContextSnapshotDecodeError>()(
   "Session.ContextSnapshotDecodeError",
   {
     sessionID: SessionSchema.ID,
@@ -26,7 +26,7 @@ export class ContextSnapshotDecodeError extends Schema.TaggedErrorClass<ContextS
   }
 }
 
-export class SessionNotFoundError extends Schema.TaggedErrorClass<SessionNotFoundError>()("Session.NotFoundError", {
+export class SessionNotFoundError extends Schema.TaggedError<SessionNotFoundError>()("Session.NotFoundError", {
   sessionID: SessionSchema.ID,
 }) {
   override get message() {
@@ -34,13 +34,13 @@ export class SessionNotFoundError extends Schema.TaggedErrorClass<SessionNotFoun
   }
 }
 
-export class InvalidCursorError extends Schema.TaggedErrorClass<InvalidCursorError>()("Session.InvalidCursorError", {}) {
+export class InvalidCursorError extends Schema.TaggedError<InvalidCursorError>()("Session.InvalidCursorError", {}) {
   override get message() {
     return "Invalid cursor"
   }
 }
 
-export class MessageNotFoundError extends Schema.TaggedErrorClass<MessageNotFoundError>()("Session.MessageNotFoundError", {
+export class MessageNotFoundError extends Schema.TaggedError<MessageNotFoundError>()("Session.MessageNotFoundError", {
   sessionID: SessionSchema.ID,
   messageID: SessionMessage.ID,
 }) {
@@ -49,7 +49,7 @@ export class MessageNotFoundError extends Schema.TaggedErrorClass<MessageNotFoun
   }
 }
 
-export class BusyError extends Schema.TaggedErrorClass<BusyError>()("Session.BusyError", {
+export class BusyError extends Schema.TaggedError<BusyError>()("Session.BusyError", {
   sessionID: SessionSchema.ID,
 }) {
   override get message() {

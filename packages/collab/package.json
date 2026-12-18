@@ -7,7 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "effect": "4.0.0-beta.83"
+    "effect": "catalog:"
   },
   "devDependencies": {
     "typescript": "^5.8.3"

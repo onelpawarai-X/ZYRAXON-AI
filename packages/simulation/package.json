@@ -43,6 +43,6 @@
   "devDependencies": {
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-    "@types/ws": "8.18.1",
+    "@types/ws": "8.18.1"
       }
 }

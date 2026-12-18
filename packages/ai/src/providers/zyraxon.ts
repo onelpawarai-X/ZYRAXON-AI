@@ -11,7 +11,9 @@ import { SystemOne } from "../protocols/system-one.js"
 import { toConfig } from "./settings.js"
 
 export const id = ProviderID.make("zyraxon")
-const baseURL = "https://zyraxon.ai/inference/systemone/v1"
+// The gateway lives beside the prompt vault on the hosted ZYRAXON app; `ZYRAXON_INFERENCE_URL`
+// points it at a local or preview deployment instead.
+const baseURL = process.env.ZYRAXON_INFERENCE_URL ?? "https://zyraxonai.lovable.app/api/public/v1"
 
 export type Config = TransportOptions &
   ProviderAuthOption<"optional"> & {
@@ -42,4 +44,3 @@ export const decisionModel = (modelID: string, settings?: Settings) => {
   return configure(input).decision(modelID, input.providerOptions)
 }
 
-export * as zyraxon from "./zyraxon.js"

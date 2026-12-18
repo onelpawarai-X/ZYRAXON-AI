@@ -27,6 +27,13 @@ import {
   SkillNotFoundError,
 } from "@zyraxon-ai/protocol/errors"
 import { AbsolutePath } from "@zyraxon-ai/core/schema"
+import { AgentV2 } from "@zyraxon-ai/core/agent"
+import { Credential } from "@zyraxon-ai/core/credential"
+import { KV } from "@zyraxon-ai/core/kv"
+import { ToolRegistry } from "@zyraxon-ai/core/tool/registry"
+import { CLOUD_PROVIDER, resolveKey } from "@zyraxon-ai/core/cloud/access"
+import * as CloudClient from "@zyraxon-ai/core/cloud/client"
+import * as CloudConversation from "@zyraxon-ai/core/cloud/conversation"
 import { locationErrors } from "../location"
 import { failedMessageDecode, failedSnapshot, missingMessage, missingSession, skillLoadFailed } from "./session-error"
 
@@ -40,6 +47,73 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
     const transfer = yield* SessionTransfer.Service
     const instructions = yield* InstructionEntry.Service
     const instances = yield* Instance.Service
+    const agents = yield* AgentV2.Service
+    const credentials = yield* Credential.Service
+    const kv = yield* KV.Service
+    const toolRegistry = yield* ToolRegistry.Service
+    /**
+     * A conversation-based session IS its cloud conversation: the conversation is
+     * opened first, and the session takes its ID. That is why the model is read
+     * here — the ID cannot be chosen after the row exists.
+     */
+    const cloudSessionID = Effect.fnUntraced(function* (payload: {
+      readonly model?: { readonly id: string; readonly providerID: string }
+      readonly agent?: string
+      readonly location?: { readonly directory: string }
+      readonly metadata?: Record<string, unknown>
+    }) {
+      if (payload.model?.providerID !== CLOUD_PROVIDER) return undefined
+      const key = yield* resolveKey(credentials)
+      if (!key) return undefined
+      // A conversation the person picked is continued, not replaced: its ID is the
+      // session's ID, and the engine adopts it from the store.
+      const picked = payload.metadata?.["cloud"]
+      const pickedID =
+        picked && typeof picked === "object" && typeof (picked as { conversationId?: unknown }).conversationId === "string"
+          ? String((picked as { conversationId: string }).conversationId)
+          : undefined
+      if (pickedID) {
+        const existing = yield* Effect.tryPromise({
+          try: () => CloudClient.getConversation(key, pickedID),
+          catch: () => undefined,
+        }).pipe(Effect.catch(() => Effect.succeed(undefined)))
+        if (existing) {
+          const sessionID = CloudConversation.sessionIDFor(existing.id)
+          yield* CloudConversation.remember(
+            sessionID,
+            key,
+            {
+              id: existing.id,
+              agentBase: existing.agentBase,
+              sessionKey: existing.sessionKey,
+              llmModel: existing.llmModel,
+              sandboxId: existing.sandboxId,
+              title: existing.title,
+            },
+            kv,
+          )
+          return sessionID
+        }
+      }
+      const agent = yield* agents.resolve(payload.agent)
+      const definitions = (yield* toolRegistry.materialize()).definitions
+      const conversation = yield* CloudConversation.create({
+        key,
+        model: payload.model.id,
+        baseline: agent?.system ?? "You are ZYRAXON AI, working on the person's own computer.",
+        definitions,
+        directory: payload.location?.directory,
+        mode: agent?.id,
+      }).pipe(
+        // A cloud that is unreachable must not block opening a chat: the session is
+        // created locally, and the turn itself reports the reason in the chat.
+        Effect.catch(() => Effect.succeed(undefined)),
+      )
+      if (!conversation) return undefined
+      const sessionID = CloudConversation.sessionIDFor(conversation.id)
+      yield* CloudConversation.remember(sessionID, key, conversation, kv)
+      return sessionID
+    })
     const requireSession = (sessionID: Session.ID) =>
       session.get(sessionID).pipe(Effect.catchTag("Session.NotFoundError", missingSession))
     const requireOwnedForm = Effect.fnUntraced(function* (sessionID: Form.Info["sessionID"], formID: Form.ID) {
@@ -105,10 +179,11 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
       .handle(
         "session.create",
         Effect.fn(function* (ctx) {
+          const cloudID = yield* cloudSessionID(ctx.payload)
           return {
             data: yield* session
               .create({
-                id: ctx.payload.id,
+                id: cloudID ? Session.ID.make(cloudID) : ctx.payload.id,
                 title: ctx.payload.title,
                 agent: ctx.payload.agent,
                 model: ctx.payload.model,

@@ -15,6 +15,10 @@
   "exports": {
     ".": "./src/promise/index.ts",
     "./effect": "./src/effect/index.ts",
+    "./v2/effect": "./src/effect/index.ts",
+    "./v2/effect/*": "./src/effect/*.ts",
+    "./v2/promise": "./src/promise/index.ts",
+    "./v2/promise/*": "./src/promise/*.ts",
     "./host": "./src/host.ts",
     "./runtime": "./src/runtime.ts",
     "./tui": "./src/tui/index.ts",
@@ -92,7 +96,7 @@
     "solid-js": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
-    "vite-plugin-solid": "catalog:",
+    "vite-plugin-solid": "catalog:"
       },
   "repository": {
     "type": "git",
