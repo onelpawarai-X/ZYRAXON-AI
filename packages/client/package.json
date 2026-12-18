@@ -6,8 +6,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "exports": {
     ".": "./src/index.ts",
-    "./effect": "./src/effect.ts",
-    "./promise": "./src/promise.ts"
+    "./effect": "./src/effect.ts"
   },
   "scripts": {
     "generate": "bun run script/build.ts",
@@ -28,7 +27,9 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
+    "@zyraxon-ai/core": "workspace:*",
     "@zyraxon-ai/httpapi-codegen": "workspace:*",
+    "@zyraxon-ai/server": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native-preview": "catalog:",

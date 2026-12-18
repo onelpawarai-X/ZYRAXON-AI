@@ -7,9 +7,9 @@
 # electron-builder invocation per platform, but the installers are uploaded as
 # workflow artifacts instead of being attached to a GitHub release. It answers the
 # two questions a release would otherwise answer first: does electron-builder
-# produce an installer on this OS, and did the bundled payload — the default MCP
-# config, desktop-commander, jarvis-browser, touchpoint-mcp — actually end up
-# inside it.
+# produce an installer on this OS, and did the bundled payload — ffmpeg, the
+# default MCP config, desktop-commander, jarvis-browser, touchpoint-mcp,
+# nuphus-mcp — actually end up inside it.
 #
 # The content check unpacks the produced installer and asserts those paths exist
 # within it, so a green run is proof the bytes shipped, not just that a file with
@@ -106,10 +106,13 @@ jobs:
           # deterministic place to read it back from.
           required=(
             app.asar
+            bin/ffmpeg
+            bin/ffprobe
             default-mcp-config.json
             desktop-commander
             jarvis-browser
             touchpoint-mcp
+            nuphus-mcp
           )
 
           echo "== dist =="

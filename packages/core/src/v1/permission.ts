@@ -6,13 +6,13 @@ import { Schema } from "effect"
 export * from "@zyraxon-ai/schema/permission-v1"
 import { ID } from "@zyraxon-ai/schema/permission-v1"
 
-export class RejectedError extends Schema.TaggedError<RejectedError>()("PermissionRejectedError", {}) {
+export class RejectedError extends Schema.TaggedErrorClass<RejectedError>()("PermissionRejectedError", {}) {
   override get message() {
     return "The user rejected permission to use this specific tool call."
   }
 }
 
-export class CorrectedError extends Schema.TaggedError<CorrectedError>()("PermissionCorrectedError", {
+export class CorrectedError extends Schema.TaggedErrorClass<CorrectedError>()("PermissionCorrectedError", {
   feedback: Schema.String,
 }) {
   override get message() {
@@ -20,7 +20,7 @@ export class CorrectedError extends Schema.TaggedError<CorrectedError>()("Permis
   }
 }
 
-export class DeniedError extends Schema.TaggedError<DeniedError>()("PermissionDeniedError", {
+export class DeniedError extends Schema.TaggedErrorClass<DeniedError>()("PermissionDeniedError", {
   ruleset: Schema.Any,
 }) {
   override get message() {
@@ -28,7 +28,7 @@ export class DeniedError extends Schema.TaggedError<DeniedError>()("PermissionDe
   }
 }
 
-export class NotFoundError extends Schema.TaggedError<NotFoundError>()("Permission.NotFoundError", {
+export class NotFoundError extends Schema.TaggedErrorClass<NotFoundError>()("Permission.NotFoundError", {
   requestID: ID,
 }) {}
 

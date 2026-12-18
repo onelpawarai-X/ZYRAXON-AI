@@ -13,7 +13,7 @@ import { SessionMessage } from "./message"
 import { SessionSchema } from "./schema"
 import { SessionMessageTable } from "./sql"
 
-export class MessageNotFoundError extends Schema.TaggedError<MessageNotFoundError>()(
+export class MessageNotFoundError extends Schema.TaggedErrorClass<MessageNotFoundError>()(
   "Session.MessageNotFoundError",
   {
     sessionID: SessionSchema.ID,

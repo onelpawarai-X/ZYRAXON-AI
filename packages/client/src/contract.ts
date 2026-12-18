@@ -2,7 +2,7 @@
 
 import { makeDefaultApi } from "@zyraxon-ai/protocol/api"
 import { InvalidRequestError, SessionNotFoundError } from "@zyraxon-ai/protocol/errors"
-import { HttpApiMiddleware } from "effect/http-api"
+import { HttpApiMiddleware } from "effect/unstable/httpapi"
 
 class LocationMiddleware extends HttpApiMiddleware.Service<LocationMiddleware>()(
   "@zyraxon-ai/client/LocationMiddleware",

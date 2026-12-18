@@ -73,7 +73,6 @@ export const SessionHandler = HttpApiBuilder.group(Api, "server.session", (handl
       .handle(
         "session.create",
         Effect.fn(function* (ctx) {
-          const cloudID = yield* cloudSessionID(ctx.payload)
           return {
             data: yield* session.create({
               id: ctx.payload.id,

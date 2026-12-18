@@ -33,7 +33,6 @@ import { SessionHistory } from "../history"
 import { SessionInput } from "../input"
 import { SessionSchema } from "../schema"
 import { SessionStore } from "../store"
-import { SessionMessage } from "../message"
 import { type RunError, Service } from "./index"
 import { SessionRunnerModel } from "./model"
 import { createLLMEventPublisher } from "./publish-llm-event"
@@ -42,10 +41,6 @@ import { MAX_STEPS_PROMPT } from "./max-steps"
 import { Snapshot } from "../../snapshot"
 import { makeLocationNode } from "../../effect/app-node"
 import { llmClient } from "../../effect/app-node-platform"
-import { CloudEngine } from "../../cloud/engine"
-import { CLOUD_PROVIDER, resolveKey } from "../../cloud/access"
-import { Credential } from "../../credential"
-import { KV } from "../../kv"
 
 /**
  * Runs one durable coding-agent Session until it settles.
@@ -97,27 +92,6 @@ import { KV } from "../../kv"
  * explicit loop starts the next provider turn after local settlement. Configured agent step limits bound the loop.
  */
 
-/**
- * The assistant message a cloud tool call is attached to.
- *
- * The engine offers the call to the stream and settles it at once, so the
- * publisher may not have recorded it yet. Waiting on the publisher's own map —
- * rather than inventing an ID — keeps the tool result on the message that
- * actually announced it.
- */
-const waitForToolCall = (
-  publisher: ReturnType<typeof createLLMEventPublisher>,
-  callID: string,
-  attempts = 500,
-): Effect.Effect<SessionMessage.ID> =>
-  publisher.assistantMessageID(callID).pipe(
-    Effect.catchCause(() =>
-      attempts <= 0
-        ? Effect.die(`The cloud tool call never reached the transcript: ${callID}`)
-        : Effect.sleep("10 millis").pipe(Effect.andThen(waitForToolCall(publisher, callID, attempts - 1))),
-    ),
-  )
-
 const layer = Layer.effect(
   Service,
   Effect.gen(function* () {
@@ -134,8 +108,6 @@ const layer = Layer.effect(
     const config = yield* Config.Service
     const snapshots = yield* Snapshot.Service
     const db = (yield* Database.Service).db
-    const kv = yield* KV.Service
-    const credentials = yield* Credential.Service
     const compaction = SessionCompaction.make({ events, llm, config: yield* config.entries() })
     const getSession = Effect.fn("SessionRunner.getSession")(function* (sessionID: SessionSchema.ID) {
       const session = yield* store.get(sessionID)
@@ -259,43 +231,7 @@ const layer = Layer.effect(
       const publish = (event: LLMEvent, outputPaths: ReadonlyArray<string> = []) =>
         withPublication(publisher.publish(event, outputPaths))
       let overflowFailure: ProviderErrorEvent | undefined
-      // A cloud conversation is the brain; this machine is the hands. The engine
-      // streams the cloud's turn as LLMEvents, so everything below — publication,
-      // persistence, the timeline — is the same code a local provider runs.
-      const cloudKey =
-        model.provider === CLOUD_PROVIDER ? yield* resolveKey(credentials) : undefined
-      const cloudSettle = (call: ToolCall) =>
-        Effect.gen(function* () {
-          const assistantMessageID = yield* waitForToolCall(publisher, call.id)
-          if (!toolMaterialization)
-            return {
-              result: { type: "error" as const, value: "Tools are disabled after the maximum agent steps" },
-            }
-          return yield* toolMaterialization.settle({
-            sessionID: session.id,
-            agent: agent.id,
-            assistantMessageID,
-            call,
-          })
-        })
-      const providerStream = (cloudKey === undefined
-        ? llm.stream(request)
-        : CloudEngine.stream(
-            {
-              sessionID: session.id,
-              agent: agent.id,
-              model: { providerID: model.provider, id: model.id },
-              request,
-              definitions: toolMaterialization?.definitions ?? [],
-              settle: cloudSettle,
-              baseline: [agent.info?.system, system.baseline].filter((part): part is string => !!part).join("\n\n"),
-              mode: agent.id,
-              directory: location.directory,
-              key: cloudKey,
-            },
-            kv,
-          )
-      ).pipe(
+      const providerStream = llm.stream(request).pipe(
         Stream.runForEach((event) =>
           Effect.gen(function* () {
             if (overflowFailure || publisher.hasProviderError()) return

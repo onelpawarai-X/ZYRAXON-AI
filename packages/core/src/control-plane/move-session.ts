@@ -27,7 +27,7 @@ export const Input = Schema.Struct({
 }).annotate({ identifier: "MoveSession.Input" })
 export type Input = typeof Input.Type
 
-export class DestinationProjectMismatchError extends Schema.TaggedError<DestinationProjectMismatchError>()(
+export class DestinationProjectMismatchError extends Schema.TaggedErrorClass<DestinationProjectMismatchError>()(
   "MoveSession.DestinationProjectMismatchError",
   {
     expected: ProjectV2.ID,
@@ -35,18 +35,18 @@ export class DestinationProjectMismatchError extends Schema.TaggedError<Destinat
   },
 ) {}
 
-export class ApplyChangesError extends Schema.TaggedError<ApplyChangesError>()("MoveSession.ApplyChangesError", {
+export class ApplyChangesError extends Schema.TaggedErrorClass<ApplyChangesError>()("MoveSession.ApplyChangesError", {
   message: Schema.String,
 }) {}
 
-export class CaptureChangesError extends Schema.TaggedError<CaptureChangesError>()(
+export class CaptureChangesError extends Schema.TaggedErrorClass<CaptureChangesError>()(
   "MoveSession.CaptureChangesError",
   {
     message: Schema.String,
   },
 ) {}
 
-export class ResetSourceChangesError extends Schema.TaggedError<ResetSourceChangesError>()(
+export class ResetSourceChangesError extends Schema.TaggedErrorClass<ResetSourceChangesError>()(
   "MoveSession.ResetSourceChangesError",
   {
     directory: AbsolutePath,

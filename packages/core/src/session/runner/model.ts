@@ -17,7 +17,7 @@ import { ModelV2 } from "../../model"
 import { ProviderV2 } from "../../provider"
 import { SessionSchema } from "../schema"
 
-export class ModelNotSelectedError extends Schema.TaggedError<ModelNotSelectedError>()(
+export class ModelNotSelectedError extends Schema.TaggedErrorClass<ModelNotSelectedError>()(
   "SessionRunnerModel.ModelNotSelectedError",
   {
     sessionID: SessionSchema.ID,
@@ -28,7 +28,7 @@ export class ModelNotSelectedError extends Schema.TaggedError<ModelNotSelectedEr
   }
 }
 
-export class ModelUnavailableError extends Schema.TaggedError<ModelUnavailableError>()(
+export class ModelUnavailableError extends Schema.TaggedErrorClass<ModelUnavailableError>()(
   "SessionRunnerModel.ModelUnavailableError",
   {
     providerID: ProviderV2.ID,
@@ -40,7 +40,7 @@ export class ModelUnavailableError extends Schema.TaggedError<ModelUnavailableEr
   }
 }
 
-export class VariantUnavailableError extends Schema.TaggedError<VariantUnavailableError>()(
+export class VariantUnavailableError extends Schema.TaggedErrorClass<VariantUnavailableError>()(
   "SessionRunnerModel.VariantUnavailableError",
   {
     providerID: ProviderV2.ID,
@@ -53,7 +53,7 @@ export class VariantUnavailableError extends Schema.TaggedError<VariantUnavailab
   }
 }
 
-export class UnsupportedApiError extends Schema.TaggedError<UnsupportedApiError>()(
+export class UnsupportedApiError extends Schema.TaggedErrorClass<UnsupportedApiError>()(
   "SessionRunnerModel.UnsupportedApiError",
   {
     providerID: ProviderV2.ID,

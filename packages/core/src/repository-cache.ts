@@ -26,7 +26,7 @@ export type EnsureInput = {
   readonly branch?: string
 }
 
-export class InvalidRepositoryError extends Schema.TaggedError<InvalidRepositoryError>()(
+export class InvalidRepositoryError extends Schema.TaggedErrorClass<InvalidRepositoryError>()(
   "RepositoryCacheInvalidRepositoryError",
   {
     repository: Schema.String,
@@ -34,7 +34,7 @@ export class InvalidRepositoryError extends Schema.TaggedError<InvalidRepository
   },
 ) {}
 
-export class InvalidBranchError extends Schema.TaggedError<InvalidBranchError>()(
+export class InvalidBranchError extends Schema.TaggedErrorClass<InvalidBranchError>()(
   "RepositoryCacheInvalidBranchError",
   {
     branch: Schema.String,
@@ -42,17 +42,17 @@ export class InvalidBranchError extends Schema.TaggedError<InvalidBranchError>()
   },
 ) {}
 
-export class CloneFailedError extends Schema.TaggedError<CloneFailedError>()("RepositoryCacheCloneFailedError", {
+export class CloneFailedError extends Schema.TaggedErrorClass<CloneFailedError>()("RepositoryCacheCloneFailedError", {
   repository: Schema.String,
   message: Schema.String,
 }) {}
 
-export class FetchFailedError extends Schema.TaggedError<FetchFailedError>()("RepositoryCacheFetchFailedError", {
+export class FetchFailedError extends Schema.TaggedErrorClass<FetchFailedError>()("RepositoryCacheFetchFailedError", {
   repository: Schema.String,
   message: Schema.String,
 }) {}
 
-export class CheckoutFailedError extends Schema.TaggedError<CheckoutFailedError>()(
+export class CheckoutFailedError extends Schema.TaggedErrorClass<CheckoutFailedError>()(
   "RepositoryCacheCheckoutFailedError",
   {
     repository: Schema.String,
@@ -61,17 +61,17 @@ export class CheckoutFailedError extends Schema.TaggedError<CheckoutFailedError>
   },
 ) {}
 
-export class ResetFailedError extends Schema.TaggedError<ResetFailedError>()("RepositoryCacheResetFailedError", {
+export class ResetFailedError extends Schema.TaggedErrorClass<ResetFailedError>()("RepositoryCacheResetFailedError", {
   repository: Schema.String,
   message: Schema.String,
 }) {}
 
-export class LockFailedError extends Schema.TaggedError<LockFailedError>()("RepositoryCacheLockFailedError", {
+export class LockFailedError extends Schema.TaggedErrorClass<LockFailedError>()("RepositoryCacheLockFailedError", {
   localPath: Schema.String,
   message: Schema.String,
 }) {}
 
-export class CacheOperationError extends Schema.TaggedError<CacheOperationError>()(
+export class CacheOperationError extends Schema.TaggedErrorClass<CacheOperationError>()(
   "RepositoryCacheOperationError",
   {
     operation: Schema.String,

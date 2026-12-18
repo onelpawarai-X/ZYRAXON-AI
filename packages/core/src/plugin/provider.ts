@@ -7,7 +7,6 @@ import { AzureCognitiveServicesPlugin, AzurePlugin } from "./provider/azure"
 import { CerebrasPlugin } from "./provider/cerebras"
 import { CloudflareAIGatewayPlugin } from "./provider/cloudflare-ai-gateway"
 import { CloudflareWorkersAIPlugin } from "./provider/cloudflare-workers-ai"
-import { CloudPlugin } from "./provider/cloud"
 import { CoherePlugin } from "./provider/cohere"
 import { DeepInfraPlugin } from "./provider/deepinfra"
 import { DynamicProviderPlugin } from "./provider/dynamic"
@@ -45,7 +44,6 @@ export const ProviderPlugins: PluginInternal.Plugin<PluginInternal.Requirements 
   CerebrasPlugin,
   CloudflareAIGatewayPlugin,
   CloudflareWorkersAIPlugin,
-  CloudPlugin,
   CoherePlugin,
   DeepInfraPlugin,
   GatewayPlugin,

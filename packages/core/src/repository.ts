@@ -25,7 +25,7 @@ export type FileReference = BaseReference & {
 
 export type Reference = RemoteReference | FileReference
 
-export class InvalidReferenceError extends Schema.TaggedError<InvalidReferenceError>()(
+export class InvalidReferenceError extends Schema.TaggedErrorClass<InvalidReferenceError>()(
   "RepositoryInvalidReferenceError",
   {
     repository: Schema.String,
@@ -33,7 +33,7 @@ export class InvalidReferenceError extends Schema.TaggedError<InvalidReferenceEr
   },
 ) {}
 
-export class UnsupportedLocalRepositoryError extends Schema.TaggedError<UnsupportedLocalRepositoryError>()(
+export class UnsupportedLocalRepositoryError extends Schema.TaggedErrorClass<UnsupportedLocalRepositoryError>()(
   "RepositoryUnsupportedLocalRepositoryError",
   {
     repository: Schema.String,
@@ -41,7 +41,7 @@ export class UnsupportedLocalRepositoryError extends Schema.TaggedError<Unsuppor
   },
 ) {}
 
-export class InvalidBranchError extends Schema.TaggedError<InvalidBranchError>()("RepositoryInvalidBranchError", {
+export class InvalidBranchError extends Schema.TaggedErrorClass<InvalidBranchError>()("RepositoryInvalidBranchError", {
   branch: Schema.String,
   message: Schema.String,
 }) {}
