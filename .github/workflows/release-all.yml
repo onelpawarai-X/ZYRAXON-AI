@@ -365,7 +365,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk/js build
+        run: bun run --cwd packages/sdk build
       - run: bun run --cwd packages/cli script/build.ts --os=linux
       - run: bun run --cwd packages/cli script/package-release.ts
       - name: Attach Linux CLI archives
@@ -425,7 +425,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk/js build
+        run: bun run --cwd packages/sdk build
       - run: bun run --cwd packages/cli script/build.ts --os=darwin
       - run: bun run --cwd packages/cli script/package-release.ts
       - name: Each archive holds one flat binary
@@ -498,7 +498,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk/js build
+        run: bun run --cwd packages/sdk build
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
       - run: bun run --cwd packages/cli script/build.ts --os=win32
       - run: bun run --cwd packages/cli script/package-release.ts
