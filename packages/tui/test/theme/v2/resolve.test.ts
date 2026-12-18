@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { ResourceContext, RGBA } from "@opentui/core"
+import { RGBA } from "@opentui/core"
 import {
   generateSyntax,
   resolveTheme,
@@ -116,22 +116,19 @@ test("validates hue relationships in every provided mode while parsing", () => {
 
 test("generates syntax with one categorical hue", () => {
   const theme = resolveSource(complete("light", { categorical: ["red"] }), "light")
-  const owner = new ResourceContext({ objectCapacity: 1, renderCellsMax: 1 })
-  const syntax = generateSyntax(theme, owner)
+  const syntax = generateSyntax(theme)
 
   try {
     expect(syntax.getStyleId("extmark.skill")).not.toBeNull()
   } finally {
     syntax.destroy()
-    owner.destroy()
   }
 })
 
 test("draws paste chip text dark in dark mode and light in light mode", () => {
   for (const mode of ["dark", "light"] as const) {
     const theme = resolveThemeDocument(getzyraxonTheme(), mode)
-    const owner = new ResourceContext({ objectCapacity: 1, renderCellsMax: 1 })
-    const syntax = generateSyntax(theme, owner)
+      const syntax = generateSyntax(theme)
     try {
       const style = syntax.getStyle("extmark.paste")!
       expect(style.bg!.equals(theme.text.feedback.warning.base)).toBeTrue()
@@ -140,8 +137,7 @@ test("draws paste chip text dark in dark mode and light in light mode", () => {
       else expect(luminance(style.fg!)).toBeGreaterThan(luminance(style.bg!))
     } finally {
       syntax.destroy()
-      owner.destroy()
-    }
+      }
   }
 })
 

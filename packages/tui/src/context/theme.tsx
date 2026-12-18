@@ -335,7 +335,7 @@ const themeContext = createSimpleContext({
     createEffect(() => renderer.setBackgroundColor(tokens().background.base))
     createEffect(() => renderer.setSelectionColors(tokens().background.selection, tokens().text.selection))
 
-    const currentSyntax = createSyntaxStyleMemo(() => generateSyntax(tokens(), renderer.nativeScene))
+    const currentSyntax = createSyntaxStyleMemo(() => generateSyntax(tokens()))
     const service: Themes = {
       current,
       currentTokens: tokens,

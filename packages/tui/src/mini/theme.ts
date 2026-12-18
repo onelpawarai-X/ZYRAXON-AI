@@ -306,7 +306,7 @@ export async function resolveRunTheme(
     ...map(
       theme,
       indexed,
-      renderer.isDestroyed ? undefined : generateSyntax(theme, renderer.nativeScene),
+      renderer.isDestroyed ? undefined : generateSyntax(theme),
       name === "system" && resolved !== undefined,
     ),
     background: RGBA.defaultBackground(colors?.defaultBackground ?? theme.background.base),

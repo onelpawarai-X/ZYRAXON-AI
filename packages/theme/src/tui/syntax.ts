@@ -1,7 +1,7 @@
-import { SyntaxStyle, type NativeResourceOwner, type RGBA, type ThemeTokenStyle } from "@opentui/core"
+import { SyntaxStyle, type RGBA, type ThemeTokenStyle } from "@opentui/core"
 import type { ResolvedThemeTokens } from "./index.js"
 
-export function generateSyntax(theme: ResolvedThemeTokens, owner: NativeResourceOwner) {
+export function generateSyntax(theme: ResolvedThemeTokens) {
   const step = 200
   const syntax = theme.syntax
   const markdown = theme.markdown
@@ -87,7 +87,7 @@ export function generateSyntax(theme: ResolvedThemeTokens, owner: NativeResource
     rule(["warning"], feedback.warning.base, { bold: true }),
     rule(["info"], feedback.info.base),
   ]
-  return SyntaxStyle.fromTheme(rules, owner)
+  return SyntaxStyle.fromTheme(rules)
 }
 
 function rule(
