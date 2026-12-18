@@ -169,9 +169,7 @@
         "@tsconfig/bun": "catalog:",
         "@types/bun": "catalog:",
         "@typescript/native-preview": "catalog:",
-        "@zyraxon-ai/core": "workspace:*",
         "@zyraxon-ai/httpapi-codegen": "workspace:*",
-        "@zyraxon-ai/server": "workspace:*",
         "effect": "catalog:",
       },
       "peerDependencies": {
