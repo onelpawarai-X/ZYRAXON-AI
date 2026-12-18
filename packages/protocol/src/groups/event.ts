@@ -1,64 +1,32 @@
-import { Space } from "@zyraxon-ai/schema/space"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Event } from "@zyraxon-ai/schema/event"
 import { EventManifest } from "@zyraxon-ai/schema/event-manifest"
 import { Location } from "@zyraxon-ai/schema/location"
 import type { Definition } from "@zyraxon-ai/schema/event"
 import { Schema } from "effect"
-import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/http-api"
+import { HttpApiEndpoint, HttpApiGroup, HttpApiSchema, OpenApi } from "effect/unstable/httpapi"
 
 const fields = {
   id: Event.ID,
   metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
-  location: Schema.optional(Location.PublicRef),
+  durable: Schema.optional(Schema.Struct({ aggregateID: Schema.String, seq: Schema.Int, version: Schema.Int })),
+  location: Schema.optional(Location.Ref),
 }
-
-const rpcEvent = Schema.Struct({
-  id: Event.ID,
-  created: Schema.Finite,
-  metadata: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
-  type: Schema.TemplateLiteral(["rpc.", Schema.String]),
-  location: Location.PublicRef,
-  data: Schema.Record(Schema.String, Schema.Unknown),
-}).annotate({ identifier: "V2Event.rpc" })
 
 const schema = <const Definitions extends ReadonlyArray<Definition>>(definitions: Definitions) =>
   Schema.Union([
     ...definitions,
-    // Sent only by the event feed to streams subscribed to their space, never on the bus, so plugins do not see them.
-    ...Space.Event.Definitions,
-    rpcEvent,
     ...(definitions.some((definition) => definition.type === "server.connected")
       ? []
       : [
           Schema.Struct({
             ...fields,
             type: Schema.Literal("server.connected"),
-            data: Schema.Struct({
-              // Optional for clients and fixtures that predate it; the server always sends it.
-              stream: Schema.optional(Schema.String).annotate({
-                description: "This stream's random ID, which addresses it, e.g. in experimental.space.subscribe.",
-              }),
-            }),
+            data: Schema.Struct({}),
           }).annotate({ identifier: "V2Event.server.connected" }),
         ]),
   ]).annotate({ identifier: "V2Event" })
-
-const query = <const Definitions extends ReadonlyArray<Definition>>(definitions: Definitions) =>
-  Schema.Struct({
-    types: Schema.optional(
-      Schema.ArrayEnsure(
-        Schema.Union([
-          Schema.Literals(
-            definitions.map((definition) => definition.type) as ReadonlyArray<Definitions[number]["type"]>,
-          ),
-          rpcEvent.fields.type,
-        ]),
-      ),
-    ).annotate({
-      description:
-        "Only send events of these types, plus the initial server.connected event. When omitted, all events are sent.",
-    }),
-  }).annotate({ identifier: "EventSubscribeQuery" })
 
 const make = <const Definitions extends ReadonlyArray<Definition>>(definitions: Definitions) => {
   const EventSchema = schema(definitions)
@@ -67,18 +35,16 @@ const make = <const Definitions extends ReadonlyArray<Definition>>(definitions: 
     group: HttpApiGroup.make("server.event")
       .add(
         HttpApiEndpoint.get("event.subscribe", "/api/event", {
-          query: query(definitions),
           success: HttpApiSchema.StreamSse({ data: EventSchema }),
         }).annotateMerge(
           OpenApi.annotations({
-            identifier: "event.subscribe",
+            identifier: "v2.event.subscribe",
             summary: "Subscribe to events",
-            description:
-              "Subscribe to native events and plugin RPC events across all server locations. Volatile by contract: a slow consumer overflows and fails the stream, and events during disconnection are missed.",
+            description: "Subscribe to native event payloads for the server.",
           }),
         ),
       )
-      .annotateMerge(OpenApi.annotations({ title: "event", description: "Experimental event stream routes." })),
+      .annotateMerge(OpenApi.annotations({ title: "events", description: "Experimental event stream route." })),
   }
 }
 
@@ -87,8 +53,6 @@ export const makeEventGroup = <const Definitions extends ReadonlyArray<Definitio
 
 const event = make(EventManifest.ServerDefinitions)
 export const EventGroup = event.group
-export const zyraxonEvent = event.schema
-export type zyraxonEvent = typeof zyraxonEvent.Type
-export type zyraxonEventEncoded = typeof zyraxonEvent.Encoded
-export const iszyraxonEvent = (event: { readonly type: string }): event is zyraxonEvent =>
-  event.type === "server.connected" || EventManifest.isServer(event) || event.type.startsWith("rpc.")
+export const ZyraxonEvent = event.schema
+export type ZyraxonEvent = typeof ZyraxonEvent.Type
+export type ZyraxonEventEncoded = typeof ZyraxonEvent.Encoded

@@ -1,8 +1,8 @@
-# @zyraxon/httpapi-codegen
+# @ZYRAXON-ai/httpapi-codegen
 
 Build-time source generation for domain-oriented Promise and Effect APIs derived directly from `HttpApi` and Effect Schema contracts.
 
-The package is private while its API is explored. Its tests are the executable specification for the generator. It must remain independent of zyraxon Core and use synthetic `HttpApi` fixtures.
+The package is private while its API is explored. Its tests are the executable specification for the generator. It must remain independent of ZYRAXON Core and use synthetic `HttpApi` fixtures.
 
 ## Settled rules
 
@@ -14,9 +14,7 @@ The package is private while its API is explored. Its tests are the executable s
 - Keep the Promise surface domain-oriented rather than Hey API compatible: methods return unwrapped values and reject with tagged declared errors or `ClientError`.
 - Return Promise streams as lazy `AsyncIterable` values and Effect streams as `Stream` values. Neither runtime reconnects automatically.
 
-- Flatten path, query, header, and struct payload fields into one input object.
-- Represent every non-struct payload (including unions, arrays, primitives, and records with index signatures) as one required `payload` input field and send that value as the request body directly.
-- Reject an opaque `payload` field when its name collides with a path, query, or header field.
+- Flatten path, query, header, and payload fields into one input object.
 - Reject duplicate field names across input channels.
 - Emit no method argument for zero fields, an optional object when every field is optional, and a required object when any field is required.
 - Unwrap exact `{ data: A }` success envelopes.
@@ -31,9 +29,9 @@ The package is private while its API is explored. Its tests are the executable s
 
 ## Boundary
 
-This package generates only client APIs derived from `HttpApi`. It does not generate embedded-only capabilities. Networked and embedded zyraxon use the same generated Effect client against network and in-memory `HttpClient` transports respectively; the embedded host structurally extends that client with same-process capabilities.
+This package generates only client APIs derived from `HttpApi`. It does not generate embedded-only capabilities. Networked and embedded ZYRAXON use the same generated Effect client against network and in-memory `HttpClient` transports respectively; the embedded host structurally extends that client with same-process capabilities.
 
-Codegen generates every endpoint in the `HttpApi` it receives. zyraxon owns the product decision by composing the exact remote API before invoking the generator; the generic package has no endpoint filtering policy.
+Codegen generates every endpoint in the `HttpApi` it receives. ZYRAXON owns the product decision by composing the exact remote API before invoking the generator; the generic package has no endpoint filtering policy.
 
 The existing public `generate(Api, { directory })` operation writes the rich Effect output and remains an Effect requiring `FileSystem`. The staged API uses pure `compile(Api)`, `emitEffect(contract)`, and `emitPromise(contract)` phases before `write(output, directory)`. Compiler tests inspect virtual files directly; writer tests use `FileSystem.makeNoop`.
 

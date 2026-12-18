@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createSimpleContext } from "./helper"
 import type { PromptRef } from "../component/prompt"
 

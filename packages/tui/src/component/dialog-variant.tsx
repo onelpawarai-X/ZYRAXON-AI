@@ -1,27 +1,25 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createMemo } from "solid-js"
 import { useLocal } from "../context/local"
 import { DialogSelect } from "../ui/dialog-select"
 import { useDialog } from "../ui/dialog"
-import { useNewDesigns } from "../config"
 
 export function DialogVariant() {
   const local = useLocal()
   const dialog = useDialog()
-  const newDesigns = useNewDesigns()
 
-  const options = createMemo(() => [
-    {
-      value: "default",
-      title: "Default",
-      onSelect: () => {
-        dialog.clear()
-        local.model.variant.set(undefined)
+  const options = createMemo(() => {
+    return [
+      {
+        value: "default",
+        title: "Default",
+        onSelect: () => {
+          dialog.clear()
+          local.model.variant.set(undefined)
+        },
       },
-    },
-    ...local.model.variant
-      .list()
-      .filter((variant) => variant !== "default")
-      .map((variant) => ({
+      ...local.model.variant.list().map((variant) => ({
         value: variant,
         title: variant,
         onSelect: () => {
@@ -29,14 +27,14 @@ export function DialogVariant() {
           local.model.variant.set(variant)
         },
       })),
-  ])
+    ]
+  })
 
   return (
     <DialogSelect<string>
       options={options()}
       title={"Select variant"}
-      renderFilter={!newDesigns()}
-      current={local.model.variant.current() ?? "default"}
+      current={local.model.variant.selected()}
       flat={true}
     />
   )

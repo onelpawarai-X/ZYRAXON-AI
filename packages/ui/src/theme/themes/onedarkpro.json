@@ -1,5 +1,5 @@
 {
-  "$schema": "https://zyraxon.ai/desktop-theme.json",
+  "$schema": "https://zyraxonai.lovable.app/desktop-theme.json",
   "name": "One Dark Pro",
   "id": "onedarkpro",
   "light": {
@@ -18,8 +18,8 @@
     "overrides": {
       "syntax-comment": "#6a717d",
       "syntax-keyword": "#a626a4",
-      "syntax-primitive": "#3369e2",
-      "syntax-constant": "#976700"
+      "syntax-primitive": "#4078f2",
+      "syntax-constant": "#986801"
     }
   },
   "dark": {
@@ -36,7 +36,7 @@
       "diffDelete": "#b2555f"
     },
     "overrides": {
-      "syntax-comment": "#717986",
+      "syntax-comment": "#5c6370",
       "syntax-keyword": "#c678dd",
       "syntax-primitive": "#61afef",
       "syntax-constant": "#d19a66"

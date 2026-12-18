@@ -1,7 +1,9 @@
-export * as LspEvent from "./lsp-event.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { Event } from "./event.js"
+export * as LspEvent from "./lsp-event"
 
-export const Updated = Event.ephemeral({ type: "lsp.updated", schema: {} })
+import { Event } from "./event"
+
+export const Updated = Event.define({ type: "lsp.updated", schema: {} })
 
 export const Definitions = Event.inventory(Updated)

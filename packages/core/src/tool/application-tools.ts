@@ -27,7 +27,7 @@ export interface Interface {
   readonly entries: () => ReadonlyMap<string, Entry>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/ApplicationTools") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/ApplicationTools") {}
 
 const layer = Layer.effect(
   Service,

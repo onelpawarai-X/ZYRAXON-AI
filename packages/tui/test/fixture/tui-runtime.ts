@@ -1,21 +1,14 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { resolve, type Info, type Resolved } from "../../src/config"
 import { TuiKeybind } from "../../src/config/keybind"
 
-type ResolvedInput = Omit<Info, "attention" | "keybinds" | "leader"> & {
+type ResolvedInput = Omit<Info, "attention" | "keybinds" | "leader_timeout"> & {
   attention?: Partial<Resolved["attention"]>
   keybinds?: Partial<TuiKeybind.Keybinds>
-  leader?: { timeout?: number }
+  leader_timeout?: number
 }
 
-// Tests were written for the previous designs and theme, so they keep new designs off and use
-// zyraxon-classic unless they choose otherwise.
 export function createTuiResolvedConfig(input: ResolvedInput = {}) {
-  return resolve(
-    {
-      ...input,
-      experimental: { "new-designs": false, ...input.experimental },
-      theme: { name: "zyraxon-classic", ...input.theme },
-    },
-    { terminalSuspend: process.platform !== "win32", environment: {} },
-  )
+  return resolve(input, { terminalSuspend: process.platform !== "win32" })
 }

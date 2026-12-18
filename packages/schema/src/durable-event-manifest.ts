@@ -1,7 +1,17 @@
-export * as DurableEventManifest from "./durable-event-manifest.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { Event } from "./event.js"
-import { Worktree } from "./worktree.js"
-import { SessionEvent } from "./session-event.js"
+export * as DurableEventManifest from "./durable-event-manifest"
 
-export const Durable = Event.durableMap([...SessionEvent.DurableDefinitions, Worktree.Event.Resolved])
+import { Event } from "./event"
+import { SessionEvent } from "./session-event"
+import { SessionV1 } from "./session-v1"
+
+export const SessionDurable = {
+  definitions: Event.durable(SessionEvent.DurableDefinitions),
+  schema: SessionEvent.Durable,
+} as const
+
+export const Durable = Event.durable([
+  ...SessionV1.Event.Definitions.filter((definition) => definition.durable !== undefined),
+  ...SessionEvent.DurableDefinitions,
+])

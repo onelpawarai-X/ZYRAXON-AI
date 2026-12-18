@@ -1,20 +1,11 @@
-export * as Workspace from "./workspace.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { Schema } from "effect"
-import { WorkspaceEvent } from "./workspace-event.js"
-import { WorkspaceID } from "./workspace-id.js"
+export * as Workspace from "./workspace"
+
+import { WorkspaceEvent } from "./workspace-event"
+import { WorkspaceID } from "./workspace-id"
 
 export const ID = WorkspaceID
 export type ID = WorkspaceID
-
-export const DestroyResult = Schema.Struct({
-  destroyed: Schema.Boolean.annotate({
-    description: "True when this request transitioned the workspace from existing to destroyed.",
-  }),
-}).annotate({
-  identifier: "WorkspaceDestroyResult",
-  description: "Reports whether this request destroyed an existing workspace.",
-})
-export interface DestroyResult extends Schema.Schema.Type<typeof DestroyResult> {}
 
 export const Event = WorkspaceEvent

@@ -2,7 +2,7 @@
 
 export * as GrepTool from "./grep"
 
-import { ToolFailure } from "@zyraxon-ai/ai"
+import { ToolFailure } from "@zyraxon-ai/llm"
 import { Effect, Layer, Schema } from "effect"
 import path from "path"
 import { makeLocationNode } from "../effect/app-node"

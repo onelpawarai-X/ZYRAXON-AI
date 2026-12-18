@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 declare module "*.mp3" {
   const path: string
   export default path

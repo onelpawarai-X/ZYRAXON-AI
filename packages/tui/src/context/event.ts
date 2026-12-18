@@ -1,27 +1,33 @@
-import type { zyraxonEvent } from "@zyraxon-ai/client"
-import { useClient } from "./client"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import type { Event } from "@zyraxon-ai/sdk/v2"
+import { useSDK } from "./sdk"
 
 type EventMetadata = {
-  directory: string | undefined
+  directory: string
+  workspace: string | undefined
 }
-type zyraxonEventMap = { [Type in zyraxonEvent["type"]]: Extract<zyraxonEvent, { type: Type }> }
 
 export function useEvent() {
-  const client = useClient()
+  const sdk = useSDK()
 
-  function subscribe(handler: (event: zyraxonEvent, metadata: EventMetadata) => void) {
-    return client.event.listen(({ details }) => {
-      if (details.type === "server.connected") return
-      handler(details, { directory: details.location?.directory })
+  function subscribe(handler: (event: Event, metadata: EventMetadata) => void) {
+    return sdk.event.on("event", (event) => {
+      if (event.payload.type === "sync") {
+        return
+      }
+
+      handler(event.payload, { directory: event.directory, workspace: event.workspace })
     })
   }
 
-  function on<T extends zyraxonEvent["type"]>(
+  function on<T extends Event["type"]>(
     type: T,
-    handler: (event: zyraxonEventMap[T], metadata: EventMetadata) => void,
+    handler: (event: Extract<Event, { type: T }>, metadata: EventMetadata) => void,
   ) {
-    return client.event.on(type, (event) => {
-      handler(event, { directory: event.location?.directory })
+    return subscribe((event: Event, metadata: EventMetadata) => {
+      if (event.type !== type) return
+      handler(event as Extract<Event, { type: T }>, metadata)
     })
   }
 

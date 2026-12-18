@@ -1,11 +1,13 @@
-export * as LegacyEventV1 from "./legacy-event.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+export * as LegacyEvent from "./legacy-event"
 
 import { Schema } from "effect"
-import { ephemeral, inventory } from "../event.js"
-import { SessionID } from "../session-id.js"
-import { SessionV1 } from "./session.js"
+import { define, inventory } from "../event"
+import { SessionID } from "../session-id"
+import { SessionV1 } from "./session"
 
-export const CommandExecuted = ephemeral({
+export const CommandExecuted = define({
   type: "command.executed",
   schema: {
     name: Schema.String,

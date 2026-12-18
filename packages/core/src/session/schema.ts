@@ -1,4 +1,3 @@
-// ZYRAXON session schema definitions
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 export * as SessionSchema from "./schema"
@@ -9,4 +8,4 @@ export const ID = Session.ID
 export type ID = typeof ID.Type
 
 export const Info = Session.Info
-export type Info = typeof Session.Info
+export type Info = Session.Info

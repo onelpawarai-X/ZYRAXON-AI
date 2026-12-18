@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 /*
  * TextReveal — mask-position wipe animation
  *
@@ -138,7 +140,7 @@
   }
 }
 
-:root[data-motion="reduce"] {
+@media (prefers-reduced-motion: reduce) {
   [data-component="text-reveal"] [data-slot="text-reveal-track"] {
     transition-duration: 0ms !important;
   }

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export const lineCommentStyles = `
 [data-annotation-slot] {
   padding: 12px;
@@ -36,7 +38,11 @@ export const lineCommentStyles = `
   border: none;
 }
 
-[data-component="line-comment"] [data-slot="icon-svg"] {
+[data-component="line-comment"][data-variant="add"] [data-slot="line-comment-button"] {
+  background: var(--syntax-diff-add);
+}
+
+[data-component="line-comment"] [data-component="icon"] {
   color: var(--white);
 }
 
@@ -121,7 +127,7 @@ export const lineCommentStyles = `
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-x-large);
   letter-spacing: var(--letter-spacing-normal);
-  color: var(--v2-text-text-base);
+  color: var(--text-strong);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -141,7 +147,7 @@ export const lineCommentStyles = `
   font-weight: var(--font-weight-medium);
   line-height: var(--line-height-large);
   letter-spacing: var(--letter-spacing-normal);
-  color: var(--v2-text-text-faint);
+  color: var(--text-weak);
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
@@ -162,18 +168,16 @@ export const lineCommentStyles = `
   padding: 8px;
   border-radius: var(--radius-md);
   background: var(--surface-base);
-  border: 1px solid var(--v2-border-border-base);
-  color: var(--v2-text-text-base);
+  border: 1px solid var(--border-base);
+  color: var(--text-strong);
   font-family: var(--font-family-sans);
   font-size: var(--font-size-small);
   line-height: var(--line-height-large);
 }
 
-/* An outline, not a shadow: forced colours drop shadows, and the outline outside the border still marks focus there. */
 [data-component="line-comment"] [data-slot="line-comment-textarea"]:focus {
-  border-color: var(--v2-border-border-focus);
-  outline: 1px solid var(--v2-border-border-focus);
-  outline-offset: 0;
+  outline: none;
+  box-shadow: var(--shadow-xs-border-select);
 }
 
 [data-component="line-comment"] [data-slot="line-comment-mention-list"] {
@@ -183,7 +187,7 @@ export const lineCommentStyles = `
   max-height: 180px;
   overflow: auto;
   padding: 4px;
-  border: 1px solid var(--v2-border-border-base);
+  border: 1px solid var(--border-base);
   border-radius: var(--radius-md);
   background: var(--surface-base);
 }
@@ -198,7 +202,7 @@ export const lineCommentStyles = `
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--v2-text-text-base);
+  color: var(--text-strong);
   text-align: left;
 }
 
@@ -217,14 +221,14 @@ export const lineCommentStyles = `
 
 [data-component="line-comment"] [data-slot="line-comment-mention-dir"] {
   min-width: 0;
-  color: var(--v2-text-text-faint);
+  color: var(--text-weak);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 [data-component="line-comment"] [data-slot="line-comment-mention-file"] {
-  color: var(--v2-text-text-base);
+  color: var(--text-strong);
   white-space: nowrap;
 }
 
@@ -243,9 +247,9 @@ export const lineCommentStyles = `
 }
 
 [data-component="line-comment"] [data-slot="line-comment-action"] {
-  border: 1px solid var(--v2-border-border-base);
+  border: 1px solid var(--border-base);
   background: var(--surface-base);
-  color: var(--v2-text-text-base);
+  color: var(--text-strong);
   border-radius: var(--radius-md);
   height: 28px;
   padding: 0 10px;
@@ -259,9 +263,9 @@ export const lineCommentStyles = `
 }
 
 [data-component="line-comment"] [data-slot="line-comment-action"][data-variant="primary"] {
-  background: var(--v2-background-bg-contrast);
-  border-color: var(--v2-background-bg-contrast);
-  color: var(--v2-text-text-contrast);
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--background-base);
 }
 
 [data-component="line-comment"] [data-slot="line-comment-action"]:disabled {
@@ -274,14 +278,11 @@ let installed = false
 
 export function installLineCommentStyles() {
   if (installed) return
-
   if (typeof document === "undefined") return
 
   const id = "zyraxon-line-comment-styles"
-
   if (document.getElementById(id)) {
     installed = true
-
     return
   }
 

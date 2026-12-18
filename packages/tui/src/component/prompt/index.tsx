@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import {
   BoxRenderable,
   RGBA,
@@ -5,93 +7,90 @@ import {
   MouseEvent,
   PasteEvent,
   decodePasteBytes,
-  measureEditText,
-  stripAnsiSequences,
   type KeyEvent,
+  type Renderable,
 } from "@opentui/core"
-import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match, For } from "solid-js"
+import type { CommandContext } from "@opentui/keymap"
+import { createEffect, createMemo, onMount, createSignal, onCleanup, on, Show, Switch, Match } from "solid-js"
+import { registerZyraxonSpinner } from "../register-spinner"
 import path from "path"
+import { fileURLToPath } from "url"
 import { useLocal } from "../../context/local"
-import { useTheme, useThemes } from "../../context/theme"
-import { tint } from "../../theme/color"
-import { createAnimatable, tween } from "../../ui/animation"
+import { Flag } from "@zyraxon-ai/core/flag/flag"
+import { tint, useTheme } from "../../context/theme"
 import { EmptyBorder, SplitBorder } from "../../ui/border"
 import { useTuiPaths, useTuiTerminalEnvironment } from "../../context/runtime"
 import { useClipboard } from "../../context/clipboard"
 import { Spinner } from "../spinner"
-import { useClient } from "../../context/client"
+import { useSDK } from "../../context/sdk"
 import { useRoute } from "../../context/route"
-import { usePromptRef } from "../../context/prompt"
-import { useSessionTabs } from "../../context/session-tabs"
+import { useProject } from "../../context/project"
+import { useSync } from "../../context/sync"
 import { useEvent } from "../../context/event"
 import { editorSelectionKey, useEditorContext, type EditorSelection } from "../../context/editor"
 import { normalizePromptContent, openEditor } from "../../editor"
 import { useExit } from "../../context/exit"
-import { expandPromptInputPastedText, realignPromptInputMentions } from "../../prompt/mention"
-import { parseSlashHead } from "../../prompt/parse"
+import { promptOffsetWidth } from "../../prompt/display"
 import { createStore, produce, unwrap } from "solid-js/store"
-import { emptyPrompt, usePromptHistory, type ChipData, type PromptInfo, type PromptPartRef } from "../../prompt/history"
-import { appendToSessionPrompt, registerComposer, saveDraft, takeDraft } from "./draft-stash"
-import { usePromptRestore } from "../../prompt/restore"
-import { Skill } from "@zyraxon-ai/schema/skill"
+import { usePromptHistory, type PromptInfo } from "../../prompt/history"
 import { computePromptTraits } from "../../prompt/traits"
 import { expandPastedTextPlaceholders, expandTrackedPastedText } from "../../prompt/part"
 import { usePromptStash } from "../../prompt/stash"
 import { DialogStash } from "../dialog-stash"
-import { type AutocompleteOption, type AutocompleteRef, Autocomplete } from "./autocomplete"
-import { useRenderer, useTerminalDimensions } from "@opentui/solid"
+import { type AutocompleteRef, Autocomplete } from "./autocomplete"
+import { useRenderer, useTerminalDimensions, type JSX } from "@opentui/solid"
+import type { AssistantMessage, FilePart, UserMessage } from "@zyraxon-ai/sdk/v2"
 import { Locale } from "../../util/locale"
 import { errorMessage } from "../../util/error"
+import { formatDuration } from "../../util/format"
 import { createColors, createFrames } from "../../ui/spinner"
 import { useDialog } from "../../ui/dialog"
-import { DialogIntegration } from "../dialog-integration"
-import { useConnected } from "../use-connected"
+import { DialogProvider as DialogProviderConnect } from "../dialog-provider"
+import { DialogAlert } from "../../ui/dialog-alert"
 import { useToast } from "../../ui/toast"
+import { useKV } from "../../context/kv"
 import { createFadeIn } from "../../util/signal"
 import { DialogSkill } from "../dialog-skill"
-import { useConfig, useCursorStyle, useNewDesigns } from "../../config"
-import { usePromptMove } from "./move"
-import { promptFilesForServer, resolvePastedAttachments } from "./local-attachment"
-import { locationKey, useData } from "../../context/data"
-import { useLocation } from "../../context/location"
+import { DialogWorkspaceUnavailable } from "../dialog-workspace-unavailable"
 import { useArgs } from "../../context/args"
-import { Keymap, type KeymapCommand } from "../../context/keymap"
-import { useInteractivity } from "../../context/interactivity"
-import { abbreviateHome } from "../../runtime"
-import { Slot } from "../../plugin/render"
-import type { SessionInbox } from "@zyraxon-ai/schema/session-inbox"
-import {
-  deduplicatePromptImages,
-  preserveMentionlessPromptAttachments,
-  promptAttachmentLabel,
-} from "../../prompt/attachment"
-import { DialogImagePreview } from "../dialog-image-preview"
-import { useDirectoryRecents } from "../../prompt/directory-recents"
-import { directoryRecentValue } from "../../prompt/directory-completion"
-import { useWorkingDirectoryActions } from "../../ui/working-directory-actions"
-import { truncateFilePath } from "../../ui/file-path"
-import { PromptMetadataRow } from "./metadata"
-import { limitLabel, useUsageLimits } from "../usage"
+import { ZYRAXON_BASE_MODE, useBindings, useCommandShortcut, useLeaderActive, useZyraxonKeymap } from "../../keymap"
+import { useTuiConfig } from "../../config"
+import { usePromptWorkspace } from "./workspace"
+import { usePromptMove } from "./move"
+import { readLocalAttachment } from "./local-attachment"
+import { useLocation } from "../../context/location"
+
+registerZyraxonSpinner()
 
 export type PromptProps = {
   sessionID?: string
   visible?: boolean
   disabled?: boolean
-  muted?: boolean
   onSubmit?: () => void
-  onEmptySubmit?: () => boolean | Promise<boolean>
   ref?: (ref: PromptRef | undefined) => void
+  hint?: JSX.Element
+  right?: JSX.Element
+  showPlaceholder?: boolean
   placeholders?: {
     normal?: string[]
     shell?: string[]
   }
 }
 
+function pastedFilepath(value: string, platform: string) {
+  const raw = value.replace(/^['"]+|['"]+$/g, "")
+  if (raw.startsWith("file://")) {
+    try {
+      return fileURLToPath(raw)
+    } catch {}
+  }
+  if (platform === "win32") return raw
+  return raw.replace(/\\(.)/g, "$1")
+}
+
 export type PromptRef = {
   focused: boolean
   current: PromptInfo
-  mode: "normal" | "shell"
-  setMode(mode: "normal" | "shell"): void
   set(prompt: PromptInfo): void
   reset(): void
   blur(): void
@@ -99,51 +98,20 @@ export type PromptRef = {
   submit(): void
 }
 
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+})
+
 const DRAFT_RETENTION_MIN_CHARS = 20
-const revealedPromptMetadata = new WeakSet<object>()
 
 function randomIndex(count: number) {
   if (count <= 0) return 0
   return Math.floor(Math.random() * count)
 }
 
-export function PromptInterruptStatus(props: {
-  armed: boolean
-  animations?: boolean
-  text: RGBA
-  subdued: RGBA
-  warning: RGBA
-  flash?: RGBA
-}) {
-  const ignition = createAnimatable(
-    { level: 0 },
-    { enabled: () => props.animations ?? false, transition: tween({ duration: 0.22 }) },
-  )
-  createEffect(
-    on(
-      () => props.armed,
-      (armed) => {
-        if (!armed || !props.animations) return ignition.jump({ level: 0 })
-        ignition.jump({ level: 0.75 })
-        ignition.animate({ level: 0 })
-      },
-      { defer: true },
-    ),
-  )
-  const armedColor = createMemo(() => {
-    const level = ignition.value().level
-    if (level === 0 || !props.flash) return props.warning
-    return tint(props.warning, props.flash, level)
-  })
-
-  return (
-    <text fg={props.armed ? armedColor() : props.text} wrapMode="none" truncate flexShrink={1}>
-      esc{" "}
-      <span style={{ fg: props.armed ? armedColor() : props.subdued }}>
-        {props.armed ? "again to interrupt" : "interrupt"}
-      </span>
-    </text>
-  )
+function fadeColor(color: RGBA, alpha: number) {
+  return RGBA.fromValues(color.r, color.g, color.b, color.a * alpha)
 }
 
 function hasEditorRangeSelection(selection: EditorSelection["ranges"][number]) {
@@ -162,69 +130,53 @@ function getEditorRangeLabel(selection: EditorSelection["ranges"][number]) {
 function formatEditorContext(selection: EditorSelection) {
   const selected = selection.ranges.filter(hasEditorRangeSelection)
   if (selected.length === 0)
-    return `<system-update>Note: The user opened the file "${selection.filePath}". This may or may not be relevant to the current task.</system-update>\n`
+    return `<system-reminder>Note: The user opened the file "${selection.filePath}". This may or may not be relevant to the current task.</system-reminder>\n`
 
   const ranges = selected.map((range, index) => {
     const prefix = selected.length > 1 ? `Selection ${index + 1}: ` : ""
     return `Note: The user selected ${prefix}${getEditorRangeLabel(range)} from "${selection.filePath}". \`\`\`${range.text}\`\`\`\n\n`
   })
 
-  return `<system-update>${ranges.join("\n")} This may or may not be relevant to the current task.</system-update>\n`
+  return `<system-reminder>${ranges.join("\n")} This may or may not be relevant to the current task.</system-reminder>\n`
 }
 
-function argumentSlash(input: string, commands: readonly KeymapCommand[]) {
-  const head = parseSlashHead(input, /\s/)
-  if (!head) return
-  const command = commands.find(
-    (command) =>
-      command.slash?.arguments &&
-      (command.slash.name === head.name || command.slash.aliases?.includes(head.name) === true),
-  )
-  if (!command) return
-  return { command, input: head.arguments }
-}
+let stashed: { prompt: PromptInfo; cursor: number } | undefined
 
 export function Prompt(props: PromptProps) {
   let input: TextareaRenderable
   let anchor: BoxRenderable
   const [inputTarget, setInputTarget] = createSignal<TextareaRenderable | undefined>()
 
-  const enabled = useInteractivity()
-  const disabled = () => props.disabled || !enabled()
-  const leader = Keymap.useLeaderActive()
-  const muted = () => leader() || props.muted
+  const leader = useLeaderActive()
   const local = useLocal()
+  const args = useArgs()
   const paths = useTuiPaths()
+  const location = useLocation()
   const terminalEnvironment = useTuiTerminalEnvironment()
   const clipboard = useClipboard()
-  const client = useClient()
+  const sdk = useSDK()
   const editor = useEditorContext()
   const route = useRoute()
-  const promptRef = usePromptRef()
-  const sessionTabs = useSessionTabs()
-  const data = useData()
-  const directoryRecents = useDirectoryRecents()
-  const keymapCommands = Keymap.useCommands()
-  const currentLocation = useLocation()
-  const args = useArgs()
-  const config = useConfig().data
-  const cursorStyle = useCursorStyle()
+  const project = useProject()
+  const sync = useSync()
+  const tuiConfig = useTuiConfig()
   const dialog = useDialog()
   const toast = useToast()
-  const status = createMemo(() => data.session.status(props.sessionID ?? ""))
+  const status = createMemo(() => sync.data.session_status?.[props.sessionID ?? ""] ?? { type: "idle" })
+  const history = usePromptHistory()
   const stash = usePromptStash()
-  const keymap = Keymap.use()
+  const keymap = useZyraxonKeymap()
+  const agentShortcut = useCommandShortcut("agent.cycle")
+  const paletteShortcut = useCommandShortcut("command.palette.show")
   const renderer = useRenderer()
-  const measure = (text: string) => measureEditText(text, { widthMethod: renderer.widthMethod })
   const exit = useExit()
   const dimensions = useTerminalDimensions()
-  const theme = useTheme()
-  const newDesigns = useNewDesigns()
-  const { currentSyntax: syntax } = useThemes()
-  const animationsEnabled = createMemo(() => config.animations ?? true)
+  const { theme, syntax } = useTheme()
+  const kv = useKV()
+  const animationsEnabled = createMemo(() => kv.get("animations_enabled", true))
   const list = createMemo(() => props.placeholders?.normal ?? [])
   const shell = createMemo(() => props.placeholders?.shell ?? [])
-  const fileContextEnabled = createMemo(() => config.prompt?.editor ?? true)
+  const fileContextEnabled = createMemo(() => kv.get("file_context_enabled", true))
   const [dismissedEditorSelectionKey, setDismissedEditorSelectionKey] = createSignal<string>()
   const editorContext = createMemo(() => {
     const selection = fileContextEnabled() ? editor.selection() : undefined
@@ -257,74 +209,20 @@ export function Prompt(props: PromptProps) {
   })
   const editorContextLabelState = createMemo(() => editor.labelState())
   const [auto, setAuto] = createSignal<AutocompleteRef>()
-  const move = usePromptMove({
-    projectID: () =>
-      (props.sessionID ? data.session.get(props.sessionID)?.projectID : undefined) ?? data.location.info()?.project.id,
-    sessionID: () => props.sessionID,
-  })
-  const [pendingDirectory, setPendingDirectory] = createSignal<string>()
-  Keymap.createLayer(() => ({
-    mode: "global",
-    enabled: !disabled(),
-    commands: [
-      {
-        id: "session.cd",
-        title: "Change working directory",
-        slash: { name: "cd", arguments: true },
-        run: async (input) => {
-          if (!input?.trim()) {
-            toast.show({ message: "Directory is required", variant: "error" })
-            return
-          }
-          const sessionID = props.sessionID
-          const session = sessionID ? data.session.get(sessionID) : undefined
-          const sourceProjectID = session?.projectID ?? data.location.info()?.project.id
-          const value = input.trim()
-          const expanded =
-            value === "~" ? paths.home : value.startsWith("~/") ? path.join(paths.home, value.slice(2)) : value
-          const directory = path.resolve(
-            session?.location.directory ?? currentLocation.current?.directory ?? data.location.default().directory,
-            expanded,
-          )
-          if (!sessionID) {
-            setPendingDirectory(directory)
-            const location = await client.api.location.get({ location: { directory } }).catch((error) => {
-              toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
-              return undefined
-            })
-            if (!location) {
-              setPendingDirectory(undefined)
-              return
-            }
-            if (sourceProjectID) directoryRecents.touch(sourceProjectID, location.directory)
-            currentLocation.set(location)
-            setPendingDirectory(undefined)
-            return
-          }
-          const error = await client.api.session.move({ sessionID, directory: input }).then(
-            () => undefined,
-            (error) => error,
-          )
-          if (error) {
-            toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
-            return
-          }
-          if (sourceProjectID) directoryRecents.touch(sourceProjectID, directory)
-        },
-      },
-    ],
-  }))
+  const workspace = usePromptWorkspace(props.sessionID)
+  const move = usePromptMove({ projectID: project.project, sessionID: () => props.sessionID })
   const [cursorVersion, setCursorVersion] = createSignal(0)
-  const connected = useConnected()
+  const currentProviderLabel = createMemo(() => local.model.parsed().provider)
+  const hasRightContent = createMemo(() => Boolean(props.right))
 
   function promptModelWarning() {
     toast.show({
       variant: "warning",
-      message: "Connect an integration to send prompts",
+      message: "Connect a provider to send prompts",
       duration: 3000,
     })
-    if (!connected()) {
-      dialog.replace(() => <DialogIntegration />)
+    if (sync.data.provider.length === 0) {
+      dialog.replace(() => <DialogProviderConnect />)
     }
   }
 
@@ -334,106 +232,72 @@ export function Prompt(props: PromptProps) {
   }
   const fileStyleId = syntax().getStyleId("extmark.file")!
   const agentStyleId = syntax().getStyleId("extmark.agent")!
-  const skillStyleId = syntax().getStyleId("extmark.skill")!
   const pasteStyleId = syntax().getStyleId("extmark.paste")!
   let promptPartTypeId = 0
   const event = useEvent()
 
-  event.on("tui.prompt.append", (evt, { directory }) => {
-    if (directory !== (currentLocation.current?.directory ?? data.location.default().directory)) return
+  event.on("tui.prompt.append", (evt, { workspace }) => {
+    if (workspace !== project.workspace.current()) return
     if (!input || input.isDestroyed) return
-    input.insertText(evt.data.text)
-    input.gotoBufferEnd()
+    input.insertText(evt.properties.text)
+    setTimeout(() => {
+      // setTimeout is a workaround and needs to be addressed properly
+      if (!input || input.isDestroyed) return
+      input.getLayoutNode().markDirty()
+      input.gotoBufferEnd()
+      renderer.requestRender()
+    }, 0)
   })
 
   createEffect(() => {
     if (!input || input.isDestroyed) return
-    input.cursorColor = disabled() ? theme.background.raised.base : theme.text.base
+    if (props.disabled) input.cursorColor = theme.backgroundElement
+    if (!props.disabled) input.cursorColor = theme.text
+  })
+
+  const lastUserMessage = createMemo(() => {
+    if (!props.sessionID) return undefined
+    const messages = sync.data.message[props.sessionID]
+    if (!messages) return undefined
+    return messages.findLast((m): m is UserMessage => m.role === "user")
+  })
+
+  const usage = createMemo(() => {
+    if (!props.sessionID) return
+    const session = sync.session.get(props.sessionID)
+    const msg = sync.data.message[props.sessionID] ?? []
+    const last = msg.findLast((item): item is AssistantMessage => item.role === "assistant" && item.tokens.output > 0)
+    if (!last) return
+
+    const tokens =
+      last.tokens.input + last.tokens.output + last.tokens.reasoning + last.tokens.cache.read + last.tokens.cache.write
+    if (tokens <= 0) return
+
+    const model = sync.data.provider.find((item) => item.id === last.providerID)?.models[last.modelID]
+    const pct = model?.limit.context ? `${Math.round((tokens / model.limit.context) * 100)}%` : undefined
+    const cost = session?.cost ?? 0
+    return {
+      context: pct ? `${Locale.number(tokens)} (${pct})` : Locale.number(tokens),
+      cost: cost > 0 ? money.format(cost) : undefined,
+    }
   })
 
   const [store, setStore] = createStore<{
     prompt: PromptInfo
     mode: "normal" | "shell"
-    extmarkToPart: Map<number, PromptPartRef>
+    extmarkToPartIndex: Map<number, number>
     interrupt: number
     placeholder: number
   }>({
     placeholder: randomIndex(list().length),
-    prompt: emptyPrompt(),
+    prompt: {
+      input: "",
+      parts: [],
+    },
     mode: "normal",
-    extmarkToPart: new Map(),
+    extmarkToPartIndex: new Map(),
     interrupt: 0,
   })
-  const history = usePromptHistory(() => ({ ...unwrap(store.prompt), mode: store.mode }))
-  let disposed = false
-  let pasteQueue = Promise.resolve()
-
-  function enqueuePaste(run: (changed: () => boolean) => Promise<void>) {
-    pasteQueue = pasteQueue
-      .then(async () => {
-        if (disposed || input.isDestroyed || disabled()) return
-        const before = { sessionID: props.sessionID, mode: store.mode, text: input.plainText }
-        await run(
-          () =>
-            disposed ||
-            input.isDestroyed ||
-            disabled() ||
-            props.sessionID !== before.sessionID ||
-            store.mode !== before.mode ||
-            input.plainText !== before.text,
-        )
-      })
-      .catch((error) => {
-        if (!disposed) toast.error(error)
-      })
-    return pasteQueue
-  }
-
-  const restorePrompt = usePromptRestore()
-  // Interrupting before the model has answered with text or a tool call takes the prompt back, as /undo does: the
-  // likeliest reason to stop that early is to reword what was just sent. A draft or a pending prompt means the user
-  // has moved on to something else, so those keep the plain interrupt.
-  async function interrupt(sessionID: string) {
-    const takeBack = !store.prompt.text.trim() && data.session.pending.list(sessionID).length === 0
-    const result = await client.api.session.interrupt({ sessionID, resume: true })
-    // A repeated press finds the execution already stopping and reports nothing interrupted.
-    if (!takeBack || !result.interrupted) return
-    await client.api.experimental.session.wait({ sessionID })
-    const messages = data.session.message.list(sessionID)
-    const index = messages.findLastIndex((message) => message.type === "user")
-    const message = messages[index]
-    if (message?.type !== "user") return
-    // A shell command, a compaction and a synthetic prompt each start a run of their own, so the one just stopped
-    // wasn't this prompt's.
-    const answered = messages.slice(index + 1).some((item) => {
-      if (item.type === "shell" || item.type === "compaction" || item.type === "synthetic") return true
-      return (
-        item.type === "assistant" &&
-        item.content.some((part) => part.type === "tool" || (part.type === "text" && part.text.trim()))
-      )
-    })
-    if (answered) return
-    const restored = await restorePrompt(message)
-    // The model called no tool, so any file that changed meanwhile is the user's own edit.
-    await client.api.session.revert.stage({ sessionID, messageID: message.id, files: false })
-    // Nothing of an answer is lost and the prompt is back in the composer, so drop it for good instead of leaving a
-    // "reverted" notice to redo from.
-    await client.api.session.revert.commit({ sessionID })
-    appendToSessionPrompt(sessionID, restored, renderer.widthMethod)
-  }
-
-  const imageAttachments = createMemo(() =>
-    (deduplicatePromptImages(store.prompt.files) ?? []).filter((file) => file.uri.startsWith("data:image/")),
-  )
-  const imagePreviewHeight = createMemo(() => Math.max(4, Math.min(8, Math.floor(dimensions().height / 4))))
-  const imagePreviewWidth = createMemo(() => imagePreviewHeight() * 2)
-  const visibleImageAttachments = createMemo(() => imageAttachments().slice(0, 3))
-
-  function openImagePreview(initial: number) {
-    const images = imageAttachments()
-    if (images.length === 0) return
-    dialog.replace(() => <DialogImagePreview images={images} initial={initial} />)
-  }
 
   createEffect(
     on(
@@ -445,13 +309,37 @@ export function Prompt(props: PromptProps) {
     ),
   )
 
+  // Initialize agent/model/variant from last user message when session changes
+  let syncedSessionID: string | undefined
+  createEffect(() => {
+    const sessionID = props.sessionID
+    const msg = lastUserMessage()
+
+    if (sessionID !== syncedSessionID) {
+      if (!sessionID || !msg) return
+
+      syncedSessionID = sessionID
+
+      // Only set agent if it's a primary agent (not a subagent)
+      const isPrimaryAgent = local.agent.list().some((x) => x.name === msg.agent)
+      if (msg.agent && isPrimaryAgent) {
+        // Keep command line --agent if specified.
+        if (!args.agent) local.agent.set(msg.agent)
+        if (msg.model) {
+          local.model.set(msg.model)
+          local.model.variant.set(msg.model.variant)
+        }
+      }
+    }
+  })
+
   const promptCommands = createMemo(() =>
     [
       {
         title: "Clear prompt",
         name: "prompt.clear",
         category: "Prompt",
-        palette: undefined,
+        hidden: true,
         run: () => {
           clearPrompt()
           dialog.clear()
@@ -461,28 +349,12 @@ export function Prompt(props: PromptProps) {
         title: "Submit prompt",
         name: "prompt.submit",
         category: "Prompt",
-        palette: undefined,
-        run: async (_input: string | undefined, event?: KeyEvent) => {
-          event?.preventDefault()
-          event?.stopPropagation()
+        hidden: true,
+        run: async () => {
           if (!input.focused) return
           const handled = await submit()
           if (!handled) return
 
-          dialog.clear()
-        },
-      },
-      {
-        title: "Queue prompt",
-        name: "prompt.queue",
-        category: "Prompt",
-        run: async (_input: string | undefined, event?: KeyEvent) => {
-          event?.preventDefault()
-          event?.stopPropagation()
-          if (!input.focused) return
-          if (auto()?.visible && !auto()?.completeQueueableCommand()) return
-          const handled = await submit("queue")
-          if (!handled) return
           dialog.clear()
         },
       },
@@ -500,39 +372,30 @@ export function Prompt(props: PromptProps) {
         title: "Paste",
         name: "prompt.paste",
         category: "Prompt",
-        palette: undefined,
-        run: (_input: string | undefined, event?: KeyEvent) => {
-          event?.preventDefault()
-          event?.stopPropagation()
-          return enqueuePaste(async (changed) => {
-            const content = await clipboard.read()
-            if (changed()) return
-            if (content?.mime.startsWith("image/")) {
-              pasteAttachment({
-                filename: "clipboard",
-                uri: `data:${content.mime};base64,${content.data}`,
-              })
-              return
-            }
-            if (content?.mime === "text/plain") {
-              await pasteInputText(content.data, changed)
-            }
-          })
+        hidden: true,
+        run: async (ctx: CommandContext<Renderable, KeyEvent>) => {
+          ctx.event.preventDefault()
+          ctx.event.stopPropagation()
+          const content = await clipboard.read?.()
+          if (content?.mime.startsWith("image/")) {
+            await pasteAttachment({
+              filename: "clipboard",
+              mime: content.mime,
+              content: content.data,
+            })
+            return
+          }
+          if (content?.mime === "text/plain") {
+            await pasteInputText(content.data)
+          }
         },
-      },
-      {
-        title: "View image attachments",
-        name: "prompt.images.view",
-        category: "Prompt",
-        enabled: imageAttachments().length > 0,
-        run: () => openImagePreview(0),
       },
       {
         title: "Interrupt session",
         name: "session.interrupt",
         category: "Session",
-        palette: undefined,
-        enabled: status() === "running",
+        hidden: true,
+        enabled: status().type !== "idle",
         run: () => {
           if (auto()?.visible) return
           if (!input.focused) return
@@ -550,28 +413,11 @@ export function Prompt(props: PromptProps) {
           }, 5000)
 
           if (store.interrupt >= 2) {
-            void interrupt(props.sessionID).catch((error) =>
-              toast.show({ message: errorMessage(error), variant: "error", duration: 5000 }),
-            )
+            void sdk.client.session.abort({
+              sessionID: props.sessionID,
+            })
             setStore("interrupt", 0)
           }
-          dialog.clear()
-        },
-      },
-      {
-        title: "Background blocking tools",
-        name: "session.background",
-        category: "Session",
-        palette: undefined,
-        enabled: status() === "running",
-        run: () => {
-          if (auto()?.visible) return
-          if (!input.focused) return
-          if (!props.sessionID) return
-
-          void client.api.session.background({
-            sessionID: props.sessionID,
-          })
           dialog.clear()
         },
       },
@@ -579,188 +425,209 @@ export function Prompt(props: PromptProps) {
         title: "Open editor",
         category: "Session",
         name: "prompt.editor",
-        slash: { name: "editor" },
+        slashName: "editor",
         run: async () => {
           dialog.clear()
 
-          const editorPrompt = expandPromptInputPastedText(store.prompt, store.prompt.pasted, renderer.widthMethod)
-          const value = editorPrompt.text
+          // replace summarized text parts with the actual text
+          const text = store.prompt.parts
+            .filter((p) => p.type === "text")
+            .reduce((acc, p) => {
+              if (!p.source) return acc
+              return acc.replace(p.source.text.value, p.text)
+            }, store.prompt.input)
+
+          const nonTextParts = store.prompt.parts.filter((p) => p.type !== "text")
+
+          const value = text
           const content = await openEditor({
             renderer,
             value,
             cwd:
-              (data.location.info()?.project.directory === "/" ? undefined : data.location.info()?.project.directory) ||
-              data.location.default().directory ||
+              (project.instance.path().worktree === "/" ? undefined : project.instance.path().worktree) ||
+              project.instance.directory() ||
               paths.cwd,
-          }).catch((error) => {
-            toast.show({ title: "Failed to open editor", message: errorMessage(error), variant: "error" })
           })
           if (!content) return
           const normalized = normalizePromptContent(content)
 
           input.setText(normalized)
 
+          // Update positions for nonTextParts based on their location in new content
+          // Filter out parts whose virtual text was deleted
+          // this handles a case where the user edits the text in the editor
+          // such that the virtual text moves around or is deleted
+          const updatedNonTextParts = nonTextParts
+            .map((part) => {
+              let virtualText = ""
+              if (part.type === "file" && part.source?.text) {
+                virtualText = part.source.text.value
+              } else if (part.type === "agent" && part.source) {
+                virtualText = part.source.value
+              }
+
+              if (!virtualText) return part
+
+              const newStart = normalized.indexOf(virtualText)
+              // if the virtual text is deleted, remove the part
+              if (newStart === -1) return null
+
+              const newEnd = newStart + virtualText.length
+
+              if (part.type === "file" && part.source?.text) {
+                return {
+                  ...part,
+                  source: {
+                    ...part.source,
+                    text: {
+                      ...part.source.text,
+                      start: newStart,
+                      end: newEnd,
+                    },
+                  },
+                }
+              }
+
+              if (part.type === "agent" && part.source) {
+                return {
+                  ...part,
+                  source: {
+                    ...part.source,
+                    start: newStart,
+                    end: newEnd,
+                  },
+                }
+              }
+
+              return part
+            })
+            .filter((part) => part !== null)
+
           setStore("prompt", {
-            ...realignPromptInputMentions(normalized, editorPrompt, renderer.widthMethod),
-            pasted: [],
+            input: normalized,
+            // keep only the non-text parts because the text parts were
+            // already expanded inline
+            parts: updatedNonTextParts,
           })
-          restoreExtmarksFromPrompt(store.prompt)
-          input.cursorOffset = measure(normalized)
+          restoreExtmarksFromParts(updatedNonTextParts)
+          input.cursorOffset = Bun.stringWidth(normalized)
         },
       },
       {
         title: "Skills",
         name: "prompt.skills",
         category: "Prompt",
-        slash: { name: "skills" },
+        slashName: "skills",
         run: () => {
           dialog.replace(() => (
             <DialogSkill
-              location={currentLocation.ref}
               onSelect={(skill) => {
-                if (store.prompt.skills?.some((item) => item.id === skill)) return
-                const text = `@${skill}`
-                const start = input.cursorOffset
-                const end = start + measure(text)
-                input.insertText(text + " ")
-                const part = { id: Skill.ID.make(skill), mention: { start, end, text } }
-                const extmarkId = input.extmarks.create({
-                  start,
-                  end,
-                  virtual: true,
-                  styleId: skillStyleId,
-                  typeId: promptPartTypeId,
-                  data: { skill: part } satisfies ChipData,
+                input.setText(`/${skill} `)
+                setStore("prompt", {
+                  input: `/${skill} `,
+                  parts: [],
                 })
-                setStore(
-                  produce((draft) => {
-                    draft.prompt.text = input.plainText
-                    const skills = (draft.prompt.skills ??= [])
-                    const index = skills.length
-                    skills.push(part)
-                    draft.extmarkToPart.set(extmarkId, { type: "skill", index })
-                  }),
-                )
+                input.gotoBufferEnd()
               }}
             />
           ))
         },
       },
       {
-        title: "Manage workspaces",
-        desc: "Manage workspaces",
+        title: "Warp",
+        desc: "Change the workspace for the session",
+        name: "workspace.set",
+        category: "Session",
+        enabled: Flag.ZYRAXON_EXPERIMENTAL_WORKSPACES,
+        slashName: "warp",
+        run: () => {
+          workspace.open()
+        },
+      },
+      {
+        title: "Move session",
+        desc: "Move to another project dir",
         name: "session.move",
         category: "Session",
-        slash: { name: "worktrees" },
+        slashName: "move",
         run: () => {
           move.open()
         },
       },
-    ].map(
-      ({ name, category, ...command }) =>
-        ({
-          id: name,
-          group: category,
-          bind: false,
-          palette: true as const,
-          ...command,
-        }) satisfies KeymapCommand,
-    ),
+    ].map((entry) => ({
+      namespace: "palette",
+      ...entry,
+    })),
   )
 
-  Keymap.createLayer(() => ({
-    mode: "global",
-    enabled: !disabled(),
+  useBindings(() => ({
     commands: promptCommands(),
   }))
 
-  Keymap.createLayer(() => ({
-    priority: 1,
-    enabled: !disabled(),
-    bindings: ["prompt.queue"],
-  }))
-
-  Keymap.createLayer(() => ({
-    enabled: !disabled(),
-    bindings: [
+  useBindings(() => ({
+    mode: ZYRAXON_BASE_MODE,
+    bindings: tuiConfig.keybinds.gather("prompt.palette", [
       "prompt.submit",
       "prompt.editor",
       "prompt.editor_context.clear",
-      "prompt.images.view",
       "prompt.stash",
       "prompt.stash.pop",
       "prompt.stash.list",
       "prompt.skills",
       "session.interrupt",
-      "session.background",
+      "workspace.set",
       "session.move",
-    ],
+    ]),
   }))
 
   const ref: PromptRef = {
     get focused() {
-      return !disabled() && input.focused
+      return input.focused
     },
     get current() {
       return store.prompt
     },
-    get mode() {
-      return store.mode
-    },
     focus() {
-      if (disabled()) return
       input.focus()
     },
     blur() {
       input.blur()
     },
-    setMode(mode) {
-      setStore("mode", mode)
-    },
     set(prompt) {
-      history.reset()
-      input.setText(prompt.text)
+      input.setText(prompt.input)
       setStore("prompt", prompt)
-      restoreExtmarksFromPrompt(prompt)
+      restoreExtmarksFromParts(prompt.parts)
       input.gotoBufferEnd()
     },
     reset() {
-      resetComposer()
+      input.clear()
+      input.extmarks.clear()
+      setStore("prompt", {
+        input: "",
+        parts: [],
+      })
+      setStore("extmarkToPartIndex", new Map())
     },
     submit() {
       void submit()
     },
   }
 
-  function resetComposer() {
-    history.reset()
-    input.extmarks.clear()
-    setStore("prompt", emptyPrompt())
-    setStore("extmarkToPart", new Map())
-    input.clear()
-  }
-
-  // Captured once: the session route is keyed by sessionID, so this Prompt
-  // instance belongs to exactly one tab. Reading props.sessionID lazily would
-  // observe the *next* route during onCleanup and stash under the wrong tab.
-  const stashSessionID = props.sessionID
-
   onMount(() => {
-    onCleanup(registerComposer(stashSessionID, ref))
-    const saved = takeDraft(stashSessionID)
-    if (store.prompt.text) return
-    if (saved && saved.prompt.text) {
-      input.setText(saved.prompt.text)
+    const saved = stashed
+    stashed = undefined
+    if (store.prompt.input) return
+    if (saved && saved.prompt.input) {
+      input.setText(saved.prompt.input)
       setStore("prompt", saved.prompt)
-      restoreExtmarksFromPrompt(saved.prompt)
-      input.cursorOffset = Math.min(saved.cursor, measure(saved.prompt.text))
+      restoreExtmarksFromParts(saved.prompt.parts)
+      input.cursorOffset = saved.cursor
     }
   })
 
   onCleanup(() => {
-    disposed = true
-    if (store.prompt.text) {
-      saveDraft(stashSessionID, { prompt: unwrap(store.prompt), cursor: input.cursorOffset })
+    if (store.prompt.input) {
+      stashed = { prompt: unwrap(store.prompt), cursor: input.cursorOffset }
     }
     setInputTarget(undefined)
     props.ref?.(undefined)
@@ -768,13 +635,11 @@ export function Prompt(props: PromptProps) {
 
   createEffect(() => {
     if (!input || input.isDestroyed) return
-    if (props.visible === false || disabled() || dialog.stack.length > 0) {
+    if (props.visible === false || dialog.stack.length > 0) {
       if (input.focused) input.blur()
-      input.focusable = false
       return
     }
 
-    input.focusable = true
     // Slot/plugin updates can remount the background prompt while a dialog is open.
     // Keep focus with the dialog and let the prompt reclaim it after the dialog closes.
     if (!input.focused) input.focus()
@@ -791,148 +656,82 @@ export function Prompt(props: PromptProps) {
     }
   })
 
-  function restoreExtmarksFromPrompt(prompt: PromptInfo) {
+  function restoreExtmarksFromParts(parts: PromptInfo["parts"]) {
     input.extmarks.clear()
-    setStore("extmarkToPart", new Map())
+    setStore("extmarkToPartIndex", new Map())
 
-    const parts = [
-      ...(prompt.files ?? []).map((part, index) => ({
-        mention: part.mention,
-        ref: { type: "file" as const, index },
-        styleId: fileStyleId,
-        data: { file: unwrap(part) },
-      })),
-      ...(prompt.agents ?? []).map((part, index) => ({
-        mention: part.mention,
-        ref: { type: "agent" as const, index },
-        styleId: agentStyleId,
-        data: { agent: unwrap(part) },
-      })),
-      ...(prompt.skills ?? []).map((part, index) => ({
-        mention: part.mention,
-        ref: { type: "skill" as const, index },
-        styleId: skillStyleId,
-        data: { skill: unwrap(part) },
-      })),
-      ...prompt.pasted.map((part, index) => ({
-        mention: part.source,
-        ref: { type: "pasted" as const, index },
-        styleId: pasteStyleId,
-        data: { pasted: part.text, label: part.source.text },
-      })),
-    ]
+    parts.forEach((part, partIndex) => {
+      let start = 0
+      let end = 0
+      let virtualText = ""
+      let styleId: number | undefined
 
-    parts.forEach(({ mention, ref, styleId, data }) => {
-      if (mention?.text) {
+      if (part.type === "file" && part.source?.text) {
+        start = part.source.text.start
+        end = part.source.text.end
+        virtualText = part.source.text.value
+        styleId = fileStyleId
+      } else if (part.type === "agent" && part.source) {
+        start = part.source.start
+        end = part.source.end
+        virtualText = part.source.value
+        styleId = agentStyleId
+      } else if (part.type === "text" && part.source?.text) {
+        start = part.source.text.start
+        end = part.source.text.end
+        virtualText = part.source.text.value
+        styleId = pasteStyleId
+      }
+
+      if (virtualText) {
         const extmarkId = input.extmarks.create({
-          start: mention.start,
-          end: mention.end,
+          start,
+          end,
           virtual: true,
           styleId,
           typeId: promptPartTypeId,
-          data,
         })
-        setStore("extmarkToPart", (map: Map<number, PromptPartRef>) => {
+        setStore("extmarkToPartIndex", (map: Map<number, number>) => {
           const newMap = new Map(map)
-          newMap.set(extmarkId, ref)
+          newMap.set(extmarkId, partIndex)
           return newMap
         })
       }
     })
   }
 
-  // Undo restores a deleted chip's mark, with its data, after its part left the prompt.
-  function rebindChip(prompt: PromptInfo, data: ChipData | undefined): PromptPartRef | undefined {
-    const copy = <T extends { mention?: object }>(part: T) => ({
-      ...part,
-      mention: part.mention && { ...part.mention },
-    })
-    // A second chip for an attached file moves the first part's mention instead of adding one.
-    if (data?.file && !prompt.files?.some((file) => file.uri === data.file?.uri))
-      return { type: "file", index: (prompt.files ??= []).push(copy(data.file)) - 1 }
-    if (data?.agent) return { type: "agent", index: (prompt.agents ??= []).push(copy(data.agent)) - 1 }
-    if (data?.skill) return { type: "skill", index: (prompt.skills ??= []).push(copy(data.skill)) - 1 }
-  }
-
   function syncExtmarksWithPromptParts() {
     const allExtmarks = input.extmarks.getAllForTypeId(promptPartTypeId)
     setStore(
       produce((draft) => {
-        const newMap = new Map<number, PromptPartRef>()
-        const fileExtmarks = new Map<number, NonNullable<PromptInfo["files"]>[number]>()
-        const files: NonNullable<PromptInfo["files"]> = []
-        const agents: NonNullable<PromptInfo["agents"]> = []
-        const skills: NonNullable<PromptInfo["skills"]> = []
-        const pasted: PromptInfo["pasted"] = []
+        const newMap = new Map<number, number>()
+        const newParts: typeof draft.prompt.parts = []
 
         for (const extmark of allExtmarks) {
-          // Undo restores the extmark after its entry in the live prompt has been removed.
-          if (typeof extmark.data?.pasted === "string" && typeof extmark.data?.label === "string") {
-            if (input.getTextRange(extmark.start, extmark.end) !== extmark.data.label) {
-              input.extmarks.delete(extmark.id)
-              continue
+          const partIndex = draft.extmarkToPartIndex.get(extmark.id)
+          if (partIndex !== undefined) {
+            const part = draft.prompt.parts[partIndex]
+            if (part) {
+              if (part.type === "agent" && part.source) {
+                part.source.start = extmark.start
+                part.source.end = extmark.end
+              } else if (part.type === "file" && part.source?.text) {
+                part.source.text.start = extmark.start
+                part.source.text.end = extmark.end
+              } else if (part.type === "text" && part.source?.text) {
+                part.source.text.start = extmark.start
+                part.source.text.end = extmark.end
+              }
+              newMap.set(extmark.id, newParts.length)
+              newParts.push(part)
             }
-            newMap.set(extmark.id, { type: "pasted", index: pasted.length })
-            pasted.push({
-              text: extmark.data.pasted,
-              source: { start: extmark.start, end: extmark.end, text: extmark.data.label },
-            })
-            continue
-          }
-          const ref = draft.extmarkToPart.get(extmark.id) ?? rebindChip(draft.prompt, extmark.data)
-          if (!ref) continue
-          if (ref.type === "file") {
-            const part = draft.prompt.files?.[ref.index]
-            if (!part?.mention) continue
-            part.mention.start = extmark.start
-            part.mention.end = extmark.end
-            files.push(part)
-            fileExtmarks.set(extmark.id, part)
-            continue
-          }
-          if (ref.type === "agent") {
-            const part = draft.prompt.agents?.[ref.index]
-            if (!part?.mention) continue
-            part.mention.start = extmark.start
-            part.mention.end = extmark.end
-            const index = agents.length
-            agents.push(part)
-            newMap.set(extmark.id, { type: "agent", index })
-            continue
-          }
-          if (ref.type === "skill") {
-            const part = draft.prompt.skills?.[ref.index]
-            if (!part?.mention) continue
-            part.mention.start = extmark.start
-            part.mention.end = extmark.end
-            const index = skills.length
-            skills.push(part)
-            newMap.set(extmark.id, { type: "skill", index })
           }
         }
 
-        const nextFiles = preserveMentionlessPromptAttachments(draft.prompt.files, files)
-        const fileIndices = new Map(nextFiles.map((file, index) => [file, index]))
-        for (const [extmark, file] of fileExtmarks) {
-          const index = fileIndices.get(file)
-          if (index !== undefined) newMap.set(extmark, { type: "file", index })
-        }
-
-        // Each content change syncs; replace a list only when its parts changed, so typing notifies no reader.
-        const same = <T,>(next: T[], prev: T[] | undefined) =>
-          next.length === (prev?.length ?? 0) && next.every((part, index) => part === prev?.[index])
-        draft.extmarkToPart = newMap
-        if (!same(nextFiles, draft.prompt.files)) draft.prompt.files = nextFiles
-        if (!same(agents, draft.prompt.agents)) draft.prompt.agents = agents
-        if (!same(skills, draft.prompt.skills)) draft.prompt.skills = skills
-        if (!same(pasted, draft.prompt.pasted)) draft.prompt.pasted = pasted
+        draft.extmarkToPartIndex = newMap
+        draft.prompt.parts = newParts
       }),
     )
-  }
-
-  function restoreStash(prompt: PromptInfo) {
-    ref.set(prompt)
-    setStore("mode", prompt.mode ?? "normal")
   }
 
   const stashCommands = createMemo(() =>
@@ -941,12 +740,17 @@ export function Prompt(props: PromptProps) {
         title: "Stash prompt",
         name: "prompt.stash",
         category: "Prompt",
-        enabled: !!store.prompt.text,
+        enabled: !!store.prompt.input,
         run: () => {
-          if (!store.prompt.text) return
-          stash.push({ prompt: { ...store.prompt, mode: store.mode } })
-          resetComposer()
-          setStore("mode", "normal")
+          if (!store.prompt.input) return
+          stash.push({
+            input: store.prompt.input,
+            parts: store.prompt.parts,
+          })
+          input.extmarks.clear()
+          input.clear()
+          setStore("prompt", { input: "", parts: [] })
+          setStore("extmarkToPartIndex", new Map())
           dialog.clear()
         },
       },
@@ -957,7 +761,12 @@ export function Prompt(props: PromptProps) {
         enabled: stash.list().length > 0,
         run: () => {
           const entry = stash.pop()
-          if (entry) restoreStash(entry.prompt)
+          if (entry) {
+            input.setText(entry.input)
+            setStore("prompt", { input: entry.input, parts: entry.parts })
+            restoreExtmarksFromParts(entry.parts)
+            input.gotoBufferEnd()
+          }
           dialog.clear()
         },
       },
@@ -967,62 +776,63 @@ export function Prompt(props: PromptProps) {
         category: "Prompt",
         enabled: stash.list().length > 0,
         run: () => {
-          dialog.replace(() => <DialogStash onSelect={(entry) => restoreStash(entry.prompt)} />)
+          dialog.replace(() => (
+            <DialogStash
+              onSelect={(entry) => {
+                input.setText(entry.input)
+                setStore("prompt", { input: entry.input, parts: entry.parts })
+                restoreExtmarksFromParts(entry.parts)
+                input.gotoBufferEnd()
+              }}
+            />
+          ))
         },
       },
-    ].map(
-      ({ name, category, ...command }) =>
-        ({
-          id: name,
-          group: category,
-          bind: false,
-          palette: true as const,
-          ...command,
-        }) satisfies KeymapCommand,
-    ),
+    ].map((entry) => ({
+      namespace: "palette",
+      ...entry,
+    })),
   )
 
-  Keymap.createLayer(() => ({
-    mode: "global",
-    enabled: !disabled(),
+  useBindings(() => ({
     commands: stashCommands(),
   }))
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
       target: inputTarget,
-      enabled: inputTarget() !== undefined && !disabled(),
-      bindings: ["prompt.paste"],
+      enabled: inputTarget() !== undefined && !props.disabled,
+      bindings: tuiConfig.keybinds.get("prompt.paste"),
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
       target: inputTarget,
-      enabled: inputTarget() !== undefined && !disabled() && store.prompt.text !== "",
-      bindings: ["prompt.clear"],
+      enabled: inputTarget() !== undefined && !props.disabled && store.prompt.input !== "",
+      bindings: tuiConfig.keybinds.get("prompt.clear"),
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
       target: inputTarget,
       enabled: (() => {
         cursorVersion()
         return (
           inputTarget() !== undefined &&
-          !disabled() &&
+          !props.disabled &&
           store.mode === "normal" &&
           !auto()?.visible &&
           input?.visualCursor.offset === 0
         )
       })(),
-      commands: [
+      bindings: [
         {
-          bind: "!",
-          title: "Shell mode",
+          key: "!",
+          desc: "Shell mode",
           group: "Prompt",
-          run: () => {
+          cmd: () => {
             setStore("placeholder", randomIndex(shell().length))
             setStore("mode", "shell")
           },
@@ -1031,431 +841,308 @@ export function Prompt(props: PromptProps) {
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
-      priority: 1,
       target: inputTarget,
-      enabled: inputTarget() !== undefined && !disabled() && store.mode === "shell",
-      commands: [
-        { bind: "escape", title: "Exit shell mode", group: "Prompt", run: () => setStore("mode", "normal") },
-        {
-          bind: "ctrl+c",
-          title: "Exit shell mode",
-          group: "Prompt",
-          enabled: () => store.prompt.text === "",
-          run: () => setStore("mode", "normal"),
-        },
-      ],
+      enabled: inputTarget() !== undefined && store.mode === "shell",
+      bindings: [{ key: "escape", desc: "Exit shell mode", group: "Prompt", cmd: () => setStore("mode", "normal") }],
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
       target: inputTarget,
       enabled: (() => {
         cursorVersion()
-        return inputTarget() !== undefined && !disabled() && store.mode === "shell" && input?.visualCursor.offset === 0
+        return inputTarget() !== undefined && store.mode === "shell" && input?.visualCursor.offset === 0
       })(),
-      commands: [
-        { bind: "backspace", title: "Exit shell mode", group: "Prompt", run: () => setStore("mode", "normal") },
-      ],
+      bindings: [{ key: "backspace", desc: "Exit shell mode", group: "Prompt", cmd: () => setStore("mode", "normal") }],
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
-      priority: 1,
       target: inputTarget,
       enabled: (() => {
         cursorVersion()
-        return inputTarget() !== undefined && !disabled() && !auto()?.visible && input !== undefined
+        return inputTarget() !== undefined && !props.disabled && !auto()?.visible && input !== undefined
       })(),
       commands: [
         {
-          id: "prompt.history.previous",
+          name: "prompt.history.previous",
           title: "Previous prompt history",
-          group: "Prompt",
+          category: "Prompt",
           run() {
             if (input.cursorOffset !== 0) {
-              if (input.scrollY + input.visualCursor.visualRow === 0) {
-                input.cursorOffset = 0
-                return
-              }
-              input.moveCursorUp()
-              return
+              if (input.scrollY + input.visualCursor.visualRow === 0) input.cursorOffset = 0
+              return false
             }
 
             const item = history.move(-1, input.plainText)
             if (!item) return false
-            input.setText(item.text)
+            input.setText(item.input)
             setStore("prompt", item)
             setStore("mode", item.mode ?? "normal")
-            restoreExtmarksFromPrompt(item)
+            restoreExtmarksFromParts(item.parts)
             input.cursorOffset = 0
           },
         },
       ],
+      bindings: tuiConfig.keybinds.get("prompt.history.previous"),
     }
   })
 
-  Keymap.createLayer(() => {
+  useBindings(() => {
     return {
-      priority: 1,
       target: inputTarget,
       enabled: (() => {
         cursorVersion()
-        return inputTarget() !== undefined && !disabled() && !auto()?.visible && input !== undefined
+        return inputTarget() !== undefined && !props.disabled && !auto()?.visible && input !== undefined
       })(),
       commands: [
         {
-          id: "prompt.history.next",
+          name: "prompt.history.next",
           title: "Next prompt history",
-          group: "Prompt",
+          category: "Prompt",
           run() {
-            const end = measure(input.plainText)
-            if (input.cursorOffset !== end) {
+            if (input.cursorOffset !== input.plainText.length) {
               if (
                 input.scrollY + input.visualCursor.visualRow ===
                 Math.max(0, input.editorView.getTotalVirtualLineCount() - 1)
-              ) {
-                input.cursorOffset = end
-                return
-              }
-              input.moveCursorDown()
-              return
+              )
+                input.cursorOffset = input.plainText.length
+              return false
             }
 
             const item = history.move(1, input.plainText)
             if (!item) return false
-            input.setText(item.text)
+            input.setText(item.input)
             setStore("prompt", item)
             setStore("mode", item.mode ?? "normal")
-            restoreExtmarksFromPrompt(item)
-            input.cursorOffset = measure(item.text)
+            restoreExtmarksFromParts(item.parts)
+            input.cursorOffset = input.plainText.length
           },
         },
       ],
+      bindings: tuiConfig.keybinds.get("prompt.history.next"),
     }
   })
 
-  // Down also toggles the subagent picker; keep it moving through a multi-line prompt when history doesn't claim it.
-  Keymap.createLayer(() => ({
-    priority: 1,
-    target: inputTarget,
-    enabled: () =>
-      inputTarget() !== undefined &&
-      !disabled() &&
-      !auto()?.visible &&
-      input !== undefined &&
-      input.scrollY + input.visualCursor.visualRow < input.editorView.getTotalVirtualLineCount() - 1,
-    bindings: ["input.move.down"],
-  }))
-
   let submitting = false
-  async function submit(delivery: SessionInbox.Delivery = "steer") {
-    if (disabled()) return false
+  async function submit() {
     // Prevent overlapping invocations (e.g. a double-pressed Enter, or the
     // input's native onSubmit racing another dispatch). Without this guard,
     // a second call slips past the empty-input check before the first call
-    // clears `store.prompt.text`, then awaits its own `session.create` and
+    // clears `store.prompt.input`, then awaits its own `session.create` and
     // ultimately reads the now-empty store — sending a phantom empty prompt
     // to a freshly created session.
     if (submitting) return false
     submitting = true
     try {
-      return await submitInner(delivery)
+      return await submitInner()
     } finally {
       submitting = false
     }
   }
 
-  async function submitInner(delivery: SessionInbox.Delivery) {
+  async function submitInner() {
+    workspace.clearNotice()
+
     // IME: double-defer may fire before onContentChange flushes the last
     // composed character (e.g. Korean hangul) to the store, so read
     // plainText directly and sync before any downstream reads.
-    if (input && !input.isDestroyed && input.plainText !== store.prompt.text) {
-      setStore("prompt", "text", input.plainText)
+    if (input && !input.isDestroyed && input.plainText !== store.prompt.input) {
+      setStore("prompt", "input", input.plainText)
       syncExtmarksWithPromptParts()
     }
-    if (move.creating()) return false
+    if (props.disabled) return false
+    if (workspace.creating() || move.creating()) return false
     if (auto()?.visible) return false
-    const trimmed = store.prompt.text.trim()
-    if (!trimmed && (!props.sessionID || store.mode === "shell" || delivery === "queue"))
-      return delivery === "steer" ? (await props.onEmptySubmit?.()) === true : false
-    const exitWord = trimmed === "exit" || trimmed === "quit" || trimmed === ":q"
-    const inputText = expandTrackedPastedText(
-      store.prompt.text,
-      input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
-        const ref = store.extmarkToPart.get(extmark.id)
-        if (ref?.type !== "pasted") return []
-        const part = store.prompt.pasted[ref.index]
-        if (!part) return []
-        return [{ start: extmark.start, end: extmark.end, text: part.text }]
-      }),
-      renderer.widthMethod,
-    )
-    const slash = argumentSlash(inputText, keymapCommands())
-    if (delivery === "queue" && (store.mode === "shell" || exitWord || slash)) {
-      toast.show({ message: "This prompt cannot be queued", variant: "warning" })
-      return false
-    }
-    if (exitWord) {
+    if (!store.prompt.input) return false
+    const agent = local.agent.current()
+    if (!agent) return false
+    const trimmed = store.prompt.input.trim()
+    if (trimmed === "exit" || trimmed === "quit" || trimmed === ":q") {
       void exit()
       return true
     }
-    if (slash) {
-      clearPrompt()
-      await slash.command.run(slash.input)
-      return true
-    }
-    const slashHead = parseSlashHead(inputText, /\s/)
-    const isCommand =
-      slashHead !== undefined &&
-      (data.location.command.list(currentLocation.ref) ?? []).some((command) => command.name === slashHead.name)
-    const editorSelection = editorContext()
-    const pendingEditorSelection = editorSelection && editor.labelState() === "pending" ? editorSelection : undefined
-    if (delivery === "queue" && pendingEditorSelection) {
-      toast.show({ message: "Editor context cannot be queued", variant: "warning" })
-      return false
-    }
-    const agent = local.agent.current()
-    if (!agent) return false
-    const selection = local.model.selection()
-    if (!selection) {
+    const selectedModel = local.model.current()
+    if (!selectedModel) {
       void promptModelWarning()
       return false
     }
-    const usesModel = !props.sessionID || store.mode !== "shell"
-    if (usesModel && !local.model.available(selection)) {
-      toast.show({
-        title: "Model unavailable",
-        message: `${selection.providerID}/${selection.modelID} is not available in this session's location`,
-        variant: "warning",
-      })
+
+    const workspaceSession = props.sessionID ? sync.session.get(props.sessionID) : undefined
+    const workspaceID = workspaceSession?.workspaceID
+    const workspaceStatus = workspaceID ? (project.workspace.status(workspaceID) ?? "error") : undefined
+    if (props.sessionID && workspaceID && workspaceStatus !== "connected") {
+      dialog.replace(() => (
+        <DialogWorkspaceUnavailable
+          onRestore={() => {
+            workspace.open()
+            return false
+          }}
+        />
+      ))
       return false
     }
 
-    // Snapshot the composer and clear it synchronously, before the first await.
-    // Everything below reads the snapshot: text typed while a request is in
-    // flight lands in the already-empty composer and survives, and prompt
-    // history records exactly what was submitted instead of the live store
-    // (which may have absorbed mid-flight typing). Failure paths restore the
-    // snapshot unless the user has started typing something new.
-    const currentMode = store.mode
-    const entry = { ...store.prompt, mode: currentMode }
-    if (trimmed) {
-      resetComposer()
-      props.onSubmit?.()
-    }
-    const restoreEntry = () => {
-      if (disposed || input.isDestroyed || input.plainText !== "") return
-      input.setText(entry.text)
-      setStore("prompt", entry)
-      setStore("mode", entry.mode ?? "normal")
-      restoreExtmarksFromPrompt(entry)
-      input.cursorOffset = measure(entry.text)
-    }
-    const fail = (title: string, error: unknown) => {
-      toast.show({ title, message: errorMessage(error), variant: "error" })
-      restoreEntry()
-    }
-    const attempt = async (title: string, run: () => Promise<unknown>) => {
-      return run().then(
-        () => true,
-        (error: unknown) => {
-          fail(title, error)
-          return false
-        },
-      )
-    }
-
-    const variant = selection.variant
+    const variant = local.model.variant.current()
     let sessionID = props.sessionID
-    let session = sessionID ? data.session.get(sessionID) : undefined
     let finishMoveProgress = false
-    // New-session sends wait for creation and environment setup.
-    let newSession: { gate: Promise<unknown>; recover: (error: unknown) => void } | undefined
     if (sessionID == null) {
-      const directory = await move.getDirectory()
-      if (move.pending() && !directory) {
-        restoreEntry()
-        return false
-      }
-      finishMoveProgress = Boolean(move.progress())
-      // The location context is where the next session is created: seeded by the home
-      // route (launch cwd, inherited session location, or picked project) and updated
-      // by /cd before a session exists.
-      const location = currentLocation.ref ?? data.location.default()
+      const selectedWorkspace = workspace.selection()
+      const workspaceID = selectedWorkspace?.type === "existing" ? selectedWorkspace.workspaceID : undefined
 
-      // Optimistic create: the data layer mints the ID client-side and admits
-      // a local session record synchronously, so the navigation below happens
-      // immediately — enter feels sent even while the create round-trip is in
-      // flight. Sends against the new session gate on the request.
-      const newSessionID = args.takeNewSessionID()
-      const created = data.session.create({
-        id: newSessionID,
-        location: directory ? { directory } : location,
-        agent: agent.id,
+      const directory = await move.getDirectory(store.prompt.input)
+      if (move.pending() && !directory) return false
+      finishMoveProgress = Boolean(move.progress())
+
+      const res = await sdk.client.session.create({
+        directory,
+        workspace: workspaceID,
+        agent: agent.name,
         model: {
-          providerID: selection.providerID,
-          id: selection.modelID,
+          providerID: selectedModel.providerID,
+          id: selectedModel.modelID,
           variant,
         },
       })
-      if (newSessionID !== undefined) created.request.catch(() => args.restoreNewSessionID(newSessionID))
-      sessionID = created.id
-      session = data.session.get(created.id)
-      newSession = {
-        gate: created.request.then(async (info) => {
-          if (terminalEnvironment.variables !== undefined) {
-            await client.api.session.environment({ sessionID: created.id, variables: terminalEnvironment.variables })
-          }
-        }),
-        recover: (error) => {
+
+      if (res.error) {
+        if (finishMoveProgress) move.finishSubmit()
+        console.log("Creating a session failed:", res.error)
+
+        toast.show({
+          message: "Creating a session failed. Open console for more details.",
+          variant: "error",
+        })
+
+        return true
+      }
+
+      sessionID = res.data.id
+    }
+
+    const inputText = expandTrackedPastedText(
+      store.prompt.input,
+      input.extmarks.getAllForTypeId(promptPartTypeId).flatMap((extmark) => {
+        const partIndex = store.extmarkToPartIndex.get(extmark.id)
+        const part = partIndex === undefined ? undefined : store.prompt.parts[partIndex]
+        if (part?.type !== "text") return []
+        return [{ start: extmark.start, end: extmark.end, text: part.text }]
+      }),
+    )
+
+    // Filter out text parts (pasted content) since they're now expanded inline
+    const nonTextParts = store.prompt.parts.filter((part) => part.type !== "text")
+
+    // Capture mode before it gets reset
+    const currentMode = store.mode
+    const editorSelection = editorContext()
+    const editorParts =
+      editorSelection && editor.labelState() === "pending"
+        ? [
+            {
+              type: "text" as const,
+              text: formatEditorContext(editorSelection),
+              synthetic: true,
+              metadata: {
+                kind: "editor_context",
+                source: editorSelection.source ?? "editor",
+                filePath: editorSelection.filePath,
+                ranges: editorSelection.ranges,
+              },
+            },
+          ]
+        : []
+
+    if (store.mode === "shell") {
+      move.startSubmit()
+      void sdk.client.session.shell({
+        sessionID,
+        agent: agent.name,
+        model: {
+          providerID: selectedModel.providerID,
+          modelID: selectedModel.modelID,
+        },
+        command: inputText,
+      })
+      setStore("mode", "normal")
+    } else if (
+      inputText.startsWith("/") &&
+      sync.data.command.some((x) => x.name === inputText.split("\n")[0].split(" ")[0].slice(1))
+    ) {
+      move.startSubmit()
+      // Parse command from first line, preserve multi-line content in arguments
+      const firstLineEnd = inputText.indexOf("\n")
+      const firstLine = firstLineEnd === -1 ? inputText : inputText.slice(0, firstLineEnd)
+      const [command, ...firstLineArgs] = firstLine.split(" ")
+      const restOfInput = firstLineEnd === -1 ? "" : inputText.slice(firstLineEnd + 1)
+      const args = firstLineArgs.join(" ") + (restOfInput ? "\n" + restOfInput : "")
+
+      void sdk.client.session.command({
+        sessionID,
+        command: command.slice(1),
+        arguments: args,
+        agent: agent.name,
+        model: `${selectedModel.providerID}/${selectedModel.modelID}`,
+        variant,
+        parts: nonTextParts.filter((x) => x.type === "file"),
+      })
+    } else {
+      move.startSubmit()
+      sdk.client.session
+        .prompt(
+          {
+            sessionID,
+            ...selectedModel,
+            agent: agent.name,
+            model: selectedModel,
+            variant,
+            parts: [
+              ...editorParts,
+              {
+                type: "text",
+                text: inputText,
+              },
+              ...nonTextParts,
+            ],
+          },
+          { throwOnError: true },
+        )
+        .catch((error) => {
           toast.show({
-            title: data.session.get(created.id) ? "Failed to set up session" : "Creating a session failed",
+            title: "Failed to send prompt",
             message: errorMessage(error),
             variant: "error",
           })
-          const active =
-            route.data.type === "session" && route.data.sessionID === created.id ? promptRef.current : undefined
-          const current = active?.current
-          const draft = current?.text
-            ? { prompt: { ...unwrap(current) }, cursor: Infinity }
-            : (takeDraft(created.id) ?? { prompt: entry, cursor: Infinity })
-          saveDraft(undefined, draft)
-          active?.reset()
-          if (sessionTabs.enabled()) {
-            sessionTabs.close(created.id)
-          } else if (route.data.type === "session" && route.data.sessionID === created.id) {
-            route.navigate({ type: "home" })
-          }
-        },
-      }
-    }
-
-    const target = sessionID
-    const prepareAgent = async () => {
-      if (!session) {
-        await data.session.sync(target)
-        session = data.session.get(target)
-      }
-      if (session?.agent !== agent.id) {
-        await client.api.session.switchAgent({ sessionID: target, agent: agent.id })
-      }
-    }
-    const commitModel = () => {
-      const model = { providerID: selection.providerID, id: selection.modelID, variant }
-      const cancelCommit = local.model.trackSessionCommit(target, model, agent.id)
-      return client.api.session.switchModel({ sessionID: target, model }).catch((error) => {
-        cancelCommit()
-        throw new Error(`Failed to switch model: ${errorMessage(error)}`, { cause: error })
-      })
-    }
-    const commitSelection = async () => {
-      await prepareAgent()
-      await commitModel()
-    }
-    if (!trimmed) {
-      // Blank Enter in an existing session commits the composer's agent and
-      // model selection, then hands off to the route (queued prompt promotion).
-      await attempt("Failed to prepare session", async () => {
-        await commitSelection()
-        await props.onEmptySubmit?.()
-      })
-      return true
-    }
-    history.append(entry)
-    if (currentMode === "shell") {
-      move.startSubmit()
-      const send = () => client.api.session.shell({ sessionID: target, command: inputText })
-      void (newSession ? newSession.gate.then(send) : send()).catch((error) =>
-        newSession ? newSession.recover(error) : fail("Failed to run shell command", error),
-      )
-      setStore("mode", "normal")
-    } else if (slashHead && isCommand) {
-      const send = async () => {
-        // Commands inherit the composer selection; command-specific overrides
-        // remain server-owned and run after this preparation.
-        await commitSelection()
-        return client.api.session.command({
-          sessionID: target,
-          name: slashHead.name,
-          text: slashHead.arguments,
-          files: promptFilesForServer(entry.files, terminalEnvironment.localServer === true),
-          agents: entry.agents,
-          skills: entry.skills?.length ? entry.skills : undefined,
-          delivery,
         })
-      }
-      void (newSession ? newSession.gate.then(send) : send()).catch((error) =>
-        newSession ? newSession.recover(error) : fail("Failed to run command", error),
-      )
-    } else {
-      move.startSubmit()
-      if (!(await attempt("Failed to prepare session", prepareAgent))) return true
-      // Revert must settle before optimistic admission: its committed echo
-      // splices every local row at or after the boundary, which would include
-      // a freshly admitted prompt.
-      if (
-        session?.revert &&
-        !(await attempt("Failed to commit revert", () => client.api.session.revert.commit({ sessionID: target })))
-      )
-        return false
-      if (pendingEditorSelection) {
-        // Keep editor context hidden while admitting it before the corresponding user prompt.
-        const send = () =>
-          client.api.session.synthetic({
-            sessionID: target,
-            text: formatEditorContext(pendingEditorSelection),
-            resume: false,
-          })
-        // Fold into the setup gate so the context still admits before the
-        // user prompt once the session exists.
-        if (newSession) newSession.gate = newSession.gate.then(send)
-        else if (!(await attempt("Failed to send editor context", send))) return false
-      }
-      // The data layer admits optimistically: the prompt renders immediately
-      // and rolls back if the server rejects it, so submission does not wait
-      // on the network. On rejection the row is already rolled back; restore
-      // the composer unless the user has started typing something new.
-      data.session
-        .prompt({
-          sessionID: target,
-          text: inputText,
-          files: promptFilesForServer(entry.files, terminalEnvironment.localServer === true),
-          agents: entry.agents,
-          skills: entry.skills?.length ? entry.skills : undefined,
-          delivery,
-          gate: newSession?.gate,
-          // Commit the captured selection after earlier admissions, including
-          // compaction setup. Cached state may still precede their SSE echoes;
-          // the server makes an unchanged selection a no-op.
-          prepare: commitModel,
-        })
-        .catch((error) => (newSession ? newSession.recover(error) : fail("Failed to send prompt", error)))
-      if (pendingEditorSelection) editor.markSelectionSent()
+      if (editorParts.length > 0) editor.markSelectionSent()
     }
+    history.append({
+      ...store.prompt,
+      mode: currentMode,
+    })
+    input.extmarks.clear()
+    setStore("prompt", {
+      input: "",
+      parts: [],
+    })
+    setStore("extmarkToPartIndex", new Map())
+    props.onSubmit?.()
 
-    // Optimistic admission puts the message in the store synchronously, so
-    // the session view renders it on arrival.
+    // temporary hack to make sure the message is sent
     if (!props.sessionID) {
-      if (pendingEditorSelection) editor.preserveSelectionFromNewSession()
-      // Text typed while session creation was in flight lives in this (home)
-      // prompt, which unmounts on navigation and would stash it under the
-      // home key. Re-stash it under the new session so that composer restores
-      // it, and clear it here so onCleanup does not also stash it for home.
-      if (!disposed && !input.isDestroyed && store.prompt.text) {
-        // Copy before clearing: unwrap returns the live store target, and the
-        // resetComposer store write merges into that same object.
-        saveDraft(sessionID, { prompt: { ...unwrap(store.prompt) }, cursor: input.cursorOffset })
-        resetComposer()
-      }
-      route.navigate({
-        type: "session",
-        sessionID,
-      })
+      if (editorParts.length > 0) editor.preserveSelectionFromNewSession()
+      setTimeout(() => {
+        route.navigate({
+          type: "session",
+          sessionID,
+        })
+      }, 50)
     }
+    input.clear()
     if (finishMoveProgress) move.finishSubmit()
     return true
   }
@@ -1463,7 +1150,7 @@ export function Prompt(props: PromptProps) {
   function pasteText(text: string, virtualText: string) {
     const currentOffset = input.cursorOffset
     const extmarkStart = currentOffset
-    const extmarkEnd = extmarkStart + measure(virtualText)
+    const extmarkEnd = extmarkStart + promptOffsetWidth(virtualText)
 
     input.insertText(virtualText + " ")
 
@@ -1473,245 +1160,172 @@ export function Prompt(props: PromptProps) {
       virtual: true,
       styleId: pasteStyleId,
       typeId: promptPartTypeId,
-      data: { pasted: text, label: virtualText },
     })
 
     setStore(
       produce((draft) => {
-        const index = draft.prompt.pasted.length
-        draft.prompt.pasted.push({
+        const partIndex = draft.prompt.parts.length
+        draft.prompt.parts.push({
+          type: "text" as const,
           text,
-          source: { start: extmarkStart, end: extmarkEnd, text: virtualText },
+          source: {
+            text: {
+              start: extmarkStart,
+              end: extmarkEnd,
+              value: virtualText,
+            },
+          },
         })
-        draft.extmarkToPart.set(extmarkId, { type: "pasted", index })
+        draft.extmarkToPartIndex.set(extmarkId, partIndex)
       }),
     )
   }
 
-  function expandPastedText(extmarkId: number) {
-    const extmark = input.extmarks.get(extmarkId)
-    const ref = store.extmarkToPart.get(extmarkId)
-    if (!extmark || ref?.type !== "pasted") return false
-    const part = store.prompt.pasted[ref.index]
-    if (!part) return false
-
-    input.setSelection(extmark.start, extmark.end)
-    input.insertText(part.text)
-    return true
-  }
-
-  async function pasteInputText(text: string, changed: () => boolean) {
-    const normalizedText = stripAnsiSequences(text).replace(/\r\n?/g, "\n")
+  async function pasteInputText(text: string) {
+    const normalizedText = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n")
     const pastedContent = normalizedText.trim()
-    const attachments = await resolvePastedAttachments(pastedContent, terminalEnvironment.platform)
-    if (changed()) return
-    if (attachments) {
-      attachments.forEach((attachment) => {
-        if (attachment.type === "text") {
-          pasteText(attachment.content, `[SVG: ${attachment.filename || "image"}]`)
-          return
-        }
-        pasteAttachment(attachment)
-      })
-      return
+    const filepath = pastedFilepath(pastedContent, terminalEnvironment.platform)
+    const isUrl = /^(https?):\/\//.test(filepath)
+    if (!isUrl) {
+      const attachment = await readLocalAttachment(filepath)
+      const filename = path.basename(filepath)
+      if (attachment?.type === "text") {
+        pasteText(attachment.content, `[SVG: ${filename ?? "image"}]`)
+        return
+      }
+      if (attachment?.type === "binary") {
+        await pasteAttachment({
+          filename,
+          filepath,
+          mime: attachment.mime,
+          content: Buffer.from(attachment.content).toString("base64"),
+        })
+        return
+      }
     }
 
     const lineCount = (pastedContent.match(/\n/g)?.length ?? 0) + 1
-    if ((lineCount >= 3 || pastedContent.length > 150) && config.prompt?.paste !== "full") {
-      const extmark = input.extmarks.getAllForTypeId(promptPartTypeId).find((extmark) => {
-        const ref = store.extmarkToPart.get(extmark.id)
-        return (
-          (extmark.end === input.cursorOffset || extmark.end + 1 === input.cursorOffset) &&
-          ref?.type === "pasted" &&
-          store.prompt.pasted[ref.index]?.text === pastedContent
-        )
-      })
-      if (extmark && expandPastedText(extmark.id)) return
+    if (
+      (lineCount >= 3 || pastedContent.length > 150) &&
+      kv.get("paste_summary_enabled", !sync.data.config.experimental?.disable_paste_summary)
+    ) {
       pasteText(pastedContent, `[Pasted ~${lineCount} lines]`)
       return
     }
 
     input.insertText(normalizedText)
+
+    setTimeout(() => {
+      if (!input || input.isDestroyed) return
+      input.getLayoutNode().markDirty()
+      renderer.requestRender()
+    }, 0)
   }
 
-  function pasteAttachment(file: { filename?: string; uri: string; path?: string }) {
+  async function pasteAttachment(file: { filename?: string; filepath?: string; content: string; mime: string }) {
     const currentOffset = input.cursorOffset
     const extmarkStart = currentOffset
-    const virtualText = promptAttachmentLabel(store.prompt.files, { uri: file.uri, name: file.filename })
-    const extmarkEnd = extmarkStart + measure(virtualText)
+    const pdf = file.mime === "application/pdf"
+    const count = store.prompt.parts.filter((x) => {
+      if (x.type !== "file") return false
+      if (pdf) return x.mime === "application/pdf"
+      return x.mime.startsWith("image/")
+    }).length
+    const virtualText = pdf ? `[PDF ${count + 1}]` : `[Image ${count + 1}]`
+    const extmarkEnd = extmarkStart + virtualText.length
     const textToInsert = virtualText + " "
 
     input.insertText(textToInsert)
 
-    const part: NonNullable<PromptInfo["files"]>[number] = {
-      uri: file.uri,
-      name: file.filename,
-      path: file.path,
-      mention: {
-        start: extmarkStart,
-        end: extmarkEnd,
-        text: virtualText,
-      },
-    }
     const extmarkId = input.extmarks.create({
       start: extmarkStart,
       end: extmarkEnd,
       virtual: true,
       styleId: pasteStyleId,
       typeId: promptPartTypeId,
-      data: { file: part } satisfies ChipData,
     })
 
+    const part: Omit<FilePart, "id" | "messageID" | "sessionID"> = {
+      type: "file" as const,
+      mime: file.mime,
+      filename: file.filename,
+      url: `data:${file.mime};base64,${file.content}`,
+      source: {
+        type: "file",
+        path: file.filepath ?? file.filename ?? "",
+        text: {
+          start: extmarkStart,
+          end: extmarkEnd,
+          value: virtualText,
+        },
+      },
+    }
     setStore(
       produce((draft) => {
-        const files = (draft.prompt.files ??= [])
-        const index = files.length
-        files.push(part)
-        draft.extmarkToPart.set(extmarkId, { type: "file", index })
+        const partIndex = draft.prompt.parts.length
+        draft.prompt.parts.push(part)
+        draft.extmarkToPartIndex.set(extmarkId, partIndex)
       }),
     )
+    return
   }
 
   function clearPrompt() {
-    if (
-      store.prompt.text.trim().length >= DRAFT_RETENTION_MIN_CHARS ||
-      store.prompt.pasted.length > 0 ||
-      (store.prompt.files?.length ?? 0) > 0 ||
-      (store.prompt.agents?.length ?? 0) > 0
-    ) {
+    if (store.prompt.input.trim().length >= DRAFT_RETENTION_MIN_CHARS || store.prompt.parts.length > 0) {
       history.append({
         ...store.prompt,
         mode: store.mode,
       })
     }
-    resetComposer()
+    input.clear()
+    input.extmarks.clear()
+    setStore("prompt", {
+      input: "",
+      parts: [],
+    })
+    setStore("extmarkToPartIndex", new Map())
   }
 
-  // Keep the last resolved prompt display visible while destination catalogs load;
-  // availability and submission still use the live location-scoped catalog.
-  const promptDisplay = createMemo<{
-    agentLabel: string | undefined
-    agentColor: RGBA | undefined
-    modelLabel: string
-    providerLabel: string
-    variant: string | undefined
-    speed: string | undefined
-  }>(
-    (previous) => {
-      const location = currentLocation.ref ?? data.location.default()
-      const sessionLocation = props.sessionID ? data.session.get(props.sessionID)?.location : location
-      if (!sessionLocation || locationKey(sessionLocation) !== locationKey(location)) return previous
-
-      const loading = data.location.agent.list(location) === undefined || !local.model.catalogReady
-      const error = currentLocation.error
-      const failed = error && locationKey(error.location) === locationKey(location)
-      if (loading && !failed) return previous
-
-      const agent = local.agent.current()
-      const model = local.model.parsed()
-      return {
-        agentLabel: agent ? Locale.titlecase(agent.id) : undefined,
-        agentColor: agent ? local.agent.color(agent.id) : undefined,
-        modelLabel: model.model,
-        providerLabel: model.provider,
-        variant: local.model.variant.current(),
-        speed: local.model.speed.current(),
-      }
-    },
-    {
-      agentLabel: undefined,
-      agentColor: undefined,
-      modelLabel: local.model.parsed().model,
-      providerLabel: local.model.parsed().provider,
-      variant: undefined,
-      speed: undefined,
-    },
-  )
-  // What the workspace's limits leave for the selected model, once it is running low. Only zyraxon Console limits
-  // models, so only a model it serves loads them.
-  const limits = useUsageLimits()
-  createEffect(() => {
-    const selected = local.model.current()
-    if (selected && limits.served(selected.providerID) && limits.info() === undefined) limits.load()
-  })
-  const limit = createMemo(() => {
-    const selected = local.model.current()
-    const model = limits
-      .models()
-      .find((item) => item.providerID === selected?.providerID && item.id === selected?.modelID)
-    return model ? limitLabel(limits.usage(model), model) : undefined
-  })
   const highlight = createMemo(() => {
-    if (muted()) return theme.border.base
-    if (store.mode === "shell")
-      // The new designs' interactive color matches the first agent's, so shell takes the second categorical color.
-      return newDesigns() ? (theme.categorical[1] ?? theme.categorical[0])[400] : theme.text.action.primary.selected
-    return promptDisplay().agentColor ?? theme.border.base
+    if (leader()) return theme.border
+    if (store.mode === "shell") return theme.primary
+    const agent = local.agent.current()
+    if (!agent) return theme.border
+    return local.agent.color(agent.name)
   })
-  const agentLabel = createMemo(() => (store.mode === "shell" ? "Shell" : promptDisplay().agentLabel))
-  const animateMetadata = !revealedPromptMetadata.has(local)
-  const metadataAnimationsEnabled = () => animationsEnabled() && animateMetadata
-  const agentMetaAlpha = createFadeIn(() => !!agentLabel(), metadataAnimationsEnabled)
-  const modelMetaAlpha = createFadeIn(
-    () => !!promptDisplay().agentLabel && store.mode === "normal",
-    metadataAnimationsEnabled,
-  )
+
+  const showVariant = createMemo(() => {
+    const variants = local.model.variant.list()
+    if (variants.length === 0) return false
+    const current = local.model.variant.current()
+    return !!current
+  })
+
+  const agentMetaAlpha = createFadeIn(() => !!local.agent.current(), animationsEnabled)
+  const modelMetaAlpha = createFadeIn(() => !!local.agent.current() && store.mode === "normal", animationsEnabled)
   const variantMetaAlpha = createFadeIn(
-    () => !!promptDisplay().agentLabel && store.mode === "normal" && !!promptDisplay().variant,
-    metadataAnimationsEnabled,
+    () => !!local.agent.current() && store.mode === "normal" && showVariant(),
+    animationsEnabled,
   )
-  createEffect(() => {
-    if (agentLabel()) revealedPromptMetadata.add(local)
-  })
-  const borderHighlight = createMemo(() => tint(theme.border.base, highlight(), agentMetaAlpha()))
-  const footerInput = () => ({
-    sessionID: props.sessionID,
-    mode: store.mode,
-    showDetails: store.interrupt === 0 || dimensions().width >= 80,
-  })
+  const borderHighlight = createMemo(() => tint(theme.border, highlight(), agentMetaAlpha()))
 
   const placeholderText = createMemo(() => {
-    const value = (() => {
-      if (store.mode === "shell") {
-        if (!shell().length) return undefined
-        return `Run a command… "${shell()[store.placeholder % shell().length]}"`
-      }
-      if (!list().length) return undefined
-      return `Ask anything… "${list()[store.placeholder % list().length]}"`
-    })()
-    if (!value) return undefined
-    const width = dimensions().width < 44 ? dimensions().width - 5 : Math.min(75, dimensions().width - 4) - 5
-    return Locale.takeWidth(value, Math.max(1, width)).trimEnd()
-  })
-  const footerLocation = createMemo(() => {
-    if (!props.sessionID) {
-      // No session yet: show where the next session will be created.
-      return currentLocation.ref ?? data.location.default()
+    if (props.showPlaceholder === false) return undefined
+    if (store.mode === "shell") {
+      if (!shell().length) return undefined
+      const example = shell()[store.placeholder % shell().length]
+      return `Run a command... "${example}"`
     }
-    if (status() !== "idle") return
-    return data.session.get(props.sessionID)?.location
-  })
-  const locationLabel = createMemo(() => {
-    const pending = pendingDirectory()
-    const location = pending ? { directory: pending } : footerLocation()
-    if (!location) return
-    const directory = abbreviateHome(location.directory, paths.home)
-    const branch = data.location.vcs.info(location)?.branch.current
-    return branch ? `${directory}:${branch}` : directory
-  })
-  const [locationWidth, setLocationWidth] = createSignal(dimensions().width)
-  const locationLabelDisplay = createMemo(() => {
-    const label = locationLabel()
-    if (!label) return
-    return truncateFilePath(label, locationWidth())
-  })
-  const locationActions = useWorkingDirectoryActions({
-    directory: () => footerLocation()?.directory,
-    onMove: () => void move.open(),
+    if (!list().length) return undefined
+    return `Ask anything... "${list()[store.placeholder % list().length]}"`
   })
 
   const spinnerDef = createMemo(() => {
-    const color = promptDisplay().agentColor ?? theme.border.base
+    const agent =
+      status().type !== "idle"
+        ? (local.agent.list().find((a) => a.name === lastUserMessage()?.agent) ?? local.agent.current())
+        : local.agent.current()
+    const color = agent ? local.agent.color(agent.name) : theme.border
     return {
       frames: createFrames({
         color,
@@ -1729,9 +1343,8 @@ export function Prompt(props: PromptProps) {
       }),
     }
   })
-  const maxHeight = createMemo(() => Math.max(6, Math.floor(dimensions().height / 3)))
-
-  const promptBg = createMemo(() => theme.decrease(theme.background.raised.base))
+  const maxHeight = createMemo(() => tuiConfig.prompt?.max_height ?? Math.max(6, Math.floor(dimensions().height / 3)))
+  const moveLabelWidth = createMemo(() => Math.max(12, Math.min(44, dimensions().width - 48)))
 
   return (
     <>
@@ -1746,113 +1359,43 @@ export function Prompt(props: PromptProps) {
           }}
         >
           <box
-            paddingLeft={dimensions().width < 44 ? 1 : 2}
-            paddingRight={dimensions().width < 44 ? 1 : 2}
+            paddingLeft={2}
+            paddingRight={2}
             paddingTop={1}
             flexShrink={0}
-            backgroundColor={promptBg()}
+            backgroundColor={theme.backgroundElement}
             flexGrow={1}
             width="100%"
           >
-            <Show when={config.prompt?.image_preview && visibleImageAttachments().length > 0}>
-              <box
-                width="100%"
-                height={imagePreviewHeight() + 1}
-                flexDirection="row"
-                flexShrink={0}
-                justifyContent="flex-start"
-                gap={1}
-                paddingBottom={1}
-              >
-                <For each={visibleImageAttachments()}>
-                  {(file, index) => {
-                    const [failed, setFailed] = createSignal(false)
-                    return (
-                      <box
-                        width={imagePreviewWidth()}
-                        height={imagePreviewHeight()}
-                        flexBasis={imagePreviewWidth()}
-                        flexShrink={1}
-                        onMouseUp={(event: MouseEvent) => {
-                          if (event.button !== 0) return
-                          event.stopPropagation()
-                          openImagePreview(index())
-                        }}
-                      >
-                        <Show
-                          when={!failed()}
-                          fallback={
-                            <box width="100%" height="100%" alignItems="center" justifyContent="center">
-                              <text fg={theme.text.muted}>No preview</text>
-                            </box>
-                          }
-                        >
-                          <image
-                            id={`prompt-image-preview-${index()}`}
-                            source={file.uri}
-                            fit="cover"
-                            protocol="auto"
-                            width="100%"
-                            height="100%"
-                            onError={() => setFailed(true)}
-                          />
-                        </Show>
-                      </box>
-                    )
-                  }}
-                </For>
-                <Show when={imageAttachments().length > visibleImageAttachments().length}>
-                  <box
-                    width={8}
-                    height={imagePreviewHeight()}
-                    flexBasis={8}
-                    flexShrink={1}
-                    alignItems="center"
-                    justifyContent="center"
-                    onMouseUp={(event: MouseEvent) => {
-                      if (event.button !== 0) return
-                      event.stopPropagation()
-                      openImagePreview(visibleImageAttachments().length)
-                    }}
-                  >
-                    <text fg={theme.text.muted} wrapMode="none" truncate>
-                      +{imageAttachments().length - visibleImageAttachments().length} more
-                    </text>
-                  </box>
-                </Show>
-              </box>
-            </Show>
             <textarea
               width="100%"
               placeholder={placeholderText()}
-              placeholderColor={theme.text.muted}
-              textColor={muted() ? theme.text.muted : theme.text.base}
-              focusedTextColor={muted() ? theme.text.muted : theme.text.base}
+              placeholderColor={theme.textMuted}
+              textColor={leader() ? theme.textMuted : theme.text}
+              focusedTextColor={leader() ? theme.textMuted : theme.text}
               minHeight={1}
               maxHeight={maxHeight()}
-              cursorStyle={cursorStyle()}
               onContentChange={() => {
                 const value = input.plainText
-                setStore("prompt", "text", value)
+                setStore("prompt", "input", value)
                 auto()?.onInput(value)
                 syncExtmarksWithPromptParts()
                 setCursorVersion((value) => value + 1)
               }}
               onCursorChange={() => setCursorVersion((value) => value + 1)}
               onKeyDown={(e: { preventDefault(): void }) => {
-                if (disabled()) {
+                if (props.disabled) {
                   e.preventDefault()
                   return
                 }
               }}
               onSubmit={() => {
-                if (disabled()) return
                 // IME: double-defer so the last composed character (e.g. Korean
                 // hangul) is flushed to plainText before we read it for submission.
                 setTimeout(() => setTimeout(() => submit(), 0), 0)
               }}
-              onPaste={(event: PasteEvent) => {
-                if (disabled()) {
+              onPaste={async (event: PasteEvent) => {
+                if (props.disabled) {
                   event.preventDefault()
                   return
                 }
@@ -1861,11 +1404,12 @@ export function Prompt(props: PromptProps) {
                 // Windows ConPTY/Terminal often sends CR-only newlines in bracketed paste
                 // Replace CRLF first, then any remaining CR
                 const normalizedText = decodePasteBytes(event.bytes).replace(/\r\n/g, "\n").replace(/\r/g, "\n")
+                const pastedContent = normalizedText.trim()
 
                 // Windows Terminal <1.25 can surface image-only clipboard as an
                 // empty bracketed paste. Windows Terminal 1.25+ does not.
-                if (event.bytes.byteLength === 0) {
-                  keymap.dispatch("prompt.paste")
+                if (!pastedContent) {
+                  keymap.dispatchCommand("prompt.paste")
                   return
                 }
 
@@ -1873,64 +1417,69 @@ export function Prompt(props: PromptProps) {
                 // default paste unless we suppress it first and handle insertion ourselves.
                 event.preventDefault()
 
-                void enqueuePaste((changed) => pasteInputText(normalizedText, changed))
+                await pasteInputText(normalizedText)
               }}
               ref={(r: TextareaRenderable) => {
                 input = r
                 Object.assign(r, {
-                  getClipboardText: (text: string) => {
-                    const range = r.getSelection()
-                    // A selection spanning other renderables is not indexed relative to this textarea.
-                    if (!range || text !== r.getSelectedText()) {
-                      return expandPastedTextPlaceholders(text, store.prompt.pasted)
-                    }
-                    const parts = store.prompt.pasted.flatMap(({ source, text }) => {
-                      if (source.start < range.start || source.end > range.end) return []
-                      return [{ start: source.start - range.start, end: source.end - range.start, text }]
-                    })
-                    return expandTrackedPastedText(text, parts, renderer.widthMethod)
-                  },
+                  getClipboardText: (text: string) => expandPastedTextPlaceholders(text, store.prompt.parts),
                 })
                 setInputTarget(r)
                 if (promptPartTypeId === 0) {
                   promptPartTypeId = input.extmarks.registerType("prompt-part")
                 }
                 props.ref?.(ref)
+                setTimeout(() => {
+                  // setTimeout is a workaround and needs to be addressed properly
+                  if (!input || input.isDestroyed) return
+                  input.cursorColor = theme.text
+                }, 0)
               }}
-              onMouseDown={(r: MouseEvent) => {
-                if (disabled()) {
-                  r.preventDefault()
-                  return
-                }
-                if (r.button !== 0) return
-                r.target?.focus()
-                const extmark = input.extmarks
-                  .getAtOffset(input.cursorOffset)
-                  .find((item) => store.extmarkToPart.get(item.id)?.type === "pasted")
-                if (!extmark || !expandPastedText(extmark.id)) return
-                r.preventDefault()
-                r.stopPropagation()
-              }}
-              focusedBackgroundColor="transparent"
-              cursorColor={disabled() ? theme.background.raised.base : theme.text.base}
+              onMouseDown={(r: MouseEvent) => r.target?.focus()}
+              focusedBackgroundColor={theme.backgroundElement}
+              cursorColor={props.disabled ? theme.backgroundElement : theme.text}
               syntaxStyle={syntax()}
             />
             <box flexDirection="row" flexShrink={0} paddingTop={1} gap={1} justifyContent="space-between">
-              <PromptMetadataRow
-                mode={store.mode}
-                agent={agentLabel()}
-                auto={local.permission.mode === "autoaccept"}
-                model={promptDisplay().modelLabel}
-                provider={promptDisplay().providerLabel}
-                variant={promptDisplay().variant}
-                speed={promptDisplay().speed}
-                limit={limit()}
-                muted={!!muted()}
-                highlight={highlight()}
-                agentAlpha={agentMetaAlpha()}
-                modelAlpha={modelMetaAlpha()}
-                variantAlpha={variantMetaAlpha()}
-              />
+              <box flexDirection="row" gap={1}>
+                <Show when={local.agent.current()} fallback={<box height={1} />}>
+                  {(agent) => (
+                    <>
+                      <text fg={fadeColor(highlight(), agentMetaAlpha())}>
+                        {store.mode === "shell" ? "Shell" : Locale.titlecase(agent().name)}
+                      </text>
+                      <Show when={store.mode === "normal" && local.permission.mode === "auto"}>
+                        <text fg={fadeColor(theme.textMuted, agentMetaAlpha())}>auto</text>
+                      </Show>
+                      <Show when={store.mode === "normal"}>
+                        <box flexDirection="row" gap={1}>
+                          <text fg={fadeColor(theme.textMuted, modelMetaAlpha())}>·</text>
+                          <text
+                            flexShrink={0}
+                            fg={fadeColor(leader() ? theme.textMuted : theme.text, modelMetaAlpha())}
+                          >
+                            {local.model.parsed().model}
+                          </text>
+                          <text fg={fadeColor(theme.textMuted, modelMetaAlpha())}>{currentProviderLabel()}</text>
+                          <Show when={showVariant()}>
+                            <text fg={fadeColor(theme.textMuted, variantMetaAlpha())}>·</text>
+                            <text>
+                              <span style={{ fg: fadeColor(theme.warning, variantMetaAlpha()), bold: true }}>
+                                {local.model.variant.current()}
+                              </span>
+                            </text>
+                          </Show>
+                        </box>
+                      </Show>
+                    </>
+                  )}
+                </Show>
+              </box>
+              <Show when={hasRightContent()}>
+                <box flexDirection="row" gap={1} alignItems="center">
+                  {props.right}
+                </box>
+              </Show>
             </box>
           </box>
         </box>
@@ -1940,15 +1489,15 @@ export function Prompt(props: PromptProps) {
           borderColor={borderHighlight()}
           customBorderChars={{
             ...EmptyBorder,
-            vertical: promptBg().a !== 0 ? "╹" : " ",
+            vertical: theme.backgroundElement.a !== 0 ? "╹" : " ",
           }}
         >
           <box
             height={1}
             border={["bottom"]}
-            borderColor={promptBg()}
+            borderColor={theme.backgroundElement}
             customBorderChars={
-              promptBg().a !== 0
+              theme.backgroundElement.a !== 0
                 ? {
                     ...EmptyBorder,
                     horizontal: "▀",
@@ -1960,118 +1509,187 @@ export function Prompt(props: PromptProps) {
             }
           />
         </box>
-        <box width="100%" flexDirection="row" justifyContent="space-between" gap={2}>
-          <Slot path="prompt.footer" input={footerInput()}>
-            <Slot path="prompt.footer.status" input={footerInput()}>
+        <box width="100%" flexDirection="row" justifyContent="space-between">
+          <Switch>
+            <Match when={status().type !== "idle"}>
               <box
+                flexDirection="row"
+                gap={1}
                 flexGrow={1}
-                flexShrink={1}
-                minWidth={0}
-                onSizeChange={function (this: BoxRenderable) {
-                  const width = this.width
-                  queueMicrotask(() => setLocationWidth(width))
-                }}
+                justifyContent={status().type === "retry" ? "space-between" : "flex-start"}
               >
-                <Switch>
-                  <Match when={status() === "running"}>
-                    <box flexDirection="row" gap={1} flexGrow={1} justifyContent="flex-start">
-                      <box marginLeft={1}>
-                        <Show when={config.animations ?? true} fallback={<text fg={theme.text.muted}>[⋯]</text>}>
-                          <spinner color={spinnerDef().color} frames={spinnerDef().frames} interval={40} />
-                        </Show>
-                      </box>
-                      <PromptInterruptStatus
-                        armed={store.interrupt > 0}
-                        animations={animationsEnabled()}
-                        text={theme.text.base}
-                        subdued={theme.text.muted}
-                        warning={theme.text.feedback.warning.base}
-                        flash={theme.decrease(theme.text.feedback.warning.base, 2)}
-                      />
-                    </box>
-                  </Match>
-                  <Match when={move.progress()}>
-                    {(progress) => (
-                      <box paddingLeft={3} height={1} minHeight={0} flexShrink={1}>
-                        <Spinner color={theme.hue.accent[500]}>
-                          {progress()}
-                          <span style={{ fg: theme.text.muted }}>{".".repeat(move.creatingDots())}</span>
-                        </Spinner>
-                      </box>
-                    )}
-                  </Match>
-                  <Match when={move.pendingNew()}>
-                    <box paddingLeft={3} height={1} minHeight={0} flexShrink={1}>
-                      <text fg={theme.hue.accent[500]} wrapMode="none" truncate>
-                        (new worktree)
-                      </text>
-                    </box>
-                  </Match>
-                  <Match when={true}>
-                    <Show when={locationLabelDisplay()} fallback={<text />}>
-                      {(location) => (
-                        <text
-                          id="prompt.footer.location"
-                          fg={locationActions.hovered() ? theme.text.base : theme.text.muted}
-                          wrapMode="none"
-                          truncate
-                          flexGrow={1}
-                          flexShrink={1}
-                          onMouseOver={locationActions.onMouseOver}
-                          onMouseOut={locationActions.onMouseOut}
-                          onMouseUp={locationActions.onMouseUp}
-                        >
-                          {location()}
-                        </text>
-                      )}
+                <box flexShrink={0} flexDirection="row" gap={1}>
+                  <box marginLeft={1}>
+                    <Show when={kv.get("animations_enabled", true)} fallback={<text fg={theme.textMuted}>[⋯]</text>}>
+                      <spinner color={spinnerDef().color} frames={spinnerDef().frames} interval={40} />
                     </Show>
-                  </Match>
-                </Switch>
+                  </box>
+                  <box flexDirection="row" gap={1} flexShrink={0}>
+                    {(() => {
+                      const retry = createMemo(() => {
+                        const s = status()
+                        if (s.type !== "retry") return
+                        return s
+                      })
+                      const message = createMemo(() => {
+                        const r = retry()
+                        if (!r) return
+                        if (r.message.includes("exceeded your current quota") && r.message.includes("gemini"))
+                          return "gemini is way too hot right now"
+                        if (r.message.length > 80) return r.message.slice(0, 80) + "..."
+                        return r.message
+                      })
+                      const isTruncated = createMemo(() => {
+                        const r = retry()
+                        if (!r) return false
+                        return r.message.length > 120
+                      })
+                      const [seconds, setSeconds] = createSignal(0)
+                      onMount(() => {
+                        const timer = setInterval(() => {
+                          const next = retry()?.next
+                          if (next) setSeconds(Math.round((next - Date.now()) / 1000))
+                        }, 1000)
+
+                        onCleanup(() => {
+                          clearInterval(timer)
+                        })
+                      })
+                      const handleMessageClick = () => {
+                        const r = retry()
+                        if (!r) return
+                        if (isTruncated()) {
+                          void DialogAlert.show(dialog, "Retry Error", r.message)
+                        }
+                      }
+
+                      const retryText = () => {
+                        const r = retry()
+                        if (!r) return ""
+                        const baseMessage = message()
+                        const truncatedHint = isTruncated() ? " (click to expand)" : ""
+                        const duration = formatDuration(seconds())
+                        const retryInfo = ` [retrying ${duration ? `in ${duration} ` : ""}attempt #${r.attempt}]`
+                        return baseMessage + truncatedHint + retryInfo
+                      }
+
+                      return (
+                        <Show when={retry()}>
+                          <box onMouseUp={handleMessageClick}>
+                            <text fg={theme.error}>{retryText()}</text>
+                          </box>
+                        </Show>
+                      )
+                    })()}
+                  </box>
+                </box>
+                <text fg={store.interrupt > 0 ? theme.primary : theme.text}>
+                  esc{" "}
+                  <span style={{ fg: store.interrupt > 0 ? theme.primary : theme.textMuted }}>
+                    {store.interrupt > 0 ? "again to interrupt" : "interrupt"}
+                  </span>
+                </text>
               </box>
-            </Slot>
-            <Slot path="prompt.footer.file" input={footerInput()}>
+            </Match>
+            <Match when={workspace.notice()}>
+              {(notice) => (
+                <box paddingLeft={3}>
+                  <text fg={theme.accent}>{notice()}</text>
+                </box>
+              )}
+            </Match>
+            <Match when={workspace.label()}>
+              {(label) => (
+                <box paddingLeft={3} flexDirection="row" gap={1}>
+                  <Show when={workspace.creating()}>
+                    <Spinner color={theme.accent} />
+                  </Show>
+                  <text fg={workspace.creating() ? theme.accent : theme.text}>
+                    {(() => {
+                      const item = label()
+                      if (item.type === "new") {
+                        if (workspace.creating())
+                          return `Creating ${item.workspaceType}${".".repeat(workspace.creatingDots())}`
+                        return (
+                          <>
+                            Workspace <span style={{ fg: theme.textMuted }}>(new {item.workspaceType})</span>
+                          </>
+                        )
+                      }
+                      return (
+                        <>
+                          Workspace <span style={{ fg: theme.textMuted }}>{item.workspaceName}</span>
+                        </>
+                      )
+                    })()}
+                  </text>
+                </box>
+              )}
+            </Match>
+            <Match when={move.progress()}>
+              {(progress) => (
+                <box paddingLeft={3}>
+                  <Spinner color={theme.accent}>
+                    {progress()}
+                    <span style={{ fg: theme.textMuted }}>{".".repeat(move.creatingDots())}</span>
+                  </Spinner>
+                </box>
+              )}
+            </Match>
+            <Match when={move.pendingNew()}>
+              <box paddingLeft={3}>
+                <text fg={theme.accent}>(new working copy)</text>
+              </box>
+            </Match>
+            <Match when={true}>
+              {props.hint ?? (
+                <Show when={props.sessionID}>
+                  <box marginLeft={1}>
+                    <text fg={theme.textMuted}>{location()?.directory ?? paths.cwd}</text>
+                  </box>
+                </Show>
+              )}
+            </Match>
+          </Switch>
+          <Show when={status().type !== "retry"}>
+            <box gap={2} flexDirection="row">
               <Show when={editorContextLabelState() !== "none" ? editorFileLabelDisplay() : undefined}>
                 {(file) => (
-                  <text
-                    wrapMode="none"
-                    truncate
-                    flexShrink={1}
-                    fg={editorContextLabelState() === "pending" ? theme.hue.accent[500] : theme.text.muted}
-                  >
-                    {file()}
-                  </text>
+                  <text fg={editorContextLabelState() === "pending" ? theme.secondary : theme.textMuted}>{file()}</text>
                 )}
               </Show>
-            </Slot>
-          </Slot>
+              <Switch>
+                <Match when={store.mode === "normal"}>
+                  <Switch>
+                    <Match when={usage()}>
+                      {(item) => (
+                        <text fg={theme.textMuted} wrapMode="none">
+                          {[item().context, item().cost].filter(Boolean).join(" · ")}
+                        </text>
+                      )}
+                    </Match>
+                    <Match when={true}>
+                      <text fg={theme.text}>
+                        {agentShortcut()} <span style={{ fg: theme.textMuted }}>agents</span>
+                      </text>
+                    </Match>
+                  </Switch>
+                  <text fg={theme.text}>
+                    {paletteShortcut()} <span style={{ fg: theme.textMuted }}>commands</span>
+                  </text>
+                </Match>
+                <Match when={store.mode === "shell"}>
+                  <text fg={theme.text}>
+                    esc <span style={{ fg: theme.textMuted }}>exit shell mode</span>
+                  </text>
+                </Match>
+              </Switch>
+            </box>
+          </Show>
         </box>
       </box>
       <Autocomplete
         sessionID={props.sessionID}
-        argumentAutocomplete={(command) => (command.id === "session.cd" ? "directory" : undefined)}
-        directoryOptions={(query): AutocompleteOption[] => {
-          if (query !== "") return []
-          const projectID =
-            (props.sessionID ? data.session.get(props.sessionID)?.projectID : undefined) ??
-            data.location.info()?.project.id
-          if (!projectID) return []
-          return directoryRecents.list(projectID).map((item) => {
-            const value = directoryRecentValue(item.directory, paths.home)
-            return {
-              display: value,
-              value,
-              description: "recent",
-              isDirectory: true,
-              path: value,
-              absolute: item.directory,
-              destructive: {
-                id: item.directory,
-                confirm: "Press ctrl+d to confirm",
-                run: () => directoryRecents.remove(projectID, item.directory),
-              },
-            }
-          })
-        }}
         ref={(r) => {
           setAuto(() => r)
         }}
@@ -2080,18 +1698,16 @@ export function Prompt(props: PromptProps) {
         setPrompt={(cb) => {
           setStore("prompt", produce(cb))
         }}
-        setExtmark={(part, extmarkId) => {
-          setStore("extmarkToPart", (map: Map<number, PromptPartRef>) => {
+        setExtmark={(partIndex, extmarkId) => {
+          setStore("extmarkToPartIndex", (map: Map<number, number>) => {
             const newMap = new Map(map)
-            newMap.set(extmarkId, part)
+            newMap.set(extmarkId, partIndex)
             return newMap
           })
         }}
-        value={store.prompt.text}
+        value={store.prompt.input}
         fileStyleId={fileStyleId}
         agentStyleId={agentStyleId}
-        skillStyleId={skillStyleId}
-        hasSkill={(id) => store.prompt.skills?.some((skill) => skill.id === id) ?? false}
         promptPartTypeId={() => promptPartTypeId}
       />
     </>

@@ -40,6 +40,102 @@ env:
   NODE_OPTIONS: --max-old-space-size=12288
 
 jobs:
+
+  # ------------------------------------------------------------- preflight ---
+  # The release used to fan out to six build jobs on a tree that could not even
+  # install: a shell error had been written into bun.lock, a workflow file had
+  # its newlines collapsed, and workspace manifests pointed at packages that
+  # were not committed. Every job then failed after two minutes and the release
+  # published with no assets. This job fails once, in seconds, with the exact
+  # reason, so a broken tree can never reach a published release again.
+  preflight:
+    name: Preflight \u00b7 verify the tree can build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Every workspace resolves and every manifest is valid JSON
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          names, bad, missing = {}, [], []
+          def walk():
+              for root, dirs, files in os.walk('packages'):
+                  dirs[:] = [d for d in dirs if d != 'node_modules']
+                  if 'package.json' in files and root.count(os.sep) <= 2:
+                      yield os.path.join(root, 'package.json')
+          manifests = ['package.json'] + list(walk())
+          for p in manifests:
+              try:
+                  j = json.load(open(p, encoding='utf-8-sig'))
+              except Exception as e:
+                  bad.append(f'{p}: {e}')
+                  continue
+              if 'name' in j:
+                  names[j['name']] = p
+          for p in manifests:
+              try:
+                  j = json.load(open(p, encoding='utf-8-sig'))
+              except Exception:
+                  continue
+              for sec in ('dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'):
+                  for k, v in (j.get(sec) or {}).items():
+                      if isinstance(v, str) and v.startswith('workspace:') and k not in names:
+                          missing.append(f'{p} needs {k}, which is not in the tree')
+          for b in bad:
+              print('::error::invalid manifest ' + b)
+          for m in missing:
+              print('::error::missing workspace ' + m)
+          if bad or missing:
+              sys.exit(1)
+          print(f'{len(names)} workspaces resolved, no missing references')
+          PY
+
+      - name: bun.lock is a real lockfile
+        run: |
+          python3 - <<'PY'
+          import sys
+          raw = open('bun.lock', 'rb').read()
+          if raw[:2] in (b'\xff\xfe', b'\xfe\xff'):
+              sys.exit('bun.lock is UTF-16: a shell error message was written into it')
+          text = raw.decode('utf-8', 'replace')
+          if '"lockfileVersion"' not in text:
+              sys.exit('bun.lock has no lockfileVersion: it is not a lockfile')
+          print('lockfile ok')
+          PY
+
+      - name: Workflow files are intact
+        run: |
+          python3 - <<'PY'
+          import glob, sys
+          bad = []
+          for f in sorted(glob.glob('.github/workflows/*.yml')):
+              lines = [l for l in open(f, encoding='utf-8', errors='replace').read().splitlines()
+                       if l.strip() and not l.lstrip().startswith('#')]
+              if len(lines) < 5 or not any(l.startswith('name:') for l in lines) \
+                 or not any(l.startswith('jobs:') for l in lines):
+                  bad.append(f)
+          for b in bad:
+              print('::error::' + b + ' is not a usable workflow file')
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: The build entry point is real
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          s = json.load(open('package.json', encoding='utf-8-sig')).get('scripts', {})
+          build = s.get('zyraxon:build', '')
+          if 'build skipped' in build or not build.strip():
+              sys.exit('zyraxon:build is a no-op, the release would publish nothing')
+          for d in ('packages/desktop/src', 'packages/sdk/js', 'packages/desktop/electron-builder.config.ts'):
+              if not os.path.exists(d):
+                  sys.exit(f'missing build input: {d}')
+          print('build entry point ok')
+          PY
   # --------------------------------------------------------------- reset -----
   # Every build job uploads with --clobber, which only replaces a file that has
   # the same name. A renamed artifact (a new product name, a dropped target)
@@ -48,6 +144,7 @@ jobs:
   # this run produced and nothing older is left behind.
   reset-assets:
     name: Reset release assets
+    needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
@@ -58,6 +155,13 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          # A workflow_dispatch run can start before the release exists, so create
+          # it from the tag first instead of failing on a missing release.
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG does not exist yet; creating it from the tag."
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "ZYRAXON AI $TAG" --notes "Builds for $TAG are attached by the Release (All platforms) workflow."
+          fi
           echo "Clearing all assets from $TAG so this run replaces them."
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' \
             | while read -r name; do
@@ -365,7 +469,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk build
+        run: bun run --cwd packages/sdk/js build
       - run: bun run --cwd packages/cli script/build.ts --os=linux
       - run: bun run --cwd packages/cli script/package-release.ts
       - name: Attach Linux CLI archives
@@ -425,7 +529,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk build
+        run: bun run --cwd packages/sdk/js build
       - run: bun run --cwd packages/cli script/build.ts --os=darwin
       - run: bun run --cwd packages/cli script/package-release.ts
       - name: Each archive holds one flat binary
@@ -498,7 +602,7 @@ jobs:
         # The CLI resolves @zyraxon-ai/sdk/v2/* out of the SDK's dist, and dist is
         # gitignored, so nothing else in the job creates it. Without this the
         # bundler fails with "Could not resolve @zyraxon-ai/sdk/v2/client".
-        run: bun run --cwd packages/sdk build
+        run: bun run --cwd packages/sdk/js build
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
       - run: bun run --cwd packages/cli script/build.ts --os=win32
       - run: bun run --cwd packages/cli script/package-release.ts

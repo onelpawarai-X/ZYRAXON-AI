@@ -1,6 +1,9 @@
-import { Keymap } from "../context/keymap"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+import { TextAttributes } from "@opentui/core"
 import { useTheme } from "../context/theme"
-import { DialogHeader, DialogLayout, useDialog } from "./dialog"
+import { useDialog, type DialogContext } from "./dialog"
+import { useBindings } from "../keymap"
 
 export type DialogAlertProps = {
   title: string
@@ -10,42 +13,56 @@ export type DialogAlertProps = {
 
 export function DialogAlert(props: DialogAlertProps) {
   const dialog = useDialog()
-  const theme = useTheme().surface("dialog")
+  const { theme } = useTheme()
 
-  const confirm = () => {
-    props.onConfirm?.()
-    dialog.clear()
-  }
-
-  Keymap.createLayer(() => ({
-    mode: "modal",
-    commands: [
+  useBindings(() => ({
+    bindings: [
       {
-        bind: "return",
-        title: "Confirm alert",
+        key: "return",
+        desc: "Confirm alert",
         group: "Dialog",
-        run: confirm,
+        cmd: () => {
+          props.onConfirm?.()
+          dialog.clear()
+        },
       },
     ],
   }))
   return (
-    <DialogLayout
-      header={<DialogHeader title={props.title} />}
-      footer={{ actions: { primary: [{ title: "ok", key: "enter", onTrigger: confirm }] } }}
-      legacyFooter={
-        <box flexDirection="row" justifyContent="flex-end">
-          <box
-            paddingLeft={3}
-            paddingRight={3}
-            backgroundColor={theme.background.action.primary.focused}
-            onMouseUp={confirm}
-          >
-            <text fg={theme.text.action.primary.focused}>ok</text>
-          </box>
+    <box paddingLeft={2} paddingRight={2} gap={1}>
+      <box flexDirection="row" justifyContent="space-between">
+        <text attributes={TextAttributes.BOLD} fg={theme.text}>
+          {props.title}
+        </text>
+        <text fg={theme.textMuted} onMouseUp={() => dialog.clear()}>
+          esc
+        </text>
+      </box>
+      <box paddingBottom={1}>
+        <text fg={theme.textMuted}>{props.message}</text>
+      </box>
+      <box flexDirection="row" justifyContent="flex-end" paddingBottom={1}>
+        <box
+          paddingLeft={3}
+          paddingRight={3}
+          backgroundColor={theme.primary}
+          onMouseUp={() => {
+            props.onConfirm?.()
+            dialog.clear()
+          }}
+        >
+          <text fg={theme.selectedListItemText}>ok</text>
         </box>
-      }
-    >
-      <text fg={theme.text.muted}>{props.message}</text>
-    </DialogLayout>
+      </box>
+    </box>
   )
+}
+
+DialogAlert.show = (dialog: DialogContext, title: string, message: string) => {
+  return new Promise<void>((resolve) => {
+    dialog.replace(
+      () => <DialogAlert title={title} message={message} onConfirm={() => resolve()} />,
+      () => resolve(),
+    )
+  })
 }

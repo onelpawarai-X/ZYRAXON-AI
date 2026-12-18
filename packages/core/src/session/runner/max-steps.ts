@@ -1,9 +1,8 @@
-// ZYRAXON max steps prompt - sovereign agent constraint
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-export const MAX_STEPS_PROMPT = `ZYRAXON SOVEREIGN - MAXIMUM STEPS REACHED
+export const MAX_STEPS_PROMPT = `CRITICAL - MAXIMUM STEPS REACHED
 
-The maximum number of steps allowed for this agent has been reached. Tools are disabled until next user input. Respond with text only.
+The maximum number of steps allowed for this task has been reached. Tools are disabled until next user input. Respond with text only.
 
 STRICT REQUIREMENTS:
 1. Do NOT make any tool calls (no reads, writes, edits, searches, or any other tools)

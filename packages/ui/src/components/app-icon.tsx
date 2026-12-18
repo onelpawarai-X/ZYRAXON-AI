@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Component, ComponentProps } from "solid-js"
 import { createSignal, onCleanup, onMount, splitProps } from "solid-js"
 import type { IconName } from "./app-icons/types"
@@ -18,7 +20,6 @@ import xcode from "../assets/icons/app/xcode.png"
 import zed from "../assets/icons/app/zed.svg"
 import zedDark from "../assets/icons/app/zed-dark.svg"
 import sublimetext from "../assets/icons/app/sublimetext.svg"
-import windowsTerminal from "../assets/icons/app/windows-terminal.svg"
 
 const icons = {
   vscode,
@@ -36,7 +37,6 @@ const icons = {
   textmate,
   powershell,
   "sublime-text": sublimetext,
-  "windows-terminal": windowsTerminal,
 } satisfies Record<IconName, string>
 
 const themed: Partial<Record<IconName, { light: string; dark: string }>> = {
@@ -47,10 +47,8 @@ const themed: Partial<Record<IconName, { light: string; dark: string }>> = {
 }
 
 const scheme = () => {
-  if (!("document" in globalThis)) return "light" as const
-
+  if (typeof document !== "object") return "light" as const
   if (document.documentElement.dataset.colorScheme === "dark") return "dark" as const
-
   return "light" as const
 }
 

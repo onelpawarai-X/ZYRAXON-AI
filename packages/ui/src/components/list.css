@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 @property --bottom-fade {
   syntax: "<length>";
   inherits: false;
@@ -31,7 +33,7 @@
     align-self: stretch;
     margin-bottom: 4px;
 
-    > [data-component="icon-button-v2"] {
+    > [data-component="icon-button"] {
       width: 24px;
       height: 24px;
       flex-shrink: 0;
@@ -83,7 +85,7 @@
       }
     }
 
-    > [data-component="icon-button-v2"] {
+    > [data-component="icon-button"] {
       width: 20px;
       height: 20px;
       background-color: transparent;
@@ -106,7 +108,7 @@
       }
     }
 
-    > [data-component="icon-button-v2"] {
+    > [data-component="icon-button"] {
       background-color: transparent;
 
       &:hover:not(:disabled),
@@ -252,7 +254,7 @@
             justify-content: center;
             flex-shrink: 0;
             aspect-ratio: 1/1;
-            [data-slot="icon-svg"] {
+            [data-component="icon"] {
               color: var(--icon-strong-base);
             }
           }
@@ -262,7 +264,7 @@
             justify-content: center;
             flex-shrink: 0;
             aspect-ratio: 1/1;
-            [data-slot="icon-svg"] {
+            [data-component="icon"] {
               color: var(--icon-strong-base);
             }
           }
@@ -278,7 +280,7 @@
             left: var(--list-divider-inset, 16px);
             right: var(--list-divider-inset, 16px);
             height: 1px;
-            background: var(--v2-border-border-muted);
+            background: var(--border-weak-base);
             pointer-events: none;
           }
 

@@ -1,17 +1,17 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "version": "2.4.1",
+  "version": "20.6.0",
   "name": "@zyraxon-ai/http-recorder",
-  "description": "Record and replay Effect HTTP and WebSocket traffic with deterministic cassettes",
+  "description": "Record and replay Effect HTTP client traffic with deterministic cassettes",
   "type": "module",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/anomalyco/zyraxon.git",
+    "url": "git+https://github.com/onelpawarai-X/ZYRAXON-AI.git",
     "directory": "packages/http-recorder"
   },
-  "homepage": "https://github.com/anomalyco/zyraxon/tree/dev/packages/http-recorder",
-  "bugs": "https://github.com/anomalyco/zyraxon/issues",
+  "homepage": "https://github.com/onelpawarai-X/ZYRAXON-AI/tree/dev/packages/http-recorder",
+  "bugs": "https://github.com/onelpawarai-X/ZYRAXON-AI/issues",
   "keywords": [
     "effect",
     "http",
@@ -27,16 +27,14 @@
     "access": "public"
   },
   "scripts": {
-    "test": "bun test --timeout 30000 --only-failures",
-    "typecheck": "bun check --no-script && bun check --no-script -p test/tsconfig.json",
-    "typecheck:tsc": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit",
+    "typecheck": "tsgo --noEmit",
     "build": "bun ./script/build.ts",
     "verify:package": "bun ./script/verify-package.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./internal": "./src/internal.ts"
   },
-  "sideEffects": false,
   "files": [
     "dist",
     "README.md",
@@ -47,14 +45,15 @@
     "@tsconfig/node22": "catalog:",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
-        "@effect/platform-node": "catalog:",
+    "@typescript/native-preview": "catalog:",
     "effect": "catalog:",
     "typescript": "catalog:"
   },
   "dependencies": {
-    "@effect/platform-node-shared": "catalog:"
+    "@effect/platform-node": "4.0.0-beta.83",
+    "@effect/platform-node-shared": "4.0.0-beta.83"
   },
   "peerDependencies": {
-    "effect": "catalog:"
+    "effect": "4.0.0-beta.83"
   }
 }

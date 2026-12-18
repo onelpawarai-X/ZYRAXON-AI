@@ -1,10 +1,8 @@
-// ZYRAXON wildcard pattern matching utility
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 export * as Wildcard from "./wildcard"
 
-/** Windows always matches without case; ignoreCase extends that to other callers. */
-export function match(input: string, pattern: string, ignoreCase = false): boolean {
+export function match(input: string, pattern: string) {
   const normalized = input.replaceAll("\\", "/")
   let escaped = pattern
     .replaceAll("\\", "/")
@@ -14,10 +12,5 @@ export function match(input: string, pattern: string, ignoreCase = false): boole
 
   if (escaped.endsWith(" .*")) escaped = escaped.slice(0, -3) + "( .*)?"
 
-  const flags = process.platform === "win32" || ignoreCase ? "si" : "s"
-  return new RegExp("^" + escaped + "$", flags).test(normalized)
-}
-
-export function isWildcard(pattern: string): boolean {
-  return pattern.includes("*") || pattern.includes("?")
+  return new RegExp("^" + escaped + "$", process.platform === "win32" ? "si" : "s").test(normalized)
 }

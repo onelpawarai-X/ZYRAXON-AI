@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://zyraxon.ai/desktop-theme.json",
-  "title": "zyraxon Desktop Theme",
-  "description": "A theme definition for the zyraxon desktop application",
+  "$id": "https://zyraxonai.lovable.app/desktop-theme.json",
+  "title": "ZYRAXON Desktop Theme",
+  "description": "A theme definition for the Zyraxon desktop application",
   "type": "object",
   "required": ["name", "id", "light", "dark"],
   "properties": {

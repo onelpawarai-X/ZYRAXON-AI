@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { release } from "node:os"
 
 export function describeOS() {
@@ -9,10 +11,7 @@ export function describeOS() {
         : process.platform === "linux"
           ? "Linux"
           : process.platform
-  // Under emulation on Windows ARM64, process.arch reads x64 but PROCESSOR_IDENTIFIER still names the ARM host.
-  const emulated =
-    process.platform === "win32" && process.arch === "x64" && process.env.PROCESSOR_IDENTIFIER?.startsWith("ARM")
-  return `${name} ${release()} (${process.arch}${emulated ? ", emulated on ARM64" : ""})`
+  return `${name} ${release()} (${process.arch})`
 }
 
 export function describeTerminal() {

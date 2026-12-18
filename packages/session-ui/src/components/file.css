@@ -1,10 +1,7 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 [data-component="file"] {
   content-visibility: auto;
-}
-
-/* The viewer takes focus so the keyboard can scroll and search it, and draws no ring. */
-[data-component="file"]:focus-visible {
-  outline: none;
 }
 
 [data-timeline-row] [data-component="file"] {
@@ -36,7 +33,7 @@
   [data-slot="diff-hunk-separator-content"] {
     position: sticky;
     background-color: var(--surface-diff-hidden-base);
-    color: var(--v2-text-text-muted);
+    color: var(--text-base);
     width: var(--diffs-column-content-width);
     left: var(--diffs-column-number-width);
     padding-left: 8px;
@@ -48,12 +45,4 @@
       mix-blend-mode: var(--text-mix-blend-mode);
     }
   }
-}
-
-[data-component="file-comment-selection"] {
-  background-color: var(--v2-background-bg-base);
-}
-
-[data-color-scheme="dark"] [data-component="file-comment-selection"] {
-  background-color: var(--v2-background-bg-layer-02);
 }

@@ -8,7 +8,7 @@
  */
 export * as EditTool from "./edit"
 
-import { ToolFailure } from "@zyraxon-ai/ai"
+import { ToolFailure } from "@zyraxon-ai/llm"
 import { FileDiff } from "@zyraxon-ai/schema/file-diff"
 import { createTwoFilesPatch, diffLines } from "diff"
 import { Effect, Layer, Schema } from "effect"

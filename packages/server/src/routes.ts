@@ -1,270 +1,70 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Database } from "@zyraxon-ai/core/database/database"
-import { V1Migration } from "@zyraxon-ai/core/database/v1-migration"
-import { App } from "@zyraxon-ai/core/app"
-import { CodeModeApi } from "@zyraxon-ai/core/codemode/api"
-import { LayerNode } from "@zyraxon-ai/util/effect/layer-node"
-import { Node } from "@zyraxon-ai/util/effect/app-node"
-import { fetchLayer, httpClient, httpFetch } from "@zyraxon-ai/util/effect/app-node-platform"
+import { LayerNode } from "@zyraxon-ai/core/effect/layer-node"
+import { httpClient } from "@zyraxon-ai/core/effect/app-node-platform"
 import { AppNodeBuilder } from "@zyraxon-ai/core/effect/app-node-builder"
-import { Bus } from "@zyraxon-ai/core/bus"
-import { EventLogger } from "@zyraxon-ai/core/event-logger"
-import { FileSystemSearch } from "@zyraxon-ai/core/filesystem/search"
+import { EventV2 } from "@zyraxon-ai/core/event"
 import { Credential } from "@zyraxon-ai/core/credential"
-import { Config } from "@zyraxon-ai/core/config"
 import { PermissionSaved } from "@zyraxon-ai/core/permission/saved"
-import { BrowserTunnelGateway } from "@zyraxon-ai/core/experimental/browser-tunnel"
 import { PtyTicket } from "@zyraxon-ai/core/pty/ticket"
-import { PersistentPty } from "@zyraxon-ai/core/persistent-pty"
-import { Project } from "@zyraxon-ai/core/project"
-import { BlobStore } from "@zyraxon-ai/core/blob-store"
-import { VideoGeneration } from "@zyraxon-ai/core/video-generation"
-import { Worktree } from "@zyraxon-ai/core/worktree"
-import { Session } from "@zyraxon-ai/core/session"
-import { Instance } from "@zyraxon-ai/core/instance/service"
-import { SessionTransfer } from "@zyraxon-ai/core/session/transfer"
-import { InstructionEntry } from "@zyraxon-ai/core/session/instruction-entry"
-import { ShellSelect } from "@zyraxon-ai/core/shell/select"
-import { Shell } from "@zyraxon-ai/core/shell"
-import { Job } from "@zyraxon-ai/core/job"
-import { KV } from "@zyraxon-ai/core/kv"
-import { Mcp } from "@zyraxon-ai/core/mcp/index"
-import { Global } from "@zyraxon-ai/util/global"
-import { FSUtil } from "@zyraxon-ai/util/fs-util"
-import { InstructionDiscovery } from "@zyraxon-ai/core/instruction-discovery"
+import { SessionV2 } from "@zyraxon-ai/core/session"
+import { SessionExecution } from "@zyraxon-ai/core/session/execution"
 import { LocationServiceMap } from "@zyraxon-ai/core/location-service-map"
-import { LocationActivity } from "@zyraxon-ai/core/location-activity"
-import { Identity } from "@zyraxon-ai/core/machine/identity"
-import { Machines } from "@zyraxon-ai/core/machine/machines"
-import { SessionSearchBuild } from "@zyraxon-ai/core/session/search-build"
-import { ModelsDev } from "@zyraxon-ai/core/models-dev"
-import { SessionRestart } from "@zyraxon-ai/core/session/execution/restart"
-import { Automation } from "@zyraxon-ai/core/automation"
-import { PluginUpdate } from "@zyraxon-ai/core/plugin/update"
-import { SdkPlugins } from "@zyraxon-ai/core/plugin/sdk"
-import { WellKnown } from "@zyraxon-ai/core/wellknown"
-import { PushList } from "@zyraxon-ai/core/push/list"
-import { PushSender } from "@zyraxon-ai/core/push/sender"
-import { PushWatcher } from "@zyraxon-ai/core/push/watcher"
-import { Workspace } from "@zyraxon-ai/core/workspace"
-import { WorkspaceConnector } from "@zyraxon-ai/core/environment/workspace-connector"
-import { Watcher } from "@zyraxon-ai/core/filesystem/watcher"
-import { FileWatch } from "@zyraxon-ai/core/filesystem/file-watch"
-import { HttpEffect, HttpRouter } from "effect/http"
-import { HttpApiBuilder } from "effect/http-api"
-import { Context, Effect, Layer, Option } from "effect"
-import { Base64 } from "effect/encoding"
+import { SessionExecutionLocal } from "@zyraxon-ai/core/session/execution/local"
+import { ToolOutputStore } from "@zyraxon-ai/core/tool-output-store"
+import { HttpRouter, HttpServer } from "effect/unstable/http"
+import { HttpApiBuilder } from "effect/unstable/httpapi"
+import { Layer, Option } from "effect"
 import { Api } from "./api"
 import { ServerAuth } from "./auth"
-import { SpaceStore } from "./space-store"
-import { CorsConfig } from "./cors"
 import { handlers } from "./handlers"
 import { authorizationLayer } from "./middleware/authorization"
 import { schemaErrorLayer } from "./middleware/schema-error"
-import { defectResponseLayer } from "./middleware/defect-response"
-import { ServerPairing } from "./pairing"
-import { layer } from "./location"
-import { formLocationLayer } from "./middleware/form-location"
+import { PtyEnvironment } from "./pty-environment"
+import { layer as locationLayer } from "./location"
 import { sessionLocationLayer } from "./middleware/session-location"
-import { ServerInfo } from "./server-info"
-import type { EmbeddedRoutesOptions, ServerOptions } from "./options"
 
-const applicationServiceNodes = [
-  App.node,
-  CodeModeApi.node,
-  Global.node,
-  FSUtil.node,
+const applicationServices = LayerNode.group([
   Database.node,
-  KV.node,
-  Bus.node,
-  // Before the jobs and sessions, so they are released after them: a shutdown's interrupted shell calls and jobs
-  // still reach the daemon to stop their commands, and a command being created never falls back to spawning.
-  PersistentPty.node,
-  // Daemon-run shell commands belong to the server, so a Location closing never takes them down.
-  Shell.daemonNode,
-  EventLogger.node,
+  EventV2.node,
   httpClient,
-  Job.node,
-  Project.node,
-  Project.sweepNode,
-  Worktree.node,
-  Session.node,
-  Instance.node,
-  SessionTransfer.node,
-  InstructionEntry.node,
-  SdkPlugins.node,
-  PluginUpdate.node,
+  ToolOutputStore.cleanupNode,
+  SessionV2.node,
   PermissionSaved.node,
   PtyTicket.node,
-  BrowserTunnelGateway.node,
   Credential.node,
-  WellKnown.node,
-  ServerPairing.node,
-  SpaceStore.node,
+  PtyEnvironment.node,
   LocationServiceMap.node,
-  LocationActivity.node,
-  SessionRestart.node,
-  Automation.node,
-  // Read by the blob route.
-  BlobStore.node,
-  // Started with the server, so its leader election and polling resume jobs even before anyone calls the video API.
-  VideoGeneration.node,
-  SessionSearchBuild.node,
-  Workspace.node,
-  // The machine list: where a carrier hands over the workers dialing in from other computers.
-  Machines.node,
-  // The home's key, which the link's handshake signs with.
-  Identity.node,
-  FileWatch.node,
-  PushList.node,
-  PushSender.node,
-  PushWatcher.node,
-] as const
-const applicationServices = LayerNode.group(applicationServiceNodes)
+])
 
-export function createRoutes(
-  options: ServerOptions = {},
-  serviceURLs: () => ReadonlyArray<string> = () => [],
-  overrides: LayerNode.Replacements = [],
-) {
-  return makeRoutes(options.password ? Option.some(options.password) : Option.none(), options, serviceURLs, overrides)
-}
-
-type InstanceNode = LayerNode.Provider<Instance.Service, never, typeof Node.tags.values.global>
-
-/**
- * The routes without a listener: no Basic auth, so the embedder owns access control. A per-Session `Instance`
- * provider goes in `overrides` as `Instance.node.replace(...)`.
- */
-export function createEmbeddedRoutes(
-  options: EmbeddedRoutesOptions = {},
-  overrides: LayerNode.Replacements = [],
-  /** @deprecated Pass `Instance.node.replace(instances)` first in `overrides`. Removed in the next minor. */
-  instances?: InstanceNode,
-) {
+export function createRoutes(password?: string) {
   return makeRoutes(
-    Option.none(),
-    options,
-    () => [],
-    instances ? [Instance.node.replace(instances), ...overrides] : overrides,
+    password
+      ? ServerAuth.Config.configLayer({ username: "zyraxon", password: Option.some(password) })
+      : ServerAuth.Config.layer,
   )
 }
 
-function makeRoutes(
-  password: Option.Option<string>,
-  options: EmbeddedRoutesOptions,
-  serviceURLs: () => ReadonlyArray<string>,
-  // Runtime-profile replacements (e.g. workerd) applied after the standard set, so later entries win.
-  overrides: LayerNode.Replacements,
-) {
-  const auth = ServerAuth.Config.configLayer({ password })
-  // Code Mode `zyraxon://` fetches go straight to this router, set once the router below is built. They carry the
-  // server's own credential, added here after the script handed the request over, so the script never sees it.
-  const credential = Option.map(password, (value) => `Basic ${Base64.encode(`zyraxon:${value}`)}`)
-  let internal: ((request: Request) => Promise<Response>) | undefined
-  const standard: LayerNode.Replacements = [
-    CodeModeApi.node.replace(
-      Layer.succeed(
-        CodeModeApi.Service,
-        CodeModeApi.Service.of({
-          fetch: (request) =>
-            Effect.suspend(() => {
-              const handle = internal
-              if (!handle) return Effect.fail(new Error("The zyraxon API is not ready yet."))
-              if (Option.isSome(credential)) request.headers.set("authorization", credential.value)
-              return Effect.tryPromise({
-                try: () => handle(request),
-                catch: (error) => (error instanceof Error ? error : new Error(String(error))),
-              })
-            }),
-        }),
-      ),
-    ),
-    Database.node.replace(Database.configured(options.database)),
-    WorkspaceConnector.node.replace(Workspace.connectorNode),
-    PersistentPty.node.replace(PersistentPty.configured(options.pty)),
-    Bus.node.replace(Bus.configured({ persist: options.events?.persist })),
-    App.node.replace(App.configured(options.app)),
-    ModelsDev.node.replace(ModelsDev.configured(options.models)),
-    httpFetch.replace(fetchLayer(options.fetch)),
-    Watcher.node.replace(Watcher.configured({ enabled: options.fs?.filewatcher })),
-    FileWatch.node.replace(FileWatch.configured({ enabled: options.fs?.filewatcher })),
-    FileSystemSearch.node.replace(FileSystemSearch.configured({ fff: options.fs?.fff })),
-    Global.node.replace(Global.layerWith(options.config?.directory ? { config: options.config.directory } : {})),
-    Config.node.replace(
-      Config.configured({
-        project: options.config?.project,
-        claude: options.config?.claude,
-        file: options.config?.file,
-        content: options.config?.content,
-      }),
-    ),
-    InstructionDiscovery.node.replace(
-      InstructionDiscovery.configured({
-        project: options.config?.project,
-        claude: options.instructions?.claude,
-      }),
-    ),
-    ShellSelect.node.replace(ShellSelect.configured({ gitbash: options.windows?.gitbash })),
-    Mcp.node.replace(
-      Mcp.configured({
-        clientInfo: {
-          name: "zyraxon",
-          version: options.app?.version ?? "unknown",
-        },
-      }),
-    ),
-  ]
-  const build = (overrides: LayerNode.Replacements) =>
-    AppNodeBuilder.build(applicationServices, [...standard, ...overrides])
-  const serviceLayer = options.simulation
-    ? Layer.unwrap(
-        Effect.gen(function* () {
-          const { simulationReplacements } = yield* Effect.promise(() => import("@zyraxon-ai/simulation/backend"))
-          const simulation = yield* simulationReplacements({ version: App.make(options.app).version })
-          return build([...overrides, ...simulation])
-        }),
-      )
-    : build(overrides)
-  return serviceLayer.pipe(
-    Layer.flatMap((context) => {
-      const services = Layer.succeedContext(context)
-      const requestServices = Layer.merge(
-        Layer.succeedContext(
-          Context.pick(
-            Database.Service,
-            Credential.Service,
-            PermissionSaved.Service,
-            PluginUpdate.Service,
-            Project.Service,
-            WellKnown.Service,
-          )(context),
-        ),
-        ServerInfo.layer(serviceURLs, Context.get(context, Global.Service).tmp, options.app),
-      )
-      const api = HttpApiBuilder.layer(Api, { openapiPath: "/openapi.json" }).pipe(
-        Layer.provide(handlers.pipe(Layer.provide(services), Layer.provide(Layer.succeed(CorsConfig, options)))),
-        Layer.provide(formLocationLayer),
-        Layer.provide(sessionLocationLayer),
-        Layer.provide(layer),
-        Layer.provide(authorizationLayer),
-        Layer.provide(schemaErrorLayer),
-        Layer.provide(auth),
-        HttpRouter.provideRequest(requestServices),
-        Layer.merge(defectResponseLayer),
-        Layer.provideMerge(services),
-        // MCP server names are path parameters, and clients name servers longer than find-my-way's default 100 characters.
-        Layer.provideMerge(
-          HttpRouter.layer.pipe(Layer.provide(Layer.succeed(HttpRouter.RouterConfig)({ maxParamLength: 512 }))),
-        ),
-        Layer.tap((context) =>
-          Effect.sync(() => {
-            internal = Context.get(context, HttpRouter.HttpRouter)
-              .asHttpEffect()
-              .pipe(HttpEffect.toWebHandlerWith(context))
-          }),
-        ),
-      )
-      return Layer.merge(api, V1Migration.layer.pipe(Layer.provide(services)))
-    }),
+export function createEmbeddedRoutes() {
+  return makeRoutes(ServerAuth.Config.configLayer({ username: "zyraxon", password: Option.none() }))
+}
+
+function makeRoutes<AuthError, AuthServices>(auth: Layer.Layer<ServerAuth.Config, AuthError, AuthServices>) {
+  const serviceLayer = AppNodeBuilder.build(applicationServices, [[SessionExecution.node, SessionExecutionLocal.node]])
+
+  return HttpApiBuilder.layer(Api, { openapiPath: "/openapi.json" }).pipe(
+    Layer.provide(handlers),
+    Layer.provide(sessionLocationLayer),
+    Layer.provide(locationLayer),
+    Layer.provide(authorizationLayer),
+    Layer.provide(schemaErrorLayer),
+    Layer.provide(auth),
+    Layer.provide(serviceLayer),
   )
 }
+
+export const routes = createRoutes()
+
+export const webHandler = () =>
+  HttpRouter.toWebHandler(routes.pipe(Layer.provide(HttpServer.layerServices)), { disableLogger: true })

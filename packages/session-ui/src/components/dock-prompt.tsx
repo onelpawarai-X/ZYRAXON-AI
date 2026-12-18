@@ -1,4 +1,7 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JSX } from "solid-js"
+import { DockShell, DockTray } from "@zyraxon-ai/ui/dock-surface"
 
 export function DockPrompt(props: {
   kind: "question" | "permission"
@@ -12,11 +15,11 @@ export function DockPrompt(props: {
 
   return (
     <div data-component="dock-prompt" data-kind={props.kind} ref={props.ref} onKeyDown={props.onKeyDown}>
-      <div data-slot={slot("body")}>
+      <DockShell data-slot={slot("body")}>
         <div data-slot={slot("header")}>{props.header}</div>
         <div data-slot={slot("content")}>{props.children}</div>
-      </div>
-      <div data-slot={slot("footer")}>{props.footer}</div>
+      </DockShell>
+      <DockTray data-slot={slot("footer")}>{props.footer}</DockTray>
     </div>
   )
 }

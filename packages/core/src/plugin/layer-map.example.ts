@@ -40,7 +40,7 @@ export type RequestContext = {
 }
 
 export class RequestContextRef extends Context.Service<RequestContextRef, RequestContext>()(
-  "@zyraxon-ai/example/RequestContextRef",
+  "@zyraxon/example/RequestContextRef",
 ) {}
 
 export interface ConfigServiceShape {
@@ -51,7 +51,7 @@ export interface ConfigServiceShape {
 }
 
 export class ConfigService extends Context.Service<ConfigService, ConfigServiceShape>()(
-  "@zyraxon-ai/example/ConfigService",
+  "@zyraxon/example/ConfigService",
 ) {}
 
 const configServiceLayer = Layer.effect(
@@ -71,7 +71,7 @@ const configServiceLayer = Layer.effect(
   }),
 )
 
-export class ConfigServiceMap extends LayerMap.Service<ConfigServiceMap>()("@zyraxon-ai/example/ConfigServiceMap", {
+export class ConfigServiceMap extends LayerMap.Service<ConfigServiceMap>()("@zyraxon/example/ConfigServiceMap", {
   lookup: (context: RequestContext) =>
     configServiceLayer.pipe(Layer.provide(Layer.succeed(RequestContextRef, RequestContextRef.of(context)))),
   idleTimeToLive: "5 minutes",

@@ -24,7 +24,7 @@ export interface Interface {
   consume(input: Scope & { readonly ticket: string }): Effect.Effect<boolean>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/PtyTicket") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/PtyTicket") {}
 
 function matches(record: Scope, input: Scope) {
   return (

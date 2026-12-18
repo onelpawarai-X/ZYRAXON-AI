@@ -1,5 +1,7 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Reference } from "@zyraxon-ai/core/reference"
-import { HttpApiBuilder } from "effect/http-api"
+import { HttpApiBuilder } from "effect/unstable/httpapi"
 import { Api } from "../api"
 import { response } from "../location"
 

@@ -1,16 +1,14 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createMemo } from "solid-js"
-import { useData } from "../context/data"
-import { useLocation } from "../context/location"
-import { hasConnectedProvider } from "../util/connected-provider"
+import { useSync } from "../context/sync"
 
 export function useConnected() {
-  const data = useData()
-  const location = useLocation()
+  const sync = useSync()
   return createMemo(() =>
-    hasConnectedProvider({
-      integrations: data.location.integration.list(location.ref) ?? [],
-      providers: data.location.provider.list(location.ref) ?? [],
-      models: data.location.model.list(location.ref) ?? [],
-    }),
+    sync.data.provider.some(
+      (provider) =>
+        provider.id !== "zyraxon" || Object.values(provider.models).some((model) => model.cost?.input !== 0),
+    ),
   )
 }

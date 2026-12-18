@@ -10,7 +10,22 @@ jobs:
   notify:
     runs-on: ubuntu-latest
     steps:
+      # The webhook is optional. Without this guard the job fails with
+      # "webhook_url not set" and paints a red X on every release.
+      - name: Is a webhook configured?
+        id: check
+        env:
+          HOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          if [ -n "${HOOK:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::DISCORD_WEBHOOK is not configured; skipping the Discord announcement."
+          fi
+
       - name: Send nicely-formatted embed to Discord
+        if: steps.check.outputs.enabled == 'true'
         uses: SethCohen/github-releases-to-discord@24d166886aee4646d448c8a389ff9e1ebcab3682 # v1.20.0
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK }}

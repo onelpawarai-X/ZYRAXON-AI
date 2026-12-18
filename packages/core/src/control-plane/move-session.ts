@@ -66,7 +66,7 @@ export interface Interface {
   readonly moveSession: (input: Input) => Effect.Effect<void, Error>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/ControlPlaneMoveSession") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/ControlPlaneMoveSession") {}
 
 const layer = Layer.effect(
   Service,

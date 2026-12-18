@@ -1,4 +1,4 @@
-export * as Identifier from "./identifier.js"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
 const length = 26
 const chars = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"

@@ -1,9 +1,10 @@
 #!/usr/bin/env bun
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 
 const colors = await Bun.file(import.meta.dir + "/colors.txt").text()
 
 const variables = []
-
 for (const line of colors.split("\n")) {
   if (!line.trim()) continue
   const [variable] = line.trim().split(":")

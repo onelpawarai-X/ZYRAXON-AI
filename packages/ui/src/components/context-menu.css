@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 [data-component="context-menu-content"],
 [data-component="context-menu-sub-content"] {
   min-width: 8rem;
@@ -93,7 +95,7 @@
   [data-slot="context-menu-separator"] {
     height: 1px;
     margin: 4px -4px;
-    border-top-color: var(--v2-border-border-muted);
+    border-top-color: var(--border-weak-base);
   }
 
   [data-slot="context-menu-group-label"] {

@@ -1,87 +1,75 @@
-import { Plugin } from "@zyraxon-ai/plugin/tui"
-import { createMemo, For, Match, Show, Switch } from "solid-js"
-import { DialogMcp } from "../../component/dialog-mcp"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }) {
-  const [view, updateView] = props.context.storage.store("view", { initial: { open: true } })
-  const theme = props.context.theme
-  const session = createMemo(() => props.context.data.session.get(props.sessionID))
-  const list = createMemo(() => props.context.data.location.mcp.server.list(session()?.location) ?? [])
-  const on = createMemo(() => list().filter((item) => item.status.status === "connected").length)
+import type { TuiPlugin, TuiPluginApi } from "@zyraxon-ai/plugin/tui"
+import type { BuiltinTuiPlugin } from "../builtins"
+import { createMemo, For, Match, Show, Switch, createSignal } from "solid-js"
+
+const id = "internal:sidebar-mcp"
+
+function View(props: { api: TuiPluginApi }) {
+  const [open, setOpen] = createSignal(true)
+  const theme = () => props.api.theme.current
+  const list = createMemo(() => props.api.state.mcp())
+  const on = createMemo(() => list().filter((item) => item.status === "connected").length)
   const bad = createMemo(
-    () => list().filter((item) => item.status.status === "failed" || item.status.status === "needs_auth").length,
+    () =>
+      list().filter(
+        (item) =>
+          item.status === "failed" || item.status === "needs_auth" || item.status === "needs_client_registration",
+      ).length,
   )
 
   const dot = (status: string) => {
-    if (status === "connected") return theme.text.feedback.success.base
-    if (status === "failed") return theme.text.feedback.error.base
-    if (status === "disabled") return theme.text.muted
-    if (status === "needs_auth") return theme.text.feedback.warning.base
-    return theme.text.muted
+    if (status === "connected") return theme().success
+    if (status === "failed") return theme().error
+    if (status === "disabled") return theme().textMuted
+    if (status === "needs_auth") return theme().warning
+    if (status === "needs_client_registration") return theme().error
+    return theme().textMuted
   }
 
   return (
     <Show when={list().length > 0}>
       <box>
-        <box
-          flexDirection="row"
-          gap={1}
-          onMouseDown={() => {
-            if (list().length <= 2) return
-            void updateView((draft) => {
-              draft.open = !draft.open
-            }).catch((error) => console.error("Failed to persist MCP sidebar state", error))
-          }}
-        >
+        <box flexDirection="row" gap={1} onMouseDown={() => list().length > 2 && setOpen((x) => !x)}>
           <Show when={list().length > 2}>
-            <text fg={theme.text.base}>{view.open ? "▼" : "▶"}</text>
+            <text fg={theme().text}>{open() ? "▼" : "▶"}</text>
           </Show>
-          <text fg={theme.text.base}>
+          <text fg={theme().text}>
             <b>MCP</b>
-            <Show when={!view.open}>
-              <span style={{ fg: theme.text.muted }}>
+            <Show when={!open()}>
+              <span style={{ fg: theme().textMuted }}>
                 {" "}
                 ({on()} active{bad() > 0 ? `, ${bad()} error${bad() > 1 ? "s" : ""}` : ""})
               </span>
             </Show>
           </text>
         </box>
-        <Show when={list().length <= 2 || view.open}>
+        <Show when={list().length <= 2 || open()}>
           <For each={list()}>
             {(item) => (
-              <box
-                flexDirection="row"
-                gap={1}
-                minWidth={0}
-                onMouseUp={() =>
-                  props.context.ui.dialog.show(() => (
-                    <DialogMcp initialServer={item.name} details={item.status.status === "failed"} />
-                  ))
-                }
-              >
+              <box flexDirection="row" gap={1}>
                 <text
                   flexShrink={0}
                   style={{
-                    fg: dot(item.status.status),
+                    fg: dot(item.status),
                   }}
                 >
                   •
                 </text>
-                <text fg={theme.text.base} wrapMode="none" truncate flexGrow={1} flexShrink={1} minWidth={0}>
-                  <b>{item.name}</b>
-                </text>
-                <text
-                  fg={item.status.status === "failed" ? theme.text.feedback.error.base : theme.text.muted}
-                  wrapMode="none"
-                  flexShrink={0}
-                >
-                  <Switch fallback={item.status.status}>
-                    <Match when={item.status.status === "connected"}>Connected</Match>
-                    <Match when={item.status.status === "pending"}>Connecting</Match>
-                    <Match when={item.status.status === "failed"}>Error</Match>
-                    <Match when={item.status.status === "disabled"}>Disabled</Match>
-                    <Match when={item.status.status === "needs_auth"}>Sign in</Match>
-                  </Switch>
+                <text fg={theme().text} wrapMode="word">
+                  {item.name}{" "}
+                  <span style={{ fg: theme().textMuted }}>
+                    <Switch fallback={item.status}>
+                      <Match when={item.status === "connected"}>Connected</Match>
+                      <Match when={item.status === "failed"}>
+                        <i>{item.error}</i>
+                      </Match>
+                      <Match when={item.status === "disabled"}>Disabled</Match>
+                      <Match when={item.status === "needs_auth"}>Needs auth</Match>
+                      <Match when={item.status === "needs_client_registration"}>Needs client ID</Match>
+                    </Switch>
+                  </span>
                 </text>
               </box>
             )}
@@ -92,12 +80,20 @@ export function SidebarMcp(props: { context: Plugin.Context; sessionID: string }
   )
 }
 
-export default Plugin.define({
-  id: "zyraxon.sidebar.mcp",
-  setup(context) {
-    context.ui.slot({
-      append: "sidebar.content",
-      render: (props) => <SidebarMcp context={context} sessionID={props.sessionID} />,
-    })
-  },
-})
+const tui: TuiPlugin = async (api) => {
+  api.slots.register({
+    order: 200,
+    slots: {
+      sidebar_content() {
+        return <View api={api} />
+      },
+    },
+  })
+}
+
+const plugin: BuiltinTuiPlugin = {
+  id,
+  tui,
+}
+
+export default plugin

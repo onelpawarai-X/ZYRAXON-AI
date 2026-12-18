@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { $ } from "bun"
 import semver from "semver"
 import path from "path"
@@ -18,34 +20,38 @@ if (!semver.satisfies(process.versions.bun, expectedBunVersionRange)) {
 }
 
 const env = {
-  zyraxon_CHANNEL: process.env["zyraxon_CHANNEL"],
-  zyraxon_VERSION: process.env["zyraxon_VERSION"],
+  ZYRAXON_CHANNEL: process.env["ZYRAXON_CHANNEL"],
+  ZYRAXON_BUMP: process.env["ZYRAXON_BUMP"],
+  ZYRAXON_VERSION: process.env["ZYRAXON_VERSION"],
+  ZYRAXON_RELEASE: process.env["ZYRAXON_RELEASE"],
 }
+// Must match core FREE_TIER_VERSION. The free-tier gate only accepts this exact release string.
+const RELEASE_VERSION = "20.5.0"
 const CHANNEL = await (async () => {
-  if (env.zyraxon_CHANNEL) return env.zyraxon_CHANNEL
-  if (env.zyraxon_VERSION && !env.zyraxon_VERSION.startsWith("0.0.0-")) return "latest"
-  const branch = await $`git branch --show-current`.text().then((x) => x.trim())
-  if (!branch) return "detached"
-  const channel = branch.replace(/[^a-zA-Z0-9._-]/g, "-")
-  if (/^[a-zA-Z0-9]/.test(channel)) return channel
-  return `branch-${channel}`
+  if (env.ZYRAXON_CHANNEL) return env.ZYRAXON_CHANNEL
+  if (env.ZYRAXON_BUMP) return "latest"
+  if (env.ZYRAXON_VERSION && !env.ZYRAXON_VERSION.startsWith("0.0.0-")) return "latest"
+  return "latest"
 })()
 const IS_PREVIEW = CHANNEL !== "latest"
 
-// The release workflow's plan job owns release versions; builds only read them.
-const VERSION = (() => {
-  if (env.zyraxon_VERSION) return env.zyraxon_VERSION
-  if (!IS_PREVIEW) throw new Error("zyraxon_VERSION is required for latest-channel builds")
-  return `0.0.0-${CHANNEL}-${previewBuildNumber()}`
+const VERSION = await (async () => {
+  if (env.ZYRAXON_VERSION) return env.ZYRAXON_VERSION
+  if (env.ZYRAXON_BUMP) {
+    const version = await fetch("https://registry.npmjs.org/zyraxon/latest")
+      .then((res) => {
+        if (!res.ok) throw new Error(res.statusText)
+        return res.json()
+      })
+      .then((data: any) => data.version)
+    const [major, minor, patch] = version.split(".").map((x: string) => Number(x) || 0)
+    const t = env.ZYRAXON_BUMP.toLowerCase()
+    if (t === "major") return `${major + 1}.0.0`
+    if (t === "minor") return `${major}.${minor + 1}.0`
+    return `${major}.${minor}.${patch + 1}`
+  }
+  return RELEASE_VERSION
 })()
-
-function previewBuildNumber() {
-  const runNumber = process.env["GITHUB_RUN_NUMBER"]
-  if (!runNumber) return new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "")
-  const runAttempt = process.env["GITHUB_RUN_ATTEMPT"]
-  if (runAttempt && runAttempt !== "1") return `${runNumber}.${runAttempt}`
-  return runNumber
-}
 
 const bot = ["actions-user", "zyraxon", "zyraxon-agent[bot]"]
 const teamPath = path.resolve(import.meta.dir, "../../../.github/TEAM_MEMBERS")
@@ -66,6 +72,9 @@ export const Script = {
   },
   get preview() {
     return IS_PREVIEW
+  },
+  get release(): boolean {
+    return !!env.ZYRAXON_RELEASE
   },
   get team() {
     return team

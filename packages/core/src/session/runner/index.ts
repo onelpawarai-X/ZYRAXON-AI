@@ -2,7 +2,7 @@
 
 export * as SessionRunner from "./index"
 
-import type { LLMError } from "@zyraxon-ai/ai"
+import type { LLMError } from "@zyraxon-ai/llm"
 import { Context, Effect } from "effect"
 import { SessionSchema } from "../schema"
 import type { ContextSnapshotDecodeError, MessageDecodeError } from "../error"
@@ -27,4 +27,4 @@ export interface Interface {
   }) => Effect.Effect<void, RunError>
 }
 
-export class Service extends Context.Service<Service, Interface>()("@zyraxon-ai/v2/SessionRunner") {}
+export class Service extends Context.Service<Service, Interface>()("@zyraxon/v2/SessionRunner") {}

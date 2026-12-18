@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 [data-component="tool-count-summary"] {
   display: inline-flex;
   align-items: baseline;
@@ -93,7 +95,7 @@
   }
 }
 
-:root[data-motion="reduce"] {
+@media (prefers-reduced-motion: reduce) {
   [data-component="tool-count-summary"] [data-slot="tool-count-summary-empty"],
   [data-component="tool-count-summary"] [data-slot="tool-count-summary-item"],
   [data-component="tool-count-summary"] [data-slot="tool-count-summary-prefix"] {

@@ -1,5 +1,7 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { useI18n } from "@zyraxon-ai/ui/context/i18n"
-import { Icon } from "@zyraxon-ai/ui/icon"
+import { Icon } from "@zyraxon-ai/ui/v2/icon"
 import "./session-review-v2.css"
 
 export function SessionReviewEmptyChangesV2() {

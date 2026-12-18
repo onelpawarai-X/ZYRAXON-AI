@@ -1,14 +1,16 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
 set -euo pipefail
 
 # zyraxon Korean IME Fix Installer
-# https://github.com/anomalyco/zyraxon/issues/14371
+# https://github.com/onelpawarai-X/ZYRAXON-AI/issues/14371
 #
 # Patches zyraxon to prevent Korean (and other CJK) IME last character
 # truncation when pressing Enter in Kitty and other terminals.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/claudianus/zyraxon/fix-zhipuai-coding-plan-thinking/patches/install-korean-ime-fix.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/onelpawarai-X/ZYRAXON-AI/main/patches/install-korean-ime-fix.sh | bash
 #   # or from a cloned repo:
 #   ./patches/install-korean-ime-fix.sh
 
@@ -18,9 +20,9 @@ ORANGE='\033[38;5;214m'
 MUTED='\033[0;2m'
 NC='\033[0m'
 
-zyraxon_DIR="${zyraxon_DIR:-$HOME/.zyraxon}"
-zyraxon_SRC="${zyraxon_SRC:-$HOME/.zyraxon-src}"
-FORK_REPO="${FORK_REPO:-https://github.com/claudianus/zyraxon.git}"
+ZYRAXON_DIR="${ZYRAXON_DIR:-$HOME/.zyraxon}"
+ZYRAXON_SRC="${ZYRAXON_SRC:-$HOME/.zyraxon-src}"
+FORK_REPO="${FORK_REPO:-https://github.com/onelpawarai-X/ZYRAXON-AI.git}"
 FORK_BRANCH="${FORK_BRANCH:-fix-zhipuai-coding-plan-thinking}"
 
 info()  { echo -e "${MUTED}$*${NC}"; }
@@ -39,18 +41,18 @@ need git
 need bun
 
 # ── 1. Clone or update fork ────────────────────────────────────────────
-if [ -d "$zyraxon_SRC/.git" ]; then
-  info "Updating existing source at $zyraxon_SRC ..."
-  git -C "$zyraxon_SRC" fetch origin "$FORK_BRANCH"
-  git -C "$zyraxon_SRC" checkout "$FORK_BRANCH"
-  git -C "$zyraxon_SRC" reset --hard "origin/$FORK_BRANCH"
+if [ -d "$ZYRAXON_SRC/.git" ]; then
+  info "Updating existing source at $ZYRAXON_SRC ..."
+  git -C "$ZYRAXON_SRC" fetch origin "$FORK_BRANCH"
+  git -C "$ZYRAXON_SRC" checkout "$FORK_BRANCH"
+  git -C "$ZYRAXON_SRC" reset --hard "origin/$FORK_BRANCH"
 else
-  info "Cloning fork (shallow) to $zyraxon_SRC ..."
-  git clone --depth 1 --branch "$FORK_BRANCH" "$FORK_REPO" "$zyraxon_SRC"
+  info "Cloning fork (shallow) to $ZYRAXON_SRC ..."
+  git clone --depth 1 --branch "$FORK_BRANCH" "$FORK_REPO" "$ZYRAXON_SRC"
 fi
 
 # ── 2. Verify the IME fix is present in source ────────────────────────
-PROMPT_FILE="$zyraxon_SRC/packages/zyraxon/src/cli/cmd/tui/component/prompt/index.tsx"
+PROMPT_FILE="$ZYRAXON_SRC/packages/zyraxon/src/cli/cmd/tui/component/prompt/index.tsx"
 if [ ! -f "$PROMPT_FILE" ]; then
   err "Prompt file not found: $PROMPT_FILE"
   exit 1
@@ -72,16 +74,16 @@ fi
 
 # ── 3. Install dependencies ────────────────────────────────────────────
 info "Installing dependencies (this may take a minute) ..."
-cd "$zyraxon_SRC"
+cd "$ZYRAXON_SRC"
 bun install --frozen-lockfile 2>/dev/null || bun install
 
 # ── 4. Build (current platform only) ──────────────────────────────────
 info "Building zyraxon for current platform ..."
-cd "$zyraxon_SRC/packages/zyraxon"
+cd "$ZYRAXON_SRC/packages/zyraxon"
 bun run build --single
 
 # ── 5. Install binary ──────────────────────────────────────────────────
-mkdir -p "$zyraxon_DIR/bin"
+mkdir -p "$ZYRAXON_DIR/bin"
 
 PLATFORM=$(uname -s | tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
@@ -90,23 +92,23 @@ ARCH=$(uname -m)
 [ "$PLATFORM" = "darwin" ] && true
 [ "$PLATFORM" = "linux" ] && true
 
-BUILT_BINARY="$zyraxon_SRC/packages/zyraxon/dist/zyraxon-${PLATFORM}-${ARCH}/bin/zyraxon"
+BUILT_BINARY="$ZYRAXON_SRC/packages/zyraxon/dist/zyraxon-${PLATFORM}-${ARCH}/bin/zyraxon"
 
 if [ ! -f "$BUILT_BINARY" ]; then
-  BUILT_BINARY=$(find "$zyraxon_SRC/packages/zyraxon/dist" -name "zyraxon" -type f -executable 2>/dev/null | head -1)
+  BUILT_BINARY=$(find "$ZYRAXON_SRC/packages/zyraxon/dist" -name "zyraxon" -type f -executable 2>/dev/null | head -1)
 fi
 
 if [ -f "$BUILT_BINARY" ]; then
-  if [ -f "$zyraxon_DIR/bin/zyraxon" ]; then
-    cp "$zyraxon_DIR/bin/zyraxon" "$zyraxon_DIR/bin/zyraxon.bak.$(date +%Y%m%d%H%M%S)"
+  if [ -f "$ZYRAXON_DIR/bin/zyraxon" ]; then
+    cp "$ZYRAXON_DIR/bin/zyraxon" "$ZYRAXON_DIR/bin/zyraxon.bak.$(date +%Y%m%d%H%M%S)"
   fi
-  cp "$BUILT_BINARY" "$zyraxon_DIR/bin/zyraxon"
-  chmod +x "$zyraxon_DIR/bin/zyraxon"
-  ok "Installed to $zyraxon_DIR/bin/zyraxon"
+  cp "$BUILT_BINARY" "$ZYRAXON_DIR/bin/zyraxon"
+  chmod +x "$ZYRAXON_DIR/bin/zyraxon"
+  ok "Installed to $ZYRAXON_DIR/bin/zyraxon"
 else
   err "Build failed - binary not found in dist/"
   info "Try running manually:"
-  echo "  cd $zyraxon_SRC/packages/zyraxon && bun run build --single"
+  echo "  cd $ZYRAXON_SRC/packages/zyraxon && bun run build --single"
   exit 1
 fi
 
@@ -114,7 +116,7 @@ echo ""
 ok "Done! Korean IME fix is now active."
 echo ""
 info "To uninstall and revert to the official release:"
-echo "  curl -fsSL https://zyraxon.ai/install | bash"
+echo "  curl -fsSL https://zyraxonai.lovable.app/install | bash"
 echo ""
 info "To update (re-pull and rebuild):"
 echo "  $0"

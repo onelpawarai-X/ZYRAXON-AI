@@ -1,58 +1,51 @@
-import { Plugin } from "@zyraxon-ai/plugin/tui"
-import { createMemo, For, Show } from "solid-js"
-import { TodoItem } from "../../component/todo-item"
-import { sessionTodos } from "../../util/todo"
+// Copyright (c) 2026 onelpawarai. All rights reserved.
 
-export function SidebarTodo(props: { context: Plugin.Context; sessionID: string }) {
-  const [view, updateView] = props.context.storage.store("view", { initial: { open: true } })
-  const theme = props.context.theme
-  const list = createMemo(() =>
-    sessionTodos(
-      props.context.data.session.message.list(props.sessionID),
-      props.context.data.session.get(props.sessionID)?.revert?.messageID,
-    ),
-  )
-  const remaining = createMemo(
-    () => list().filter((item) => item.status === "pending" || item.status === "in_progress").length,
-  )
+import type { TuiPlugin, TuiPluginApi } from "@zyraxon-ai/plugin/tui"
+import type { BuiltinTuiPlugin } from "../builtins"
+import { createMemo, For, Show, createSignal } from "solid-js"
+import { TodoItem } from "../../component/todo-item"
+
+const id = "internal:sidebar-todo"
+
+function View(props: { api: TuiPluginApi; session_id: string }) {
+  const [open, setOpen] = createSignal(true)
+  const theme = () => props.api.theme.current
+  const list = createMemo(() => props.api.state.session.todo(props.session_id))
+  const show = createMemo(() => list().length > 0 && list().some((item) => item.status !== "completed"))
 
   return (
-    <Show when={list().length > 0}>
+    <Show when={show()}>
       <box>
-        <box
-          flexDirection="row"
-          gap={1}
-          onMouseDown={() => {
-            if (list().length <= 2) return
-            void updateView((draft) => {
-              draft.open = !draft.open
-            }).catch((error) => console.error("Failed to persist todo sidebar state", error))
-          }}
-        >
+        <box flexDirection="row" gap={1} onMouseDown={() => list().length > 2 && setOpen((x) => !x)}>
           <Show when={list().length > 2}>
-            <text fg={theme.text.base}>{view.open ? "▼" : "▶"}</text>
+            <text fg={theme().text}>{open() ? "▼" : "▶"}</text>
           </Show>
-          <text fg={theme.text.base}>
+          <text fg={theme().text}>
             <b>Todo</b>
-            <Show when={list().length > 2 && !view.open}>
-              <span style={{ fg: theme.text.muted }}> ({remaining()} remaining)</span>
-            </Show>
           </text>
         </box>
-        <Show when={list().length <= 2 || view.open}>
-          <For each={list()}>{(item) => <TodoItem theme={theme} todo={item} />}</For>
+        <Show when={list().length <= 2 || open()}>
+          <For each={list()}>{(item) => <TodoItem status={item.status} content={item.content} />}</For>
         </Show>
       </box>
     </Show>
   )
 }
 
-export default Plugin.define({
-  id: "zyraxon.sidebar.todo",
-  setup(context) {
-    context.ui.slot({
-      append: "sidebar.content",
-      render: (props) => <SidebarTodo context={context} sessionID={props.sessionID} />,
-    })
-  },
-})
+const tui: TuiPlugin = async (api) => {
+  api.slots.register({
+    order: 400,
+    slots: {
+      sidebar_content(_ctx, props) {
+        return <View api={api} session_id={props.session_id} />
+      },
+    },
+  })
+}
+
+const plugin: BuiltinTuiPlugin = {
+  id,
+  tui,
+}
+
+export default plugin

@@ -28,7 +28,7 @@ export interface Transformable<DraftApi> {
   readonly reload: Reload
 }
 
-const CurrentBatch = Context.Reference<Set<Reload> | undefined>("@zyraxon-ai/State/CurrentBatch", {
+const CurrentBatch = Context.Reference<Set<Reload> | undefined>("@zyraxon/State/CurrentBatch", {
   defaultValue: () => undefined,
 })
 

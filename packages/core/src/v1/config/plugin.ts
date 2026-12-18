@@ -1,4 +1,3 @@
-// ZYRAXON v1 config plugin schema
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 export * as ConfigPluginV1 from "./plugin"

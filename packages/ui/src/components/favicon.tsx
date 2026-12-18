@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Link, Meta } from "@solidjs/meta"
 
 export const Favicon = () => {
@@ -7,7 +9,7 @@ export const Favicon = () => {
       <Link rel="shortcut icon" href="/favicon-v3.ico" />
       <Link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v3.png" />
       <Link rel="manifest" href="/site.webmanifest" />
-      <Meta name="apple-mobile-web-app-title" content="zyraxon" />
+      <Meta name="apple-mobile-web-app-title" content="ZYRAXON" />
     </>
   )
 }

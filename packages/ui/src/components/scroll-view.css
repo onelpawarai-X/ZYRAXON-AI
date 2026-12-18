@@ -1,3 +1,5 @@
+   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+
 .scroll-view {
   position: relative;
   display: flex;
@@ -15,21 +17,15 @@
   outline: none;
 }
 
-.scroll-view[data-orientation="horizontal"] .scroll-view__viewport {
-  overflow-x: auto;
-  overflow-y: hidden;
-}
-
-.scroll-view[data-orientation="both"] .scroll-view__viewport {
-  overflow: auto;
-}
-
 .scroll-view__viewport::-webkit-scrollbar {
   display: none;
 }
 
 .scroll-view__thumb {
   position: absolute;
+  right: 0;
+  top: 0;
+  width: 12px;
   transition: opacity 200ms ease;
   cursor: default;
   user-select: none;
@@ -37,19 +33,7 @@
   opacity: 0;
 }
 
-.scroll-view__thumb[data-orientation="vertical"] {
-  inset-inline-end: 0;
-  top: 0;
-  width: 12px;
-}
-
-.scroll-view__thumb[data-orientation="horizontal"] {
-  left: 0;
-  bottom: 0;
-  height: 12px;
-}
-
-.scroll-view__thumb[data-orientation="vertical"]::after {
+.scroll-view__thumb::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -58,40 +42,26 @@
   bottom: 0;
   width: 4px;
   border-radius: 9999px;
-  background-color: var(--v2-border-border-muted);
-  backdrop-filter: blur(4px);
-  transition: background-color 150ms ease;
-}
-
-.scroll-view__thumb[data-orientation="horizontal"]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 4px;
-  transform: translateY(-50%);
-  border-radius: 9999px;
-  background-color: var(--v2-border-border-muted);
+  background-color: var(--border-weak-base);
   backdrop-filter: blur(4px);
   transition: background-color 150ms ease;
 }
 
 .scroll-view__thumb:hover::after,
 .scroll-view__thumb[data-dragging="true"]::after {
-  background-color: var(--v2-border-border-strong);
+  background-color: var(--border-strong-base);
 }
 
 .dark .scroll-view__thumb::after,
 [data-theme="dark"] .scroll-view__thumb::after {
-  background-color: var(--v2-border-border-muted);
+  background-color: var(--border-weak-base);
 }
 
 .dark .scroll-view__thumb:hover::after,
 [data-theme="dark"] .scroll-view__thumb:hover::after,
 .dark .scroll-view__thumb[data-dragging="true"]::after,
 [data-theme="dark"] .scroll-view__thumb[data-dragging="true"]::after {
-  background-color: var(--v2-border-border-strong);
+  background-color: var(--border-strong-base);
 }
 
 .scroll-view__thumb[data-visible="true"] {
