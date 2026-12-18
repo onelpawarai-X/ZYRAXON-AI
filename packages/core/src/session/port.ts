@@ -16,7 +16,7 @@ import { MessageTable, PartTable, SessionTable } from "./sql"
 import { SessionSchema } from "./schema"
 import { MessageID, PartID, SessionV1 } from "../v1/session"
 
-export class PortNotFoundError extends Schema.TaggedErrorClass<PortNotFoundError>()("SessionPort.NotFoundError", {
+export class PortNotFoundError extends Schema.TaggedError<PortNotFoundError>()("SessionPort.NotFoundError", {
   sessionID: Schema.String,
 }) {}
 

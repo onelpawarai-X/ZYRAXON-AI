@@ -43,6 +43,6 @@
     "@zyraxon-ai/httpapi-codegen": "workspace:*",
     "@zyraxon-ai/protocol": "workspace:*",
     "@tsconfig/bun": "catalog:",
-    "@types/bun": "catalog:",
+    "@types/bun": "catalog:"
       }
 }

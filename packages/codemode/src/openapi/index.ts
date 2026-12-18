@@ -1,6 +1,6 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { HttpClient } from "effect/unstable/http"
+import { HttpClient } from "effect/http"
 import { make, type Definition } from "../tool.js"
 import { invoke } from "./runtime.js"
 import {

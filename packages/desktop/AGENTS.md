@@ -305,10 +305,8 @@ wrong. Fix the copy.
 
 - Renderer process should only call `window.api` from `src/preload`.
 - Main process should register IPC handlers in `src/main/ipc.ts`.
-- `scripts/provision-tools.ts` bundles ffmpeg/ffprobe from the `ffmpeg-static`
-  GitHub release (raw binaries for every platform, no archive to unpack). Prefer
-  that one source; the older per-OS downloads each broke differently — a
-  `.tar.xz` that PowerShell cannot expand on Windows, and evermeet.cx answering
-  410/429 on macOS. Run `build-verify` and `build-package` to confirm all three
-  platforms after touching it.
+- No media binaries ship with the app. `ffmpeg`/`ffprobe` were dropped from
+  `resources/bin` and the `enterprise`/`nuphus-mcp` bundle was dropped with them,
+  because they were the largest payload in the installer and neither is needed
+  for a chat turn. Media tools use a system `ffmpeg` when one is on PATH.
 

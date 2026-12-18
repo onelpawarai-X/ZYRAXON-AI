@@ -1,7 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { execFile } from "node:child_process"
-import { existsSync, cpSync, chmodSync } from "node:fs"
+import { existsSync, cpSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
@@ -61,25 +61,12 @@ const afterPack = (context: { appOutDir: string }) => {
       console.log("[afterPack] Copied", name, "node_modules to", dst)
     }
   }
-  for (const name of ["nuphus-mcp", "touchpoint-mcp", "desktop-commander"]) {
+  for (const name of ["touchpoint-mcp", "desktop-commander"]) {
     const src = path.join(packageDir, "resources", name)
     const dst = path.join(resourcesDst, name)
     if (existsSync(src)) {
       cpSync(src, dst, { recursive: true })
       console.log("[afterPack] Copied", name, "to", dst)
-    }
-  }
-  // Git tracks the nuphus binaries 755, but a checkout with core.filemode=false
-  // (CI does this) drops the exec bit and every Linux/macOS build then fails
-  // with EACCES. Restore it here so packaging does not depend on the checkout.
-  if (process.platform !== "win32") {
-    const nuphusDst = path.join(resourcesDst, "nuphus-mcp")
-    for (const arch of ["linux-x64", "osx-arm64", "osx-x64"]) {
-      const bin = path.join(nuphusDst, arch, "nuphus-mcp")
-      if (existsSync(bin)) {
-        chmodSync(bin, 0o755)
-        console.log("[afterPack] chmod +x", bin)
-      }
     }
   }
 }
@@ -132,7 +119,6 @@ const getBase = (appId: string): Configuration =>
     "node_modules/playwright/**",
     "node_modules/chromium-bidi/**",
     "jarvis-browser/**",
-    "nuphus-mcp/**",
     "touchpoint-mcp/**",
     "desktop-commander/**",
   ],
@@ -141,18 +127,6 @@ const getBase = (appId: string): Configuration =>
       from: "native/",
       to: "native/",
       filter: ["index.js", "index.d.ts", "build/Release/mac_window.node", "swift-build/**"],
-    },
-    {
-      // Carries bundled tools such as ffmpeg, so media normalization works on a
-      // fresh install without the user installing anything.
-      from: "resources/bin/",
-      to: "bin/",
-      filter:
-        process.platform === "win32"
-          ? ["ffmpeg.exe", "ffprobe.exe", "README.md"]
-          : process.platform === "darwin"
-            ? ["ffmpeg", "ffprobe", "README.md"]
-            : ["ffmpeg", "ffprobe", "README.md"],
     },
     {
       from: "resources/jarvis-browser-mcp.cjs",
@@ -173,22 +147,6 @@ const getBase = (appId: string): Configuration =>
       // scripts/provision-browsers.ts. Without it the server has no browser to
       // launch and every browser tool fails.
       filter: ["package.json", "node_modules/**/*", "browsers/**/*"],
-    },
-    {
-      from: "resources/nuphus-mcp",
-      to: "nuphus-mcp",
-      // The native binary and its ONNX runtime libraries are the whole point of
-      // this entry; a filter of only *.cjs/*.js/*.json/*.md shipped the wrapper
-      // with no binary behind it and every nuphus tool then failed.
-      //
-      // Each build carries only its own platform's binary: the per-platform
-      // directories are ~50MB each and the Windows ones are separate files.
-      filter:
-        process.platform === "win32"
-          ? ["*.cjs", "*.js", "*.json", "*.md", "*.exe", "*.dll"]
-          : process.platform === "darwin"
-            ? ["*.cjs", "*.js", "*.json", "*.md", "osx-*/**/*"]
-            : ["*.cjs", "*.js", "*.json", "*.md", "linux-*/**/*"],
     },
     {
       from: "resources/touchpoint-mcp",
