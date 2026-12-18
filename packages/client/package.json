@@ -27,9 +27,7 @@
   },
   "devDependencies": {
     "@effect/platform-node": "catalog:",
-    "@zyraxon-ai/core": "workspace:*",
     "@zyraxon-ai/httpapi-codegen": "workspace:*",
-    "@zyraxon-ai/server": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native-preview": "catalog:",

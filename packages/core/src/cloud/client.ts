@@ -183,11 +183,26 @@ export async function getConversation(
   return conversation.id ? conversation : undefined
 }
 
-/** List the account's conversations, newest first. */
+/** List the account's conversations, newest first.
+ *
+ *  The listing route is `/conversations`: `/app-conversations` answers 422 unless
+ *  it is given the ids to read, so it cannot list. Its rows carry no agent host
+ *  or session key, and a send needs both, so each row is hydrated with
+ *  `getConversation` and the bare listing row is kept only when that read fails.
+ */
 export async function listConversations(key: string, signal?: AbortSignal): Promise<CloudConversation[]> {
-  const response = await fetch(`${CLOUD_BASE}/app-conversations`, { headers: accountHeaders(key), signal })
+  const response = await fetch(`${CLOUD_BASE}/conversations`, { headers: accountHeaders(key), signal })
   if (!response.ok) throw failure(response.status, await readJson(response))
-  return rowsOf(await readJson(response)).map(conversationFrom).filter((conversation) => conversation.id)
+  const listed = rowsOf(await readJson(response))
+    .map((row) => {
+      const conversation = conversationFrom(row)
+      return conversation.llmModel ? conversation : { ...conversation, llmModel: text(row, "model") }
+    })
+    .filter((conversation) => conversation.id)
+  const hydrated = await Promise.all(
+    listed.map((conversation) => getConversation(key, conversation.id, signal).catch(() => undefined)),
+  )
+  return hydrated.map((conversation, index) => conversation ?? listed[index]!)
 }
 
 /** Queue one user message. A paused sandbox answers 409; wake it and retry once. */
