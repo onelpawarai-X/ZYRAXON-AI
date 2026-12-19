@@ -1,6 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { createMemo, onCleanup, onMount, Show, type JSX } from "solid-js"
+import { createMemo, createSignal, onCleanup, onMount, Show, type JSX } from "solid-js"
+import { useNavigate } from "@solidjs/router"
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
@@ -16,6 +17,8 @@ export function NewSidebarRail(): JSX.Element {
   const command = useCommand()
   const language = useLanguage()
   const tabs = useTabs()
+  const navigate = useNavigate()
+  const [kindOpen, setKindOpen] = createSignal(false)
 
   const expanded = createMemo(() => layout.sidebar.opened())
   const pinned = sidebarPinned
@@ -57,9 +60,17 @@ export function NewSidebarRail(): JSX.Element {
     if (closeTimer) clearTimeout(closeTimer)
   })
 
-  const newSession = () => {
+  const newSession = () => setKindOpen(true)
+
+  const startSession = () => {
+    setKindOpen(false)
     command.trigger("tab.new")
     setSidebarPinned(true)
+  }
+
+  const startConversation = () => {
+    setKindOpen(false)
+    navigate("/conversations")
   }
 
   const toggleLock = () => {
@@ -67,6 +78,46 @@ export function NewSidebarRail(): JSX.Element {
   }
 
   return (
+    <>
+    <Show when={kindOpen()}>
+      <div
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
+        onClick={() => setKindOpen(false)}
+      >
+        <div
+          class="w-full max-w-md rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-5 text-v2-text-text-base"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <h2 class="text-base font-medium">নতুন কিছু শুরু করুন</h2>
+          <p class="mt-1 text-xs opacity-70">কোন ধরনের ব্যবহার চান, বেছে নিন।</p>
+          <div class="mt-4 grid gap-2">
+            <button
+              type="button"
+              class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left"
+              onClick={startSession}
+            >
+              <div class="text-sm font-medium">সেশন ভিত্তিক</div>
+              <div class="text-xs opacity-70">এই যন্ত্রেই থাকে, দ্রুত, পুরোনো সেশন তালিকায় জমা হয়।</div>
+            </button>
+            <button
+              type="button"
+              class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left"
+              onClick={startConversation}
+            >
+              <div class="text-sm font-medium">কথোপকথন ভিত্তিক</div>
+              <div class="text-xs opacity-70">ক্লাউডে থাকে, টোকেন দিয়ে সংযোগ করুন, যেকোনো যন্ত্র থেকে খুলুন।</div>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="mt-4 w-full rounded-md px-3 py-2 text-xs opacity-60"
+            onClick={() => setKindOpen(false)}
+          >
+            বাতিল
+          </button>
+        </div>
+      </div>
+    </Show>
     <div class="flex h-full min-w-0 shrink-0 overflow-hidden">
       <div data-component="sidebar-rail" class="w-0 shrink-0" aria-hidden="true" />
       <div
@@ -122,6 +173,7 @@ export function NewSidebarRail(): JSX.Element {
         <div class="min-h-0 min-w-0 flex-1" />
       </div>
     </div>
+    </>
   )
 }
 

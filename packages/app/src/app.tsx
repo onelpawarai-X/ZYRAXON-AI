@@ -76,6 +76,7 @@ import { createSessionLineage } from "@/pages/session/session-lineage"
 import { SessionPage, SessionRouteErrorBoundary, TargetSessionRouteContent } from "@/pages/session"
 import { NewHome, LegacyHome } from "@/pages/home"
 import StreamPage from "@/pages/stream"
+import ConversationsPage from "@/pages/conversations"
 import { initStreamListeners } from "@/hooks/stream-state"
 import { useSettingsCommand } from "@/components/settings-dialog"
 
@@ -749,6 +750,7 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Show>
       <Route path="/new-session" component={DraftRoute} />
       <Route path="/stream" component={StreamPage} />
+      <Route path="/conversations/:id?" component={ConversationsPage} />
     </>
   )
 }
