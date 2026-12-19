@@ -12,8 +12,61 @@ if (-not $Path -or $Path.Count -eq 0) {
   throw "At least one path is required"
 }
 
+$files = @($Path | ForEach-Object { Resolve-Path $_ -ErrorAction SilentlyContinue } | Select-Object -ExpandProperty Path -Unique)
+if (-not $files -or $files.Count -eq 0) {
+  throw "No files matched the requested paths"
+}
+
+function Assert-Signed {
+  foreach ($file in $files) {
+    $sig = Get-AuthenticodeSignature $file
+    if ($sig.Status -ne "Valid") {
+      throw "Invalid signature for ${file}: $($sig.Status)"
+    }
+    Write-Host "Signed: $file"
+    Write-Host "  Publisher: $($sig.SignerCertificate.Subject)"
+  }
+}
+
+function Require-Signing {
+  if ($env:ZYRAXON_REQUIRE_SIGNING -eq "1") {
+    throw "Windows code signing is required, but no certificate is configured. Add WINDOWS_CERTIFICATE + WINDOWS_CERTIFICATE_PASSWORD, or the Azure Trusted Signing secrets."
+  }
+}
+
+# A PFX certificate works locally and on CI. The installer and the app
+# executable are both signed, so Windows shows the publisher instead of
+# "Unknown Publisher".
+if ($env:WINDOWS_CERTIFICATE) {
+  $pfx = Join-Path ([IO.Path]::GetTempPath()) ("zyraxon-codesign-" + [guid]::NewGuid().ToString("N") + ".pfx")
+  [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+  try {
+    $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" -ErrorAction SilentlyContinue |
+      Sort-Object FullName -Descending | Select-Object -First 1
+    if (-not $signtool) {
+      $signtool = Get-Command signtool.exe -ErrorAction SilentlyContinue
+    }
+    if (-not $signtool) {
+      throw "signtool.exe was not found. Install the Windows SDK."
+    }
+    $exe = if ($signtool.Source) { $signtool.Source } else { $signtool.FullName }
+    & $exe sign /fd SHA256 /td SHA256 /tr http://timestamp.digicert.com /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD $files
+    if ($LASTEXITCODE -ne 0) {
+      throw "signtool failed with exit code $LASTEXITCODE"
+    }
+  }
+  finally {
+    Remove-Item $pfx -Force -ErrorAction SilentlyContinue
+  }
+  if ($env:ZYRAXON_ALLOW_SELF_SIGNED -ne "1") {
+    Assert-Signed
+  }
+  exit 0
+}
+
 if ($env:GITHUB_ACTIONS -ne "true") {
-  Write-Host "Skipping Windows signing because this is not running on GitHub Actions"
+  Write-Host "Skipping Windows signing: set WINDOWS_CERTIFICATE to sign locally, or run in CI with Azure Trusted Signing."
+  Require-Signing
   exit 0
 }
 
@@ -24,7 +77,8 @@ $vars = @{
 }
 
 if ($vars.Values | Where-Object { -not $_ }) {
-  Write-Host "Skipping Windows signing because Azure Artifact Signing is not configured"
+  Write-Host "Skipping Windows signing because Azure Trusted Signing is not configured."
+  Require-Signing
   exit 0
 }
 
@@ -43,12 +97,6 @@ if (-not $module) {
 }
 
 Import-Module TrustedSigning -RequiredVersion $moduleVersion -Force
-
-$files = @($Path | ForEach-Object { Resolve-Path $_ -ErrorAction SilentlyContinue } | Select-Object -ExpandProperty Path -Unique)
-
-if (-not $files -or $files.Count -eq 0) {
-  throw "No files matched the requested paths"
-}
 
 $params = @{
   Endpoint                         = $vars.endpoint
@@ -71,3 +119,4 @@ $params = @{
 }
 
 Invoke-TrustedSigning @params
+Assert-Signed

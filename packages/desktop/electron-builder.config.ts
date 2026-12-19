@@ -17,7 +17,8 @@ const legacyDesktopEntryFpm = `${legacyDesktopEntry}=/usr/share/applications/zyr
 
 async function signWindows(configuration: { path: string }) {
   if (process.platform !== "win32") return
-  if (process.env.GITHUB_ACTIONS !== "true") return
+  // A PFX certificate signs local builds too; CI can use Azure Trusted Signing.
+  if (process.env.GITHUB_ACTIONS !== "true" && !process.env.WINDOWS_CERTIFICATE) return
 
   await execFileAsync(
     "pwsh",
@@ -102,6 +103,17 @@ const getBase = (appId: string): Configuration =>
   // https://www.electron.build/docs/linux/
   extraMetadata: {
     desktopName: `${appId}.desktop`,
+    companyName: "ZYRAXON",
+    publisherName: "ZYRAXON",
+    legalTrademarks: "ZYRAXON",
+    copyright: "Copyright © 2026 ZYRAXON",
+    fileDescription: "ZYRAXON AI — the desktop agent",
+    description: "ZYRAXON AI — the desktop agent that builds, tests and ships software.",
+    homepage: "https://zyraxonai.lovable.app/",
+    license: "SEE LICENSE IN LICENSE",
+    author: { name: "ZYRAXON", email: "sayidilxs@gmail.com" },
+    repository: { type: "git", url: "https://github.com/onelpawarai-X/ZYRAXON-AI.git" },
+    bugs: { url: "https://github.com/onelpawarai-X/ZYRAXON-AI/issues" },
   },
   files: ["out/**/*", "resources/icons/**", "resources/entitlements.plist"],
   // Playwright stays unpacked because the launcher spawns it from disk; the
@@ -176,16 +188,31 @@ const getBase = (appId: string): Configuration =>
   },
   win: {
     icon: `resources/icons/icon.ico`,
+    // Windows shows this name in the installer, Apps & features and the UAC
+    // publisher line. It must match the code-signing certificate's subject.
+    publisherName: "ZYRAXON",
+    legalTrademarks: "ZYRAXON",
+    requestedExecutionLevel: "asInvoker",
+    signAndEditExecutable: true,
     signtoolOptions: {
       sign: signWindows,
     },
     target: ["nsis"],
-    verifyUpdateCodeSignature: false,
+    verifyUpdateCodeSignature: true,
   },
   nsis: {
     oneClick: false,
+    uninstallDisplayName: "${productName}",
+    shortcutName: "${productName}",
     perMachine: false,
     allowToChangeInstallationDirectory: false,
+    license: "../../LICENSE",
+    language: "1033",
+    createDesktopShortcut: true,
+    createStartMenuShortcut: true,
+    menuCategory: "ZYRAXON",
+    runAfterFinish: true,
+    deleteAppDataOnUninstall: false,
     installerIcon: `resources/icons/icon.ico`,
     installerHeaderIcon: `resources/icons/icon.ico`,
     installerSidebar: `resources/installer-sidebar.bmp`,

@@ -24,6 +24,8 @@ on:
 
 permissions:
   contents: write
+  # Azure Trusted Signing uses GitHub OIDC to sign the Windows installer.
+  id-token: write
 
 concurrency:
   group: release-all-${{ github.event.release.tag_name || inputs.tag }}
@@ -288,6 +290,20 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      # Code signing: Windows shows "Unknown Publisher" unless the installer and
+      # the app executable carry a trusted Authenticode signature. Prefer Azure
+      # Trusted Signing; a base64 PFX in WINDOWS_CERTIFICATE is the fallback.
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      AZURE_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      AZURE_TRUSTED_SIGNING_ACCOUNT_NAME: ${{ secrets.AZURE_TRUSTED_SIGNING_ACCOUNT_NAME }}
+      AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE: ${{ secrets.AZURE_TRUSTED_SIGNING_CERTIFICATE_PROFILE }}
+      AZURE_TRUSTED_SIGNING_ENDPOINT: ${{ secrets.AZURE_TRUSTED_SIGNING_ENDPOINT }}
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      # Set to "1" once a trusted certificate is configured; then an unsigned
+      # Windows release fails instead of shipping "Unknown Publisher".
+      ZYRAXON_REQUIRE_SIGNING: "0"
       # Bun 1.3.14 cannot rename across volumes on Windows. `bun build --compile`
       # extracts the target runtime beside the working tree and then moves it into
       # the install cache; with the cache on C: and the workspace on D: that move
@@ -351,12 +367,44 @@ jobs:
           echo "::error::zyraxon:build failed after 2 attempts"
           exit 1
 
+      - name: Azure login (Trusted Signing)
+        if: ${{ env.AZURE_CLIENT_ID != '' }}
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
       - name: Package the Windows installer
         working-directory: packages/desktop
-        # signtoolOptions points at script/sign-windows.ps1. That script exits 0
-        # without signing unless GITHUB_ACTIONS is true and the Azure Trusted
-        # Signing variables are present, so an unsigned build still succeeds.
+        # signtoolOptions points at script/sign-windows.ps1. It signs with
+        # Azure Trusted Signing when configured, or with WINDOWS_CERTIFICATE
+        # (a base64 PFX) otherwise. ZYRAXON_REQUIRE_SIGNING makes an unsigned
+        # release fail instead of shipping "Unknown Publisher".
         run: bunx electron-builder ${{ matrix.platform_flag }} --config electron-builder.config.ts --publish never
+
+      - name: Verify Windows publisher signature
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem packages/desktop/dist -Filter *.exe -File -Recurse |
+            Where-Object { $_.FullName -notmatch '\\resources\\' })
+          if ($files.Count -eq 0) {
+            throw "No Windows executables found to verify."
+          }
+          $unsigned = @()
+          foreach ($file in $files) {
+            $sig = Get-AuthenticodeSignature $file.FullName
+            if ($sig.Status -eq "Valid") {
+              Write-Host "$($file.Name): $($sig.SignerCertificate.Subject)"
+            } else {
+              $unsigned += "$($file.FullName) ($($sig.Status))"
+            }
+          }
+          if ($unsigned.Count -gt 0) {
+            $message = "Unsigned Windows artifacts: " + ($unsigned -join "; ") + ". The installer still shows the ZYRAXON publisher in Apps & features, but UAC/SmartScreen will show Unknown Publisher until a trusted certificate is configured."
+            if ($env:ZYRAXON_REQUIRE_SIGNING -eq "1") { throw $message }
+            Write-Warning $message
+          }
 
       - name: Attach Windows desktop assets
         shell: bash

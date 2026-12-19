@@ -6,6 +6,21 @@
 
 !include LogicLib.nsh
 
+; Metadata Windows reads from the installer's own file properties, even before
+; a code-signing certificate is available. The UAC/SmartScreen publisher still
+; comes from the Authenticode signature; this fills the Details tab and the
+; welcome page so the installer never says "Unknown" about the product itself.
+!macro customHeader
+  VIAddVersionKey "CompanyName" "ZYRAXON"
+  VIAddVersionKey "FileDescription" "ZYRAXON AI Installer"
+  VIAddVersionKey "LegalCopyright" "Copyright © 2026 ZYRAXON"
+  VIAddVersionKey "ProductName" "ZYRAXON"
+  VIAddVersionKey "ProductVersion" "${VERSION}"
+  !ifndef MUI_WELCOMEPAGE_TEXT
+    !define MUI_WELCOMEPAGE_TEXT "This wizard will install ZYRAXON AI on your computer.$\r$\n$\r$\nPublisher: ZYRAXON$\r$\nVersion: ${VERSION}$\r$\n$\r$\nClick Next to continue."
+  !endif
+!macroend
+
 !macro customUnInstall
   ; Leaving the HKCU Run entry behind points Explorer at a python script the uninstaller
   ; just deleted, which pops an error dialog on every sign-in after ZYRAXON is gone.
