@@ -30,6 +30,7 @@ const arch = flag("arch", process.arch) || process.arch
 const out = path.resolve(packageDir, flag("out", "dist/tools") || "dist/tools")
 const only = (flag("only", "") || "").split(",").filter(Boolean)
 const key = `${platform}-${arch}`
+const context = { platform, arch }
 
 function log(message: string) {
   process.stdout.write(`[packs] ${message}\n`)
@@ -46,7 +47,7 @@ const built: ToolPack[] = []
 for (const spec of PACKS) {
   if (only.length > 0 && !only.includes(spec.id)) continue
 
-  const files = spec.files({ platform, arch })
+  const files = spec.files(context)
   if (files.length === 0) {
     log(`skip ${spec.id}: nothing to package for ${key}`)
     continue
