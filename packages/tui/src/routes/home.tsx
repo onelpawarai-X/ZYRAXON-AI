@@ -13,6 +13,12 @@ import { usePluginRuntime } from "../plugin/runtime"
 import { useEditorContext } from "../context/editor"
 import { useTerminalDimensions } from "@opentui/solid"
 import { useTuiConfig } from "../config"
+import { useDialog } from "../ui/dialog"
+import { useTheme } from "../context/theme"
+import * as Model from "../util/model"
+import { DialogModel } from "../component/dialog-model"
+import { DialogSessionList } from "../component/dialog-session-list"
+import { DialogCloudConversations } from "../component/dialog-cloud-conversations"
 import { HomeSessionDestinationProvider } from "./home/session-destination"
 
 let once = false
@@ -32,10 +38,17 @@ export function Home() {
   const editor = useEditorContext()
   const dimensions = useTerminalDimensions()
   const tuiConfig = useTuiConfig()
+  const dialog = useDialog()
+  const { theme } = useTheme()
   const promptMaxWidth = createMemo(() => {
     const configured = tuiConfig.prompt?.max_width
     if (configured === "auto") return Math.max(75, Math.floor(dimensions().width * 0.7))
     return configured ?? 75
+  })
+  const modelName = createMemo(() => {
+    const value = local.model.current()
+    if (!value) return "select model"
+    return Model.name(sync.data.provider, value.providerID, value.modelID)
   })
   let sent = false
 
@@ -81,6 +94,18 @@ export function Home() {
         </box>
         <box height={1} minHeight={0} flexShrink={1} />
         <box width="100%" maxWidth={promptMaxWidth()} zIndex={1000} paddingTop={1} flexShrink={0}>
+          <box flexDirection="row" gap={2} justifyContent="center" paddingBottom={1} flexShrink={0}>
+            <text fg={theme.text} onMouseUp={() => dialog.replace(() => <DialogSessionList />)}>
+              session
+            </text>
+            <text fg={theme.textMuted} onMouseUp={() => dialog.replace(() => <DialogCloudConversations />)}>
+              conversation
+            </text>
+            <text fg={theme.textMuted}>·</text>
+            <text fg={theme.textMuted} onMouseUp={() => dialog.replace(() => <DialogModel />)}>
+              {modelName()}
+            </text>
+          </box>
           <pluginRuntime.Slot name="home_prompt" mode="replace" ref={bind}>
             <Prompt ref={bind} right={<pluginRuntime.Slot name="home_prompt_right" />} placeholders={placeholder} />
           </pluginRuntime.Slot>
