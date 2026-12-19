@@ -34,6 +34,8 @@ export default function ConversationsPage() {
   const [status, setStatus] = createSignal("")
   const [error, setError] = createSignal("")
   const [busy, setBusy] = createSignal(false)
+  const [asleep, setAsleep] = createSignal(false)
+  const [loaded, setLoaded] = createSignal(false)
 
   const connect = async (key: string) => {
     setError("")
@@ -60,9 +62,24 @@ export default function ConversationsPage() {
   const open = async (conversation: CloudConversation) => {
     setActive(conversation)
     setEvents([])
+    setLoaded(false)
     navigate(`/conversations/${conversation.id}`, { replace: true })
     const page = await readEvents(token(), conversation).catch(() => undefined)
-    if (page) setEvents(page.events.filter((event) => event.text))
+    if (page) {
+      setEvents(page.events.filter((event) => event.text))
+      setAsleep(page.asleep)
+    }
+    setLoaded(true)
+  }
+
+  const refresh = async () => {
+    const conversation = active()
+    if (!conversation) return
+    const page = await readEvents(token(), conversation).catch(() => undefined)
+    if (!page) return
+    setAsleep(page.asleep)
+    const fresh = page.events.filter((event) => event.text)
+    if (fresh.length) setEvents(fresh)
   }
 
   const start = async () => {
@@ -91,6 +108,7 @@ export default function ConversationsPage() {
     try {
       await sendMessage(token(), conversation, content)
       setStatus("বার্তা পাঠানো হয়েছে")
+      setTimeout(() => void refresh(), 1500)
     } catch (cause) {
       setError((cause as Error)?.message ?? "বার্তা যায়নি")
     }
@@ -98,6 +116,8 @@ export default function ConversationsPage() {
 
   onMount(() => {
     if (token()) void connect(token())
+    const timer = setInterval(() => void refresh(), 5000)
+    onCleanup(() => clearInterval(timer))
   })
 
   onCleanup(() => setStatus(""))
@@ -177,6 +197,13 @@ export default function ConversationsPage() {
         >
           <div class="flex-1 overflow-y-auto p-4">
             <Show when={active()} fallback={<p class="text-sm opacity-60">বাঁ দিক থেকে একটি কথোপকথন বেছে নিন।</p>}>
+              <Show when={loaded() && events().length === 0}>
+                <p class="mb-3 rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
+                  {asleep()
+                    ? "এই কথোপকথন এখন ঘুমিয়ে আছে। প্রথম বার্তা পাঠালেই জেগে উঠবে, তারপর উত্তর এখানে দেখা যাবে।"
+                    : "এই কথোপকথনে এখনো কোনো বার্তা নেই। নিচে লিখে পাঠান।"}
+                </p>
+              </Show>
               <For each={events()}>
                 {(event) => (
                   <div class="mb-3 rounded-lg border border-v2-border-border-weak px-3 py-2">

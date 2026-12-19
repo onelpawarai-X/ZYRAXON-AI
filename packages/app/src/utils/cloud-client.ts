@@ -164,18 +164,19 @@ export async function readEvents(
   key: string,
   conversation: CloudConversation,
   after?: string,
-): Promise<{ events: CloudEvent[]; cursor: string }> {
-  if (!conversation.agentBase) return { events: [], cursor: after ?? "" }
-  const params = new URLSearchParams({ limit: "60", sort_order: "TIMESTAMP" })
-  if (after) params.set("timestamp__gte", after)
+): Promise<{ events: CloudEvent[]; cursor: string; asleep: boolean }> {
+  const params = new URLSearchParams({ limit: "100" })
+  if (after) params.set("after", after)
   const response = await fetch(
-    `${conversation.agentBase}/api/conversations/${encodeURIComponent(conversation.id)}/events/search?${params}`,
-    { headers: agentHeaders(conversation, key) },
+    `${CLOUD_BASE}/conversations/${encodeURIComponent(conversation.id)}/events?${params}`,
+    { headers: accountHeaders(key) },
   ).catch(() => undefined)
-  if (!response?.ok) return { events: [], cursor: after ?? "" }
+  if (!response?.ok) return { events: [], cursor: after ?? "", asleep: false }
+  const body = (await readJson(response)) as Record<string, unknown> | undefined
+  const items = rowsOf(body)
   let cursor = after ?? ""
-  const events = rowsOf(await readJson(response)).map((row) => {
-    const stamp = text(row, "timestamp")
+  const events = items.map((row) => {
+    const stamp = text(row, "timestamp") || text(row, "created_at")
     if (stamp) cursor = stamp
     const payload = (row["payload"] ?? row["data"] ?? row) as Record<string, unknown>
     const content =
@@ -186,9 +187,13 @@ export async function readEvents(
           : typeof payload["message"] === "string"
             ? payload["message"]
             : ""
-    return { kind: text(row, "kind") || text(row, "type"), id: text(row, "id"), text: content }
+    return { kind: text(row, "kind") || text(row, "type") || text(row, "role"), id: text(row, "id"), text: content }
   })
-  return { events: events.filter((event) => event.id), cursor }
+  return {
+    events: events.filter((event) => event.id),
+    cursor,
+    asleep: body?.["asleep"] === true,
+  }
 }
 
 export async function sendMessage(key: string, conversation: CloudConversation, content: string): Promise<void> {
