@@ -65,12 +65,12 @@ export function SidebarSessionTabs() {
   const currentTab = createMemo(() => matchRouteTab(route(), tabs.store, session()))
 
   return (
-    <div class="session-dock" role="group" aria-label={language.t("sidebar.sessions")} data-component="session-dock">
+    <div class="session-dock" role="group" aria-label={language.t("sidebar.sessions.yours")} data-component="session-dock">
       <div class="session-dock-inner">
         <div class="session-dock-scan" aria-hidden="true" />
         <div class="session-dock-header">
           <Icon name="zy-sessions" size="small" class="session-dock-header-icon" />
-          <span class="session-dock-title">{language.t("sidebar.sessions")}</span>
+          <span class="session-dock-title">{language.t("sidebar.sessions.yours")}</span>
           <TooltipV2 placement="bottom" value={language.t("home.hero.cta.search")}>
             <IconButtonV2
               type="button"

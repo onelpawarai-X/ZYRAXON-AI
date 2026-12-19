@@ -112,11 +112,12 @@ export const SettingsToolsV2: Component = () => {
         </div>
       </div>
 
-      <Show
-        when={api}
-        fallback={<p class="tools-lead">{language.t("settings.tools.unavailable")}</p>}
-      >
-        <Show when={state.items.length > 0} fallback={<p class="tools-lead">{language.t("settings.tools.empty")}</p>}>
+      <div class="settings-v2-tab-body">
+        <Show
+          when={api}
+          fallback={<p class="tools-lead">{language.t("settings.tools.unavailable")}</p>}
+        >
+          <Show when={state.items.length > 0} fallback={<p class="tools-lead">{language.t("settings.tools.empty")}</p>}>
           <div class="tools-total">
             <div class="tools-total-row">
               <span class="tools-total-label">{language.t("settings.tools.total")}</span>
@@ -217,8 +218,9 @@ export const SettingsToolsV2: Component = () => {
               </section>
             )}
           </For>
+          </Show>
         </Show>
-      </Show>
+      </div>
     </div>
   )
 }

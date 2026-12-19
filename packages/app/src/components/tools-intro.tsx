@@ -5,21 +5,22 @@ import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { Dialog } from "@zyraxon-ai/ui/dialog"
 import { Button } from "@zyraxon-ai/ui/button"
 import { usePlatform } from "@/context/platform"
+import { useLanguage } from "@/context/language"
 
 const SEEN = "zyraxon.tools.intro"
 const DELAY = 2500
-const RETRY = 1000
-const ATTEMPTS = 60
+const RETRY = 2500
+const ATTEMPTS = 24
 
 type Api = NonNullable<ReturnType<typeof usePlatform>["tools"]>
 type Pack = Awaited<ReturnType<Api["list"]>>[number]
 
 const megabytes = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(1)} MB`
 
-const label = (pack: Pack) => {
+const label = (pack: Pack, t: (key: "settings.tools.status.ready" | "settings.tools.status.error") => string) => {
   if (pack.status === "downloading") return `${Math.round(pack.percent)}%`
-  if (pack.status === "ready") return "Ready"
-  if (pack.status === "error") return "Failed"
+  if (pack.status === "ready") return t("settings.tools.status.ready")
+  if (pack.status === "error") return t("settings.tools.status.error")
   return megabytes(pack.size)
 }
 
@@ -34,6 +35,7 @@ const label = (pack: Pack) => {
 export const ToolsIntro: Component = () => {
   const platform = usePlatform()
   const dialog = useDialog()
+  const language = useLanguage()
 
   const Intro: Component = () => {
     const api = platform.tools!
@@ -56,8 +58,8 @@ export const ToolsIntro: Component = () => {
 
     return (
       <Dialog
-        title="Getting your tools ready"
-        description="The heavy parts of ZYRAXON download after installation. The app stays usable while they arrive."
+        title={language.t("tools.intro.title")}
+        description={language.t("tools.intro.description")}
       >
         <div class="flex flex-col gap-2 pb-4">
           <For each={packs().filter((pack) => pack.auto && pack.available)}>
@@ -67,13 +69,13 @@ export const ToolsIntro: Component = () => {
                   <span class="text-14-regular text-text-strong">{pack.name}</span>
                   <span class="text-12-regular text-text-weak">{pack.description}</span>
                 </div>
-                <span class="shrink-0 text-12-regular text-text-weak">{label(pack)}</span>
+                <span class="shrink-0 text-12-regular text-text-weak">{label(pack, language.t)}</span>
               </div>
             )}
           </For>
         </div>
         <div class="flex justify-end">
-          <Button onClick={() => dialog.close()}>Continue</Button>
+          <Button onClick={() => dialog.close()}>{language.t("tools.intro.continue")}</Button>
         </div>
       </Dialog>
     )

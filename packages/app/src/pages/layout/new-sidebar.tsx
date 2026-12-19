@@ -10,6 +10,7 @@ import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { SessionKindDialog } from "@/components/session-kind-dialog"
+import { SidebarConversations } from "./sidebar-conversations"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
@@ -140,6 +141,9 @@ export function NewSidebarRail(): JSX.Element {
               <kbd class="sidebar-home-row-kbd">{homeKeybind()}</kbd>
             </Show>
           </button>
+        </div>
+        <div class="shrink-0 px-2.5 pt-2">
+          <SidebarConversations />
         </div>
         <div class="shrink-0 px-2.5 pt-2">
           <SidebarSessionTabs />

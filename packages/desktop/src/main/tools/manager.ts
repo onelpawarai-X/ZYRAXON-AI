@@ -80,7 +80,7 @@ export class ToolManager extends EventEmitter {
     super()
     this.toolsDir = options.toolsDir
     this.manifestUrl = options.manifestUrl ?? DEFAULT_MANIFEST_URL
-    this.maxConcurrent = Math.max(1, options.maxConcurrent ?? 3)
+    this.maxConcurrent = Math.max(1, options.maxConcurrent ?? 2)
     this.fetchImpl = options.fetch ?? fetch
     this.fallbackManifest = options.fallbackManifest
   }

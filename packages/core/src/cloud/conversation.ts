@@ -2,7 +2,7 @@
 
 export * as CloudConversation from "./conversation"
 
-import { AIError, UnknownProviderError, type ToolDefinition } from "@zyraxon-ai/ai"
+import { LLMError, UnknownProviderReason, type ToolDefinition } from "@zyraxon-ai/llm"
 import { Effect } from "effect"
 import type { KV } from "../kv"
 import * as CloudClient from "./client.js"
@@ -48,7 +48,11 @@ export interface ConversationInput {
 }
 
 function failure(message: string) {
-  return new AIError({ reason: new UnknownProviderError({ message }) })
+  return new LLMError({
+    module: "cloud",
+    method: "conversation",
+    reason: new UnknownProviderReason({ message }),
+  })
 }
 
 /** Open one conversation, with the contract and the tool list it will keep for its whole life. */

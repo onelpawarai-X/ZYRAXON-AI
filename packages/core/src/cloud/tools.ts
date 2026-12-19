@@ -2,9 +2,7 @@
 
 export * as CloudTools from "./tools"
 
-import type { ToolCall } from "@zyraxon-ai/ai/effect"
-import type { ToolDefinition } from "@zyraxon-ai/ai/effect"
-import type { ToolResultValue } from "@zyraxon-ai/ai"
+import type { ToolCall, ToolDefinition, ToolResultValue } from "@zyraxon-ai/llm"
 
 /**
  * The bridge between the cloud's brain and this computer's hands.
@@ -70,8 +68,8 @@ export function resultText(result: ToolResultValue): string {
     case "json":
       return JSON.stringify(result.value)
     case "content":
-      return result.value
-        .map((part) => {
+      return (result.value as ReadonlyArray<unknown>)
+        .map((part: unknown) => {
           if (typeof part === "string") return part
           if (part && typeof part === "object" && "text" in part) return String(part.text ?? "")
           return JSON.stringify(part)
@@ -79,5 +77,7 @@ export function resultText(result: ToolResultValue): string {
         .join("\n")
     case "error":
       return `The device tool failed: ${result.value instanceof Error ? result.value.message : String(result.value)}`
+    default:
+      return JSON.stringify(result.value)
   }
 }

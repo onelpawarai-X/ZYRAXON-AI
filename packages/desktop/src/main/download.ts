@@ -1,5 +1,6 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
+import { once } from "node:events"
 import { createWriteStream } from "node:fs"
 import { rm } from "node:fs/promises"
 
@@ -20,7 +21,7 @@ export async function downloadFile(
   options?: { timeoutMs?: number; onProgress?: (percent: number) => void },
 ): Promise<void> {
   const timeoutMs = options?.timeoutMs ?? defaultDownloadTimeoutMs
-  const fileStream = createWriteStream(dest)
+  const fileStream = createWriteStream(dest, { highWaterMark: 1024 * 1024 })
   const cleanup = async (error: Error): Promise<never> => {
     fileStream.destroy()
     await rm(dest, { force: true }).catch(() => {})
@@ -40,7 +41,11 @@ export async function downloadFile(
     while (true) {
       const { done, value } = await reader.read()
       if (done) break
-      fileStream.write(value)
+      // A 300 MB pack arrives faster than the disk accepts it. Writing every
+      // chunk without waiting for `drain` parks the whole file in the stream's
+      // memory buffer, and that spike is what made the window freeze while a
+      // pack was downloading.
+      if (!fileStream.write(value)) await once(fileStream, "drain")
       received += value.length
       if (total > 0) options?.onProgress?.(Math.round((received / total) * 100))
     }
