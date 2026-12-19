@@ -7,6 +7,8 @@ import { abbreviateHome } from "../../runtime"
 import { useTuiPaths } from "../../context/runtime"
 import { useLocal } from "../../context/local"
 import { useCommandShortcut } from "../../keymap"
+import { useDialog } from "../../ui/dialog"
+import { DialogCloudConversations } from "../../component/dialog-cloud-conversations"
 import { useHomeSessionDestination } from "../../routes/home/session-destination"
 
 const id = "internal:home-footer"
@@ -61,6 +63,7 @@ function Hint(props: { api: TuiPluginApi }) {
   const modelShortcut = useCommandShortcut("model.list")
   const agentShortcut = useCommandShortcut("agent.list")
   const local = useLocal()
+  const dialog = useDialog()
   const currentModel = createMemo(() => {
     const value = local.model.current()
     if (!value) return undefined
@@ -89,6 +92,10 @@ function Hint(props: { api: TuiPluginApi }) {
           </>
         )}
       </Show>
+      <text fg={theme().textMuted}>·</text>
+      <text fg={theme().textMuted} onMouseUp={() => dialog.replace(() => <DialogCloudConversations />)}>
+        conversation
+      </text>
     </box>
   )
 }

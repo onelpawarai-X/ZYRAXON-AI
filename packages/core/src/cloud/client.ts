@@ -210,13 +210,19 @@ export async function sendMessage(
   key: string,
   conversation: CloudConversation,
   content: string,
+  mode?: string,
   signal?: AbortSignal,
 ): Promise<void> {
   const send = () =>
     fetch(`${CLOUD_BASE}/app-conversations/${encodeURIComponent(conversation.id)}/send-message`, {
       method: "POST",
       headers: accountHeaders(key),
-      body: JSON.stringify({ role: "user", content: [{ type: "text", text: content }], run: true }),
+      body: JSON.stringify({
+        role: "user",
+        content: [{ type: "text", text: content }],
+        run: true,
+        ...(mode ? { mode } : {}),
+      }),
       signal,
     })
   let response = await send().catch((error) => {

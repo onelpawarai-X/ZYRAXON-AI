@@ -42,6 +42,9 @@ import { LocationProvider } from "./context/location"
 import { LocalProvider, useLocal } from "./context/local"
 import { PermissionProvider } from "./context/permission"
 import { DialogModel } from "./component/dialog-model"
+import { DialogCloudConversations } from "./component/dialog-cloud-conversations"
+import { DialogCloudModels } from "./component/dialog-cloud-models"
+import { DialogCloudMode } from "./component/dialog-cloud-mode"
 import { useConnected } from "./component/use-connected"
 import { DialogMcp } from "./component/dialog-mcp"
 import { DialogStatus } from "./component/dialog-status"
@@ -55,6 +58,7 @@ import { DialogConsoleOrg } from "./component/dialog-console-org"
 import { ThemeProvider, useTheme } from "./context/theme"
 import { Home } from "./routes/home"
 import { Session } from "./routes/session"
+import { Conversation, sendActiveConversation } from "./routes/conversation"
 import { PromptHistoryProvider } from "./component/prompt/history"
 import { FrecencyProvider } from "./component/prompt/frecency"
 import { PromptStashProvider } from "./component/prompt/stash"
@@ -107,6 +111,11 @@ const appGlobalBindingCommands = [
 
 const appBindingCommands = [
   "command.palette.show",
+  "conversation.list",
+  "conversation.new",
+  "conversation.send",
+  "conversation.mode",
+  "conversation.model",
   "model.list",
   "model.cycle_recent",
   "model.cycle_recent_reverse",
@@ -472,6 +481,11 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
       return
     }
 
+    if (route.data.type === "conversation") {
+      renderer.setTerminalTitle("OC | cloud")
+      return
+    }
+
     if (route.data.type === "plugin") {
       renderer.setTerminalTitle(`OC | ${route.data.id}`)
     }
@@ -638,6 +652,48 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         slashAliases: ["mo"],
         run: () => {
           dialog.replace(() => <DialogModel />)
+        },
+      },
+      {
+        name: "conversation.list",
+        title: "Cloud conversations",
+        category: "Cloud",
+        slashName: "conversations",
+        run: () => {
+          dialog.replace(() => <DialogCloudConversations />)
+        },
+      },
+      {
+        name: "conversation.new",
+        title: "New cloud conversation",
+        category: "Cloud",
+        slashName: "cloud",
+        run: () => {
+          dialog.replace(() => <DialogCloudModels />)
+        },
+      },
+      {
+        name: "conversation.send",
+        title: "Send cloud message",
+        category: "Cloud",
+        run: () => {
+          sendActiveConversation()
+        },
+      },
+      {
+        name: "conversation.mode",
+        title: "Cloud mode",
+        category: "Cloud",
+        run: () => {
+          dialog.replace(() => <DialogCloudMode />)
+        },
+      },
+      {
+        name: "conversation.model",
+        title: "Cloud model",
+        category: "Cloud",
+        run: () => {
+          dialog.replace(() => <DialogCloudModels />)
         },
       },
       {
@@ -1119,6 +1175,9 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
               <Show when={route.data.type === "session" ? route.data.sessionID : undefined} keyed>
                 {(_) => <Session />}
               </Show>
+            </Match>
+            <Match when={route.data.type === "conversation"}>
+              <Conversation />
             </Match>
           </Switch>
           {plugin()}
