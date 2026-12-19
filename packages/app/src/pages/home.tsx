@@ -47,6 +47,7 @@ import { DialogServerV2 } from "@/components/settings-v2/dialog-server-v2"
 import { ServerConnection, serverName, useServer } from "@/context/server"
 import { sessionHasOpenTab, useTabs } from "@/context/tabs"
 import { useServerSync } from "@/context/server-sync"
+import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { useLanguage } from "@/context/language"
 import { useNotification } from "@/context/notification"
 import {
@@ -640,6 +641,22 @@ export function NewHome() {
   }
 
   function openNewSession() {
+    dialog.show(() => (
+      <SessionKindDialog
+        onSession={() => {
+          dialog.close()
+          beginSession()
+        }}
+        onConversation={() => {
+          dialog.close()
+          navigate("/conversations")
+        }}
+        onClose={() => dialog.close()}
+      />
+    ))
+  }
+
+  function beginSession() {
     const conn = focusedServer()
     const project = newSessionProject()
     if (conn && project) {

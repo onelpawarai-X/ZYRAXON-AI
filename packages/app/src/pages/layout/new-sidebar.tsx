@@ -9,6 +9,7 @@ import { useCommand } from "@/context/command"
 import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
+import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
@@ -84,38 +85,11 @@ export function NewSidebarRail(): JSX.Element {
         class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
         onClick={() => setKindOpen(false)}
       >
-        <div
-          class="w-full max-w-md rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-5 text-v2-text-text-base"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <h2 class="text-base font-medium">নতুন কিছু শুরু করুন</h2>
-          <p class="mt-1 text-xs opacity-70">কোন ধরনের ব্যবহার চান, বেছে নিন।</p>
-          <div class="mt-4 grid gap-2">
-            <button
-              type="button"
-              class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left"
-              onClick={startSession}
-            >
-              <div class="text-sm font-medium">সেশন ভিত্তিক</div>
-              <div class="text-xs opacity-70">এই যন্ত্রেই থাকে, দ্রুত, পুরোনো সেশন তালিকায় জমা হয়।</div>
-            </button>
-            <button
-              type="button"
-              class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left"
-              onClick={startConversation}
-            >
-              <div class="text-sm font-medium">কথোপকথন ভিত্তিক</div>
-              <div class="text-xs opacity-70">ক্লাউডে থাকে, টোকেন দিয়ে সংযোগ করুন, যেকোনো যন্ত্র থেকে খুলুন।</div>
-            </button>
-          </div>
-          <button
-            type="button"
-            class="mt-4 w-full rounded-md px-3 py-2 text-xs opacity-60"
-            onClick={() => setKindOpen(false)}
-          >
-            বাতিল
-          </button>
-        </div>
+        <SessionKindDialog
+          onSession={startSession}
+          onConversation={startConversation}
+          onClose={() => setKindOpen(false)}
+        />
       </div>
     </Show>
     <div class="flex h-full min-w-0 shrink-0 overflow-hidden">
