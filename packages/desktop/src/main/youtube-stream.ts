@@ -7,6 +7,7 @@ import { URL } from "node:url"
 import { appendFileSync, mkdirSync } from "node:fs"
 import { join } from "node:path"
 import { app } from "electron"
+import { bundledFfmpeg } from "./tools"
 
 export type StreamStatus = "idle" | "starting" | "streaming" | "stopping" | "error"
 
@@ -134,12 +135,19 @@ function sanitizeStreamKey(key: string): string {
 
 function findFfmpeg(): string {
   if (_ffmpegPath) return _ffmpegPath
+  // The media pack installs ffmpeg outside the installer, so prefer it over
+  // whatever happens to be on PATH.
+  const managed = bundledFfmpeg()
+  if (managed) {
+    _ffmpegPath = managed
+    return _ffmpegPath
+  }
   try {
     execFileSync("ffmpeg", ["-version"], { timeout: 5000, stdio: "pipe" })
     _ffmpegPath = "ffmpeg"
     return _ffmpegPath
   } catch {
-    throw new Error("ffmpeg not found. Please install ffmpeg and ensure it is in your PATH.")
+    throw new Error("ffmpeg is still downloading. Open Settings → Tools and wait for the media pack to finish.")
   }
 }
 

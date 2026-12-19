@@ -546,6 +546,22 @@ const main = Effect.gen(function* () {
     }
   })()
 
+  // Deferred Tool Packs — the heavy binaries (Chromium, ffmpeg, the vendored
+  // MCP servers) live outside the installer, so the window opens first and the
+  // downloads run in the background, three at a time.
+  void (async () => {
+    try {
+      const { initToolManager } = await import("./tools")
+      const { registerToolsIpc } = await import("./tools/ipc")
+      const manager = await initToolManager()
+      registerToolsIpc(manager)
+      manager.startAuto()
+      logger.info("tool packs initialised", { root: manager.root, packs: manager.list().length })
+    } catch (error) {
+      logger.warn("tool pack manager failed to start", error)
+    }
+  })()
+
   // Auto Python Install — ensures Python is available for touchpoint MCP
   void (async () => {
     try {
@@ -578,7 +594,7 @@ const main = Effect.gen(function* () {
         "mcp": {
           "jarvis-browser": {
             "type": "local",
-            "command": ["node", "__RESOURCES_PATH__/jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
+            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "browser", "jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
             "enabled": true,
             "timeout": 30000,
             "environment": {
@@ -587,14 +603,14 @@ const main = Effect.gen(function* () {
           },
           "nuphus-desktop": {
             "type": "local",
-            "command": ["node", "__RESOURCES_PATH__/nuphus-mcp/nuphus-mcp.cjs"],
+            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "nuphus-mcp", "nuphus-mcp.cjs"],
             "enabled": true,
             "timeout": 30000,
             "environment": {}
           },
           "touchpoint-mcp": {
             "type": "local",
-            "command": ["node", "__RESOURCES_PATH__/touchpoint-mcp/touchpoint-mcp.cjs"],
+            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "touchpoint-mcp", "touchpoint-mcp.cjs"],
             "enabled": true,
             "timeout": 30000,
             "environment": {
@@ -603,7 +619,7 @@ const main = Effect.gen(function* () {
           },
           "desktop-commander": {
             "type": "local",
-            "command": ["node", "__RESOURCES_PATH__/desktop-commander/desktop-commander.cjs"],
+            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "desktop-commander", "desktop-commander.cjs"],
             "enabled": true,
             "timeout": 60000,
             "environment": {
@@ -646,6 +662,16 @@ const main = Effect.gen(function* () {
               parsed.mcp[name].enabled = true
               changed = true
               logger.info(`enabled ${name} MCP server`, { path: configPath })
+            }
+            // Configs written by older builds point straight at the server files.
+            // Those payloads now arrive as downloaded packs, so the command has to
+            // go through the launcher that knows where a pack lives.
+            const entry = Array.isArray(parsed.mcp[name].command) ? String(parsed.mcp[name].command[1] ?? "") : ""
+            const legacy = ["/jarvis-browser-mcp.cjs", "/nuphus-mcp/nuphus-mcp.cjs", "/touchpoint-mcp/touchpoint-mcp.cjs", "/desktop-commander/desktop-commander.cjs"]
+            if (legacy.some((suffix) => entry.endsWith(suffix))) {
+              parsed.mcp[name].command = def.command
+              changed = true
+              logger.info(`migrated ${name} MCP config to the tool launcher`, { path: configPath })
             }
           }
 

@@ -172,6 +172,7 @@ const createPlatform = (windowState: DesktopWindowState): Platform => {
     os,
     version: pkg.version,
     windowID: windowState.id,
+    tools: window.api.tools,
 
     async openDirectoryPickerDialog(opts) {
       return window.api.openDirectoryPicker({

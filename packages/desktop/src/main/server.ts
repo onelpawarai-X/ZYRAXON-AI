@@ -274,6 +274,9 @@ function createSidecarEnv(): Record<string, string> {
   if (process.resourcesPath) {
     env.ZYRAXON_RESOURCES_PATH = process.resourcesPath
   }
+  // Downloaded packs live in userData; the MCP launcher and the browser server
+  // resolve their payloads from here.
+  env.ZYRAXON_TOOLS_PATH = join(app.getPath("userData"), "tools")
   return env
 }
 

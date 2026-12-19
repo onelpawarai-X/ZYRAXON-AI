@@ -1,7 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { execFile } from "node:child_process"
-import { existsSync, cpSync, chmodSync } from "node:fs"
+import { existsSync, chmodSync } from "node:fs"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
@@ -50,36 +50,14 @@ const PRODUCT_SLUGS = {
 
 const afterPack = (context: { appOutDir: string }) => {
   const resourcesDst = path.join(context.appOutDir, "resources")
-  // extraResources filters miss node_modules and native bundles for the bundled
-  // MCP servers, so copy each one wholesale. Skipping this leaves the packaged
-  // app with servers that cannot start.
-  for (const name of ["jarvis-browser"]) {
-    const src = path.join(packageDir, "resources", name, "node_modules")
-    const dst = path.join(resourcesDst, name, "node_modules")
-    if (existsSync(src) && !existsSync(dst)) {
-      cpSync(src, dst, { recursive: true })
-      console.log("[afterPack] Copied", name, "node_modules to", dst)
-    }
-  }
-  for (const name of ["nuphus-mcp", "touchpoint-mcp", "desktop-commander"]) {
-    const src = path.join(packageDir, "resources", name)
-    const dst = path.join(resourcesDst, name)
-    if (existsSync(src)) {
-      cpSync(src, dst, { recursive: true })
-      console.log("[afterPack] Copied", name, "to", dst)
-    }
-  }
-  // Git tracks the nuphus binaries 755, but a checkout with core.filemode=false
-  // (CI does this) drops the exec bit and every Linux/macOS build then fails
-  // with EACCES. Restore it here so packaging does not depend on the checkout.
+  // The heavy MCP payloads are downloaded after installation, so the only
+  // server file that ships is the launcher. Its exec bit is set here because a
+  // checkout with core.filemode=false (CI) drops it.
   if (process.platform !== "win32") {
-    const nuphusDst = path.join(resourcesDst, "nuphus-mcp")
-    for (const arch of ["linux-x64", "osx-arm64", "osx-x64"]) {
-      const bin = path.join(nuphusDst, arch, "nuphus-mcp")
-      if (existsSync(bin)) {
-        chmodSync(bin, 0o755)
-        console.log("[afterPack] chmod +x", bin)
-      }
+    const launcher = path.join(resourcesDst, "mcp-launcher.cjs")
+    if (existsSync(launcher)) {
+      chmodSync(launcher, 0o755)
+      console.log("[afterPack] chmod +x", launcher)
     }
   }
 }
@@ -126,15 +104,13 @@ const getBase = (appId: string): Configuration =>
     desktopName: `${appId}.desktop`,
   },
   files: ["out/**/*", "resources/icons/**", "resources/entitlements.plist"],
+  // Playwright stays unpacked because the launcher spawns it from disk; the
+  // heavy servers it drives arrive as tool packs, not as app files.
   asarUnpack: [
     "node_modules/@playwright/**",
     "node_modules/playwright-core/**",
     "node_modules/playwright/**",
     "node_modules/chromium-bidi/**",
-    "jarvis-browser/**",
-    "nuphus-mcp/**",
-    "touchpoint-mcp/**",
-    "desktop-commander/**",
   ],
   extraResources: [
     {
@@ -143,20 +119,16 @@ const getBase = (appId: string): Configuration =>
       filter: ["index.js", "index.d.ts", "build/Release/mac_window.node", "swift-build/**"],
     },
     {
-      // Carries bundled tools such as ffmpeg, so media normalization works on a
-      // fresh install without the user installing anything.
-      from: "resources/bin/",
-      to: "bin/",
-      filter:
-        process.platform === "win32"
-          ? ["ffmpeg.exe", "ffprobe.exe", "README.md"]
-          : process.platform === "darwin"
-            ? ["ffmpeg", "ffprobe", "README.md"]
-            : ["ffmpeg", "ffprobe", "README.md"],
+      // Resolves every downloaded pack and starts its server. This is the only
+      // MCP file inside the installer; the payloads arrive as tool packs.
+      from: "resources/mcp-launcher.cjs",
+      to: "mcp-launcher.cjs",
     },
     {
-      from: "resources/jarvis-browser-mcp.cjs",
-      to: "jarvis-browser-mcp.cjs",
+      // Metadata-only manifest: lets Settings list the packs before the site
+      // is reachable, so a fresh offline install still explains itself.
+      from: "resources/tools-manifest.json",
+      to: "tools-manifest.json",
     },
     {
       from: "resources/default-mcp-config.json",
@@ -166,49 +138,7 @@ const getBase = (appId: string): Configuration =>
       from: "resources/utilsBundle.js",
       to: "utilsBundle.js",
     },
-    {
-      from: "resources/jarvis-browser",
-      to: "jarvis-browser",
-      // browsers/ is the Playwright Chromium the server drives, provisioned by
-      // scripts/provision-browsers.ts. Without it the server has no browser to
-      // launch and every browser tool fails.
-      filter: ["package.json", "node_modules/**/*", "browsers/**/*"],
-    },
-    {
-      from: "resources/nuphus-mcp",
-      to: "nuphus-mcp",
-      // The native binary and its ONNX runtime libraries are the whole point of
-      // this entry; a filter of only *.cjs/*.js/*.json/*.md shipped the wrapper
-      // with no binary behind it and every nuphus tool then failed.
-      //
-      // Each build carries only its own platform's binary: the per-platform
-      // directories are ~50MB each and the Windows ones are separate files.
-      filter:
-        process.platform === "win32"
-          ? ["*.cjs", "*.js", "*.json", "*.md", "*.exe", "*.dll"]
-          : process.platform === "darwin"
-            ? ["*.cjs", "*.js", "*.json", "*.md", "osx-*/**/*"]
-            : ["*.cjs", "*.js", "*.json", "*.md", "linux-*/**/*"],
-    },
-    {
-      from: "resources/touchpoint-mcp",
-      to: "touchpoint-mcp",
-      // libs/ holds win_amd64 wheels only. Shipping them to Linux/macOS wastes
-      // ~90MB and shadowed the platform's own packages; those builds resolve
-      // touchpoint from the interpreter's site-packages instead.
-      filter:
-        process.platform === "win32"
-          ? ["*.py", "*.cjs", "*.js", "*.json", "*.md", "libs/**/*"]
-          : ["*.py", "*.cjs", "*.js", "*.json", "*.md"],
-    },
-    {
-      from: "resources/desktop-commander",
-      to: "desktop-commander",
-      // `*.md` is needed for the wrapper's own README/LICENSE, but the vendored
-      // node_modules tree also carries AGENTS.md files that must not ship: they
-      // are agent instructions, not runtime data.
-      filter: ["*.cjs", "*.js", "*.json", "*.md", "LICENSE", "dist/**/*", "node_modules/**/*", "!**/AGENTS.md"],
-    },
+
     ...(existsSync(path.join(packageDir, "resources", "zyraxon-task-daemon"))
       ? [
           {

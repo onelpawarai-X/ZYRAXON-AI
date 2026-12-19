@@ -2,7 +2,7 @@
   "mcp": {
     "jarvis-browser": {
       "type": "local",
-      "command": ["node", "__RESOURCES_PATH__/jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
+      "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "browser", "jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
       "enabled": true,
       "timeout": 30000,
       "environment": {
@@ -11,14 +11,14 @@
     },
     "nuphus-desktop": {
       "type": "local",
-      "command": ["node", "__RESOURCES_PATH__/nuphus-mcp/nuphus-mcp.cjs"],
+      "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "nuphus-mcp", "nuphus-mcp.cjs"],
       "enabled": true,
       "timeout": 30000,
       "environment": {}
     },
     "touchpoint-mcp": {
       "type": "local",
-      "command": ["node", "__RESOURCES_PATH__/touchpoint-mcp/touchpoint-mcp.cjs"],
+      "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "touchpoint-mcp", "touchpoint-mcp.cjs"],
       "enabled": true,
       "timeout": 30000,
       "environment": {
@@ -27,7 +27,7 @@
     },
     "desktop-commander": {
       "type": "local",
-      "command": ["node", "__RESOURCES_PATH__/desktop-commander/desktop-commander.cjs"],
+      "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "desktop-commander", "desktop-commander.cjs"],
       "enabled": true,
       "timeout": 60000,
       "environment": {

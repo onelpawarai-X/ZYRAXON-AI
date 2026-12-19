@@ -24,6 +24,7 @@ import { SettingsAgentsV2 } from "./agents"
 import { SettingsSessionsV2 } from "./sessions"
 import { SettingsExtensionsV2 } from "./extensions-v2"
 import { SettingsStorageV2 } from "./storage"
+import { SettingsToolsV2 } from "./tools"
 import { SettingsSecurityV2 } from "./security"
 import { SettingsAdvancedV2 } from "./advanced"
 import { SettingsAboutV2 } from "./about"
@@ -46,6 +47,7 @@ type Section =
   | "models"
   | "local"
   | "extensions"
+  | "tools"
   | "storage"
   | "security"
   | "advanced"
@@ -83,6 +85,7 @@ const GROUPS: readonly { title: string; items: readonly { section: Section; icon
       { section: "agents", icon: "zy-sessions" },
       { section: "sessions", icon: "zy-sessions" },
       { section: "extensions", icon: "zy-plugins" },
+      { section: "tools", icon: "download" },
       { section: "storage", icon: "zy-repositories" },
     ],
   },
@@ -227,6 +230,9 @@ export const DialogSettings: Component<{
         </TabsV2.Content>
         <TabsV2.Content value="storage" class="settings-v2-panel">
           <SettingsStorageV2 />
+        </TabsV2.Content>
+        <TabsV2.Content value="tools" class="settings-v2-panel">
+          <SettingsToolsV2 />
         </TabsV2.Content>
         <TabsV2.Content value="security" class="settings-v2-panel">
           <SettingsSecurityV2 />

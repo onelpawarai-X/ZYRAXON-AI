@@ -3,6 +3,7 @@
 import type { DesktopMenuAction } from "@zyraxon-ai/app/desktop-menu"
 import type { WslServersPlatform } from "@zyraxon-ai/app/wsl/types"
 import type { UpdaterState } from "@zyraxon-ai/app/updater"
+import type { ToolPackView } from "@zyraxon-ai/app/tools"
 export type {
   WslDistroProbe,
   WslInstalledDistro,
@@ -28,6 +29,17 @@ export type UpdaterAPI = {
   subscribe: (cb: (state: UpdaterState) => void) => Promise<() => void>
   check: () => Promise<UpdaterState>
   install: () => Promise<void>
+}
+
+export type ToolsAPI = {
+  list: () => Promise<ToolPackView[]>
+  download: (id: string) => Promise<ToolPackView[]>
+  downloadAll: () => Promise<ToolPackView[]>
+  cancel: (id: string) => Promise<ToolPackView[]>
+  remove: (id: string) => Promise<ToolPackView[]>
+  openFolder: () => Promise<void>
+  root: () => Promise<string>
+  subscribe: (cb: (packs: ToolPackView[]) => void) => () => void
 }
 
 export type LinuxDisplayBackend = "wayland" | "auto"
@@ -191,6 +203,7 @@ export type ElectronAPI = {
   awaitInitialization: () => Promise<ServerReadyData>
   wslServers: WslServersAPI
   updater: UpdaterAPI
+  tools: ToolsAPI
   consumeInitialDeepLinks: () => Promise<string[]>
   getDefaultServerUrl: () => Promise<string | null>
   setDefaultServerUrl: (url: string | null) => Promise<void>

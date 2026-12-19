@@ -1,0 +1,124 @@
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
+# Builds the heavy tool packs for every platform and attaches them to the
+# `toolpacks-` release the desktop app downloads from.
+#
+# Each pack holds binaries that only exist for the platform they run on: a
+# Chromium build, ffmpeg/ffprobe, and the native side of the desktop servers.
+# They cannot be cross-built on one machine, so every platform packs on its own
+# runner and the last job folds the per-platform manifests into the single
+# manifest.json the app reads.
+#
+# The release must already exist. Creating one here would publish a release and
+# wake the app release workflow, which resets the assets of the release it runs
+# for.
+name: Tool packs
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag that receives the archives
+        required: true
+        default: toolpacks-1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: toolpacks-${{ inputs.tag }}
+  cancel-in-progress: false
+
+env:
+  HUSKY: "0"
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  pack:
+    name: Pack · ${{ matrix.platform }}-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            platform: linux
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            platform: linux
+            arch: arm64
+          - runner: windows-latest
+            platform: win32
+            arch: x64
+          - runner: macos-13
+            platform: darwin
+            arch: x64
+          - runner: macos-latest
+            platform: darwin
+            arch: arm64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-bun
+
+      # The two provisioned payloads are the ones that are not in the tree:
+      # ffmpeg/ffprobe come from ffmpeg-static, Chromium from playwright-core.
+      - name: Provision the media toolchain
+        run: bun run --cwd packages/desktop provision:tools
+
+      - name: Provision Chromium
+        run: bun run --cwd packages/desktop provision:browsers
+
+      - name: Build the packs
+        run: >-
+          bun run --cwd packages/desktop tools:pack
+          --platform ${{ matrix.platform }}
+          --arch ${{ matrix.arch }}
+
+      - name: Check the release exists
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null \
+            || { echo "::error::release $TAG does not exist; create it before running this workflow"; exit 1; }
+
+      - name: Upload the archives
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" packages/desktop/dist/tools/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manifest-${{ matrix.platform }}-${{ matrix.arch }}
+          path: packages/desktop/dist/tools/manifest-*.json
+          if-no-files-found: error
+
+  manifest:
+    name: Publish the merged manifest
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-bun
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: manifest-*
+          path: packages/desktop/dist/tools
+          merge-multiple: true
+
+      - name: Merge every platform
+        run: bun run --cwd packages/desktop tools:merge packages/desktop/dist/tools
+
+      - name: Upload the manifest
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gh release upload "$TAG" packages/desktop/dist/tools/manifest.json
+          --repo "$GITHUB_REPOSITORY" --clobber
