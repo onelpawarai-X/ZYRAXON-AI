@@ -229,7 +229,17 @@ jobs:
             xvfb xdg-utils
 
       - name: Build the engine, node bundle, app and desktop
-        run: bun run zyraxon:build
+        shell: bash
+        # The build downloads a few assets. A runner that loses its connection
+        # mid-download fails the whole job, so retry once before giving up.
+        run: |
+          for attempt in 1 2; do
+            if bun run zyraxon:build; then exit 0; fi
+            echo "::warning::zyraxon:build failed on attempt $attempt; retrying"
+            sleep 15
+          done
+          echo "::error::zyraxon:build failed after 2 attempts"
+          exit 1
 
       - name: Package the Linux installer
         working-directory: packages/desktop
@@ -323,7 +333,17 @@ jobs:
           exit 1
 
       - name: Build the engine, node bundle, app and desktop
-        run: bun run zyraxon:build
+        shell: bash
+        # The build downloads a few assets. A runner that loses its connection
+        # mid-download fails the whole job, so retry once before giving up.
+        run: |
+          for attempt in 1 2; do
+            if bun run zyraxon:build; then exit 0; fi
+            echo "::warning::zyraxon:build failed on attempt $attempt; retrying"
+            sleep 15
+          done
+          echo "::error::zyraxon:build failed after 2 attempts"
+          exit 1
 
       - name: Package the Windows installer
         working-directory: packages/desktop
@@ -402,7 +422,17 @@ jobs:
           exit 1
 
       - name: Build the engine, node bundle, app and desktop
-        run: bun run zyraxon:build
+        shell: bash
+        # The build downloads a few assets. A runner that loses its connection
+        # mid-download fails the whole job, so retry once before giving up.
+        run: |
+          for attempt in 1 2; do
+            if bun run zyraxon:build; then exit 0; fi
+            echo "::warning::zyraxon:build failed on attempt $attempt; retrying"
+            sleep 15
+          done
+          echo "::error::zyraxon:build failed after 2 attempts"
+          exit 1
 
       - name: Package the macOS installer
         working-directory: packages/desktop

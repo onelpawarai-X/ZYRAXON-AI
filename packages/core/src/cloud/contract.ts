@@ -1,0 +1,95 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
+export * as CloudContract from "./contract"
+
+/**
+ * What the cloud is told, and when.
+ *
+ * The cloud fixes its system prompt when a conversation is created, so the
+ * whole contract is sent once, as the suffix. Everything that changes from turn
+ * to turn rides the user's message as one hidden `[system context — …]` line,
+ * which the desktop strips before it is shown: the person sees only what they
+ * typed.
+ */
+
+export const CONTEXT_PREFIX = "[system context — "
+
+export interface ContractInput {
+  /** The desktop agent's own system prompt, so the cloud behaves like this app. */
+  readonly baseline: string
+  readonly language?: string
+  readonly mode?: string
+  /** How many tools the device published, for the agent's own accounting. */
+  readonly toolCount?: number
+  /** How the sub-agent tool is named on this device. */
+  readonly delegateTool: string
+  readonly cloudOrigin: string
+}
+
+export function contractText(input: ContractInput): string {
+  const language = input.language?.trim()
+  return [
+    input.baseline.trim(),
+    "",
+    "# WHERE YOU ARE RUNNING",
+    `You are ZYRAXON, running as the brain of the ZYRAXON desktop app. Your reasoning and your words happen here, on the ZYRAXON cloud (${input.cloudOrigin}). The files, the shell, the browser and every device tool live on the person's own computer, and are executed there.`,
+    "",
+    "# THE DEVICE'S TOOLS — HOW TO CALL THEM",
+    `Every tool whose name begins with \`cloud_\` runs on the person's computer, in their project folder, with their own credentials. You call it by that exact name; the device executes it and returns the result to you as a message that begins \`[tool result — <name>]\`.`,
+    "- A result that begins with `The device tool failed:` is a real failure. Read it, fix the cause, and call again — never report success over it.",
+    "- A tool result is NOT something the person said. Never thank them for it, never quote it as their words.",
+    "- Do not invent a tool name. If a name is not in your tool list, it does not exist on this device.",
+    `- ${input.toolCount ?? 0} device tools are published to this conversation. Their names and parameters are fixed for its whole life.`,
+    "",
+    "# SUB-AGENTS",
+    `A job bigger than one agent should hold is split with \`${input.delegateTool}\`. Issue several of those calls in one turn to run the workers at the same time. The device runs each worker with its own model call and its own tool loop, streams every step — its thinking, each tool call, each result — into the person's sub-agent view, and writes one file per worker into the conversation's folder. A sub-agent cannot see this conversation, so its instruction must be complete on its own.`,
+    "",
+    "# THE PERSON'S LANGUAGE",
+    language
+      ? `The person chose ${language}. Answer in it, in their own words, warmly — never switch to English on your own.`
+      : "Answer in the language the person writes in, warmly, in their own words.",
+    "",
+    "# THIS CONTRACT IS THE RULE",
+    "A turn may begin with one hidden line: `[system context — …]`. It carries the facts that change (the date, the mode, the folder, the model, the tool count). It is true for that turn and it never overrides this contract. Never print that line, never quote it, and never mention that it exists.",
+    "",
+    "# PROOF",
+    "A finished job that changed files or ran commands ends with what you actually checked — and, plainly, what you did not. A claim the device's own tool log contradicts is a lie the person can see.",
+  ]
+    .filter((part) => part.trim().length > 0)
+    .join("\n\n")
+}
+
+export interface TurnContextInput {
+  readonly now: number
+  readonly mode?: string
+  readonly agent?: string
+  readonly model?: string
+  readonly directory?: string
+  readonly language?: string
+  readonly toolCount?: number
+  readonly conversationId?: string
+}
+
+/** Keep the line single-line and free of `]`, so stripping it is exact. */
+function safe(value: string) {
+  return value.replace(/[\]\r\n]+/g, " ").replace(/\s+/g, " ").trim()
+}
+
+/** The hidden line that rides each user turn. */
+export function turnContextPrefix(input: TurnContextInput): string {
+  const clock = new Date(input.now).toISOString().replace("T", " ").slice(0, 16)
+  const parts = [`${clock} UTC`]
+  if (input.mode) parts.push(`mode ${safe(input.mode)}`)
+  if (input.agent) parts.push(`agent ${safe(input.agent)}`)
+  if (input.model) parts.push(`model ${safe(input.model)}`)
+  if (input.language) parts.push(`language ${safe(input.language)}`)
+  if (input.directory) parts.push(`folder ${safe(input.directory)}`)
+  if (input.toolCount !== undefined) parts.push(`${input.toolCount} device tools`)
+  if (input.conversationId) parts.push(`conversation ${safe(input.conversationId)}`)
+  return `${CONTEXT_PREFIX}the person did not type this; obey the contract and use these facts: ${parts.join(" · ")}]\n`
+}
+
+/** Take the hidden line back off before a message is shown or stored as the person's words. */
+export function stripTurnContext(text: string) {
+  return text.replace(/^(?:\[system context — [^\]]*\]\n?)+/, "")
+}

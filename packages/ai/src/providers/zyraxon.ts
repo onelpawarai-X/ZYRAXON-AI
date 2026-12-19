@@ -1,0 +1,46 @@
+import {
+  mergeTransport,
+  ProviderID,
+  type ModelID,
+  type ProviderOptions,
+  type TransportOptions,
+} from "../schema/index.js"
+import type { ProviderPackage } from "../provider-package.js"
+import { AuthOptions, type ProviderAuthOption } from "../route/auth-options.js"
+import { SystemOne } from "../protocols/system-one.js"
+import { toConfig } from "./settings.js"
+
+export const id = ProviderID.make("zyraxon")
+// The gateway lives beside the prompt vault on the hosted ZYRAXON app; `ZYRAXON_INFERENCE_URL`
+// points it at a local or preview deployment instead.
+const baseURL = process.env.ZYRAXON_INFERENCE_URL ?? "https://zyraxonai.lovable.app/api/public/v1"
+
+export type Config = TransportOptions &
+  ProviderAuthOption<"optional"> & {
+    readonly baseURL?: string
+  }
+
+export type Settings = ProviderPackage.Settings & { readonly apiKey?: string | false }
+
+export const configure = (input: Config = {}) => {
+  const route = SystemOne.route.with({
+    provider: id,
+    providerMetadataKey: "zyraxon",
+    endpoint: { baseURL: input.baseURL ?? baseURL },
+    auth: AuthOptions.bearer(input, "zyraxon_API_KEY"),
+    // Zen forwards TypeSafe's image opt-in header; text-only requests are unchanged with it.
+    ...mergeTransport({ headers: { "TypeSafe-Danger-Zone-Images": "true" } }, input),
+  })
+  const decision = (modelID: string | ModelID, providerOptions?: ProviderOptions) =>
+    route.model({ id: modelID, providerOptions })
+  return { id, decision, configure }
+}
+
+export const provider = configure()
+export const decision = provider.decision
+
+export const decisionModel = (modelID: string, settings?: Settings) => {
+  const input = toConfig(settings)
+  return configure(input).decision(modelID, input.providerOptions)
+}
+
