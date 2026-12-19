@@ -2,141 +2,140 @@
 
 import { createMemo, createSignal, For, Show } from "solid-js"
 import { Icon } from "@zyraxon-ai/ui/icon"
+import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
+import { TextInputV2 } from "@zyraxon-ai/ui/v2/text-input-v2"
 import { useLanguage } from "@/context/language"
 import { localeCoverage } from "@/context/language"
-import { COUNTRIES, searchCountries, type Country } from "@/i18n/countries"
-import { direction, findLanguage } from "@/i18n/languages"
+import { GROUPS, LANGUAGES, direction, findLanguage, searchLanguages, type Language } from "@/i18n/languages"
+import { SettingsCardV2 } from "./parts/layout"
+import { SettingsListV2 } from "./parts/list"
+import { SettingsRowV2 } from "./parts/row"
 import "./settings-v2.css"
 
-/**
- * Two panes: every country on the left with its flag, and on the right the
- * languages that country actually speaks. Picking a language repaints the whole
- * app immediately, so the change is visible while this panel is still open.
- */
+const POPULAR = GROUPS.find((group) => group.label === "Popular")
+
+function LanguageRow(props: { entry: Language; active: boolean }) {
+  const language = useLanguage()
+  return (
+    <SettingsRowV2
+      title={
+        <span class="language-picker-name">
+          <span class={`language-picker-flag fi fi-${props.entry.region.toLowerCase()}`} aria-hidden="true" />
+          <span class="language-picker-native" dir={direction(props.entry.code)}>
+            {props.entry.native}
+          </span>
+        </span>
+      }
+      description={
+        <span class="language-picker-meta">
+          <span>{props.entry.english}</span>
+          <span class="language-picker-code">{props.entry.code}</span>
+          <Show when={localeCoverage(props.entry.code) === 1}>
+            <span class="language-picker-badge">{language.t("settings.language.badge.full")}</span>
+          </Show>
+          <Show when={localeCoverage(props.entry.code) === 0.25}>
+            <span class="language-picker-badge language-picker-badge-partial">
+              {language.t("settings.language.badge.partial")}
+            </span>
+          </Show>
+        </span>
+      }
+    >
+      <Show
+        when={props.active}
+        fallback={
+          <ButtonV2
+            size="small"
+            variant="ghost-muted"
+            icon="plus"
+            aria-label={`${language.t("settings.tab.language")}: ${props.entry.english}`}
+            onClick={() => language.setLocale(props.entry.code)}
+          />
+        }
+      >
+        <span class="language-picker-selected" aria-label={language.t("settings.language.badge.full")}>
+          <Icon name="check-small" size="small" />
+        </span>
+      </Show>
+    </SettingsRowV2>
+  )
+}
+
 export function SettingsLanguageV2() {
   const language = useLanguage()
   const [query, setQuery] = createSignal("")
-  const [selected, setSelected] = createSignal<Country>(COUNTRIES.find((c) => c.code === "BD") ?? COUNTRIES[0]!)
 
-  const results = createMemo(() => searchCountries(query()))
-  const country = createMemo(() => selected())
-  const spoken = createMemo(() => country().languages)
+  const current = createMemo(() => findLanguage(language.locale()))
+  const popular = createMemo(() =>
+    POPULAR ? LANGUAGES.filter((entry) => POPULAR.match(entry) && entry.code !== language.locale()) : [],
+  )
+  const results = createMemo(() =>
+    [...searchLanguages(query())].sort((left, right) => left.english.localeCompare(right.english)),
+  )
+  const rest = createMemo(() => {
+    if (query().trim()) return results()
+    const seen = new Set(popular().map((entry) => entry.code))
+    return results().filter((entry) => !seen.has(entry.code))
+  })
 
   return (
-    <div class="language-v2-wrap">
+    <>
       <div class="settings-v2-tab-header">
         <h2 class="settings-v2-tab-title">{language.t("settings.tab.language")}</h2>
       </div>
-      <div class="language-v2">
-      <div class="language-v2-pane language-v2-countries">
-        <div class="language-v2-search">
-          <Icon name="zy-search" size="small" />
-          <input
-            data-action="settings-language-search"
-            type="search"
-            value={query()}
-            placeholder={language.t("settings.language.search.placeholder")}
-            aria-label={language.t("settings.language.search.placeholder")}
-            onInput={(event) => setQuery(event.currentTarget.value)}
-          />
-          <span class="language-v2-count">{COUNTRIES.length}</span>
-        </div>
-
-        <div class="language-v2-scroll">
-          <Show
-            when={results().length > 0}
-            fallback={<div class="language-v2-empty">{language.t("settings.language.country.empty")}</div>}
-          >
-            <For each={results()}>
-              {(entry) => (
-                <button
-                  type="button"
-                  data-action="settings-language-country"
-                  data-active={entry.code === country()?.code}
-                  class="language-v2-country"
-                  onClick={() => {
-                    setSelected(entry)
-                    setQuery("")
-                  }}
-                >
-                  <span class={`language-v2-flag fi fi-${entry.code.toLowerCase()}`} aria-hidden="true" />
-                  <span class="language-v2-country-text">
-                    <span class="language-v2-country-name">{entry.name}</span>
-                    <Show when={entry.native !== entry.name}>
-                      <span class="language-v2-country-native">{entry.native}</span>
-                    </Show>
-                  </span>
-                  <Show when={entry.languages.length > 0}>
-                    <span class="language-v2-badge">{entry.languages.length}</span>
-                  </Show>
-                </button>
-              )}
-            </For>
-          </Show>
-        </div>
-      </div>
-
-      <div class="language-v2-pane language-v2-languages">
-        <Show
-          when={spoken().length > 0}
-          fallback={
-            <div class="language-v2-empty language-v2-empty-wide">
-              <Icon name="zy-language" size="large" />
-              <span>{language.t("settings.language.empty", { country: country().name })}</span>
-            </div>
-          }
+      <div class="settings-v2-tab-body">
+        <SettingsCardV2
+          icon="zy-language"
+          title={language.t("settings.tab.language")}
+          padded
         >
-          <header class="language-v2-header" dir={direction(language.locale())}>
-            <span
-              class={`language-v2-flag language-v2-flag-large fi fi-${country().code.toLowerCase()}`}
-              aria-hidden="true"
+          <div class="language-picker-search">
+            <TextInputV2
+              type="search"
+              value={query()}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+              placeholder={language.t("settings.language.search.placeholder")}
+              aria-label={language.t("settings.language.search.placeholder")}
+              leadingIcon={<Icon name="zy-search" size="small" />}
+              showClearButton
+              onClearClick={() => setQuery("")}
             />
-            <div class="language-v2-header-text">
-              <span class="language-v2-header-name">{country().name}</span>
-              <span class="language-v2-header-native">{country().native}</span>
-            </div>
-            <span class="language-v2-header-count">
-              {spoken().length} {language.t("settings.language.unit")}
-            </span>
-          </header>
-
-          <div class="language-v2-scroll">
-            <For each={spoken()}>
-              {(entry) => (
-                <button
-                  type="button"
-                  data-action="settings-language-pick"
-                  data-active={entry.code === language.locale()}
-                  class="language-v2-option"
-                  dir={direction(entry.code)}
-                  lang={findLanguage(entry.code)?.code}
-                  onClick={() => language.setLocale(entry.code)}
-                >
-                  <span class="language-v2-option-text">
-                    <span class="language-v2-option-native">{entry.native}</span>
-                    <span class="language-v2-option-english">{entry.english}</span>
-                  </span>
-                  <Show when={entry.code !== entry.code.split("-")[0]}>
-                    <span class="language-v2-tag">{entry.code}</span>
-                  </Show>
-                  <Show when={localeCoverage(entry.code) === 1}>
-                    <span class="language-v2-complete">{language.t("settings.language.badge.full")}</span>
-                  </Show>
-                  <Show when={localeCoverage(entry.code) === 0.25}>
-                    <span class="language-v2-complete language-v2-complete-partial">
-                      {language.t("settings.language.badge.partial")}
-                    </span>
-                  </Show>
-                  <Show when={entry.code === language.locale()}>
-                    <Icon name="check-small" size="small" />
-                  </Show>
-                </button>
-              )}
-            </For>
           </div>
-        </Show>
+
+          <Show when={!query().trim()}>
+            <Show when={current()}>
+              {(entry) => (
+                <div class="language-picker-section">
+                  <SettingsListV2>
+                    <LanguageRow entry={entry()} active={true} />
+                  </SettingsListV2>
+                </div>
+              )}
+            </Show>
+            <div class="language-picker-section">
+              <SettingsListV2>
+                <For each={popular()}>
+                  {(entry) => <LanguageRow entry={entry} active={entry.code === language.locale()} />}
+                </For>
+              </SettingsListV2>
+            </div>
+          </Show>
+
+          <div class="language-picker-section">
+            <div class="language-picker-section-title">{language.t("settings.language.unit")}</div>
+            <Show
+              when={rest().length > 0}
+              fallback={<p class="settings-v2-empty">{language.t("settings.language.country.empty")}</p>}
+            >
+              <SettingsListV2>
+                <For each={rest()}>
+                  {(entry) => <LanguageRow entry={entry} active={entry.code === language.locale()} />}
+                </For>
+              </SettingsListV2>
+            </Show>
+          </div>
+        </SettingsCardV2>
       </div>
-      </div>
-    </div>
+    </>
   )
 }
