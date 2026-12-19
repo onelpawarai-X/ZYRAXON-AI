@@ -1,6 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import type { JSX } from "solid-js"
+import { useLanguage } from "@/context/language"
 
 /**
  * The first question ZYRAXON asks before anything is started: does this work stay
@@ -13,10 +14,15 @@ export function SessionKindDialog(props: {
   onConversation: () => void
   onClose: () => void
 }): JSX.Element {
+  const language = useLanguage()
+
   return (
-    <div class="w-full max-w-md rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-5 text-v2-text-text-base">
-      <h2 class="text-base font-medium">নতুন কিছু শুরু করুন</h2>
-      <p class="mt-1 text-xs opacity-70">কোন ধরনের ব্যবহার চান, বেছে নিন।</p>
+    <div
+      class="w-full max-w-md rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-5 text-v2-text-text-base"
+      style={{ "pointer-events": "auto" }}
+    >
+      <h2 class="text-[15px] font-medium text-v2-text-text-base">{language.t("session.kind.title")}</h2>
+      <p class="mt-1 text-xs opacity-70">{language.t("session.kind.subtitle")}</p>
       <div class="mt-4 grid gap-2">
         <button
           type="button"
@@ -24,8 +30,8 @@ export function SessionKindDialog(props: {
           class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left hover:bg-v2-background-bg-layer-02"
           onClick={props.onSession}
         >
-          <div class="text-sm font-medium">সেশন ভিত্তিক</div>
-          <div class="text-xs opacity-70">এই যন্ত্রেই থাকে, দ্রুত, পুরোনো সেশন তালিকায় জমা হয়।</div>
+          <div class="text-sm font-medium">{language.t("session.kind.session")}</div>
+          <div class="text-xs opacity-70">{language.t("session.kind.session.description")}</div>
         </button>
         <button
           type="button"
@@ -33,12 +39,12 @@ export function SessionKindDialog(props: {
           class="w-full rounded-lg border border-v2-border-border-weak px-3 py-3 text-left hover:bg-v2-background-bg-layer-02"
           onClick={props.onConversation}
         >
-          <div class="text-sm font-medium">কথোপকথন ভিত্তিক</div>
-          <div class="text-xs opacity-70">ক্লাউডে থাকে, টোকেন দিয়ে সংযোগ করুন, যেকোনো যন্ত্র থেকে খুলুন।</div>
+          <div class="text-sm font-medium">{language.t("session.kind.conversation")}</div>
+          <div class="text-xs opacity-70">{language.t("session.kind.conversation.description")}</div>
         </button>
       </div>
       <button type="button" class="mt-4 w-full rounded-md px-3 py-2 text-xs opacity-60" onClick={props.onClose}>
-        বাতিল
+        {language.t("session.kind.cancel")}
       </button>
     </div>
   )

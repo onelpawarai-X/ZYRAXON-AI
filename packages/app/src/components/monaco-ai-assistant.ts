@@ -1,6 +1,6 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import * as monaco from "monaco-editor"
+import type * as Monaco from "monaco-editor"
 
 export interface AIAssistantConfig {
   provider: "zyraxon"
@@ -405,19 +405,26 @@ export class MonacoAIAssistant {
 // ═══════════════════════════════════════════════════════════════
 
 export class ScanningAnimator {
-  private decorationCollection: monaco.editor.IEditorDecorationsCollection | null = null
+  private decorationCollection: Monaco.editor.IEditorDecorationsCollection | null = null
   private animationTimer: ReturnType<typeof setInterval> | null = null
   private currentStep = 0
+  private monaco: typeof import("monaco-editor") | null = null
 
-  start(editor: monaco.editor.IStandaloneCodeEditor, startLine: number, endLine: number): void {
+  start(
+    monaco: typeof import("monaco-editor"),
+    editor: Monaco.editor.IStandaloneCodeEditor,
+    startLine: number,
+    endLine: number,
+  ): void {
     this.stop()
+    this.monaco = monaco
 
     const lines: number[] = []
     for (let i = startLine; i <= endLine; i++) {
       lines.push(i)
     }
 
-      const decorations: monaco.editor.IModelDeltaDecoration[] = lines.map((line) => ({
+    const decorations: Monaco.editor.IModelDeltaDecoration[] = lines.map((line) => ({
       range: new monaco.Range(line, 1, line, Number.MAX_SAFE_INTEGER),
       options: {
         isWholeLine: true,
@@ -439,9 +446,12 @@ export class ScanningAnimator {
     }, 200)
   }
 
-  private updateAnimation(editor: monaco.editor.IStandaloneCodeEditor, lines: number[]): void {
+  private updateAnimation(editor: Monaco.editor.IStandaloneCodeEditor, lines: number[]): void {
+    const monaco = this.monaco
+    if (!monaco) return
+
     const phase = this.currentStep
-    const decorations: monaco.editor.IModelDeltaDecoration[] = lines.map((line, index) => {
+    const decorations: Monaco.editor.IModelDeltaDecoration[] = lines.map((line, index) => {
       const offset = (index + phase) % 4
       const opacity = offset === 0 ? 1 : offset === 1 ? 0.6 : offset === 2 ? 0.3 : 0.1
 
@@ -470,6 +480,7 @@ export class ScanningAnimator {
     }
     this.decorationCollection?.clear()
     this.decorationCollection = null
+    this.monaco = null
   }
 }
 

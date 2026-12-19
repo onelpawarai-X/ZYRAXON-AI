@@ -1,17 +1,18 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { For, Show, createSignal, onCleanup, onMount } from "solid-js"
+import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js"
 import { useNavigate, useParams } from "@solidjs/router"
+import { useLanguage } from "@/context/language"
+import { useSettings } from "@/context/settings"
+import { useCloudConversations } from "@/context/cloud-conversations"
 import {
+  CLOUD_APP_URL,
+  CLOUD_DASHBOARD_URL,
+  CloudError,
   type CloudConversation,
   type CloudEvent,
-  createConversation,
-  listConversations,
-  listModels,
   readEvents,
-  readToken,
   sendMessage,
-  writeToken,
 } from "@/utils/cloud-client"
 
 /**
@@ -22,168 +23,221 @@ import {
 export default function ConversationsPage() {
   const params = useParams<{ id?: string }>()
   const navigate = useNavigate()
+  const language = useLanguage()
+  const settings = useSettings()
+  const cloud = useCloudConversations()
 
-  const [token, setToken] = createSignal(readToken())
   const [tokenDraft, setTokenDraft] = createSignal("")
-  const [conversations, setConversations] = createSignal<CloudConversation[]>([])
-  const [models, setModels] = createSignal<string[]>([])
-  const [model, setModel] = createSignal("")
-  const [active, setActive] = createSignal<CloudConversation | undefined>(undefined)
+  const [busy, setBusy] = createSignal(false)
+  const [error, setError] = createSignal("")
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [draft, setDraft] = createSignal("")
   const [status, setStatus] = createSignal("")
-  const [error, setError] = createSignal("")
-  const [busy, setBusy] = createSignal(false)
-  const [asleep, setAsleep] = createSignal(false)
   const [loaded, setLoaded] = createSignal(false)
+  const [asleep, setAsleep] = createSignal(false)
 
-  const connect = async (key: string) => {
-    setError("")
-    setBusy(true)
-    setStatus("সংযোগ করা হচ্ছে…")
-    try {
-      const [listed, available] = await Promise.all([listConversations(key), listModels(key)])
-      writeToken(key)
-      setToken(key)
-      setConversations(listed)
-      setModels(available)
-      setModel(available[0] ?? "")
-      setStatus(`${listed.length}টি কথোপকথন পাওয়া গেছে`)
-      const wanted = params.id ? listed.find((conversation) => conversation.id === params.id) : listed[0]
-      if (wanted) await open(wanted)
-    } catch (cause) {
-      setError((cause as Error)?.message ?? "সংযোগ হয়নি")
-      setStatus("")
-    } finally {
-      setBusy(false)
+  let cursor = ""
+  let generation = 0
+
+  const active = createMemo<CloudConversation | undefined>(() => {
+    const id = params.id
+    if (!id) return undefined
+    return (
+      cloud.conversations().find((conversation) => conversation.id === id) ?? {
+        id,
+        title: id,
+        status: "",
+        model: "",
+        createdAt: "",
+        updatedAt: "",
+      }
+    )
+  })
+
+  const reason = (cause: unknown) => {
+    if (cause instanceof CloudError) {
+      if (cause.status === 401 || cause.status === 403) return language.t("cloud.token.invalid")
+      if (cause.status === 429) return language.t("cloud.token.rate")
+      if (cause.status === 0) return language.t("cloud.token.network")
     }
+    return cause instanceof Error ? cause.message : language.t("cloud.failed")
   }
 
-  const open = async (conversation: CloudConversation) => {
-    setActive(conversation)
-    setEvents([])
+  const load = async (id: string) => {
+    const key = cloud.token()
+    if (!key) return
+    const run = ++generation
     setLoaded(false)
-    navigate(`/conversations/${conversation.id}`, { replace: true })
-    const page = await readEvents(token(), conversation).catch(() => undefined)
-    if (page) {
-      setEvents(page.events.filter((event) => event.text))
+    setEvents([])
+    cursor = ""
+    try {
+      const page = await readEvents(key, id, { limit: 100 })
+      if (run !== generation) return
+      setEvents(page.events)
       setAsleep(page.asleep)
+      cursor = page.events.at(-1)?.timestamp ?? ""
+      setError("")
+    } catch (cause) {
+      if (run === generation) setError(reason(cause))
+    } finally {
+      if (run === generation) setLoaded(true)
     }
-    setLoaded(true)
   }
 
   const refresh = async () => {
-    const conversation = active()
-    if (!conversation) return
-    const page = await readEvents(token(), conversation).catch(() => undefined)
-    if (!page) return
-    setAsleep(page.asleep)
-    const fresh = page.events.filter((event) => event.text)
-    if (fresh.length) setEvents(fresh)
+    const id = params.id
+    const key = cloud.token()
+    if (!id || !key) return
+    try {
+      const page = await readEvents(key, id, { after: cursor || undefined, limit: 100 })
+      setAsleep(page.asleep)
+      if (!page.events.length) return
+      setEvents((current) => {
+        const seen = new Set(current.map((event) => event.id))
+        return [...current, ...page.events.filter((event) => !seen.has(event.id))]
+      })
+      cursor = page.events.at(-1)?.timestamp ?? cursor
+    } catch {
+      // Keep the last good view; the next poll can recover.
+    }
   }
 
-  const start = async () => {
-    setError("")
+  const connect = async () => {
+    const key = tokenDraft().trim()
+    if (!key) {
+      setError(language.t("cloud.token.missing"))
+      return
+    }
     setBusy(true)
-    setStatus("নতুন কথোপকথন তৈরি হচ্ছে…")
+    setError("")
     try {
-      const conversation = await createConversation(token(), "নতুন কথোপকথন", model() || undefined)
-      setConversations((current) => [conversation, ...current])
-      await open(conversation)
-      setStatus("কথোপকথন তৈরি হয়েছে")
+      const rows = await cloud.connect(key)
+      setStatus(language.t("cloud.connect.connected", { count: rows.length }))
+      const first = rows[0]
+      if (!params.id && first) navigate(`/conversations/${encodeURIComponent(first.id)}`, { replace: true })
     } catch (cause) {
-      setError((cause as Error)?.message ?? "তৈরি হয়নি")
+      setError(reason(cause))
     } finally {
       setBusy(false)
     }
   }
 
   const submit = async () => {
-    const conversation = active()
+    const id = params.id
+    const key = cloud.token()
     const content = draft().trim()
-    if (!conversation || !content) return
+    if (!id || !key || !content) return
     setDraft("")
     setError("")
-    setEvents((current) => [...current, { kind: "user", id: `local-${Date.now()}`, text: content }])
+    setStatus(language.t("cloud.sending"))
+    setEvents((current) => [
+      ...current,
+      {
+        id: `local-${Date.now()}`,
+        timestamp: new Date().toISOString(),
+        type: "message",
+        role: "user",
+        text: content,
+      },
+    ])
     try {
-      await sendMessage(token(), conversation, content)
-      setStatus("বার্তা পাঠানো হয়েছে")
-      setTimeout(() => void refresh(), 1500)
+      await sendMessage(key, id, content)
+      setStatus(language.t("cloud.sent"))
+      setTimeout(() => void refresh(), 1200)
     } catch (cause) {
-      setError((cause as Error)?.message ?? "বার্তা যায়নি")
+      setError(reason(cause))
+      setStatus("")
     }
   }
 
+  createEffect(
+    on(
+      () => [params.id, cloud.connected()] as const,
+      ([id, connected]) => {
+        if (!connected || !id) {
+          generation += 1
+          setEvents([])
+          setLoaded(true)
+          return
+        }
+        void load(id)
+      },
+    ),
+  )
+
+  createEffect(() => {
+    if (!cloud.connected() || params.id) return
+    const first = cloud.conversations()[0]
+    if (first) navigate(`/conversations/${encodeURIComponent(first.id)}`, { replace: true })
+  })
+
   onMount(() => {
-    if (token()) void connect(token())
-    const timer = setInterval(() => void refresh(), 5000)
+    if (cloud.connected()) void cloud.refresh()
+    const timer = setInterval(() => {
+      if (typeof document === "object" && document.visibilityState !== "visible") return
+      void refresh()
+    }, 3000)
     onCleanup(() => clearInterval(timer))
   })
 
-  onCleanup(() => setStatus(""))
+  const visibleEvents = createMemo(() => events().filter((event) => event.text || event.tool))
 
   return (
     <div class="flex h-full w-full min-h-0 bg-v2-background-bg-base text-v2-text-text-base">
-      <div class="w-72 shrink-0 border-r border-v2-border-border-weak flex flex-col min-h-0">
-        <div class="flex items-center justify-between px-3 py-3">
-          <span class="text-sm font-medium">কথোপকথন</span>
-          <button
-            type="button"
-            class="rounded-md border border-v2-border-border-weak px-2 py-1 text-xs disabled:opacity-40"
-            disabled={!token() || busy()}
-            onClick={() => void start()}
-          >
-            নতুন
-          </button>
-        </div>
-        <Show when={token()} fallback={<p class="px-3 text-xs opacity-60">টোকেন দিলে তালিকা আসবে</p>}>
-          <div class="flex-1 overflow-y-auto px-2">
-            <For each={conversations()}>
+      <Show when={cloud.connected() && !settings.general.newLayoutDesigns()}>
+        <div class="flex w-64 shrink-0 flex-col border-r border-v2-border-border-weak">
+          <div class="px-3 py-3 text-sm font-medium">{language.t("cloud.title")}</div>
+          <div class="min-h-0 flex-1 overflow-y-auto px-2">
+            <For each={cloud.conversations()}>
               {(conversation) => (
                 <button
                   type="button"
                   classList={{
-                    "w-full text-left rounded-md px-2 py-2 text-xs truncate": true,
+                    "w-full truncate rounded-md px-2 py-2 text-left text-xs": true,
                     "bg-v2-background-bg-layer-02": active()?.id === conversation.id,
                   }}
-                  onClick={() => void open(conversation)}
+                  onClick={() => navigate(`/conversations/${encodeURIComponent(conversation.id)}`)}
                 >
                   {conversation.title || conversation.id}
                 </button>
               )}
             </For>
           </div>
-        </Show>
-        <div class="px-3 py-3 text-xs opacity-60">
-          <a href="/" class="underline">
-            সেশন ভিত্তিক ব্যবহারে ফিরুন
-          </a>
         </div>
-      </div>
+      </Show>
 
-      <div class="flex-1 min-w-0 flex flex-col min-h-0">
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col">
         <Show
-          when={token()}
+          when={cloud.connected()}
           fallback={
             <div class="flex h-full items-center justify-center p-6">
               <div class="w-full max-w-md rounded-xl border border-v2-border-border-weak p-5">
-                <h1 class="text-base font-medium">কথোপকথন ভিত্তিক ব্যবহার</h1>
-                <p class="mt-1 text-xs opacity-70">
-                  আপনার ZYRAXON ক্লাউড টোকেন দিন। টোকেন এই যন্ত্রেই সুরক্ষিত থাকে, কেবল ক্লাউডে যায়।
-                </p>
+                <h1 class="text-[15px] font-medium text-v2-text-text-base">{language.t("cloud.connect.title")}</h1>
+                <p class="mt-1 text-xs opacity-70">{language.t("cloud.connect.description")}</p>
+                <a
+                  class="mt-2 inline-block text-xs underline opacity-70"
+                  href={CLOUD_DASHBOARD_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {language.t("cloud.connect.dashboard")}
+                </a>
                 <input
                   class="mt-3 w-full rounded-md border border-v2-border-border-weak bg-transparent px-3 py-2 text-sm outline-none"
-                  placeholder="zyx_live_…"
+                  placeholder={language.t("cloud.connect.placeholder")}
                   value={tokenDraft()}
                   onInput={(event) => setTokenDraft(event.currentTarget.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") void connect()
+                  }}
                 />
                 <button
                   type="button"
                   class="mt-3 w-full rounded-md bg-v2-background-bg-inverse px-3 py-2 text-sm text-v2-text-text-inverse disabled:opacity-40"
                   disabled={busy() || !tokenDraft().trim()}
-                  onClick={() => void connect(tokenDraft().trim())}
+                  onClick={() => void connect()}
                 >
-                  সংযোগ করুন
+                  {busy() ? language.t("cloud.connect.busy") : language.t("cloud.connect.action")}
                 </button>
                 <Show when={error()}>
                   <p class="mt-2 text-xs text-red-500">{error()}</p>
@@ -195,39 +249,61 @@ export default function ConversationsPage() {
             </div>
           }
         >
-          <div class="flex-1 overflow-y-auto p-4">
-            <Show when={active()} fallback={<p class="text-sm opacity-60">বাঁ দিক থেকে একটি কথোপকথন বেছে নিন।</p>}>
-              <Show when={loaded() && events().length === 0}>
+          <div class="flex shrink-0 items-center gap-3 border-b border-v2-border-border-weak px-4 py-3">
+            <div class="min-w-0 flex-1">
+              <div class="truncate text-sm font-medium">{active()?.title || language.t("cloud.title")}</div>
+              <div class="truncate text-[11px] opacity-60">
+                <Show when={active()?.model}>
+                  <span>{language.t("cloud.model")}: {active()?.model}</span>
+                </Show>
+                <Show when={active()?.status}>
+                  <span class="ml-2">{language.t("cloud.status")}: {active()?.status}</span>
+                </Show>
+              </div>
+            </div>
+            <a
+              class="rounded-md border border-v2-border-border-weak px-2 py-1 text-xs hover:bg-v2-background-bg-layer-02"
+              href={CLOUD_APP_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {language.t("cloud.openApp")}
+            </a>
+            <button
+              type="button"
+              class="rounded-md border border-v2-border-border-weak px-2 py-1 text-xs hover:bg-v2-background-bg-layer-02"
+              onClick={() => cloud.disconnect()}
+            >
+              {language.t("cloud.disconnect")}
+            </button>
+          </div>
+
+          <div class="min-h-0 flex-1 overflow-y-auto p-4">
+            <Show when={params.id} fallback={<p class="text-sm opacity-60">{language.t("cloud.noConversation")}</p>}>
+              <Show when={loaded() && visibleEvents().length === 0}>
                 <p class="mb-3 rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
-                  {asleep()
-                    ? "এই কথোপকথন এখন ঘুমিয়ে আছে। প্রথম বার্তা পাঠালেই জেগে উঠবে, তারপর উত্তর এখানে দেখা যাবে।"
-                    : "এই কথোপকথনে এখনো কোনো বার্তা নেই। নিচে লিখে পাঠান।"}
+                  {asleep() ? language.t("cloud.asleep") : language.t("cloud.empty")}
                 </p>
               </Show>
-              <For each={events()}>
+              <For each={visibleEvents()}>
                 {(event) => (
-                  <div class="mb-3 rounded-lg border border-v2-border-border-weak px-3 py-2">
-                    <div class="text-[10px] uppercase opacity-50">{event.kind}</div>
-                    <div class="whitespace-pre-wrap text-sm">{event.text}</div>
+                  <div
+                    class="mb-3 rounded-lg border border-v2-border-border-weak px-3 py-2"
+                    classList={{ "bg-v2-background-bg-layer-02": event.role === "user" }}
+                  >
+                    <div class="text-[10px] uppercase opacity-50">{event.role || event.type}</div>
+                    <div class="whitespace-pre-wrap text-sm">{event.text || event.tool}</div>
                   </div>
                 )}
               </For>
             </Show>
           </div>
+
           <div class="border-t border-v2-border-border-weak p-3">
-            <Show when={models().length > 0}>
-              <select
-                class="mb-2 rounded-md border border-v2-border-border-weak bg-transparent px-2 py-1 text-xs"
-                value={model()}
-                onChange={(event) => setModel(event.currentTarget.value)}
-              >
-                <For each={models()}>{(id) => <option value={id}>{id}</option>}</For>
-              </select>
-            </Show>
             <textarea
               class="w-full resize-none rounded-md border border-v2-border-border-weak bg-transparent px-3 py-2 text-sm outline-none"
               rows={3}
-              placeholder="কিছু লিখুন…"
+              placeholder={language.t("cloud.placeholder")}
               value={draft()}
               onInput={(event) => setDraft(event.currentTarget.value)}
               onKeyDown={(event) => {
@@ -237,20 +313,21 @@ export default function ConversationsPage() {
                 }
               }}
             />
-            <div class="mt-2 flex items-center justify-between">
-              <span class="text-xs opacity-60">{status()}</span>
+            <div class="mt-2 flex items-center justify-between gap-3">
+              <span class="min-w-0 truncate text-xs opacity-60">{status() || error()}</span>
               <button
                 type="button"
                 class="rounded-md bg-v2-background-bg-inverse px-3 py-1.5 text-xs text-v2-text-text-inverse disabled:opacity-40"
-                disabled={!active() || !draft().trim()}
+                disabled={!params.id || !draft().trim()}
                 onClick={() => void submit()}
               >
-                পাঠান
+                {language.t("cloud.send")}
               </button>
             </div>
             <Show when={error()}>
               <p class="mt-2 text-xs text-red-500">{error()}</p>
             </Show>
+            <p class="mt-2 text-[11px] opacity-50">{language.t("cloud.new.hint")}</p>
           </div>
         </Show>
       </div>

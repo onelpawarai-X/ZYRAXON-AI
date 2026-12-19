@@ -13,18 +13,16 @@ export * as zyraxon from "./generated/client"
 export * from "./generated/types"
 
 import type { FileDiff } from "@zyraxon-ai/schema/file-diff"
-import type { Form } from "@zyraxon-ai/schema/form"
 import type { Location } from "@zyraxon-ai/schema/location"
 import type { Plugin } from "@zyraxon-ai/schema/plugin"
-import type { Attachment, FileAttachment } from "@zyraxon-ai/schema/prompt"
+import type { AgentAttachment, FileAttachment } from "@zyraxon-ai/schema/prompt"
+import type { Question } from "@zyraxon-ai/schema/question"
 import type { SessionMessage } from "@zyraxon-ai/schema/session-message"
 import type { SessionStatusEvent } from "@zyraxon-ai/schema/session-status-event"
-import type { Shell } from "@zyraxon-ai/schema/shell"
-import type { Worktree } from "@zyraxon-ai/schema/worktree"
 
 import type { ModelsListOutput, ProvidersListOutput } from "./generated/types"
 
-export type SessionMessageInfo = SessionMessage.Info
+export type SessionMessageInfo = SessionMessage.Message
 export type SessionMessageUser = SessionMessage.User
 export type SessionMessageAssistant = SessionMessage.Assistant
 export type SessionMessageAssistantTool = SessionMessage.AssistantTool
@@ -36,22 +34,22 @@ export type SessionStatus = SessionStatusEvent.Info
 
 export type ModelListOutput = ModelsListOutput
 export type ProviderListOutput = ProvidersListOutput
-export type PluginInfo = Plugin.Info
-export type WorktreeDirectory = Worktree.Directory
+export type PluginInfo = { id: Plugin.ID }
+export type WorktreeDirectory = { name: string; branch?: string }
 export type FileDiffInfo = FileDiff.Info
 
-export type FormInfo = Form.Info
-export type FormField = Form.Field
-export type FormValue = Form.Value
-export type FormAnswer = Form.Answer
+export type FormInfo = Question.Info
+export type FormField = Question.Option
+export type FormValue = string
+export type FormAnswer = Question.Answer
 
-export type PromptAttachment = Attachment
+export type PromptAttachment = FileAttachment | AgentAttachment
 export type PromptFileAttachment = FileAttachment
 
 export type LocationRef = Location.Ref
 
-export type ShellOutputInput = Shell.OutputInput
-export type ShellOutputOutput = Shell.Output
+export type ShellOutputInput = SessionMessage.Shell
+export type ShellOutputOutput = SessionMessage.Shell
 
 /** A shell read that the server no longer knows about; the caller stops polling it. */
 export function isShellNotFoundError(cause: unknown) {

@@ -2,6 +2,7 @@
 
 import { createEffect, createSignal, onCleanup, onMount, Show } from "solid-js"
 import type * as Monaco from "monaco-editor"
+import monacoCss from "../../../../node_modules/monaco-editor/min/vs/editor/editor.main.css?url"
 import { useTheme } from "@zyraxon-ai/ui/theme/context"
 import { useSettings } from "@/context/settings"
 import { useServer } from "@/context/server"
@@ -24,7 +25,7 @@ function loadMonacoCss() {
   monacoCssLoaded = true
   const link = document.createElement("link")
   link.rel = "stylesheet"
-  link.href = new URL("monaco-editor/min/vs/editor/editor.main.css", import.meta.url).href
+  link.href = monacoCss
   document.head.appendChild(link)
 }
 
@@ -99,7 +100,6 @@ export function MonacoEditor(props: MonacoEditorProps) {
   let inlineChatLine: number | null = null
   let inlineVoiceCleanup: (() => void) | null = null
   let mouseDownDisposable: Monaco.IDisposable | null = null
-
 
   const getTheme = () => {
     if (props.theme) return props.theme
@@ -261,7 +261,9 @@ export function MonacoEditor(props: MonacoEditorProps) {
     populateModelSelect(modelSelect)
 
     // Stop ALL events from propagating to Monaco editor (bubble phase — allows buttons/selects to work)
-    const stopAll = (e: Event) => { e.stopPropagation() }
+    const stopAll = (e: Event) => {
+      e.stopPropagation()
+    }
     domNode.addEventListener("mousedown", stopAll)
     domNode.addEventListener("mouseup", stopAll)
     domNode.addEventListener("click", stopAll)
@@ -281,7 +283,10 @@ export function MonacoEditor(props: MonacoEditorProps) {
     let inlineStt: RealtimeStt | null = null
 
     const cleanupVoice = () => {
-      if (micRecordingTimer) { clearInterval(micRecordingTimer); micRecordingTimer = null }
+      if (micRecordingTimer) {
+        clearInterval(micRecordingTimer)
+        micRecordingTimer = null
+      }
       micRecordingActive = false
       micProcessing = false
       micRecordingSeconds = 0
@@ -365,7 +370,8 @@ export function MonacoEditor(props: MonacoEditorProps) {
     closeBtn.addEventListener("click", (e) => {
       e.stopPropagation()
       applyTranscript("")
-      removeInlineChat(); editor!.focus()
+      removeInlineChat()
+      editor!.focus()
     })
     sendBtn.addEventListener("click", (e) => {
       e.stopPropagation()
@@ -416,7 +422,7 @@ export function MonacoEditor(props: MonacoEditorProps) {
     // Start scanning animation on all lines
     try {
       const totalLines = editor?.getModel()?.getLineCount() || 1
-      scanningAnimator.start(editor!, 1, totalLines)
+      if (monaco) scanningAnimator.start(monaco, editor!, 1, totalLines)
     } catch {}
 
     const options: GenerateOptions = {
@@ -500,9 +506,14 @@ export function MonacoEditor(props: MonacoEditorProps) {
               getId: () => `ai-error-${Date.now()}`,
               getDomNode: () => {
                 const node = document.createElement("div")
-                node.style.cssText = "width:420px;padding:12px 16px;background:#2d1b1b;border:1px solid #ff4444;border-radius:10px;color:#ff6b6b;font-size:12px;font-family:inherit;box-shadow:0 4px 20px rgba(255,0,0,0.3);line-height:1.5;"
+                node.style.cssText =
+                  "width:420px;padding:12px 16px;background:#2d1b1b;border:1px solid #ff4444;border-radius:10px;color:#ff6b6b;font-size:12px;font-family:inherit;box-shadow:0 4px 20px rgba(255,0,0,0.3);line-height:1.5;"
                 node.innerHTML = `<b>AI Generation Failed</b><br/>${error.message || "Unknown error"}<br/><span style="font-size:10px;opacity:0.6">Check that a provider is connected in Settings and the selected model is available.</span>`
-                setTimeout(() => { try { ed.removeContentWidget(errorWidget) } catch {} }, 8000)
+                setTimeout(() => {
+                  try {
+                    ed.removeContentWidget(errorWidget)
+                  } catch {}
+                }, 8000)
                 return node
               },
               getPosition: () => ({
@@ -526,9 +537,12 @@ export function MonacoEditor(props: MonacoEditorProps) {
     const filePath = model.uri.path || "untitled"
     const result = guardian.scan(filePath, code)
     const markers: Monaco.editor.IMarkerData[] = result.issues.map((issue: CodeIssue) => ({
-      severity: issue.severity === "error" ? monaco!.MarkerSeverity.Error :
-                issue.severity === "warning" ? monaco!.MarkerSeverity.Warning :
-                monaco!.MarkerSeverity.Info,
+      severity:
+        issue.severity === "error"
+          ? monaco!.MarkerSeverity.Error
+          : issue.severity === "warning"
+            ? monaco!.MarkerSeverity.Warning
+            : monaco!.MarkerSeverity.Info,
       message: issue.message,
       startLineNumber: issue.line,
       startColumn: issue.column,
@@ -621,15 +635,33 @@ export function MonacoEditor(props: MonacoEditorProps) {
       },
     })
 
-    containerRef.addEventListener("keydown", (e) => {
-      const isEditorShortcut = (e.ctrlKey || e.metaKey) && ["z", "y", "x", "v", "c", "a"].includes(e.key.toLowerCase())
-      const isSave = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"
-      const isEditorKey = ["Delete", "Backspace", "Enter", "Tab", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(e.key)
-      const isRedoAlt = (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z"
-      if (isEditorShortcut || isSave || isEditorKey || isRedoAlt || e.key.length > 1) return
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) return
-      e.stopPropagation()
-    }, true)
+    containerRef.addEventListener(
+      "keydown",
+      (e) => {
+        const isEditorShortcut =
+          (e.ctrlKey || e.metaKey) && ["z", "y", "x", "v", "c", "a"].includes(e.key.toLowerCase())
+        const isSave = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"
+        const isEditorKey = [
+          "Delete",
+          "Backspace",
+          "Enter",
+          "Tab",
+          "ArrowUp",
+          "ArrowDown",
+          "ArrowLeft",
+          "ArrowRight",
+          "Home",
+          "End",
+          "PageUp",
+          "PageDown",
+        ].includes(e.key)
+        const isRedoAlt = (e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "z"
+        if (isEditorShortcut || isSave || isEditorKey || isRedoAlt || e.key.length > 1) return
+        if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) return
+        e.stopPropagation()
+      },
+      true,
+    )
 
     editor = monaco.editor.create(containerRef, {
       value: props.value,
@@ -690,7 +722,9 @@ export function MonacoEditor(props: MonacoEditorProps) {
       const value = editor?.getValue() || ""
       props.onChange?.(value)
       if (userEditDebounce) clearTimeout(userEditDebounce)
-      userEditDebounce = setTimeout(() => { userHasEdited = false }, 1000)
+      userEditDebounce = setTimeout(() => {
+        userHasEdited = false
+      }, 1000)
     })
 
     // Double-click handler via Monaco's own event system (DOM bubbling is blocked by Monaco internals)
@@ -727,7 +761,8 @@ export function MonacoEditor(props: MonacoEditorProps) {
         const line = model.getLineContent(position.lineNumber)
         const result = guardian.scan(model.uri.path || "", line)
         const issue = result.issues.find(
-          (i: CodeIssue) => i.line === position.lineNumber && i.column <= position.column && i.endColumn >= position.column
+          (i: CodeIssue) =>
+            i.line === position.lineNumber && i.column <= position.column && i.endColumn >= position.column,
         )
         if (!issue) return null
         return {
@@ -752,19 +787,23 @@ export function MonacoEditor(props: MonacoEditorProps) {
             actions.push({
               title: `Fix: ${issue.ruleId}`,
               kind: "quickfix",
-              diagnostics: [{
-                severity: issue.severity === "error" ? monaco!.MarkerSeverity.Error : monaco!.MarkerSeverity.Warning,
-                message: issue.message,
-                range: new monaco!.Range(issue.line, issue.column, issue.endLine, issue.endColumn),
-              }],
+              diagnostics: [
+                {
+                  severity: issue.severity === "error" ? monaco!.MarkerSeverity.Error : monaco!.MarkerSeverity.Warning,
+                  message: issue.message,
+                  range: new monaco!.Range(issue.line, issue.column, issue.endLine, issue.endColumn),
+                },
+              ],
               edit: {
-                edits: [{
-                  resource: model.uri,
-                  edit: {
-                    range: new monaco!.Range(issue.line, issue.column, issue.endLine, issue.endColumn),
-                    text: issue.suggestion,
+                edits: [
+                  {
+                    resource: model.uri,
+                    edit: {
+                      range: new monaco!.Range(issue.line, issue.column, issue.endLine, issue.endColumn),
+                      text: issue.suggestion,
+                    },
                   },
-                }],
+                ],
               },
             })
           }
@@ -820,19 +859,14 @@ export function MonacoEditor(props: MonacoEditorProps) {
   return (
     <div class="relative flex flex-col w-full h-full" style={{ "min-height": "300px" }}>
       {/* EDITOR — double-click ANYWHERE to open AI chat (handled via editor.onMouseDown) */}
-      <div
-        ref={containerRef}
-        class="flex-1 min-h-0"
-        style={{ width: "100%" }}
-        onClick={() => handleClick()}
-      />
+      <div ref={containerRef} class="flex-1 min-h-0" style={{ width: "100%" }} onClick={() => handleClick()} />
 
       {/* AI GENERATING STATUS */}
       <Show when={aiGenerating()}>
         <div
           class="absolute bottom-0 left-0 right-0 flex items-center justify-center gap-3 px-4 py-2"
           style={{
-            "background": "linear-gradient(135deg, rgba(0,255,136,0.15) 0%, rgba(0,204,255,0.15) 100%)",
+            background: "linear-gradient(135deg, rgba(0,255,136,0.15) 0%, rgba(0,204,255,0.15) 100%)",
             "backdrop-filter": "blur(10px)",
             "border-top": "1px solid rgba(0,255,136,0.3)",
           }}

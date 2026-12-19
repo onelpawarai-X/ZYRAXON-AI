@@ -548,14 +548,16 @@ const main = Effect.gen(function* () {
 
   // Deferred Tool Packs — the heavy binaries (Chromium, ffmpeg, the vendored
   // MCP servers) live outside the installer, so the window opens first and the
-  // downloads run in the background, three at a time.
+  // downloads run in the background, two at a time. Auto-start waits for the
+  // window to settle: starting at the same moment as the renderer made the
+  // first paint compete with hundreds of megabytes of disk and network work.
   void (async () => {
     try {
       const { initToolManager } = await import("./tools")
       const { registerToolsIpc } = await import("./tools/ipc")
       const manager = await initToolManager()
       registerToolsIpc(manager)
-      manager.startAuto()
+      setTimeout(() => manager.startAuto(), 8_000)
       logger.info("tool packs initialised", { root: manager.root, packs: manager.list().length })
     } catch (error) {
       logger.warn("tool pack manager failed to start", error)

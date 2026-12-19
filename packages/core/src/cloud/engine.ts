@@ -3,13 +3,13 @@
 export * as CloudEngine from "./engine"
 
 import {
-  AIError,
+  LLMError,
   LLMEvent,
-  UnknownProviderError,
+  UnknownProviderReason,
   type LLMRequest,
   type ToolCall,
   type ToolDefinition,
-} from "@zyraxon-ai/ai"
+} from "@zyraxon-ai/llm"
 import { Cause, Effect, Stream } from "effect"
 import type { KV } from "../kv"
 import type { Settlement } from "../tool/registry"
@@ -80,7 +80,11 @@ export function lastUserText(request: LLMRequest): string {
 }
 
 function failure(message: string) {
-  return new AIError({ reason: new UnknownProviderError({ message }) })
+  return new LLMError({
+    module: "cloud",
+    method: "stream",
+    reason: new UnknownProviderReason({ message }),
+  })
 }
 
 function asCloudConversation(stored: CloudConversation.StoredConversation): CloudClient.CloudConversation {
@@ -268,13 +272,13 @@ async function* turn(
     }
   }
 
-  if (textOpen) yield LLMEvent.textEnd({ id: TEXT_ID, text: streamed })
+  if (textOpen) yield LLMEvent.textEnd({ id: TEXT_ID })
   if (reasoningOpen) yield LLMEvent.reasoningEnd({ id: REASONING_ID })
-  yield LLMEvent.stepFinish({ index: 0, reason: { normalized: "stop" } })
+  yield LLMEvent.stepFinish({ index: 0, reason: "stop" })
 }
 
 /** The turn as a stream the session runner can consume exactly like a local provider. */
-export function stream(input: CloudEngineInput, kv: KV.Interface): Stream.Stream<LLMEvent, AIError> {
+export function stream(input: CloudEngineInput, kv: KV.Interface): Stream.Stream<LLMEvent, LLMError> {
   return Stream.unwrap(
     Effect.gen(function* () {
       const stored = yield* CloudConversation.ensureConversation(
