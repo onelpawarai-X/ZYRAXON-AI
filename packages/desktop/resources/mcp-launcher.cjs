@@ -30,9 +30,17 @@ if (!packId || !entry) {
 var toolsRoot = process.env.ZYRAXON_TOOLS_PATH || '';
 var resourcesRoot = process.env.ZYRAXON_RESOURCES_PATH || __dirname;
 
+// The pack is identified by what it is ("browser"), but it extracts into the
+// directory its server expects ("jarvis-browser"). Older configs written by
+// this build still pass the short id, so resolve both.
+var aliases = { browser: 'jarvis-browser' };
+var directoryName = aliases[packId] || packId;
+
 var candidates = [
-  toolsRoot ? path.join(toolsRoot, packId) : null,
-  path.join(resourcesRoot, packId),
+  toolsRoot ? path.join(toolsRoot, directoryName) : null,
+  toolsRoot && directoryName !== packId ? path.join(toolsRoot, packId) : null,
+  path.join(resourcesRoot, directoryName),
+  directoryName !== packId ? path.join(resourcesRoot, packId) : null,
 ].filter(Boolean);
 
 var directory = null;

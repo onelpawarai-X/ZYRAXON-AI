@@ -200,7 +200,7 @@ export class ToolManager extends EventEmitter {
   }
 
   private view(pack: ToolPack, key: string): ToolView {
-    const artifact = pack.platforms[key]
+    const artifact = artifactFor(this.manifest!, pack, key)
     const runtime = this.state(pack.id)
     const installed = this.installed.packs[pack.id]
     const installedHere = installed !== undefined && artifact !== undefined && installed.version === artifact.version

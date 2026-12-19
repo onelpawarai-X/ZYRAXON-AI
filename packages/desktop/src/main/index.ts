@@ -594,7 +594,7 @@ const main = Effect.gen(function* () {
         "mcp": {
           "jarvis-browser": {
             "type": "local",
-            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "browser", "jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
+            "command": ["node", "__RESOURCES_PATH__/mcp-launcher.cjs", "jarvis-browser", "jarvis-browser-mcp.cjs", "--headless", "--browser", "chromium", "--no-sandbox"],
             "enabled": true,
             "timeout": 30000,
             "environment": {

@@ -172,7 +172,14 @@ export function parseManifest(value: unknown): ToolManifest {
 }
 
 export function artifactFor(manifest: ToolManifest, pack: ToolPack, key = platformKey()): ToolArtifact | undefined {
-  return pack.platforms[key]
+  const artifact = pack.platforms[key]
+  if (artifact) return artifact
+  // Playwright Chromium and the static ffmpeg builds have no Windows arm64
+  // release, but Windows 11 on arm64 runs x64 binaries under emulation. Fall
+  // back so a native arm64 installer still gets working packs instead of an
+  // empty Tools page.
+  if (key === "win32-arm64") return pack.platforms["win32-x64"]
+  return undefined
 }
 
 export function artifactUrl(manifest: ToolManifest, artifact: ToolArtifact): string {
