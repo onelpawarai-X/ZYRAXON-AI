@@ -121,7 +121,7 @@ jobs:
           merge-multiple: true
 
       - name: Merge every platform
-        run: bun run --cwd packages/desktop tools:merge packages/desktop/dist/tools
+        run: bun run --cwd packages/desktop tools:merge dist/tools
 
       - name: Upload the manifest
         shell: bash
