@@ -8,8 +8,10 @@ import { fileURLToPath } from "url"
 
 const dir = fileURLToPath(new URL("..", import.meta.url))
 process.chdir(dir)
+const dryRun = process.env.ZYRAXON_NPM_DRY_RUN === "1"
 
 async function published(name: string, version: string) {
+  if (dryRun) return false
   return (await $`npm view ${name}@${version} version`.nothrow()).exitCode === 0
 }
 
@@ -17,6 +19,7 @@ async function publish(dir: string, name: string, version: string) {
   if (process.platform !== "win32") await $`chmod -R 755 .`.cwd(dir)
   if (await published(name, version)) return console.log(`already published ${name}@${version}`)
   await $`bun pm pack`.cwd(dir)
+  if (dryRun) return console.log(`dry run: packed ${name}@${version}`)
   await $`npm publish *.tgz --access public --tag ${Script.channel}`.cwd(dir)
 }
 

@@ -1,0 +1,77 @@
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
+# Build every npm package and every VS Code VSIX, but publish nothing.
+# Run this before the final release workflow.
+
+name: Release packages (test)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to build"
+        required: true
+        default: "20.7.0"
+        type: string
+
+concurrency:
+  group: release-packages-test-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ZYRAXON_VERSION: ${{ inputs.version }}
+      ZYRAXON_CHANNEL: latest
+      ZYRAXON_NPM_DRY_RUN: "1"
+      ZYRAXON_SKIP_INFRA: "1"
+      ZYRAXON_SKIP_UPLOAD: "1"
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: ./.github/actions/setup-bun
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build CLI binaries
+        env:
+          ZYRAXON_RELEASE: "1"
+        run: |
+          bun ./packages/zyraxon/script/build.ts
+          bun ./packages/cli/script/build.ts
+
+      - name: Build npm packages (no publish)
+        run: bun ./script/publish.ts
+
+      - name: Build VS Code extension (no publish)
+        working-directory: sdks/vscode
+        run: ./script/publish --no-publish --skip-download
+
+      - name: List built packages
+        run: |
+          find packages/zyraxon/dist packages/cli/dist packages/sdk/js packages/plugin packages/ui -name '*.tgz' -print
+          find sdks/vscode/dist -name '*.vsix' -print
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-packages-${{ inputs.version }}
+          path: |
+            packages/zyraxon/dist/**/*.tgz
+            packages/zyraxon/dist/*.zip
+            packages/zyraxon/dist/*.tar.gz
+            packages/cli/dist/**/*.tgz
+            packages/sdk/js/*.tgz
+            packages/plugin/*.tgz
+            packages/ui/*.tgz
+            sdks/vscode/dist/*.vsix
+          if-no-files-found: error
+          retention-days: 7
