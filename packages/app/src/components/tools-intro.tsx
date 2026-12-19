@@ -31,8 +31,10 @@ export const ToolsIntro: Component = () => {
         .then((packs) => {
           if (!packs.some((pack) => pack.auto && pack.available && pack.status !== "ready")) return
           localStorage.setItem(SEEN, "1")
+          // Not docked: the docked layout lives inside the app shell, and this
+          // component mounts above it.
           void import("./settings-v2/dialog-settings-v2").then(({ DialogSettings }) => {
-            void dialog.show(() => <DialogSettings defaultValue="tools" />, undefined, { docked: true })
+            void dialog.show(() => <DialogSettings defaultValue="tools" />)
           })
         })
         .catch(() => {})
