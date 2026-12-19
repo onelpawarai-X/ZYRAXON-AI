@@ -8,8 +8,10 @@ import { fileURLToPath } from "url"
 
 const dir = fileURLToPath(new URL("..", import.meta.url))
 process.chdir(dir)
+const dryRun = process.env.ZYRAXON_NPM_DRY_RUN === "1"
 
 async function published(name: string, version: string) {
+  if (dryRun) return false
   return (await $`npm view ${name}@${version} version`.nothrow()).exitCode === 0
 }
 
@@ -22,6 +24,7 @@ async function publish(dir: string, name: string, version: string) {
     return
   }
   await $`bun pm pack`.cwd(dir)
+  if (dryRun) return console.log(`dry run: packed ${name}@${version}`)
   await $`npm publish *.tgz --access public --tag ${Script.channel}`.cwd(dir)
 }
 
@@ -86,7 +89,7 @@ const tags = [`${image}:${version}`, `${image}:${Script.channel}`]
 const tagFlags = tags.flatMap((t) => ["-t", t])
 
 // registries
-if (!Script.preview) {
+if (!Script.preview && process.env.ZYRAXON_SKIP_INFRA !== "1") {
   await $`docker buildx build --platform ${platforms} ${tagFlags} --push .`
   // Calculate SHA values
   const arm64Sha = await $`sha256sum ./dist/zyraxon-linux-arm64.tar.gz | cut -d' ' -f1`.text().then((x) => x.trim())

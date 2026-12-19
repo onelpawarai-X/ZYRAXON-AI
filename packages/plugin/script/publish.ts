@@ -7,8 +7,10 @@ import { fileURLToPath } from "url"
 
 const dir = fileURLToPath(new URL("..", import.meta.url))
 process.chdir(dir)
+const dryRun = process.env.ZYRAXON_NPM_DRY_RUN === "1"
 
 async function published(name: string, version: string) {
+  if (dryRun) return false
   return (await $`npm view ${name}@${version} version`.nothrow()).exitCode === 0
 }
 
@@ -33,7 +35,8 @@ if (await published(pkg.name, pkg.version)) {
   await Bun.write("package.json", JSON.stringify(pkg, null, 2))
   try {
     await $`bun pm pack`
-    await $`npm publish *.tgz --tag ${Script.channel} --access public`
+    if (dryRun) console.log(`dry run: packed ${pkg.name}@${pkg.version}`)
+    else await $`npm publish *.tgz --tag ${Script.channel} --access public`
   } finally {
     await Bun.write("package.json", originalText)
   }

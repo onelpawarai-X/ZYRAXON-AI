@@ -1,0 +1,100 @@
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
+# The final release: build every npm package and every VS Code VSIX,
+# publish the npm packages, publish the extension to Open VSX (and the VS Code
+# Marketplace when VSCE_PAT is set), then create the GitHub release.
+#
+# Run release-npm-vscode-test.yml first. This workflow publishes for real.
+
+name: Release packages
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version"
+        required: true
+        default: "20.7.0"
+        type: string
+      cleanup_old:
+        description: "Delete the existing v20.7.0 and v20.7.1 releases and tags first"
+        required: true
+        default: true
+        type: boolean
+
+concurrency:
+  group: release-packages-${{ inputs.version }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ZYRAXON_VERSION: ${{ inputs.version }}
+      ZYRAXON_CHANNEL: latest
+      ZYRAXON_SKIP_INFRA: "1"
+      ZYRAXON_SKIP_UPLOAD: "1"
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.GH_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GH_PAT }}
+
+      - uses: ./.github/actions/setup-bun
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Clean up old releases
+        if: inputs.cleanup_old
+        run: |
+          gh release delete v20.7.0 --cleanup-tag --yes || true
+          gh release delete v20.7.1 --cleanup-tag --yes || true
+
+      - name: Build CLI binaries
+        env:
+          ZYRAXON_RELEASE: "1"
+        run: |
+          bun ./packages/zyraxon/script/build.ts
+          bun ./packages/cli/script/build.ts
+
+      - name: Publish npm packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: bun ./script/publish.ts
+
+      - name: Publish VS Code extension
+        working-directory: sdks/vscode
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OPENVSX_TOKEN: ${{ secrets.OPENVSX_TOKEN }}
+        run: ./script/publish --skip-download
+
+      - name: Commit release version
+        run: |
+          git config user.name "zyraxon-agent"
+          git config user.email "zyraxon-agent@users.noreply.github.com"
+          git add -A -- ':(glob)**/package.json' ':(glob)**/bun.lock' bun.lock
+          git commit -m "release: v${ZYRAXON_VERSION}" || echo "no version changes"
+          git tag -f "v${ZYRAXON_VERSION}"
+          git push origin HEAD:main --no-verify
+          git push origin "v${ZYRAXON_VERSION}" --force --no-verify
+
+      - name: Create GitHub release
+        run: |
+          gh release create "v${ZYRAXON_VERSION}" \
+            --title "ZYRAXON AI v${ZYRAXON_VERSION}" \
+            --generate-notes --latest \
+            packages/zyraxon/dist/*.zip packages/zyraxon/dist/*.tar.gz sdks/vscode/dist/*.vsix
