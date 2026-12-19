@@ -148,8 +148,8 @@ function turnText(input: CloudEngineInput, userText: string) {
   return (
     CloudContract.turnContextPrefix({
       now: Date.now(),
-      mode: input.mode,
-      agent: input.agent,
+      mode: input.agent,
+      agent: input.mode,
       model: input.model.id,
       directory: input.directory,
       language: input.language,
@@ -183,7 +183,7 @@ async function* turn(
   if (!userText.trim()) return
 
   yield LLMEvent.stepStart({ index: 0 })
-  await CloudClient.sendMessage(input.key, conversation, turnText(input, userText))
+  await CloudClient.sendMessage(input.key, conversation, turnText(input, userText), input.agent)
 
   let textOpen = false
   let reasoningOpen = false
@@ -290,7 +290,7 @@ export function stream(input: CloudEngineInput, kv: KV.Interface): Stream.Stream
           definitions: input.definitions,
           directory: input.directory,
           language: input.language,
-          mode: input.mode,
+          mode: input.agent,
         },
         kv,
       )

@@ -13,7 +13,22 @@ import {
   type CloudEvent,
   readEvents,
   sendMessage,
+  stripTurnContext,
 } from "@/utils/cloud-client"
+
+const MODES = [
+  { id: "general", name: "General" },
+  { id: "build", name: "Build" },
+  { id: "plan", name: "Plan" },
+  { id: "explore", name: "Explore" },
+  { id: "vision", name: "Vision" },
+  { id: "pro", name: "Pro" },
+  { id: "pro-builder", name: "Pro Builder" },
+  { id: "beast", name: "Beast" },
+  { id: "auto", name: "Auto" },
+  { id: "apex", name: "Apex" },
+  { id: "dark-emperor", name: "Dark Emperor" },
+] as const
 
 /**
  * The conversation-based side of ZYRAXON: every turn lives on the cloud, so a
@@ -32,6 +47,7 @@ export default function ConversationsPage() {
   const [error, setError] = createSignal("")
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [draft, setDraft] = createSignal("")
+  const [mode, setMode] = createSignal("general")
   const [status, setStatus] = createSignal("")
   const [loaded, setLoaded] = createSignal(false)
   const [asleep, setAsleep] = createSignal(false)
@@ -141,7 +157,7 @@ export default function ConversationsPage() {
       },
     ])
     try {
-      await sendMessage(key, id, content)
+      await sendMessage(key, id, content, false, mode())
       setStatus(language.t("cloud.sent"))
       setTimeout(() => void refresh(), 1200)
     } catch (cause) {
@@ -180,7 +196,11 @@ export default function ConversationsPage() {
     onCleanup(() => clearInterval(timer))
   })
 
-  const visibleEvents = createMemo(() => events().filter((event) => event.text || event.tool))
+  const visibleEvents = createMemo(() =>
+    events()
+      .map((event) => ({ ...event, text: stripTurnContext(event.text) }))
+      .filter((event) => event.text || event.tool),
+  )
 
   return (
     <div class="flex h-full w-full min-h-0 bg-v2-background-bg-base text-v2-text-text-base">
@@ -300,6 +320,13 @@ export default function ConversationsPage() {
           </div>
 
           <div class="border-t border-v2-border-border-weak p-3">
+            <select
+              class="mb-2 w-full rounded-md border border-v2-border-border-weak bg-transparent px-2 py-1.5 text-xs outline-none"
+              value={mode()}
+              onChange={(event) => setMode(event.currentTarget.value)}
+            >
+              <For each={MODES}>{(item) => <option value={item.id}>{item.name}</option>}</For>
+            </select>
             <textarea
               class="w-full resize-none rounded-md border border-v2-border-border-weak bg-transparent px-3 py-2 text-sm outline-none"
               rows={3}

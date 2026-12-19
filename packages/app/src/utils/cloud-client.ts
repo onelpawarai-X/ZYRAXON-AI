@@ -165,9 +165,22 @@ export async function readEvents(
   }
 }
 
-export async function sendMessage(key: string, id: string, content: string, wait = false): Promise<void> {
+export async function sendMessage(
+  key: string,
+  id: string,
+  content: string,
+  wait = false,
+  mode?: string,
+): Promise<void> {
   await request(`/conversations/${encodeURIComponent(id)}/messages`, key, {
     method: "POST",
-    body: JSON.stringify({ text: content, wait }),
+    body: JSON.stringify({ text: content, wait, ...(mode ? { mode } : {}) }),
   })
+}
+
+/** Remove the hidden system-context lines and the selected mode's contract block. */
+export function stripTurnContext(text: string): string {
+  const modeBlock =
+    /(?:\[system context — [^\]]*\]\n?)?<<<ZYRAXON-MODE-CONTRACT[\s\S]*?<<<END-ZYRAXON-MODE-CONTRACT>>>\n?(?:\[system context — [^\]]*\]\n?)*/
+  return text.replace(modeBlock, "").replace(/^(?:\[system context — [^\]]*\]\n?)+/, "")
 }
