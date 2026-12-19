@@ -21,7 +21,7 @@ const packs = new Map<string, ToolPack>()
 const sources: string[] = []
 
 for (const name of readdirSync(input).sort()) {
-  if (!name.startsWith("manifest-") || !name.endsWith(".json")) continue
+  if (!name.endsWith(".json") || !name.startsWith("manifest")) continue
   const parsed = JSON.parse(await readFile(path.join(input, name), "utf8")) as ToolManifest
   sources.push(name)
   for (const pack of parsed.packs) {
