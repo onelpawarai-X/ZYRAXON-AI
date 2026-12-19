@@ -50,6 +50,12 @@ jobs:
   # reason, so a broken tree can never reach a published release again.
   preflight:
     name: Preflight \u00b7 verify the tree can build
+    # Tool packs are published as release assets for the desktop app to fetch
+    # after installation. They are not app builds, and this workflow's reset job
+    # deletes every asset on the release it runs for — so it must never start
+    # for a `toolpacks-` tag. Every other job needs this one, so skipping here
+    # skips the whole run.
+    if: ${{ !startsWith(github.event.release.tag_name || inputs.tag, 'toolpacks-') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

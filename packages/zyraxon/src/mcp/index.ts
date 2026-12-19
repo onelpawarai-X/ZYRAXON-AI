@@ -834,7 +834,7 @@ const layer = Layer.effect(
         // of requiring all of them. Requiring every marker meant one server missing
         // from a checkout sent all four down the same wrong path, so a healthy
         // server failed for a sibling's reasons.
-        const markerFiles = ["jarvis-browser-mcp.cjs", "nuphus-mcp/nuphus-mcp.cjs", "touchpoint-mcp/touchpoint-mcp.cjs", "desktop-commander/desktop-commander.cjs"]
+        const markerFiles = ["mcp-launcher.cjs", "jarvis-browser-mcp.cjs", "nuphus-mcp/nuphus-mcp.cjs", "touchpoint-mcp/touchpoint-mcp.cjs", "desktop-commander/desktop-commander.cjs"]
         const score = (p: string) => markerFiles.filter((m) => fs.existsSync(path.join(p, m))).length
         const candidates: string[] = []
         if (process.env.ZYRAXON_RESOURCES_PATH) candidates.push(process.env.ZYRAXON_RESOURCES_PATH)
@@ -869,7 +869,9 @@ const layer = Layer.effect(
         return best
       }
       const resourcesPath = findResourcesPath()
-      const resolvePath = (p: string) => p.replace(/__RESOURCES_PATH__/g, resourcesPath)
+      const toolsPath = process.env.ZYRAXON_TOOLS_PATH || resourcesPath
+      const resolvePath = (p: string) =>
+        p.replace(/__RESOURCES_PATH__/g, resourcesPath).replace(/__TOOLS_PATH__/g, toolsPath)
       let resolvedCmd = resolvePath(cmd)
       const resolvedArgs = args.map(resolvePath)
       const resolvedEnv = Object.fromEntries(

@@ -11,18 +11,23 @@
     "email": "sayidilxs@gmail.com"
   },
   "scripts": {
-    "typecheck": "tsgo -b",
-    "test:node": "node --import ../../scripts/node-test/loader.mjs --experimental-transform-types --test --test-force-exit test/*.test.ts",
-    "predev": "bun ./scripts/predev.ts",
-    "dev": "electron-vite dev",
-    "prebuild": "bun ./scripts/prebuild.ts",
     "build": "bun ./scripts/build-wrapper.ts",
-    "preview": "electron-vite preview",
+    "dev": "electron-vite dev",
+    "native:build": "bun install --cwd native",
     "package": "electron-builder --config electron-builder.config.ts",
+    "package:linux": "electron-builder --linux --config electron-builder.config.ts",
     "package:mac": "electron-builder --mac --config electron-builder.config.ts",
     "package:win": "electron-builder --win --config electron-builder.config.ts",
-    "package:linux": "electron-builder --linux --config electron-builder.config.ts",
-    "native:build": "bun install --cwd native"
+    "prebuild": "bun ./scripts/prebuild.ts",
+    "predev": "bun ./scripts/predev.ts",
+    "preview": "electron-vite preview",
+    "provision:browsers": "bun run scripts/provision-browsers.ts",
+    "provision:tools": "bun run scripts/provision-tools.ts",
+    "test:node": "node --import ../../scripts/node-test/loader.mjs --experimental-transform-types --test --test-force-exit test/*.test.ts",
+    "tools:merge": "bun run scripts/tools/merge.ts",
+    "tools:pack": "bun run scripts/tools/pack.ts",
+    "tools:publish": "bun run scripts/tools/publish.ts",
+    "typecheck": "tsgo -b"
   },
   "main": "./out/main/index.js",
   "dependencies": {

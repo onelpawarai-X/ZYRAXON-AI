@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-19T12:46:43.906Z",
+  "baseUrl": "https://github.com/onelpawarai-X/ZYRAXON-AI/releases/download/toolpacks-1",
+  "packs": [
+    {
+      "id": "browser",
+      "name": "Browser engine",
+      "description": "Chromium for the Jarvis browser and every web tool: pages, screenshots, forms, logins.",
+      "group": "browser",
+      "dest": "jarvis-browser",
+      "entry": "jarvis-browser-mcp.cjs",
+      "auto": true,
+      "version": "0",
+      "platforms": {}
+    },
+    {
+      "id": "media",
+      "name": "Media engine",
+      "description": "FFmpeg and FFprobe: video and audio conversion, thumbnails, YouTube Live streaming.",
+      "group": "media",
+      "dest": "bin",
+      "entry": "ffmpeg",
+      "auto": true,
+      "version": "0",
+      "platforms": {}
+    },
+    {
+      "id": "nuphus",
+      "name": "Nuphus desktop",
+      "description": "Native desktop control: windows, keyboard, mouse, screen capture and OCR.",
+      "group": "desktop",
+      "dest": "nuphus-mcp",
+      "entry": "nuphus-mcp.cjs",
+      "auto": true,
+      "version": "0",
+      "platforms": {}
+    },
+    {
+      "id": "touchpoint",
+      "name": "Touchpoint automation",
+      "description": "UI automation and accessibility bridge for driving other applications.",
+      "group": "automation",
+      "dest": "touchpoint-mcp",
+      "entry": "touchpoint-mcp.cjs",
+      "auto": true,
+      "version": "0",
+      "platforms": {}
+    },
+    {
+      "id": "desktop-commander",
+      "name": "Desktop commander",
+      "description": "File search, process control and terminal sessions outside the workspace.",
+      "group": "desktop",
+      "dest": "desktop-commander",
+      "entry": "desktop-commander.cjs",
+      "auto": true,
+      "version": "0",
+      "platforms": {}
+    }
+  ]
+}

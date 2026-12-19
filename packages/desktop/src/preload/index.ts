@@ -3,6 +3,7 @@
 import { contextBridge, ipcRenderer, webUtils } from "electron"
 import type { BrowserPermissionRequest, BrowserReviewSelection, BrowserState, ElectronAPI, PreviewInputAction, PreviewState, StreamState, WslServersEvent } from "./types"
 import type { UpdaterState } from "@zyraxon-ai/app/updater"
+import type { ToolPackView } from "@zyraxon-ai/app/tools"
 
 const updaterCallbacks = new Set<(state: UpdaterState) => void>()
 let updaterState: UpdaterState | undefined
@@ -57,6 +58,20 @@ const api: ElectronAPI = {
     },
     check: () => ipcRenderer.invoke("updater-check"),
     install: () => ipcRenderer.invoke("updater-install"),
+  },
+  tools: {
+    list: () => ipcRenderer.invoke("tools:list"),
+    download: (id) => ipcRenderer.invoke("tools:download", id),
+    downloadAll: () => ipcRenderer.invoke("tools:download-all"),
+    cancel: (id) => ipcRenderer.invoke("tools:cancel", id),
+    remove: (id) => ipcRenderer.invoke("tools:remove", id),
+    openFolder: () => ipcRenderer.invoke("tools:open-folder"),
+    root: () => ipcRenderer.invoke("tools:root"),
+    subscribe: (cb) => {
+      const handler = (_: unknown, packs: ToolPackView[]) => cb(packs)
+      ipcRenderer.on("tools:change", handler)
+      return () => ipcRenderer.removeListener("tools:change", handler)
+    },
   },
   consumeInitialDeepLinks: () => ipcRenderer.invoke("consume-initial-deep-links"),
   getDefaultServerUrl: () => ipcRenderer.invoke("get-default-server-url"),

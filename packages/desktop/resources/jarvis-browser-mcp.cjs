@@ -31,6 +31,17 @@ function log(msg) {
 function findPlaywrightMCP() {
   var dir = __dirname;
 
+  // The launcher resolves the packaged dependency tree, which keeps a second
+  // Playwright copy out of the browser download.
+  if (process.env.ZYRAXON_PLAYWRIGHT_MCP) {
+    var cli = process.env.ZYRAXON_PLAYWRIGHT_MCP;
+    var modules = path.dirname(path.dirname(path.dirname(cli)));
+    if (fs.existsSync(cli)) {
+      log('Using launcher Playwright MCP at: ' + cli);
+      return { nodeModules: modules, cliPath: cli };
+    }
+  }
+
   var candidates = [
     path.join(dir, 'jarvis-browser', 'node_modules'),
     path.join(dir, 'nuphus-mcp', 'node_modules'),
@@ -129,8 +140,9 @@ function launchPlaywrightMCP(extraArgs) {
   // have, and every browser tool fails with "Executable doesn't exist".
   var env = Object.assign({}, process.env, { NODE_PATH: result.nodeModules });
   // nodeModules is <resources>/jarvis-browser/node_modules, so browsers/ sits one
-  // level up from it, beside the package rather than inside node_modules.
-  var bundledBrowsers = path.join(result.nodeModules, '..', 'browsers');
+  // level up from it, beside the package rather than inside node_modules. A
+  // downloaded pack names its browser directory explicitly instead.
+  var bundledBrowsers = process.env.ZYRAXON_BROWSERS_PATH || path.join(result.nodeModules, '..', 'browsers');
   if (fs.existsSync(bundledBrowsers)) {
     env.PLAYWRIGHT_BROWSERS_PATH = bundledBrowsers;
     log('Using bundled browsers at: ' + bundledBrowsers);
