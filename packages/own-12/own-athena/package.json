@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-athena",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Athena client: start/poll queries, paginated results, typed row mapping, work groups and catalogs over the JSON 1.1 protocol.",
+  "replaces": "@aws-sdk/client-athena",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "files": ["src"],
+  "sideEffects": false,
+  "scripts": { "test": "bun test", "typecheck": "tsc --noEmit -p tsconfig.json" }
+}

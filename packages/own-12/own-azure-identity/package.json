@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-azure-identity",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Azure identity: client secret/certificate, managed identity, Azure CLI, environment, device code and chained credentials with expiry-aware token caching.",
+  "replaces": "@azure/identity",
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "files": ["src"],
+  "sideEffects": false,
+  "scripts": { "test": "bun test", "typecheck": "tsc --noEmit -p tsconfig.json" }
+}

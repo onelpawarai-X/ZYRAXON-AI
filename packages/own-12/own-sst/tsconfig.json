@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noImplicitOverride": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-sts": [
+        "../own-sts/src/index.ts"
+      ],
+      "@zyraxon-ai/own-sts/*": [
+        "../own-sts/src/*"
+      ],
+      "@zyraxon-ai/own-cloudflare-sdk": [
+        "../own-cloudflare-sdk/src/index.ts"
+      ],
+      "@zyraxon-ai/own-cloudflare-sdk/*": [
+        "../own-cloudflare-sdk/src/*"
+      ],
+      "@zyraxon-ai/own-workers-types": [
+        "../own-workers-types/src/index.ts"
+      ],
+      "@zyraxon-ai/own-workers-types/*": [
+        "../own-workers-types/src/*"
+      ],
+      "@zyraxon-ai/own-nitro": [
+        "../own-nitro/src/index.ts"
+      ],
+      "@zyraxon-ai/own-nitro/*": [
+        "../own-nitro/src/*"
+      ],
+      "@zyraxon-ai/own-s3": [
+        "../own-s3/src/index.ts"
+      ],
+      "@zyraxon-ai/own-s3/*": [
+        "../own-s3/src/*"
+      ],
+      "@zyraxon-ai/own-octokit-rest": [
+        "../own-octokit-rest/src/index.ts"
+      ],
+      "@zyraxon-ai/own-octokit-rest/*": [
+        "../own-octokit-rest/src/*"
+      ],
+      "@zyraxon-ai/own-octokit-graphql": [
+        "../own-octokit-graphql/src/index.ts"
+      ],
+      "@zyraxon-ai/own-octokit-graphql/*": [
+        "../own-octokit-graphql/src/*"
+      ],
+      "@zyraxon-ai/own-octokit-webhooks-types": [
+        "../own-octokit-webhooks-types/src/index.ts"
+      ],
+      "@zyraxon-ai/own-octokit-webhooks-types/*": [
+        "../own-octokit-webhooks-types/src/*"
+      ],
+      "@zyraxon-ai/own-azure-identity": [
+        "../own-azure-identity/src/index.ts"
+      ],
+      "@zyraxon-ai/own-azure-identity/*": [
+        "../own-azure-identity/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
