@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-npm-config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "npm configuration loader: npmrc/ini parsing, env and argv precedence, typed definitions, validation and credential lookup.",
+  "replaces": "@npmcli/config",
+  "dependencies": {
+    "@zyraxon-ai/own-semver": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

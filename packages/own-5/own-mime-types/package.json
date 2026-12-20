@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-mime-types",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MIME lookup with charsets, compressibility, content-type and content-disposition header helpers.",
+  "replaces": "mime-types",
+  "dependencies": {
+    "@zyraxon-ai/own-mime": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

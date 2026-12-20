@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-ws",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "RFC 6455 WebSocket client and server: handshake, framing, fragmentation, ping/pong, close codes, max payload and deflate.",
+  "replaces": "ws",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

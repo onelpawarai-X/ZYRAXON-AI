@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-ignore",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Full gitignore engine: negation, anchoring, `**`, character classes, directory-only rules, parent-directory semantics and case folding.",
+  "replaces": "ignore",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

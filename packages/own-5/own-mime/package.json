@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-mime",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MIME type database and extension mapping with custom type definitions, charsets and a large built-in extension table.",
+  "replaces": "mime",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

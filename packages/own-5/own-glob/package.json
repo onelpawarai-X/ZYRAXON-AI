@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-glob",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Filesystem globbing: async/sync/streaming walks, ignore patterns, dotfiles, symlink following, depth limits and cancellation.",
+  "replaces": "glob",
+  "dependencies": {
+    "@zyraxon-ai/own-minimatch": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}
