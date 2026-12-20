@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-desktop-commander",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Self-owned desktop commander: sandboxed filesystem operations (atomic writes, paged reads, glob search) and supervised child processes with bounded output, exposed as MCP tools.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-browser-core": "workspace:*",
+    "@zyraxon-ai/own-mcp-browser": "workspace:*"
+  },
+  "sideEffects": false
+}

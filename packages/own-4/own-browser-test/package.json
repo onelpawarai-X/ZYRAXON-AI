@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-browser-test",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Self-owned browser testing toolkit: deterministic fixture server, retrying page assertions with diagnostics, scenario harness with failure artifacts and markdown reports, action recorder/replay and an accessibility battery.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-browser": "workspace:*",
+    "@zyraxon-ai/own-browser-core": "workspace:*",
+    "@zyraxon-ai/own-playwright": "workspace:*"
+  },
+  "devDependencies": {
+    "@zyraxon-ai/own-png": "workspace:*"
+  },
+  "sideEffects": false
+}
