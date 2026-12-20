@@ -602,6 +602,130 @@
         "@zyraxon-ai/http-recorder": "workspace:*",
       },
     },
+    "packages/own-2/own-acp": {
+      "name": "@zyraxon-ai/own-acp",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-ai": {
+      "name": "@zyraxon-ai/own-ai",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-ai-gateway": {
+      "name": "@zyraxon-ai/own-ai-gateway",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ai": "workspace:*",
+        "@zyraxon-ai/own-openai": "workspace:*",
+      },
+    },
+    "packages/own-2/own-aws-credentials": {
+      "name": "@zyraxon-ai/own-aws-credentials",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-aws4fetch": "workspace:*",
+      },
+    },
+    "packages/own-2/own-aws4fetch": {
+      "name": "@zyraxon-ai/own-aws4fetch",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-drizzle": {
+      "name": "@zyraxon-ai/own-drizzle",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-sql-sqlite": "workspace:*",
+      },
+    },
+    "packages/own-2/own-drizzle-kit": {
+      "name": "@zyraxon-ai/own-drizzle-kit",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-drizzle": "workspace:*",
+      },
+    },
+    "packages/own-2/own-effect": {
+      "name": "@zyraxon-ai/own-effect",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-eventstream-codec": {
+      "name": "@zyraxon-ai/own-eventstream-codec",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-utf8": "workspace:*",
+      },
+    },
+    "packages/own-2/own-gitlab-ai": {
+      "name": "@zyraxon-ai/own-gitlab-ai",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ai": "workspace:*",
+      },
+    },
+    "packages/own-2/own-google-auth": {
+      "name": "@zyraxon-ai/own-google-auth",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-mcp": {
+      "name": "@zyraxon-ai/own-mcp",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-openai": {
+      "name": "@zyraxon-ai/own-openai",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ai": "workspace:*",
+        "@zyraxon-ai/own-utf8": "workspace:*",
+      },
+    },
+    "packages/own-2/own-openrouter": {
+      "name": "@zyraxon-ai/own-openrouter",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ai": "workspace:*",
+        "@zyraxon-ai/own-openai": "workspace:*",
+      },
+    },
+    "packages/own-2/own-otel": {
+      "name": "@zyraxon-ai/own-otel",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-effect": "workspace:*",
+      },
+    },
+    "packages/own-2/own-platform-node": {
+      "name": "@zyraxon-ai/own-platform-node",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-effect": "workspace:*",
+        "@zyraxon-ai/own-platform-node-shared": "workspace:*",
+      },
+    },
+    "packages/own-2/own-platform-node-shared": {
+      "name": "@zyraxon-ai/own-platform-node-shared",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-effect": "workspace:*",
+      },
+    },
+    "packages/own-2/own-sql-sqlite": {
+      "name": "@zyraxon-ai/own-sql-sqlite",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-effect": "workspace:*",
+      },
+    },
+    "packages/own-2/own-utf8": {
+      "name": "@zyraxon-ai/own-utf8",
+      "version": "0.1.0",
+    },
+    "packages/own-2/own-venice-ai": {
+      "name": "@zyraxon-ai/own-venice-ai",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ai": "workspace:*",
+        "@zyraxon-ai/own-openai": "workspace:*",
+      },
+    },
     "packages/plugin": {
       "name": "@zyraxon-ai/plugin",
       "version": "20.7.0",
@@ -3068,6 +3192,46 @@
     "@zyraxon-ai/httpapi-codegen": ["@zyraxon-ai/httpapi-codegen@workspace:packages/httpapi-codegen"],
 
     "@zyraxon-ai/llm": ["@zyraxon-ai/llm@workspace:packages/llm"],
+
+    "@zyraxon-ai/own-acp": ["@zyraxon-ai/own-acp@workspace:packages/own-2/own-acp"],
+
+    "@zyraxon-ai/own-ai": ["@zyraxon-ai/own-ai@workspace:packages/own-2/own-ai"],
+
+    "@zyraxon-ai/own-ai-gateway": ["@zyraxon-ai/own-ai-gateway@workspace:packages/own-2/own-ai-gateway"],
+
+    "@zyraxon-ai/own-aws-credentials": ["@zyraxon-ai/own-aws-credentials@workspace:packages/own-2/own-aws-credentials"],
+
+    "@zyraxon-ai/own-aws4fetch": ["@zyraxon-ai/own-aws4fetch@workspace:packages/own-2/own-aws4fetch"],
+
+    "@zyraxon-ai/own-drizzle": ["@zyraxon-ai/own-drizzle@workspace:packages/own-2/own-drizzle"],
+
+    "@zyraxon-ai/own-drizzle-kit": ["@zyraxon-ai/own-drizzle-kit@workspace:packages/own-2/own-drizzle-kit"],
+
+    "@zyraxon-ai/own-effect": ["@zyraxon-ai/own-effect@workspace:packages/own-2/own-effect"],
+
+    "@zyraxon-ai/own-eventstream-codec": ["@zyraxon-ai/own-eventstream-codec@workspace:packages/own-2/own-eventstream-codec"],
+
+    "@zyraxon-ai/own-gitlab-ai": ["@zyraxon-ai/own-gitlab-ai@workspace:packages/own-2/own-gitlab-ai"],
+
+    "@zyraxon-ai/own-google-auth": ["@zyraxon-ai/own-google-auth@workspace:packages/own-2/own-google-auth"],
+
+    "@zyraxon-ai/own-mcp": ["@zyraxon-ai/own-mcp@workspace:packages/own-2/own-mcp"],
+
+    "@zyraxon-ai/own-openai": ["@zyraxon-ai/own-openai@workspace:packages/own-2/own-openai"],
+
+    "@zyraxon-ai/own-openrouter": ["@zyraxon-ai/own-openrouter@workspace:packages/own-2/own-openrouter"],
+
+    "@zyraxon-ai/own-otel": ["@zyraxon-ai/own-otel@workspace:packages/own-2/own-otel"],
+
+    "@zyraxon-ai/own-platform-node": ["@zyraxon-ai/own-platform-node@workspace:packages/own-2/own-platform-node"],
+
+    "@zyraxon-ai/own-platform-node-shared": ["@zyraxon-ai/own-platform-node-shared@workspace:packages/own-2/own-platform-node-shared"],
+
+    "@zyraxon-ai/own-sql-sqlite": ["@zyraxon-ai/own-sql-sqlite@workspace:packages/own-2/own-sql-sqlite"],
+
+    "@zyraxon-ai/own-utf8": ["@zyraxon-ai/own-utf8@workspace:packages/own-2/own-utf8"],
+
+    "@zyraxon-ai/own-venice-ai": ["@zyraxon-ai/own-venice-ai@workspace:packages/own-2/own-venice-ai"],
 
     "@zyraxon-ai/plugin": ["@zyraxon-ai/plugin@workspace:packages/plugin"],
 
