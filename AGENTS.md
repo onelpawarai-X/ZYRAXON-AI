@@ -323,6 +323,10 @@ wrong. Fix the copy.
 #
 # Repo Operating Facts
 
+- Publishing rules live in `docs/PUBLISHING.md`. `release-all.yml` is manual only
+  and owns GitHub Release assets; `release-npm-vscode.yml` publishes npm and the
+  VS Code extension only. npm tarballs and VSIX files never go into a GitHub
+  Release.
 - The default branch in this repo is `dev`.
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.
 - To regenerate the legacy JavaScript SDK, run `./packages/sdk/js/script/build.ts`.

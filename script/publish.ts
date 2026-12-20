@@ -52,6 +52,22 @@ await $`bun ./packages/plugin/script/publish.ts`
 console.log("\n=== ui ===\n")
 await $`bun ./packages/ui/script/publish.ts`
 
+console.log("\n=== libraries ===\n")
+for (const dir of [
+  "packages/core",
+  "packages/client",
+  "packages/llm",
+  "packages/protocol",
+  "packages/schema",
+  "packages/server",
+  "packages/sdk-next",
+  "packages/effect-drizzle-sqlite",
+  "packages/effect-sqlite-node",
+  "packages/http-recorder",
+]) {
+  await $`npm publish --access public --tag ${Script.channel}`.cwd(dir)
+}
+
 if (Script.release) {
   await $`bun ./packages/desktop/scripts/finalize-latest-json.ts`
   await $`bun ./packages/desktop/scripts/finalize-latest-yml.ts`
