@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "exactOptionalPropertyTypes": false,
+    "noImplicitOverride": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-shiki": [
+        "../own-shiki/src/index.ts"
+      ],
+      "@zyraxon-ai/own-shiki/*": [
+        "../own-shiki/src/*"
+      ],
+      "@zyraxon-ai/own-shiki-stream": [
+        "../own-shiki-stream/src/index.ts"
+      ],
+      "@zyraxon-ai/own-shiki-stream/*": [
+        "../own-shiki-stream/src/*"
+      ],
+      "@zyraxon-ai/own-shiki-transformers": [
+        "../own-shiki-transformers/src/index.ts"
+      ],
+      "@zyraxon-ai/own-shiki-transformers/*": [
+        "../own-shiki-transformers/src/*"
+      ],
+      "@zyraxon-ai/own-marked": [
+        "../own-marked/src/index.ts"
+      ],
+      "@zyraxon-ai/own-marked/*": [
+        "../own-marked/src/*"
+      ],
+      "@zyraxon-ai/own-marked-katex": [
+        "../own-marked-katex/src/index.ts"
+      ],
+      "@zyraxon-ai/own-marked-katex/*": [
+        "../own-marked-katex/src/*"
+      ],
+      "@zyraxon-ai/own-marked-shiki": [
+        "../own-marked-shiki/src/index.ts"
+      ],
+      "@zyraxon-ai/own-marked-shiki/*": [
+        "../own-marked-shiki/src/*"
+      ],
+      "@zyraxon-ai/own-katex": [
+        "../own-katex/src/index.ts"
+      ],
+      "@zyraxon-ai/own-katex/*": [
+        "../own-katex/src/*"
+      ],
+      "@zyraxon-ai/own-dompurify": [
+        "../own-dompurify/src/index.ts"
+      ],
+      "@zyraxon-ai/own-dompurify/*": [
+        "../own-dompurify/src/*"
+      ],
+      "@zyraxon-ai/own-fuzzysort": [
+        "../own-fuzzysort/src/index.ts"
+      ],
+      "@zyraxon-ai/own-fuzzysort/*": [
+        "../own-fuzzysort/src/*"
+      ],
+      "@zyraxon-ai/own-remeda": [
+        "../own-remeda/src/index.ts"
+      ],
+      "@zyraxon-ai/own-remeda/*": [
+        "../own-remeda/src/*"
+      ],
+      "@zyraxon-ai/own-luxon": [
+        "../own-luxon/src/index.ts"
+      ],
+      "@zyraxon-ai/own-luxon/*": [
+        "../own-luxon/src/*"
+      ],
+      "@zyraxon-ai/own-diff": [
+        "../own-diff/src/index.ts"
+      ],
+      "@zyraxon-ai/own-diff/*": [
+        "../own-diff/src/*"
+      ],
+      "@zyraxon-ai/own-strip-ansi": [
+        "../own-strip-ansi/src/index.ts"
+      ],
+      "@zyraxon-ai/own-strip-ansi/*": [
+        "../own-strip-ansi/src/*"
+      ],
+      "@zyraxon-ai/own-remend": [
+        "../own-remend/src/index.ts"
+      ],
+      "@zyraxon-ai/own-remend/*": [
+        "../own-remend/src/*"
+      ],
+      "@zyraxon-ai/own-morphdom": [
+        "../own-morphdom/src/index.ts"
+      ],
+      "@zyraxon-ai/own-morphdom/*": [
+        "../own-morphdom/src/*"
+      ],
+      "@zyraxon-ai/own-turndown": [
+        "../own-turndown/src/index.ts"
+      ],
+      "@zyraxon-ai/own-turndown/*": [
+        "../own-turndown/src/*"
+      ],
+      "@zyraxon-ai/own-commonmark": [
+        "../own-commonmark/src/index.ts"
+      ],
+      "@zyraxon-ai/own-commonmark/*": [
+        "../own-commonmark/src/*"
+      ],
+      "@zyraxon-ai/own-commonmark-spec": [
+        "../own-commonmark-spec/src/index.ts"
+      ],
+      "@zyraxon-ai/own-commonmark-spec/*": [
+        "../own-commonmark-spec/src/*"
+      ],
+      "@zyraxon-ai/own-micromark": [
+        "../own-micromark/src/index.ts"
+      ],
+      "@zyraxon-ai/own-micromark/*": [
+        "../own-micromark/src/*"
+      ],
+      "@zyraxon-ai/own-micromark-extension-gfm": [
+        "../own-micromark-extension-gfm/src/index.ts"
+      ],
+      "@zyraxon-ai/own-micromark-extension-gfm/*": [
+        "../own-micromark-extension-gfm/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
