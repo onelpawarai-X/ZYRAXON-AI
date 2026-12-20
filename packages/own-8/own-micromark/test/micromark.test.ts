@@ -138,7 +138,7 @@ describe("compile", () => {
 
   test("tagfilter escapes script tags", () => {
     expect(render("<script>alert(1)</script>", { tagfilter: true })).toContain("&lt;script>")
-    expect(tagfilter("<iframe src=x>")).toBe("&lt;iframe src=x&gt;")
+    expect(tagfilter("<iframe src=x>")).toBe("&lt;iframe src=x>")
     expect(tagfilter("<div>")).toBe("<div>")
   })
 
