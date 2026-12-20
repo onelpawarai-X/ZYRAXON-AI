@@ -327,6 +327,10 @@ wrong. Fix the copy.
   and owns GitHub Release assets; `release-npm-vscode.yml` publishes npm and the
   VS Code extension only. npm tarballs and VSIX files never go into a GitHub
   Release.
+- The own-stack roadmap lives in `docs/OWN-STACK.md`: every third-party
+  dependency, its category, and the order for replacing it with our own code.
+  Start with the AI/provider layer (P0-1), then persistence, browser, npm
+  tooling and native runtime.
 - The default branch in this repo is `dev`.
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.
 - To regenerate the legacy JavaScript SDK, run `./packages/sdk/js/script/build.ts`.
