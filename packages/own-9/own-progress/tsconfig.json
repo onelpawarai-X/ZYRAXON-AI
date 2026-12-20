@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noImplicitOverride": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-progress": [
+        "../own-progress/src/index.ts"
+      ],
+      "@zyraxon-ai/own-progress/*": [
+        "../own-progress/src/*"
+      ],
+      "@zyraxon-ai/own-opentui-core": [
+        "../own-opentui-core/src/index.ts"
+      ],
+      "@zyraxon-ai/own-opentui-core/*": [
+        "../own-opentui-core/src/*"
+      ],
+      "@zyraxon-ai/own-string-width": [
+        "../own-string-width/src/index.ts"
+      ],
+      "@zyraxon-ai/own-string-width/*": [
+        "../own-string-width/src/*"
+      ],
+      "@zyraxon-ai/own-colors": [
+        "../own-colors/src/index.ts"
+      ],
+      "@zyraxon-ai/own-colors/*": [
+        "../own-colors/src/*"
+      ],
+      "@zyraxon-ai/own-east-asian-width": [
+        "../own-east-asian-width/src/index.ts"
+      ],
+      "@zyraxon-ai/own-east-asian-width/*": [
+        "../own-east-asian-width/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
