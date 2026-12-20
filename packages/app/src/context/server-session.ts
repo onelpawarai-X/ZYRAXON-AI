@@ -746,6 +746,73 @@ export function createServerSession(client: ZyraxonClient, options?: { retry?: t
   }
 
   const apply = (event: { type: string; properties?: unknown }) => {
+    // The session runner publishes the V2 `session.next.*` stream. The timeline
+    // renders the durable `message`/`part` store, so project the live V2 events
+    // into that store here. Without this projection the UI only ever sees the
+    // final fetched page and never a token-by-token answer.
+    const ensureAssistant = (
+      sessionID: string,
+      messageID: string,
+      timestamp: number,
+      agent = "",
+      model?: { providerID?: string; modelID?: string },
+    ) => {
+      const messages = data.message[sessionID]
+      if (messages && Binary.search(messages, messageID, (message) => message.id).found) return
+      const info: Message = {
+        id: messageID,
+        sessionID,
+        role: "assistant",
+        time: { created: timestamp },
+        parentID: "",
+        modelID: model?.modelID ?? "",
+        providerID: model?.providerID ?? "",
+        mode: "",
+        agent,
+        path: { cwd: "", root: "" },
+        cost: 0,
+        tokens: { input: 0, output: 0, reasoning: 0, cache: { read: 0, write: 0 } },
+      }
+      setData("message", sessionID, (value = []) => {
+        const next = value.slice()
+        const result = Binary.search(next, messageID, (message) => message.id)
+        next.splice(result.index, 0, info)
+        return next
+      })
+    }
+    const partAt = (messageID: string, partID: string) => {
+      const parts = data.part[messageID]
+      if (!parts) return
+      const result = Binary.search(parts, partID, (part) => part.id)
+      if (!result.found) return
+      return { index: result.index, part: parts[result.index]! }
+    }
+    const putPart = (part: Part) => {
+      const parts = data.part[part.messageID]
+      if (!parts) {
+        setData("part", part.messageID, [part])
+        return
+      }
+      const result = Binary.search(parts, part.id, (item) => item.id)
+      if (result.found) {
+        setData("part", part.messageID, result.index, reconcile(part))
+        return
+      }
+      setData("part", part.messageID, (value = []) => {
+        const next = value.slice()
+        next.splice(result.index, 0, part)
+        return next
+      })
+    }
+    const toolOutput = (content: unknown) =>
+      Array.isArray(content)
+        ? content
+            .map((item) =>
+              item && typeof item === "object" && "text" in item ? String((item as { text: unknown }).text) : "",
+            )
+            .join("")
+        : ""
+
     const eventID = eventSessionID(event)
     if (eventID) {
       touch(eventID)
@@ -987,6 +1054,420 @@ export function createServerSession(client: ZyraxonClient, options?: { retry?: t
             const part = draft[result.index]
             const field = props.field as keyof typeof part
             ;(part[field] as string) = ((part[field] as string | undefined) ?? "") + props.delta
+          }),
+        )
+        return
+      }
+      case "session.next.step.started": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          agent: string
+          model?: { providerID?: string; modelID?: string }
+          timestamp: number
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp, props.agent, props.model)
+        return
+      }
+      case "session.next.text.started": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          textID: string
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        putPart({
+          id: props.textID,
+          sessionID: props.sessionID,
+          messageID: props.assistantMessageID,
+          type: "text",
+          text: "",
+          time: { start: props.timestamp },
+        })
+        return
+      }
+      case "session.next.text.delta": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          textID: string
+          delta: string
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        const found = partAt(props.assistantMessageID, props.textID)
+        if (found?.part.type === "text") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "text") part.text += props.delta
+            }),
+          )
+          setData("part_text_accum_delta", props.textID, (value) => (value ?? "") + props.delta)
+        } else {
+          putPart({
+            id: props.textID,
+            sessionID: props.sessionID,
+            messageID: props.assistantMessageID,
+            type: "text",
+            text: props.delta,
+            time: { start: props.timestamp },
+          })
+          setData("part_text_accum_delta", props.textID, props.delta)
+        }
+        return
+      }
+      case "session.next.text.ended": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          textID: string
+          text: string
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        const found = partAt(props.assistantMessageID, props.textID)
+        if (found?.part.type === "text") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "text") {
+                part.text = props.text
+                part.time = { start: part.time?.start ?? props.timestamp, end: props.timestamp }
+              }
+            }),
+          )
+        } else {
+          putPart({
+            id: props.textID,
+            sessionID: props.sessionID,
+            messageID: props.assistantMessageID,
+            type: "text",
+            text: props.text,
+            time: { start: props.timestamp, end: props.timestamp },
+          })
+        }
+        return
+      }
+      case "session.next.reasoning.started": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          reasoningID: string
+          providerMetadata?: Record<string, unknown>
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        putPart({
+          id: props.reasoningID,
+          sessionID: props.sessionID,
+          messageID: props.assistantMessageID,
+          type: "reasoning",
+          text: "",
+          time: { start: props.timestamp },
+          metadata: props.providerMetadata,
+        })
+        return
+      }
+      case "session.next.reasoning.delta": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          reasoningID: string
+          delta: string
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        const found = partAt(props.assistantMessageID, props.reasoningID)
+        if (found?.part.type === "reasoning") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "reasoning") part.text += props.delta
+            }),
+          )
+          setData("part_text_accum_delta", props.reasoningID, (value) => (value ?? "") + props.delta)
+        } else {
+          putPart({
+            id: props.reasoningID,
+            sessionID: props.sessionID,
+            messageID: props.assistantMessageID,
+            type: "reasoning",
+            text: props.delta,
+            time: { start: props.timestamp },
+          })
+          setData("part_text_accum_delta", props.reasoningID, props.delta)
+        }
+        return
+      }
+      case "session.next.reasoning.ended": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          reasoningID: string
+          text: string
+          providerMetadata?: Record<string, unknown>
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        const found = partAt(props.assistantMessageID, props.reasoningID)
+        if (found?.part.type === "reasoning") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "reasoning") {
+                part.text = props.text
+                part.time = { start: part.time?.start ?? props.timestamp, end: props.timestamp }
+                if (props.providerMetadata !== undefined) part.metadata = props.providerMetadata
+              }
+            }),
+          )
+        } else {
+          putPart({
+            id: props.reasoningID,
+            sessionID: props.sessionID,
+            messageID: props.assistantMessageID,
+            type: "reasoning",
+            text: props.text,
+            time: { start: props.timestamp, end: props.timestamp },
+            metadata: props.providerMetadata,
+          })
+        }
+        return
+      }
+      case "session.next.tool.input.started": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          name: string
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        putPart({
+          id: props.callID,
+          sessionID: props.sessionID,
+          messageID: props.assistantMessageID,
+          type: "tool",
+          callID: props.callID,
+          tool: props.name,
+          state: { status: "pending", input: {}, raw: "" },
+        })
+        return
+      }
+      case "session.next.tool.input.delta": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          delta: string
+        }
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool" && found.part.state.status === "pending") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool" && part.state.status === "pending") part.state.raw += props.delta
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.tool.input.ended": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          text: string
+        }
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool" && found.part.state.status === "pending") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool" && part.state.status === "pending") part.state.raw = props.text
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.tool.called": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          tool: string
+          input: Record<string, unknown>
+        }
+        ensureAssistant(props.sessionID, props.assistantMessageID, props.timestamp)
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool") {
+                part.tool = props.tool
+                part.state = { status: "running", input: props.input, time: { start: props.timestamp } }
+              }
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.tool.progress": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          structured: Record<string, unknown>
+          content: unknown
+        }
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool" && found.part.state.status === "running") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool" && part.state.status === "running") {
+                part.state.metadata = { structured: props.structured, content: props.content }
+              }
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.tool.success": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          content: unknown
+          structured: Record<string, unknown>
+        }
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool") {
+                const running = part.state.status === "running" ? part.state : undefined
+                part.state = {
+                  status: "completed",
+                  input: running?.input ?? {},
+                  output: toolOutput(props.content),
+                  title: part.tool,
+                  metadata: props.structured,
+                  time: { start: running?.time.start ?? props.timestamp, end: props.timestamp },
+                }
+              }
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.tool.failed": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          callID: string
+          error?: { message?: string }
+        }
+        const found = partAt(props.assistantMessageID, props.callID)
+        if (found?.part.type === "tool") {
+          setData(
+            "part",
+            props.assistantMessageID,
+            produce((draft) => {
+              const part = draft?.[found.index]
+              if (part?.type === "tool") {
+                const running = part.state.status === "running" ? part.state : undefined
+                part.state = {
+                  status: "error",
+                  input: running?.input ?? {},
+                  error: props.error?.message ?? "Tool failed",
+                  time: { start: running?.time.start ?? props.timestamp, end: props.timestamp },
+                }
+              }
+            }),
+          )
+        }
+        return
+      }
+      case "session.next.step.ended": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          finish: string
+          cost: number
+          tokens: {
+            input: number
+            output: number
+            reasoning: number
+            cache: { read: number; write: number }
+          }
+        }
+        setData(
+          "message",
+          props.sessionID,
+          produce((draft) => {
+            const message = draft?.find((item) => item.id === props.assistantMessageID)
+            if (message?.role !== "assistant") return
+            message.time.completed = props.timestamp
+            message.finish = props.finish
+            message.cost = props.cost
+            message.tokens = {
+              ...props.tokens,
+              total:
+                props.tokens.input +
+                props.tokens.output +
+                props.tokens.reasoning +
+                props.tokens.cache.read +
+                props.tokens.cache.write,
+            }
+          }),
+        )
+        return
+      }
+      case "session.next.step.failed": {
+        const props = event.properties as {
+          sessionID: string
+          assistantMessageID: string
+          timestamp: number
+          error?: { message?: string }
+        }
+        setData(
+          "message",
+          props.sessionID,
+          produce((draft) => {
+            const message = draft?.find((item) => item.id === props.assistantMessageID)
+            if (message?.role !== "assistant") return
+            message.time.completed = props.timestamp
+            message.error = { name: "UnknownError", data: { message: props.error?.message ?? "Session step failed" } }
           }),
         )
         return
