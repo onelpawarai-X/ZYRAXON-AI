@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-redis",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Redis client: RESP2/RESP3 codec, TCP pipelining, AUTH/HELLO/SELECT, pub/sub, MULTI/EXEC, blocking commands, reconnects, and an Upstash REST client with retries plus a Redis-backed cache adapter.",
+  "replaces": ["@upstash/redis"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}

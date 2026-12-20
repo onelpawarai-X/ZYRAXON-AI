@@ -1,0 +1,26 @@
+{
+  "name": "@zyraxon-ai/own-watcher-win32-x64",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Platform package for @zyraxon-ai/own-watcher on win32-x64. Registers the native backend descriptor and delegates to the portable watcher core.",
+  "replaces": [
+    "@parcel/watcher-win32-x64"
+  ],
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-watcher": "workspace:*"
+  }
+}

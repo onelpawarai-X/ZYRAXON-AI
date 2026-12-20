@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-planetscale",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PlanetScale serverless HTTP driver: typed casting, prepared statements, transactions/sessions, retries with Retry-After, request timeouts, metrics and a pooled DatabaseDriver adapter.",
+  "replaces": ["@planetscale/database"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}

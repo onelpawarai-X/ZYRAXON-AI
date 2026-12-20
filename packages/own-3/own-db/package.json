@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified persistence core: structured errors, pooling, retries, metrics, SQL utilities, query builder, migrator, query cache and a driver registry over the own persistence drivers.",
+  "replaces": ["sql.js", "@planetscale/database", "mysql2", "postgres", "@duckdb/node-api", "@upstash/redis"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@zyraxon-ai/own-sqljs": "workspace:*",
+    "@zyraxon-ai/own-duckdb": "workspace:*"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@zyraxon-ai/own-node-pty",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pseudo-terminal layer: pty allocation via script/winpty with pipe fallback, resize, signals, exit handling, scrollback sessions and output matching.",
+  "replaces": ["@lydell/node-pty", "bun-pty"],
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "scripts": { "test": "bun test", "typecheck": "tsgo --noEmit -p tsconfig.json" },
+  "dependencies": { "@zyraxon-ai/own-db": "workspace:*" }
+}

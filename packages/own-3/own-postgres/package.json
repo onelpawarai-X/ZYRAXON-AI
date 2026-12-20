@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-postgres",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PostgreSQL wire-protocol v3 client: startup/SSL, cleartext/MD5/SCRAM-SHA-256 auth, simple and extended queries, prepared statements, LISTEN/NOTIFY, pooling, transactions with savepoints, retries, metrics and tagged-template SQL.",
+  "replaces": ["postgres"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}

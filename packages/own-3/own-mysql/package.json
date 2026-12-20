@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-mysql",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "MySQL/MariaDB wire-protocol client: handshake, mysql_native_password/caching_sha2_password (fast + RSA full auth), text and binary result sets, prepared statements, streaming, pooling, transactions with savepoints, retries and metrics.",
+  "replaces": ["mysql2"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}

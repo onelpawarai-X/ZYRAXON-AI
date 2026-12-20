@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-sqljs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "sql.js-compatible in-process SQLite (Database/Statement/exec/export) over bun:sqlite or node:sqlite, plus a pooled DatabaseDriver adapter with transactions, prepared-statement cache and metrics.",
+  "replaces": ["sql.js"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}
