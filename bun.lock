@@ -602,6 +602,473 @@
         "@zyraxon-ai/http-recorder": "workspace:*",
       },
     },
+    "packages/own-1/own-alibaba": {
+      "name": "@zyraxon-ai/own-alibaba",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-amazon-bedrock": {
+      "name": "@zyraxon-ai/own-amazon-bedrock",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-anthropic": {
+      "name": "@zyraxon-ai/own-anthropic",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-azure": {
+      "name": "@zyraxon-ai/own-azure",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-cerebras": {
+      "name": "@zyraxon-ai/own-cerebras",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-cohere": {
+      "name": "@zyraxon-ai/own-cohere",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-deepinfra": {
+      "name": "@zyraxon-ai/own-deepinfra",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-gateway": {
+      "name": "@zyraxon-ai/own-gateway",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-google": {
+      "name": "@zyraxon-ai/own-google",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-google-vertex": {
+      "name": "@zyraxon-ai/own-google-vertex",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-google": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-groq": {
+      "name": "@zyraxon-ai/own-groq",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-mistral": {
+      "name": "@zyraxon-ai/own-mistral",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-openai": {
+      "name": "@zyraxon-ai/own-openai",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-openai-compatible": {
+      "name": "@zyraxon-ai/own-openai-compatible",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-perplexity": {
+      "name": "@zyraxon-ai/own-perplexity",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-provider": {
+      "name": "@zyraxon-ai/own-provider",
+      "version": "1.0.0",
+    },
+    "packages/own-1/own-provider-utils": {
+      "name": "@zyraxon-ai/own-provider-utils",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-provider": "workspace:*",
+      },
+    },
+    "packages/own-1/own-togetherai": {
+      "name": "@zyraxon-ai/own-togetherai",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-vercel": {
+      "name": "@zyraxon-ai/own-vercel",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-1/own-xai": {
+      "name": "@zyraxon-ai/own-xai",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-openai-compatible": "workspace:*",
+        "@zyraxon-ai/own-provider": "workspace:*",
+        "@zyraxon-ai/own-provider-utils": "workspace:*",
+      },
+    },
+    "packages/own-10/own-bidi": {
+      "name": "@zyraxon-ai/own-desktop-bidi",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-builder": {
+      "name": "@zyraxon-ai/own-builder",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-bytenode": {
+      "name": "@zyraxon-ai/own-bytenode",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-context-menu": {
+      "name": "@zyraxon-ai/own-context-menu",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-electron": {
+      "name": "@zyraxon-ai/own-electron",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-electron-vite": {
+      "name": "@zyraxon-ai/own-electron-vite",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-fuses": {
+      "name": "@zyraxon-ai/own-fuses",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-jsonc": {
+      "name": "@zyraxon-ai/own-jsonc",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-log": {
+      "name": "@zyraxon-ai/own-log",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-mcp-browser": {
+      "name": "@zyraxon-ai/own-desktop-mcp-browser",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-playwright": {
+      "name": "@zyraxon-ai/own-desktop-playwright",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-sqlite": {
+      "name": "@zyraxon-ai/own-sqlite",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-store": {
+      "name": "@zyraxon-ai/own-store",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-test-runner": {
+      "name": "@zyraxon-ai/own-test-runner",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-tts": {
+      "name": "@zyraxon-ai/own-tts",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-updater": {
+      "name": "@zyraxon-ai/own-updater",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-window-state": {
+      "name": "@zyraxon-ai/own-window-state",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-ws": {
+      "name": "@zyraxon-ai/own-desktop-ws",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-ws-types": {
+      "name": "@zyraxon-ai/own-desktop-ws-types",
+      "version": "1.0.0",
+    },
+    "packages/own-10/own-zip": {
+      "name": "@zyraxon-ai/own-zip",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-effect-otel": {
+      "name": "@zyraxon-ai/own-effect-otel",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-heap-snapshot": {
+      "name": "@zyraxon-ai/own-heap-snapshot",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-debug": {
+      "name": "@zyraxon-ai/own-obs-debug",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-ms": {
+      "name": "@zyraxon-ai/own-obs-ms",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-progress": {
+      "name": "@zyraxon-ai/own-obs-progress",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-signal-exit": {
+      "name": "@zyraxon-ai/own-obs-signal-exit",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-source-map-support": {
+      "name": "@zyraxon-ai/own-obs-source-map-support",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-source-map-types": {
+      "name": "@zyraxon-ai/own-obs-source-map-types",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-obs-why-is-node-running": {
+      "name": "@zyraxon-ai/own-obs-why-is-node-running",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-api": {
+      "name": "@zyraxon-ai/own-otel-api",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-api-logs": {
+      "name": "@zyraxon-ai/own-otel-api-logs",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-context": {
+      "name": "@zyraxon-ai/own-otel-context",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-exporter-otlp": {
+      "name": "@zyraxon-ai/own-otel-exporter-otlp",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-resources": {
+      "name": "@zyraxon-ai/own-otel-resources",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-sdk-logs": {
+      "name": "@zyraxon-ai/own-otel-sdk-logs",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-sdk-metrics": {
+      "name": "@zyraxon-ai/own-otel-sdk-metrics",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-sdk-trace": {
+      "name": "@zyraxon-ai/own-otel-sdk-trace",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-otel-sdk-trace-node": {
+      "name": "@zyraxon-ai/own-otel-sdk-trace-node",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-sentry-solid": {
+      "name": "@zyraxon-ai/own-sentry-solid",
+      "version": "1.0.0",
+    },
+    "packages/own-11/own-sentry-vite-plugin": {
+      "name": "@zyraxon-ai/own-sentry-vite-plugin",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-athena": {
+      "name": "@zyraxon-ai/own-athena",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-azure-blob": {
+      "name": "@zyraxon-ai/own-azure-blob",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-azure-identity": {
+      "name": "@zyraxon-ai/own-azure-identity",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-bonjour": {
+      "name": "@zyraxon-ai/own-bonjour",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-cloudflare-sdk": {
+      "name": "@zyraxon-ai/own-cloudflare-sdk",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-firehose": {
+      "name": "@zyraxon-ai/own-firehose",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-nitro": {
+      "name": "@zyraxon-ai/own-nitro",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-octokit-auth-app": {
+      "name": "@zyraxon-ai/own-octokit-auth-app",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-octokit-auth-oauth-device": {
+      "name": "@zyraxon-ai/own-octokit-auth-oauth-device",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-octokit-graphql": {
+      "name": "@zyraxon-ai/own-octokit-graphql",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-octokit-rest": {
+      "name": "@zyraxon-ai/own-octokit-rest",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-octokit-webhooks-types": {
+      "name": "@zyraxon-ai/own-octokit-webhooks-types",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-planetscale": {
+      "name": "@zyraxon-ai/own-cloud-planetscale",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-s3": {
+      "name": "@zyraxon-ai/own-s3",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-sst": {
+      "name": "@zyraxon-ai/own-sst",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-sts": {
+      "name": "@zyraxon-ai/own-sts",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-upstash-redis": {
+      "name": "@zyraxon-ai/own-upstash-redis",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-vite-cloudflare": {
+      "name": "@zyraxon-ai/own-vite-cloudflare",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-workers-types": {
+      "name": "@zyraxon-ai/own-workers-types",
+      "version": "1.0.0",
+    },
+    "packages/own-12/own-wrangler": {
+      "name": "@zyraxon-ai/own-wrangler",
+      "version": "1.0.0",
+    },
+    "packages/own-13/own-jose": {
+      "name": "@zyraxon-ai/own-jose",
+      "version": "1.0.0",
+    },
+    "packages/own-13/own-solid-stripe": {
+      "name": "@zyraxon-ai/own-solid-stripe",
+      "version": "1.0.0",
+    },
+    "packages/own-13/own-stripe": {
+      "name": "@zyraxon-ai/own-stripe",
+      "version": "1.0.0",
+    },
+    "packages/own-13/own-stripe-js": {
+      "name": "@zyraxon-ai/own-stripe-js",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-dotenv": {
+      "name": "@zyraxon-ai/own-dotenv",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-entities": {
+      "name": "@zyraxon-ai/own-entities",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-gray-matter": {
+      "name": "@zyraxon-ai/own-gray-matter",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-yaml": "workspace:*",
+      },
+    },
+    "packages/own-14/own-ini": {
+      "name": "@zyraxon-ai/own-ini",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-js-base64": {
+      "name": "@zyraxon-ai/own-js-base64",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-json5": {
+      "name": "@zyraxon-ai/own-json5",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-partial-json": {
+      "name": "@zyraxon-ai/own-partial-json",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-proxy-from-env": {
+      "name": "@zyraxon-ai/own-utilities-proxy-from-env",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-ulid": {
+      "name": "@zyraxon-ai/own-ulid",
+      "version": "1.0.0",
+    },
+    "packages/own-14/own-yaml": {
+      "name": "@zyraxon-ai/own-yaml",
+      "version": "1.0.0",
+    },
     "packages/own-2/own-acp": {
       "name": "@zyraxon-ai/own-acp",
       "version": "0.1.0",
@@ -615,7 +1082,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@zyraxon-ai/own-ai": "workspace:*",
-        "@zyraxon-ai/own-openai": "workspace:*",
+        "@zyraxon-ai/own-runtime-openai": "workspace:*",
       },
     },
     "packages/own-2/own-aws-credentials": {
@@ -670,7 +1137,7 @@
       "version": "0.1.0",
     },
     "packages/own-2/own-openai": {
-      "name": "@zyraxon-ai/own-openai",
+      "name": "@zyraxon-ai/own-runtime-openai",
       "version": "0.1.0",
       "dependencies": {
         "@zyraxon-ai/own-ai": "workspace:*",
@@ -682,7 +1149,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@zyraxon-ai/own-ai": "workspace:*",
-        "@zyraxon-ai/own-openai": "workspace:*",
+        "@zyraxon-ai/own-runtime-openai": "workspace:*",
       },
     },
     "packages/own-2/own-otel": {
@@ -723,12 +1190,160 @@
       "version": "0.1.0",
       "dependencies": {
         "@zyraxon-ai/own-ai": "workspace:*",
-        "@zyraxon-ai/own-openai": "workspace:*",
+        "@zyraxon-ai/own-runtime-openai": "workspace:*",
       },
     },
     "packages/own-2/testkit": {
       "name": "@zyraxon-ai/own-testkit",
       "version": "0.1.0",
+    },
+    "packages/own-3/own-chokidar": {
+      "name": "@zyraxon-ai/own-chokidar",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-db": {
+      "name": "@zyraxon-ai/own-db",
+      "version": "0.1.0",
+    },
+    "packages/own-3/own-duckdb": {
+      "name": "@zyraxon-ai/own-duckdb",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-fsevents": {
+      "name": "@zyraxon-ai/own-fsevents",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-mysql": {
+      "name": "@zyraxon-ai/own-mysql",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-node-pty": {
+      "name": "@zyraxon-ai/own-node-pty",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-node-pty-darwin-arm64": {
+      "name": "@zyraxon-ai/own-node-pty-darwin-arm64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+        "@zyraxon-ai/own-node-pty": "workspace:*",
+      },
+    },
+    "packages/own-3/own-node-pty-darwin-x64": {
+      "name": "@zyraxon-ai/own-node-pty-darwin-x64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+        "@zyraxon-ai/own-node-pty": "workspace:*",
+      },
+    },
+    "packages/own-3/own-planetscale": {
+      "name": "@zyraxon-ai/own-planetscale",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-postgres": {
+      "name": "@zyraxon-ai/own-postgres",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-redis": {
+      "name": "@zyraxon-ai/own-redis",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-sqljs": {
+      "name": "@zyraxon-ai/own-sqljs",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher": {
+      "name": "@zyraxon-ai/own-watcher",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-db": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-darwin-arm64": {
+      "name": "@zyraxon-ai/own-watcher-darwin-arm64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-darwin-x64": {
+      "name": "@zyraxon-ai/own-watcher-darwin-x64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-linux-arm64-glibc": {
+      "name": "@zyraxon-ai/own-watcher-linux-arm64-glibc",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-linux-arm64-musl": {
+      "name": "@zyraxon-ai/own-watcher-linux-arm64-musl",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-linux-x64-glibc": {
+      "name": "@zyraxon-ai/own-watcher-linux-x64-glibc",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-linux-x64-musl": {
+      "name": "@zyraxon-ai/own-watcher-linux-x64-musl",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-win32-arm64": {
+      "name": "@zyraxon-ai/own-watcher-win32-arm64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
+    },
+    "packages/own-3/own-watcher-win32-x64": {
+      "name": "@zyraxon-ai/own-watcher-win32-x64",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-watcher": "workspace:*",
+      },
     },
     "packages/own-4/own-bidi": {
       "name": "@zyraxon-ai/own-bidi",
@@ -891,6 +1506,612 @@
       "devDependencies": {
         "@zyraxon-ai/own-playwright": "workspace:*",
       },
+    },
+    "packages/own-5/own-arborist": {
+      "name": "@zyraxon-ai/own-arborist",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-npa": "workspace:*",
+        "@zyraxon-ai/own-pacote": "workspace:*",
+        "@zyraxon-ai/own-semver": "workspace:*",
+      },
+    },
+    "packages/own-5/own-cross-spawn": {
+      "name": "@zyraxon-ai/own-cross-spawn",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-which": "workspace:*",
+      },
+    },
+    "packages/own-5/own-debug": {
+      "name": "@zyraxon-ai/own-debug",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-ms": "workspace:*",
+      },
+    },
+    "packages/own-5/own-get-stream": {
+      "name": "@zyraxon-ai/own-get-stream",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-glob": {
+      "name": "@zyraxon-ai/own-glob",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-minimatch": "workspace:*",
+      },
+    },
+    "packages/own-5/own-graceful-fs": {
+      "name": "@zyraxon-ai/own-graceful-fs",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-ignore": {
+      "name": "@zyraxon-ai/own-ignore",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-mime": {
+      "name": "@zyraxon-ai/own-mime",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-mime-types": {
+      "name": "@zyraxon-ai/own-mime-types",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-mime": "workspace:*",
+      },
+    },
+    "packages/own-5/own-minimatch": {
+      "name": "@zyraxon-ai/own-minimatch",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-ms": {
+      "name": "@zyraxon-ai/own-ms",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-npa": {
+      "name": "@zyraxon-ai/own-npa",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-semver": "workspace:*",
+      },
+    },
+    "packages/own-5/own-npm-config": {
+      "name": "@zyraxon-ai/own-npm-config",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-semver": "workspace:*",
+      },
+    },
+    "packages/own-5/own-open": {
+      "name": "@zyraxon-ai/own-open",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-pacote": {
+      "name": "@zyraxon-ai/own-pacote",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-npa": "workspace:*",
+        "@zyraxon-ai/own-semver": "workspace:*",
+      },
+    },
+    "packages/own-5/own-retry": {
+      "name": "@zyraxon-ai/own-retry",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-semver": {
+      "name": "@zyraxon-ai/own-semver",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-signal-exit": {
+      "name": "@zyraxon-ai/own-signal-exit",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-which": {
+      "name": "@zyraxon-ai/own-which",
+      "version": "0.1.0",
+    },
+    "packages/own-5/own-ws": {
+      "name": "@zyraxon-ai/own-ws",
+      "version": "0.1.0",
+    },
+    "packages/own-6/own-active-element": {
+      "name": "@zyraxon-ai/own-active-element",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-event-listener": "workspace:*",
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-audio": {
+      "name": "@zyraxon-ai/own-audio",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-bounds": {
+      "name": "@zyraxon-ai/own-bounds",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+        "@zyraxon-ai/own-resize-observer": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-event-bus": {
+      "name": "@zyraxon-ai/own-event-bus",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-event-listener": {
+      "name": "@zyraxon-ai/own-event-listener",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-i18n": {
+      "name": "@zyraxon-ai/own-i18n",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-list": {
+      "name": "@zyraxon-ai/own-list",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-media": {
+      "name": "@zyraxon-ai/own-media",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-event-listener": "workspace:*",
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-meta": {
+      "name": "@zyraxon-ai/own-meta",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-presence": {
+      "name": "@zyraxon-ai/own-presence",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-primitives": {
+      "name": "@zyraxon-ai/own-primitives",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-list": "workspace:*",
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-reactive": {
+      "name": "@zyraxon-ai/own-reactive",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-resize-observer": {
+      "name": "@zyraxon-ai/own-resize-observer",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-router": {
+      "name": "@zyraxon-ai/own-router",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-scheduled": {
+      "name": "@zyraxon-ai/own-scheduled",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-scroll": {
+      "name": "@zyraxon-ai/own-scroll",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-event-listener": "workspace:*",
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-start": {
+      "name": "@zyraxon-ai/own-start",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-meta": "workspace:*",
+        "@zyraxon-ai/own-reactive": "workspace:*",
+        "@zyraxon-ai/own-router": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-storage": {
+      "name": "@zyraxon-ai/own-storage",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-timer": {
+      "name": "@zyraxon-ai/own-timer",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-6/own-websocket": {
+      "name": "@zyraxon-ai/own-websocket",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-reactive": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/bun": "catalog:",
+      },
+    },
+    "packages/own-7/own-chart": {
+      "name": "@zyraxon-ai/own-chart",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-scale": "workspace:*",
+      },
+    },
+    "packages/own-7/own-codemirror": {
+      "name": "@zyraxon-ai/own-codemirror",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-diffs": {
+      "name": "@zyraxon-ai/own-diffs",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-dnd-core": {
+      "name": "@zyraxon-ai/own-dnd-core",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-motion-utils": "workspace:*",
+      },
+    },
+    "packages/own-7/own-dnd-dom": {
+      "name": "@zyraxon-ai/own-dnd-dom",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-dnd-core": "workspace:*",
+        "@zyraxon-ai/own-dnd-helpers": "workspace:*",
+      },
+    },
+    "packages/own-7/own-dnd-helpers": {
+      "name": "@zyraxon-ai/own-dnd-helpers",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-dnd-solid": {
+      "name": "@zyraxon-ai/own-dnd-solid",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-dnd-core": "workspace:*",
+        "@zyraxon-ai/own-dnd-dom": "workspace:*",
+        "@zyraxon-ai/own-dnd-helpers": "workspace:*",
+      },
+    },
+    "packages/own-7/own-drawer": {
+      "name": "@zyraxon-ai/own-drawer",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-motion-utils": "workspace:*",
+      },
+    },
+    "packages/own-7/own-geo": {
+      "name": "@zyraxon-ai/own-geo",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-monaco": {
+      "name": "@zyraxon-ai/own-monaco",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-diffs": "workspace:*",
+      },
+    },
+    "packages/own-7/own-motion": {
+      "name": "@zyraxon-ai/own-motion",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-motion-dom": "workspace:*",
+        "@zyraxon-ai/own-motion-utils": "workspace:*",
+      },
+    },
+    "packages/own-7/own-motion-dom": {
+      "name": "@zyraxon-ai/own-motion-dom",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-motion-utils": "workspace:*",
+      },
+    },
+    "packages/own-7/own-motion-utils": {
+      "name": "@zyraxon-ai/own-motion-utils",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-query": {
+      "name": "@zyraxon-ai/own-query",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-motion-utils": "workspace:*",
+      },
+    },
+    "packages/own-7/own-scale": {
+      "name": "@zyraxon-ai/own-scale",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-sortable": {
+      "name": "@zyraxon-ai/own-sortable",
+      "version": "0.1.0",
+      "dependencies": {
+        "@zyraxon-ai/own-dnd-core": "workspace:*",
+        "@zyraxon-ai/own-dnd-helpers": "workspace:*",
+      },
+    },
+    "packages/own-7/own-trees": {
+      "name": "@zyraxon-ai/own-trees",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-virtual": {
+      "name": "@zyraxon-ai/own-virtual",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-xterm": {
+      "name": "@zyraxon-ai/own-xterm",
+      "version": "0.1.0",
+    },
+    "packages/own-7/own-xterm-fit": {
+      "name": "@zyraxon-ai/own-xterm-fit",
+      "version": "0.1.0",
+    },
+    "packages/own-8/own-commonmark": {
+      "name": "@zyraxon-ai/own-commonmark",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-commonmark-spec": {
+      "name": "@zyraxon-ai/own-commonmark-spec",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-commonmark": "workspace:*",
+      },
+    },
+    "packages/own-8/own-diff": {
+      "name": "@zyraxon-ai/own-diff",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-dompurify": {
+      "name": "@zyraxon-ai/own-dompurify",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-fuzzysort": {
+      "name": "@zyraxon-ai/own-fuzzysort",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-katex": {
+      "name": "@zyraxon-ai/own-katex",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-luxon": {
+      "name": "@zyraxon-ai/own-luxon",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-marked": {
+      "name": "@zyraxon-ai/own-marked",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-marked-katex": {
+      "name": "@zyraxon-ai/own-marked-katex",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-katex": "workspace:*",
+        "@zyraxon-ai/own-marked": "workspace:*",
+      },
+    },
+    "packages/own-8/own-marked-shiki": {
+      "name": "@zyraxon-ai/own-marked-shiki",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-marked": "workspace:*",
+        "@zyraxon-ai/own-shiki": "workspace:*",
+      },
+    },
+    "packages/own-8/own-micromark": {
+      "name": "@zyraxon-ai/own-micromark",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-micromark-extension-gfm": {
+      "name": "@zyraxon-ai/own-micromark-extension-gfm",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-micromark": "workspace:*",
+      },
+    },
+    "packages/own-8/own-morphdom": {
+      "name": "@zyraxon-ai/own-morphdom",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-remeda": {
+      "name": "@zyraxon-ai/own-remeda",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-remend": {
+      "name": "@zyraxon-ai/own-remend",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-shiki": {
+      "name": "@zyraxon-ai/own-shiki",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-shiki-stream": {
+      "name": "@zyraxon-ai/own-shiki-stream",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-shiki": "workspace:*",
+      },
+    },
+    "packages/own-8/own-shiki-transformers": {
+      "name": "@zyraxon-ai/own-shiki-transformers",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-shiki": "workspace:*",
+      },
+    },
+    "packages/own-8/own-strip-ansi": {
+      "name": "@zyraxon-ai/own-strip-ansi",
+      "version": "1.0.0",
+    },
+    "packages/own-8/own-turndown": {
+      "name": "@zyraxon-ai/own-turndown",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-clack-prompts": {
+      "name": "@zyraxon-ai/own-clack-prompts",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-clipboardy": {
+      "name": "@zyraxon-ai/own-clipboardy",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-colors": {
+      "name": "@zyraxon-ai/own-colors",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-commander": {
+      "name": "@zyraxon-ai/own-commander",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-east-asian-width": {
+      "name": "@zyraxon-ai/own-east-asian-width",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-enquirer": {
+      "name": "@zyraxon-ai/own-enquirer",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-http-server": {
+      "name": "@zyraxon-ai/own-http-server",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-https-proxy-agent": {
+      "name": "@zyraxon-ai/own-https-proxy-agent",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-opentui-core": {
+      "name": "@zyraxon-ai/own-opentui-core",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-opentui-keymap": {
+      "name": "@zyraxon-ai/own-opentui-keymap",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-opentui-solid": {
+      "name": "@zyraxon-ai/own-opentui-solid",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-opentui-spinner": {
+      "name": "@zyraxon-ai/own-opentui-spinner",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-progress": {
+      "name": "@zyraxon-ai/own-progress",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-proxy-from-env": {
+      "name": "@zyraxon-ai/own-proxy-from-env",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-socks-proxy-agent": {
+      "name": "@zyraxon-ai/own-socks-proxy-agent",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-source-map-support": {
+      "name": "@zyraxon-ai/own-source-map-support",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-string-width": {
+      "name": "@zyraxon-ai/own-string-width",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-why-is-node-running": {
+      "name": "@zyraxon-ai/own-why-is-node-running",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-xdg-basedir": {
+      "name": "@zyraxon-ai/own-xdg-basedir",
+      "version": "1.0.0",
+    },
+    "packages/own-9/own-yargs": {
+      "name": "@zyraxon-ai/own-yargs",
+      "version": "1.0.0",
     },
     "packages/plugin": {
       "name": "@zyraxon-ai/plugin",
@@ -3361,15 +4582,39 @@
 
     "@zyraxon-ai/own-acp": ["@zyraxon-ai/own-acp@workspace:packages/own-2/own-acp"],
 
+    "@zyraxon-ai/own-active-element": ["@zyraxon-ai/own-active-element@workspace:packages/own-6/own-active-element"],
+
     "@zyraxon-ai/own-ai": ["@zyraxon-ai/own-ai@workspace:packages/own-2/own-ai"],
 
     "@zyraxon-ai/own-ai-gateway": ["@zyraxon-ai/own-ai-gateway@workspace:packages/own-2/own-ai-gateway"],
+
+    "@zyraxon-ai/own-alibaba": ["@zyraxon-ai/own-alibaba@workspace:packages/own-1/own-alibaba"],
+
+    "@zyraxon-ai/own-amazon-bedrock": ["@zyraxon-ai/own-amazon-bedrock@workspace:packages/own-1/own-amazon-bedrock"],
+
+    "@zyraxon-ai/own-anthropic": ["@zyraxon-ai/own-anthropic@workspace:packages/own-1/own-anthropic"],
+
+    "@zyraxon-ai/own-arborist": ["@zyraxon-ai/own-arborist@workspace:packages/own-5/own-arborist"],
+
+    "@zyraxon-ai/own-athena": ["@zyraxon-ai/own-athena@workspace:packages/own-12/own-athena"],
+
+    "@zyraxon-ai/own-audio": ["@zyraxon-ai/own-audio@workspace:packages/own-6/own-audio"],
 
     "@zyraxon-ai/own-aws-credentials": ["@zyraxon-ai/own-aws-credentials@workspace:packages/own-2/own-aws-credentials"],
 
     "@zyraxon-ai/own-aws4fetch": ["@zyraxon-ai/own-aws4fetch@workspace:packages/own-2/own-aws4fetch"],
 
+    "@zyraxon-ai/own-azure": ["@zyraxon-ai/own-azure@workspace:packages/own-1/own-azure"],
+
+    "@zyraxon-ai/own-azure-blob": ["@zyraxon-ai/own-azure-blob@workspace:packages/own-12/own-azure-blob"],
+
+    "@zyraxon-ai/own-azure-identity": ["@zyraxon-ai/own-azure-identity@workspace:packages/own-12/own-azure-identity"],
+
     "@zyraxon-ai/own-bidi": ["@zyraxon-ai/own-bidi@workspace:packages/own-4/own-bidi"],
+
+    "@zyraxon-ai/own-bonjour": ["@zyraxon-ai/own-bonjour@workspace:packages/own-12/own-bonjour"],
+
+    "@zyraxon-ai/own-bounds": ["@zyraxon-ai/own-bounds@workspace:packages/own-6/own-bounds"],
 
     "@zyraxon-ai/own-browser": ["@zyraxon-ai/own-browser@workspace:packages/own-4/own-browser"],
 
@@ -3379,21 +4624,159 @@
 
     "@zyraxon-ai/own-browser-test": ["@zyraxon-ai/own-browser-test@workspace:packages/own-4/own-browser-test"],
 
+    "@zyraxon-ai/own-builder": ["@zyraxon-ai/own-builder@workspace:packages/own-10/own-builder"],
+
+    "@zyraxon-ai/own-bytenode": ["@zyraxon-ai/own-bytenode@workspace:packages/own-10/own-bytenode"],
+
+    "@zyraxon-ai/own-cerebras": ["@zyraxon-ai/own-cerebras@workspace:packages/own-1/own-cerebras"],
+
+    "@zyraxon-ai/own-chart": ["@zyraxon-ai/own-chart@workspace:packages/own-7/own-chart"],
+
+    "@zyraxon-ai/own-chokidar": ["@zyraxon-ai/own-chokidar@workspace:packages/own-3/own-chokidar"],
+
+    "@zyraxon-ai/own-clack-prompts": ["@zyraxon-ai/own-clack-prompts@workspace:packages/own-9/own-clack-prompts"],
+
+    "@zyraxon-ai/own-clipboardy": ["@zyraxon-ai/own-clipboardy@workspace:packages/own-9/own-clipboardy"],
+
+    "@zyraxon-ai/own-cloud-planetscale": ["@zyraxon-ai/own-cloud-planetscale@workspace:packages/own-12/own-planetscale"],
+
+    "@zyraxon-ai/own-cloudflare-sdk": ["@zyraxon-ai/own-cloudflare-sdk@workspace:packages/own-12/own-cloudflare-sdk"],
+
+    "@zyraxon-ai/own-codemirror": ["@zyraxon-ai/own-codemirror@workspace:packages/own-7/own-codemirror"],
+
+    "@zyraxon-ai/own-cohere": ["@zyraxon-ai/own-cohere@workspace:packages/own-1/own-cohere"],
+
+    "@zyraxon-ai/own-colors": ["@zyraxon-ai/own-colors@workspace:packages/own-9/own-colors"],
+
+    "@zyraxon-ai/own-commander": ["@zyraxon-ai/own-commander@workspace:packages/own-9/own-commander"],
+
+    "@zyraxon-ai/own-commonmark": ["@zyraxon-ai/own-commonmark@workspace:packages/own-8/own-commonmark"],
+
+    "@zyraxon-ai/own-commonmark-spec": ["@zyraxon-ai/own-commonmark-spec@workspace:packages/own-8/own-commonmark-spec"],
+
+    "@zyraxon-ai/own-context-menu": ["@zyraxon-ai/own-context-menu@workspace:packages/own-10/own-context-menu"],
+
+    "@zyraxon-ai/own-cross-spawn": ["@zyraxon-ai/own-cross-spawn@workspace:packages/own-5/own-cross-spawn"],
+
+    "@zyraxon-ai/own-db": ["@zyraxon-ai/own-db@workspace:packages/own-3/own-db"],
+
+    "@zyraxon-ai/own-debug": ["@zyraxon-ai/own-debug@workspace:packages/own-5/own-debug"],
+
+    "@zyraxon-ai/own-deepinfra": ["@zyraxon-ai/own-deepinfra@workspace:packages/own-1/own-deepinfra"],
+
+    "@zyraxon-ai/own-desktop-bidi": ["@zyraxon-ai/own-desktop-bidi@workspace:packages/own-10/own-bidi"],
+
     "@zyraxon-ai/own-desktop-commander": ["@zyraxon-ai/own-desktop-commander@workspace:packages/own-4/own-desktop-commander"],
+
+    "@zyraxon-ai/own-desktop-mcp-browser": ["@zyraxon-ai/own-desktop-mcp-browser@workspace:packages/own-10/own-mcp-browser"],
+
+    "@zyraxon-ai/own-desktop-playwright": ["@zyraxon-ai/own-desktop-playwright@workspace:packages/own-10/own-playwright"],
+
+    "@zyraxon-ai/own-desktop-ws": ["@zyraxon-ai/own-desktop-ws@workspace:packages/own-10/own-ws"],
+
+    "@zyraxon-ai/own-desktop-ws-types": ["@zyraxon-ai/own-desktop-ws-types@workspace:packages/own-10/own-ws-types"],
+
+    "@zyraxon-ai/own-diff": ["@zyraxon-ai/own-diff@workspace:packages/own-8/own-diff"],
+
+    "@zyraxon-ai/own-diffs": ["@zyraxon-ai/own-diffs@workspace:packages/own-7/own-diffs"],
+
+    "@zyraxon-ai/own-dnd-core": ["@zyraxon-ai/own-dnd-core@workspace:packages/own-7/own-dnd-core"],
+
+    "@zyraxon-ai/own-dnd-dom": ["@zyraxon-ai/own-dnd-dom@workspace:packages/own-7/own-dnd-dom"],
+
+    "@zyraxon-ai/own-dnd-helpers": ["@zyraxon-ai/own-dnd-helpers@workspace:packages/own-7/own-dnd-helpers"],
+
+    "@zyraxon-ai/own-dnd-solid": ["@zyraxon-ai/own-dnd-solid@workspace:packages/own-7/own-dnd-solid"],
+
+    "@zyraxon-ai/own-dompurify": ["@zyraxon-ai/own-dompurify@workspace:packages/own-8/own-dompurify"],
+
+    "@zyraxon-ai/own-dotenv": ["@zyraxon-ai/own-dotenv@workspace:packages/own-14/own-dotenv"],
+
+    "@zyraxon-ai/own-drawer": ["@zyraxon-ai/own-drawer@workspace:packages/own-7/own-drawer"],
 
     "@zyraxon-ai/own-drizzle": ["@zyraxon-ai/own-drizzle@workspace:packages/own-2/own-drizzle"],
 
     "@zyraxon-ai/own-drizzle-kit": ["@zyraxon-ai/own-drizzle-kit@workspace:packages/own-2/own-drizzle-kit"],
 
+    "@zyraxon-ai/own-duckdb": ["@zyraxon-ai/own-duckdb@workspace:packages/own-3/own-duckdb"],
+
+    "@zyraxon-ai/own-east-asian-width": ["@zyraxon-ai/own-east-asian-width@workspace:packages/own-9/own-east-asian-width"],
+
     "@zyraxon-ai/own-effect": ["@zyraxon-ai/own-effect@workspace:packages/own-2/own-effect"],
+
+    "@zyraxon-ai/own-effect-otel": ["@zyraxon-ai/own-effect-otel@workspace:packages/own-11/own-effect-otel"],
+
+    "@zyraxon-ai/own-electron": ["@zyraxon-ai/own-electron@workspace:packages/own-10/own-electron"],
+
+    "@zyraxon-ai/own-electron-vite": ["@zyraxon-ai/own-electron-vite@workspace:packages/own-10/own-electron-vite"],
+
+    "@zyraxon-ai/own-enquirer": ["@zyraxon-ai/own-enquirer@workspace:packages/own-9/own-enquirer"],
+
+    "@zyraxon-ai/own-entities": ["@zyraxon-ai/own-entities@workspace:packages/own-14/own-entities"],
+
+    "@zyraxon-ai/own-event-bus": ["@zyraxon-ai/own-event-bus@workspace:packages/own-6/own-event-bus"],
+
+    "@zyraxon-ai/own-event-listener": ["@zyraxon-ai/own-event-listener@workspace:packages/own-6/own-event-listener"],
 
     "@zyraxon-ai/own-eventstream-codec": ["@zyraxon-ai/own-eventstream-codec@workspace:packages/own-2/own-eventstream-codec"],
 
+    "@zyraxon-ai/own-firehose": ["@zyraxon-ai/own-firehose@workspace:packages/own-12/own-firehose"],
+
+    "@zyraxon-ai/own-fsevents": ["@zyraxon-ai/own-fsevents@workspace:packages/own-3/own-fsevents"],
+
+    "@zyraxon-ai/own-fuses": ["@zyraxon-ai/own-fuses@workspace:packages/own-10/own-fuses"],
+
+    "@zyraxon-ai/own-fuzzysort": ["@zyraxon-ai/own-fuzzysort@workspace:packages/own-8/own-fuzzysort"],
+
+    "@zyraxon-ai/own-gateway": ["@zyraxon-ai/own-gateway@workspace:packages/own-1/own-gateway"],
+
+    "@zyraxon-ai/own-geo": ["@zyraxon-ai/own-geo@workspace:packages/own-7/own-geo"],
+
+    "@zyraxon-ai/own-get-stream": ["@zyraxon-ai/own-get-stream@workspace:packages/own-5/own-get-stream"],
+
     "@zyraxon-ai/own-gitlab-ai": ["@zyraxon-ai/own-gitlab-ai@workspace:packages/own-2/own-gitlab-ai"],
+
+    "@zyraxon-ai/own-glob": ["@zyraxon-ai/own-glob@workspace:packages/own-5/own-glob"],
+
+    "@zyraxon-ai/own-google": ["@zyraxon-ai/own-google@workspace:packages/own-1/own-google"],
 
     "@zyraxon-ai/own-google-auth": ["@zyraxon-ai/own-google-auth@workspace:packages/own-2/own-google-auth"],
 
+    "@zyraxon-ai/own-google-vertex": ["@zyraxon-ai/own-google-vertex@workspace:packages/own-1/own-google-vertex"],
+
+    "@zyraxon-ai/own-graceful-fs": ["@zyraxon-ai/own-graceful-fs@workspace:packages/own-5/own-graceful-fs"],
+
+    "@zyraxon-ai/own-gray-matter": ["@zyraxon-ai/own-gray-matter@workspace:packages/own-14/own-gray-matter"],
+
+    "@zyraxon-ai/own-groq": ["@zyraxon-ai/own-groq@workspace:packages/own-1/own-groq"],
+
+    "@zyraxon-ai/own-heap-snapshot": ["@zyraxon-ai/own-heap-snapshot@workspace:packages/own-11/own-heap-snapshot"],
+
+    "@zyraxon-ai/own-http-server": ["@zyraxon-ai/own-http-server@workspace:packages/own-9/own-http-server"],
+
+    "@zyraxon-ai/own-https-proxy-agent": ["@zyraxon-ai/own-https-proxy-agent@workspace:packages/own-9/own-https-proxy-agent"],
+
+    "@zyraxon-ai/own-i18n": ["@zyraxon-ai/own-i18n@workspace:packages/own-6/own-i18n"],
+
+    "@zyraxon-ai/own-ignore": ["@zyraxon-ai/own-ignore@workspace:packages/own-5/own-ignore"],
+
+    "@zyraxon-ai/own-ini": ["@zyraxon-ai/own-ini@workspace:packages/own-14/own-ini"],
+
+    "@zyraxon-ai/own-jose": ["@zyraxon-ai/own-jose@workspace:packages/own-13/own-jose"],
+
     "@zyraxon-ai/own-jpeg": ["@zyraxon-ai/own-jpeg@workspace:packages/own-4/own-jpeg"],
+
+    "@zyraxon-ai/own-js-base64": ["@zyraxon-ai/own-js-base64@workspace:packages/own-14/own-js-base64"],
+
+    "@zyraxon-ai/own-json5": ["@zyraxon-ai/own-json5@workspace:packages/own-14/own-json5"],
+
+    "@zyraxon-ai/own-jsonc": ["@zyraxon-ai/own-jsonc@workspace:packages/own-10/own-jsonc"],
+
+    "@zyraxon-ai/own-katex": ["@zyraxon-ai/own-katex@workspace:packages/own-8/own-katex"],
+
+    "@zyraxon-ai/own-list": ["@zyraxon-ai/own-list@workspace:packages/own-6/own-list"],
+
+    "@zyraxon-ai/own-log": ["@zyraxon-ai/own-log@workspace:packages/own-10/own-log"],
 
     "@zyraxon-ai/own-logo-chrome": ["@zyraxon-ai/own-logo-chrome@workspace:packages/own-4/own-logo-chrome"],
 
@@ -3415,15 +4798,127 @@
 
     "@zyraxon-ai/own-logo-safari": ["@zyraxon-ai/own-logo-safari@workspace:packages/own-4/own-logo-safari"],
 
+    "@zyraxon-ai/own-luxon": ["@zyraxon-ai/own-luxon@workspace:packages/own-8/own-luxon"],
+
+    "@zyraxon-ai/own-marked": ["@zyraxon-ai/own-marked@workspace:packages/own-8/own-marked"],
+
+    "@zyraxon-ai/own-marked-katex": ["@zyraxon-ai/own-marked-katex@workspace:packages/own-8/own-marked-katex"],
+
+    "@zyraxon-ai/own-marked-shiki": ["@zyraxon-ai/own-marked-shiki@workspace:packages/own-8/own-marked-shiki"],
+
     "@zyraxon-ai/own-mcp": ["@zyraxon-ai/own-mcp@workspace:packages/own-2/own-mcp"],
 
     "@zyraxon-ai/own-mcp-browser": ["@zyraxon-ai/own-mcp-browser@workspace:packages/own-4/own-mcp-browser"],
 
-    "@zyraxon-ai/own-openai": ["@zyraxon-ai/own-openai@workspace:packages/own-2/own-openai"],
+    "@zyraxon-ai/own-media": ["@zyraxon-ai/own-media@workspace:packages/own-6/own-media"],
+
+    "@zyraxon-ai/own-meta": ["@zyraxon-ai/own-meta@workspace:packages/own-6/own-meta"],
+
+    "@zyraxon-ai/own-micromark": ["@zyraxon-ai/own-micromark@workspace:packages/own-8/own-micromark"],
+
+    "@zyraxon-ai/own-micromark-extension-gfm": ["@zyraxon-ai/own-micromark-extension-gfm@workspace:packages/own-8/own-micromark-extension-gfm"],
+
+    "@zyraxon-ai/own-mime": ["@zyraxon-ai/own-mime@workspace:packages/own-5/own-mime"],
+
+    "@zyraxon-ai/own-mime-types": ["@zyraxon-ai/own-mime-types@workspace:packages/own-5/own-mime-types"],
+
+    "@zyraxon-ai/own-minimatch": ["@zyraxon-ai/own-minimatch@workspace:packages/own-5/own-minimatch"],
+
+    "@zyraxon-ai/own-mistral": ["@zyraxon-ai/own-mistral@workspace:packages/own-1/own-mistral"],
+
+    "@zyraxon-ai/own-monaco": ["@zyraxon-ai/own-monaco@workspace:packages/own-7/own-monaco"],
+
+    "@zyraxon-ai/own-morphdom": ["@zyraxon-ai/own-morphdom@workspace:packages/own-8/own-morphdom"],
+
+    "@zyraxon-ai/own-motion": ["@zyraxon-ai/own-motion@workspace:packages/own-7/own-motion"],
+
+    "@zyraxon-ai/own-motion-dom": ["@zyraxon-ai/own-motion-dom@workspace:packages/own-7/own-motion-dom"],
+
+    "@zyraxon-ai/own-motion-utils": ["@zyraxon-ai/own-motion-utils@workspace:packages/own-7/own-motion-utils"],
+
+    "@zyraxon-ai/own-ms": ["@zyraxon-ai/own-ms@workspace:packages/own-5/own-ms"],
+
+    "@zyraxon-ai/own-mysql": ["@zyraxon-ai/own-mysql@workspace:packages/own-3/own-mysql"],
+
+    "@zyraxon-ai/own-nitro": ["@zyraxon-ai/own-nitro@workspace:packages/own-12/own-nitro"],
+
+    "@zyraxon-ai/own-node-pty": ["@zyraxon-ai/own-node-pty@workspace:packages/own-3/own-node-pty"],
+
+    "@zyraxon-ai/own-node-pty-darwin-arm64": ["@zyraxon-ai/own-node-pty-darwin-arm64@workspace:packages/own-3/own-node-pty-darwin-arm64"],
+
+    "@zyraxon-ai/own-node-pty-darwin-x64": ["@zyraxon-ai/own-node-pty-darwin-x64@workspace:packages/own-3/own-node-pty-darwin-x64"],
+
+    "@zyraxon-ai/own-npa": ["@zyraxon-ai/own-npa@workspace:packages/own-5/own-npa"],
+
+    "@zyraxon-ai/own-npm-config": ["@zyraxon-ai/own-npm-config@workspace:packages/own-5/own-npm-config"],
+
+    "@zyraxon-ai/own-obs-debug": ["@zyraxon-ai/own-obs-debug@workspace:packages/own-11/own-obs-debug"],
+
+    "@zyraxon-ai/own-obs-ms": ["@zyraxon-ai/own-obs-ms@workspace:packages/own-11/own-obs-ms"],
+
+    "@zyraxon-ai/own-obs-progress": ["@zyraxon-ai/own-obs-progress@workspace:packages/own-11/own-obs-progress"],
+
+    "@zyraxon-ai/own-obs-signal-exit": ["@zyraxon-ai/own-obs-signal-exit@workspace:packages/own-11/own-obs-signal-exit"],
+
+    "@zyraxon-ai/own-obs-source-map-support": ["@zyraxon-ai/own-obs-source-map-support@workspace:packages/own-11/own-obs-source-map-support"],
+
+    "@zyraxon-ai/own-obs-source-map-types": ["@zyraxon-ai/own-obs-source-map-types@workspace:packages/own-11/own-obs-source-map-types"],
+
+    "@zyraxon-ai/own-obs-why-is-node-running": ["@zyraxon-ai/own-obs-why-is-node-running@workspace:packages/own-11/own-obs-why-is-node-running"],
+
+    "@zyraxon-ai/own-octokit-auth-app": ["@zyraxon-ai/own-octokit-auth-app@workspace:packages/own-12/own-octokit-auth-app"],
+
+    "@zyraxon-ai/own-octokit-auth-oauth-device": ["@zyraxon-ai/own-octokit-auth-oauth-device@workspace:packages/own-12/own-octokit-auth-oauth-device"],
+
+    "@zyraxon-ai/own-octokit-graphql": ["@zyraxon-ai/own-octokit-graphql@workspace:packages/own-12/own-octokit-graphql"],
+
+    "@zyraxon-ai/own-octokit-rest": ["@zyraxon-ai/own-octokit-rest@workspace:packages/own-12/own-octokit-rest"],
+
+    "@zyraxon-ai/own-octokit-webhooks-types": ["@zyraxon-ai/own-octokit-webhooks-types@workspace:packages/own-12/own-octokit-webhooks-types"],
+
+    "@zyraxon-ai/own-open": ["@zyraxon-ai/own-open@workspace:packages/own-5/own-open"],
+
+    "@zyraxon-ai/own-openai": ["@zyraxon-ai/own-openai@workspace:packages/own-1/own-openai"],
+
+    "@zyraxon-ai/own-openai-compatible": ["@zyraxon-ai/own-openai-compatible@workspace:packages/own-1/own-openai-compatible"],
 
     "@zyraxon-ai/own-openrouter": ["@zyraxon-ai/own-openrouter@workspace:packages/own-2/own-openrouter"],
 
+    "@zyraxon-ai/own-opentui-core": ["@zyraxon-ai/own-opentui-core@workspace:packages/own-9/own-opentui-core"],
+
+    "@zyraxon-ai/own-opentui-keymap": ["@zyraxon-ai/own-opentui-keymap@workspace:packages/own-9/own-opentui-keymap"],
+
+    "@zyraxon-ai/own-opentui-solid": ["@zyraxon-ai/own-opentui-solid@workspace:packages/own-9/own-opentui-solid"],
+
+    "@zyraxon-ai/own-opentui-spinner": ["@zyraxon-ai/own-opentui-spinner@workspace:packages/own-9/own-opentui-spinner"],
+
     "@zyraxon-ai/own-otel": ["@zyraxon-ai/own-otel@workspace:packages/own-2/own-otel"],
+
+    "@zyraxon-ai/own-otel-api": ["@zyraxon-ai/own-otel-api@workspace:packages/own-11/own-otel-api"],
+
+    "@zyraxon-ai/own-otel-api-logs": ["@zyraxon-ai/own-otel-api-logs@workspace:packages/own-11/own-otel-api-logs"],
+
+    "@zyraxon-ai/own-otel-context": ["@zyraxon-ai/own-otel-context@workspace:packages/own-11/own-otel-context"],
+
+    "@zyraxon-ai/own-otel-exporter-otlp": ["@zyraxon-ai/own-otel-exporter-otlp@workspace:packages/own-11/own-otel-exporter-otlp"],
+
+    "@zyraxon-ai/own-otel-resources": ["@zyraxon-ai/own-otel-resources@workspace:packages/own-11/own-otel-resources"],
+
+    "@zyraxon-ai/own-otel-sdk-logs": ["@zyraxon-ai/own-otel-sdk-logs@workspace:packages/own-11/own-otel-sdk-logs"],
+
+    "@zyraxon-ai/own-otel-sdk-metrics": ["@zyraxon-ai/own-otel-sdk-metrics@workspace:packages/own-11/own-otel-sdk-metrics"],
+
+    "@zyraxon-ai/own-otel-sdk-trace": ["@zyraxon-ai/own-otel-sdk-trace@workspace:packages/own-11/own-otel-sdk-trace"],
+
+    "@zyraxon-ai/own-otel-sdk-trace-node": ["@zyraxon-ai/own-otel-sdk-trace-node@workspace:packages/own-11/own-otel-sdk-trace-node"],
+
+    "@zyraxon-ai/own-pacote": ["@zyraxon-ai/own-pacote@workspace:packages/own-5/own-pacote"],
+
+    "@zyraxon-ai/own-partial-json": ["@zyraxon-ai/own-partial-json@workspace:packages/own-14/own-partial-json"],
+
+    "@zyraxon-ai/own-perplexity": ["@zyraxon-ai/own-perplexity@workspace:packages/own-1/own-perplexity"],
+
+    "@zyraxon-ai/own-planetscale": ["@zyraxon-ai/own-planetscale@workspace:packages/own-3/own-planetscale"],
 
     "@zyraxon-ai/own-platform-node": ["@zyraxon-ai/own-platform-node@workspace:packages/own-2/own-platform-node"],
 
@@ -3433,15 +4928,171 @@
 
     "@zyraxon-ai/own-png": ["@zyraxon-ai/own-png@workspace:packages/own-4/own-png"],
 
+    "@zyraxon-ai/own-postgres": ["@zyraxon-ai/own-postgres@workspace:packages/own-3/own-postgres"],
+
+    "@zyraxon-ai/own-presence": ["@zyraxon-ai/own-presence@workspace:packages/own-6/own-presence"],
+
+    "@zyraxon-ai/own-primitives": ["@zyraxon-ai/own-primitives@workspace:packages/own-6/own-primitives"],
+
+    "@zyraxon-ai/own-progress": ["@zyraxon-ai/own-progress@workspace:packages/own-9/own-progress"],
+
+    "@zyraxon-ai/own-provider": ["@zyraxon-ai/own-provider@workspace:packages/own-1/own-provider"],
+
+    "@zyraxon-ai/own-provider-utils": ["@zyraxon-ai/own-provider-utils@workspace:packages/own-1/own-provider-utils"],
+
+    "@zyraxon-ai/own-proxy-from-env": ["@zyraxon-ai/own-proxy-from-env@workspace:packages/own-9/own-proxy-from-env"],
+
     "@zyraxon-ai/own-qr": ["@zyraxon-ai/own-qr@workspace:packages/own-4/own-qr"],
+
+    "@zyraxon-ai/own-query": ["@zyraxon-ai/own-query@workspace:packages/own-7/own-query"],
+
+    "@zyraxon-ai/own-reactive": ["@zyraxon-ai/own-reactive@workspace:packages/own-6/own-reactive"],
+
+    "@zyraxon-ai/own-redis": ["@zyraxon-ai/own-redis@workspace:packages/own-3/own-redis"],
+
+    "@zyraxon-ai/own-remeda": ["@zyraxon-ai/own-remeda@workspace:packages/own-8/own-remeda"],
+
+    "@zyraxon-ai/own-remend": ["@zyraxon-ai/own-remend@workspace:packages/own-8/own-remend"],
+
+    "@zyraxon-ai/own-resize-observer": ["@zyraxon-ai/own-resize-observer@workspace:packages/own-6/own-resize-observer"],
+
+    "@zyraxon-ai/own-retry": ["@zyraxon-ai/own-retry@workspace:packages/own-5/own-retry"],
+
+    "@zyraxon-ai/own-router": ["@zyraxon-ai/own-router@workspace:packages/own-6/own-router"],
+
+    "@zyraxon-ai/own-runtime-openai": ["@zyraxon-ai/own-runtime-openai@workspace:packages/own-2/own-openai"],
+
+    "@zyraxon-ai/own-s3": ["@zyraxon-ai/own-s3@workspace:packages/own-12/own-s3"],
+
+    "@zyraxon-ai/own-scale": ["@zyraxon-ai/own-scale@workspace:packages/own-7/own-scale"],
+
+    "@zyraxon-ai/own-scheduled": ["@zyraxon-ai/own-scheduled@workspace:packages/own-6/own-scheduled"],
+
+    "@zyraxon-ai/own-scroll": ["@zyraxon-ai/own-scroll@workspace:packages/own-6/own-scroll"],
+
+    "@zyraxon-ai/own-semver": ["@zyraxon-ai/own-semver@workspace:packages/own-5/own-semver"],
+
+    "@zyraxon-ai/own-sentry-solid": ["@zyraxon-ai/own-sentry-solid@workspace:packages/own-11/own-sentry-solid"],
+
+    "@zyraxon-ai/own-sentry-vite-plugin": ["@zyraxon-ai/own-sentry-vite-plugin@workspace:packages/own-11/own-sentry-vite-plugin"],
+
+    "@zyraxon-ai/own-shiki": ["@zyraxon-ai/own-shiki@workspace:packages/own-8/own-shiki"],
+
+    "@zyraxon-ai/own-shiki-stream": ["@zyraxon-ai/own-shiki-stream@workspace:packages/own-8/own-shiki-stream"],
+
+    "@zyraxon-ai/own-shiki-transformers": ["@zyraxon-ai/own-shiki-transformers@workspace:packages/own-8/own-shiki-transformers"],
+
+    "@zyraxon-ai/own-signal-exit": ["@zyraxon-ai/own-signal-exit@workspace:packages/own-5/own-signal-exit"],
+
+    "@zyraxon-ai/own-socks-proxy-agent": ["@zyraxon-ai/own-socks-proxy-agent@workspace:packages/own-9/own-socks-proxy-agent"],
+
+    "@zyraxon-ai/own-solid-stripe": ["@zyraxon-ai/own-solid-stripe@workspace:packages/own-13/own-solid-stripe"],
+
+    "@zyraxon-ai/own-sortable": ["@zyraxon-ai/own-sortable@workspace:packages/own-7/own-sortable"],
+
+    "@zyraxon-ai/own-source-map-support": ["@zyraxon-ai/own-source-map-support@workspace:packages/own-9/own-source-map-support"],
 
     "@zyraxon-ai/own-sql-sqlite": ["@zyraxon-ai/own-sql-sqlite@workspace:packages/own-2/own-sql-sqlite"],
 
+    "@zyraxon-ai/own-sqlite": ["@zyraxon-ai/own-sqlite@workspace:packages/own-10/own-sqlite"],
+
+    "@zyraxon-ai/own-sqljs": ["@zyraxon-ai/own-sqljs@workspace:packages/own-3/own-sqljs"],
+
+    "@zyraxon-ai/own-sst": ["@zyraxon-ai/own-sst@workspace:packages/own-12/own-sst"],
+
+    "@zyraxon-ai/own-start": ["@zyraxon-ai/own-start@workspace:packages/own-6/own-start"],
+
+    "@zyraxon-ai/own-storage": ["@zyraxon-ai/own-storage@workspace:packages/own-6/own-storage"],
+
+    "@zyraxon-ai/own-store": ["@zyraxon-ai/own-store@workspace:packages/own-10/own-store"],
+
+    "@zyraxon-ai/own-string-width": ["@zyraxon-ai/own-string-width@workspace:packages/own-9/own-string-width"],
+
+    "@zyraxon-ai/own-strip-ansi": ["@zyraxon-ai/own-strip-ansi@workspace:packages/own-8/own-strip-ansi"],
+
+    "@zyraxon-ai/own-stripe": ["@zyraxon-ai/own-stripe@workspace:packages/own-13/own-stripe"],
+
+    "@zyraxon-ai/own-stripe-js": ["@zyraxon-ai/own-stripe-js@workspace:packages/own-13/own-stripe-js"],
+
+    "@zyraxon-ai/own-sts": ["@zyraxon-ai/own-sts@workspace:packages/own-12/own-sts"],
+
+    "@zyraxon-ai/own-test-runner": ["@zyraxon-ai/own-test-runner@workspace:packages/own-10/own-test-runner"],
+
     "@zyraxon-ai/own-testkit": ["@zyraxon-ai/own-testkit@workspace:packages/own-2/testkit"],
+
+    "@zyraxon-ai/own-timer": ["@zyraxon-ai/own-timer@workspace:packages/own-6/own-timer"],
+
+    "@zyraxon-ai/own-togetherai": ["@zyraxon-ai/own-togetherai@workspace:packages/own-1/own-togetherai"],
+
+    "@zyraxon-ai/own-trees": ["@zyraxon-ai/own-trees@workspace:packages/own-7/own-trees"],
+
+    "@zyraxon-ai/own-tts": ["@zyraxon-ai/own-tts@workspace:packages/own-10/own-tts"],
+
+    "@zyraxon-ai/own-turndown": ["@zyraxon-ai/own-turndown@workspace:packages/own-8/own-turndown"],
+
+    "@zyraxon-ai/own-ulid": ["@zyraxon-ai/own-ulid@workspace:packages/own-14/own-ulid"],
+
+    "@zyraxon-ai/own-updater": ["@zyraxon-ai/own-updater@workspace:packages/own-10/own-updater"],
+
+    "@zyraxon-ai/own-upstash-redis": ["@zyraxon-ai/own-upstash-redis@workspace:packages/own-12/own-upstash-redis"],
 
     "@zyraxon-ai/own-utf8": ["@zyraxon-ai/own-utf8@workspace:packages/own-2/own-utf8"],
 
+    "@zyraxon-ai/own-utilities-proxy-from-env": ["@zyraxon-ai/own-utilities-proxy-from-env@workspace:packages/own-14/own-proxy-from-env"],
+
     "@zyraxon-ai/own-venice-ai": ["@zyraxon-ai/own-venice-ai@workspace:packages/own-2/own-venice-ai"],
+
+    "@zyraxon-ai/own-vercel": ["@zyraxon-ai/own-vercel@workspace:packages/own-1/own-vercel"],
+
+    "@zyraxon-ai/own-virtual": ["@zyraxon-ai/own-virtual@workspace:packages/own-7/own-virtual"],
+
+    "@zyraxon-ai/own-vite-cloudflare": ["@zyraxon-ai/own-vite-cloudflare@workspace:packages/own-12/own-vite-cloudflare"],
+
+    "@zyraxon-ai/own-watcher": ["@zyraxon-ai/own-watcher@workspace:packages/own-3/own-watcher"],
+
+    "@zyraxon-ai/own-watcher-darwin-arm64": ["@zyraxon-ai/own-watcher-darwin-arm64@workspace:packages/own-3/own-watcher-darwin-arm64"],
+
+    "@zyraxon-ai/own-watcher-darwin-x64": ["@zyraxon-ai/own-watcher-darwin-x64@workspace:packages/own-3/own-watcher-darwin-x64"],
+
+    "@zyraxon-ai/own-watcher-linux-arm64-glibc": ["@zyraxon-ai/own-watcher-linux-arm64-glibc@workspace:packages/own-3/own-watcher-linux-arm64-glibc"],
+
+    "@zyraxon-ai/own-watcher-linux-arm64-musl": ["@zyraxon-ai/own-watcher-linux-arm64-musl@workspace:packages/own-3/own-watcher-linux-arm64-musl"],
+
+    "@zyraxon-ai/own-watcher-linux-x64-glibc": ["@zyraxon-ai/own-watcher-linux-x64-glibc@workspace:packages/own-3/own-watcher-linux-x64-glibc"],
+
+    "@zyraxon-ai/own-watcher-linux-x64-musl": ["@zyraxon-ai/own-watcher-linux-x64-musl@workspace:packages/own-3/own-watcher-linux-x64-musl"],
+
+    "@zyraxon-ai/own-watcher-win32-arm64": ["@zyraxon-ai/own-watcher-win32-arm64@workspace:packages/own-3/own-watcher-win32-arm64"],
+
+    "@zyraxon-ai/own-watcher-win32-x64": ["@zyraxon-ai/own-watcher-win32-x64@workspace:packages/own-3/own-watcher-win32-x64"],
+
+    "@zyraxon-ai/own-websocket": ["@zyraxon-ai/own-websocket@workspace:packages/own-6/own-websocket"],
+
+    "@zyraxon-ai/own-which": ["@zyraxon-ai/own-which@workspace:packages/own-5/own-which"],
+
+    "@zyraxon-ai/own-why-is-node-running": ["@zyraxon-ai/own-why-is-node-running@workspace:packages/own-9/own-why-is-node-running"],
+
+    "@zyraxon-ai/own-window-state": ["@zyraxon-ai/own-window-state@workspace:packages/own-10/own-window-state"],
+
+    "@zyraxon-ai/own-workers-types": ["@zyraxon-ai/own-workers-types@workspace:packages/own-12/own-workers-types"],
+
+    "@zyraxon-ai/own-wrangler": ["@zyraxon-ai/own-wrangler@workspace:packages/own-12/own-wrangler"],
+
+    "@zyraxon-ai/own-ws": ["@zyraxon-ai/own-ws@workspace:packages/own-5/own-ws"],
+
+    "@zyraxon-ai/own-xai": ["@zyraxon-ai/own-xai@workspace:packages/own-1/own-xai"],
+
+    "@zyraxon-ai/own-xdg-basedir": ["@zyraxon-ai/own-xdg-basedir@workspace:packages/own-9/own-xdg-basedir"],
+
+    "@zyraxon-ai/own-xterm": ["@zyraxon-ai/own-xterm@workspace:packages/own-7/own-xterm"],
+
+    "@zyraxon-ai/own-xterm-fit": ["@zyraxon-ai/own-xterm-fit@workspace:packages/own-7/own-xterm-fit"],
+
+    "@zyraxon-ai/own-yaml": ["@zyraxon-ai/own-yaml@workspace:packages/own-14/own-yaml"],
+
+    "@zyraxon-ai/own-yargs": ["@zyraxon-ai/own-yargs@workspace:packages/own-9/own-yargs"],
+
+    "@zyraxon-ai/own-zip": ["@zyraxon-ai/own-zip@workspace:packages/own-10/own-zip"],
 
     "@zyraxon-ai/plugin": ["@zyraxon-ai/plugin@workspace:packages/plugin"],
 
