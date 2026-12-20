@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@zyraxon-ai/own-motion-utils": ["../own-motion-utils/src/index.ts"],
+      "@zyraxon-ai/own-motion-utils/*": ["../own-motion-utils/src/*"],
+      "@zyraxon-ai/own-motion-dom": ["../own-motion-dom/src/index.ts"],
+      "@zyraxon-ai/own-motion-dom/*": ["../own-motion-dom/src/*"]
+    }
+  },
+  "include": ["src", "test"]
+}

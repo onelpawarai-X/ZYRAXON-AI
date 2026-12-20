@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-dnd-dom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "DOM adapters for the drag engine: pointer/keyboard sensors, draggable bindings, transforms and scroll drivers.",
+  "replaces": "@dnd-kit/dom",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-dnd-core": "workspace:*",
+    "@zyraxon-ai/own-dnd-helpers": "workspace:*"
+  },
+  "sideEffects": false
+}

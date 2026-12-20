@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-sortable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Sortable list engine with layout strategies, slot animation and nested sortables.",
+  "replaces": "@thisbeyond/solid-dnd",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-dnd-core": "workspace:*",
+    "@zyraxon-ai/own-dnd-helpers": "workspace:*"
+  },
+  "sideEffects": false
+}
