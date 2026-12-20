@@ -208,6 +208,10 @@ const getBase = (appId: string): Configuration =>
     allowToChangeInstallationDirectory: false,
     license: "../../LICENSE",
     language: "1033",
+    // NSIS warns 9100 when it generates version info for a bundled language
+    // without FileVersion; electron-builder treats warnings as errors by
+    // default, which aborted every Windows installer.
+    warningsAsErrors: false,
     createDesktopShortcut: true,
     createStartMenuShortcut: true,
     menuCategory: "ZYRAXON",
