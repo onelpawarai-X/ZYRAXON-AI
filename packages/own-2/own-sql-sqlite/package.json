@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-sql-sqlite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SQLite SQL client over bun:sqlite/node:sqlite: tagged-template queries, transactions, savepoints, pooling, migrations and metrics.",
+  "replaces": "@effect/sql-sqlite-bun",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-effect": "workspace:*"
+  }
+}

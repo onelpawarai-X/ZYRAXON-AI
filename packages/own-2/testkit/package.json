@@ -1,0 +1,15 @@
+{
+  "name": "@zyraxon-ai/own-testkit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Runtime-agnostic test utilities for the own-2 packages: jest-style matchers, a node:http test server and process helpers.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

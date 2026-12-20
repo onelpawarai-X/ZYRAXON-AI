@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-otel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenTelemetry-compatible tracing and metrics: OTLP/HTTP JSON exporters, batching, sampling, W3C context propagation and Effect bridge.",
+  "replaces": "@effect/opentelemetry",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-effect": "workspace:*"
+  }
+}

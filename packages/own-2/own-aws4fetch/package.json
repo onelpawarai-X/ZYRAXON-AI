@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-aws4fetch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AWS Signature V4 signer and signed-fetch client with presigning, S3 helpers, retries and clock-skew handling.",
+  "replaces": "aws4fetch",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

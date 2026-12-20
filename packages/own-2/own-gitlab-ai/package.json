@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-gitlab-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "GitLab Duo chat/agent provider with SSE streaming, workflow agent mode and instance-aware auth.",
+  "replaces": "gitlab-ai-provider",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-ai": "workspace:*"
+  }
+}
