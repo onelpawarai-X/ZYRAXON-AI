@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noImplicitOverride": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-otel-api": [
+        "../own-otel-api/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-api/*": [
+        "../own-otel-api/src/*"
+      ],
+      "@zyraxon-ai/own-otel-api-logs": [
+        "../own-otel-api-logs/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-api-logs/*": [
+        "../own-otel-api-logs/src/*"
+      ],
+      "@zyraxon-ai/own-otel-context": [
+        "../own-otel-context/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-context/*": [
+        "../own-otel-context/src/*"
+      ],
+      "@zyraxon-ai/own-otel-resources": [
+        "../own-otel-resources/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-resources/*": [
+        "../own-otel-resources/src/*"
+      ],
+      "@zyraxon-ai/own-otel-sdk-logs": [
+        "../own-otel-sdk-logs/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-sdk-logs/*": [
+        "../own-otel-sdk-logs/src/*"
+      ],
+      "@zyraxon-ai/own-otel-sdk-metrics": [
+        "../own-otel-sdk-metrics/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-sdk-metrics/*": [
+        "../own-otel-sdk-metrics/src/*"
+      ],
+      "@zyraxon-ai/own-otel-sdk-trace": [
+        "../own-otel-sdk-trace/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel-sdk-trace/*": [
+        "../own-otel-sdk-trace/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
