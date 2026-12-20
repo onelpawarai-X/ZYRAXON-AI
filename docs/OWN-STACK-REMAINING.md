@@ -59,3 +59,36 @@ runtime deps, real code, tests, per-package typecheck, README).
 - WebSocket event transport (cloud-agent-style token streaming) — the V2 SSE
   projection is already merged; the WebSocket relay is still to do.
 - Final production build of `packages/app`.
+
+## Empty placeholders removed (to build later)
+
+These packages existed only as `package.json` + `tsconfig.json` with no source
+and no references, so they were removed from the tree to keep the workspace
+installable. They still need real implementations:
+
+- `@zyraxon-ai/own-actions-artifact`
+- `@zyraxon-ai/own-actions-core`
+- `@zyraxon-ai/own-actions-github`
+- `@zyraxon-ai/own-browser-logos-chromium`
+- `@zyraxon-ai/own-flag-icons`
+- `@zyraxon-ai/own-i18n-iso-countries`
+- `@zyraxon-ai/own-jsx-email-all`
+- `@zyraxon-ai/own-jsx-email-cli`
+- `@zyraxon-ai/own-jsx-email-render`
+- `@zyraxon-ai/own-openauth`
+- `@zyraxon-ai/own-peerjs`
+- `@zyraxon-ai/own-slack-bolt`
+- `@zyraxon-ai/own-transformers`
+- `@zyraxon-ai/own-tree-sitter-bash`
+- `@zyraxon-ai/own-tree-sitter-powershell`
+- `@zyraxon-ai/own-web-tree-sitter`
+- `@zyraxon-ai/own-acorn`
+- `@zyraxon-ai/own-decimal-js`
+- `@zyraxon-ai/own-formidable`
+- `@zyraxon-ai/own-htmlparser2`
+- `@zyraxon-ai/own-https-proxy-agent` (own-14 copy; own-9 version is real)
+- `@zyraxon-ai/own-jsonc-parser`
+- `@zyraxon-ai/own-socks-proxy-agent` (own-14 copy; own-9 version is real)
+- `@zyraxon-ai/own-xml2js`
+- `@zyraxon-ai/own-yauzl`
+- `@zyraxon-ai/own-yazl`
