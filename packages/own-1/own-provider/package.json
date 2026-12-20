@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-provider",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "ZYRAXON own-stack provider specification: model interfaces, errors, registry.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "sideEffects": false
+}
