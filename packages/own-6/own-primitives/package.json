@@ -1,0 +1,23 @@
+{
+  "name": "@zyraxon-ai/own-primitives",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Accessible headless component primitives: dialog, popover, menu, listbox, combobox, tabs, accordion, tooltip, switch, slider, checkbox, radio-group, disclosure, toast, progress, focus management.",
+  "replaces": "@kobalte/core",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-list": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

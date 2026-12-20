@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-event-listener",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed, target-agnostic event listeners with automatic cleanup, abort-signal support and delegation.",
+  "replaces": "@solid-primitives/event-listener",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

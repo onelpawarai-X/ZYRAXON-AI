@@ -1,0 +1,23 @@
+{
+  "name": "@zyraxon-ai/own-scroll",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Scroll position, direction, progress and boundary detection over any scroll target.",
+  "replaces": "@solid-primitives/scroll",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-event-listener": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

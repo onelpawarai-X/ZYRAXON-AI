@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "exactOptionalPropertyTypes": false,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-reactive": [
+        "./own-reactive/src/index.ts"
+      ],
+      "@zyraxon-ai/own-reactive/*": [
+        "./own-reactive/src/*"
+      ],
+      "@zyraxon-ai/own-meta": [
+        "./own-meta/src/index.ts"
+      ],
+      "@zyraxon-ai/own-meta/*": [
+        "./own-meta/src/*"
+      ],
+      "@zyraxon-ai/own-router": [
+        "./own-router/src/index.ts"
+      ],
+      "@zyraxon-ai/own-router/*": [
+        "./own-router/src/*"
+      ],
+      "@zyraxon-ai/own-start": [
+        "./own-start/src/index.ts"
+      ],
+      "@zyraxon-ai/own-start/*": [
+        "./own-start/src/*"
+      ],
+      "@zyraxon-ai/own-primitives": [
+        "./own-primitives/src/index.ts"
+      ],
+      "@zyraxon-ai/own-primitives/*": [
+        "./own-primitives/src/*"
+      ],
+      "@zyraxon-ai/own-bounds": [
+        "./own-bounds/src/index.ts"
+      ],
+      "@zyraxon-ai/own-bounds/*": [
+        "./own-bounds/src/*"
+      ],
+      "@zyraxon-ai/own-event-listener": [
+        "./own-event-listener/src/index.ts"
+      ],
+      "@zyraxon-ai/own-event-listener/*": [
+        "./own-event-listener/src/*"
+      ],
+      "@zyraxon-ai/own-media": [
+        "./own-media/src/index.ts"
+      ],
+      "@zyraxon-ai/own-media/*": [
+        "./own-media/src/*"
+      ],
+      "@zyraxon-ai/own-resize-observer": [
+        "./own-resize-observer/src/index.ts"
+      ],
+      "@zyraxon-ai/own-resize-observer/*": [
+        "./own-resize-observer/src/*"
+      ],
+      "@zyraxon-ai/own-event-bus": [
+        "./own-event-bus/src/index.ts"
+      ],
+      "@zyraxon-ai/own-event-bus/*": [
+        "./own-event-bus/src/*"
+      ],
+      "@zyraxon-ai/own-i18n": [
+        "./own-i18n/src/index.ts"
+      ],
+      "@zyraxon-ai/own-i18n/*": [
+        "./own-i18n/src/*"
+      ],
+      "@zyraxon-ai/own-scheduled": [
+        "./own-scheduled/src/index.ts"
+      ],
+      "@zyraxon-ai/own-scheduled/*": [
+        "./own-scheduled/src/*"
+      ],
+      "@zyraxon-ai/own-storage": [
+        "./own-storage/src/index.ts"
+      ],
+      "@zyraxon-ai/own-storage/*": [
+        "./own-storage/src/*"
+      ],
+      "@zyraxon-ai/own-active-element": [
+        "./own-active-element/src/index.ts"
+      ],
+      "@zyraxon-ai/own-active-element/*": [
+        "./own-active-element/src/*"
+      ],
+      "@zyraxon-ai/own-audio": [
+        "./own-audio/src/index.ts"
+      ],
+      "@zyraxon-ai/own-audio/*": [
+        "./own-audio/src/*"
+      ],
+      "@zyraxon-ai/own-scroll": [
+        "./own-scroll/src/index.ts"
+      ],
+      "@zyraxon-ai/own-scroll/*": [
+        "./own-scroll/src/*"
+      ],
+      "@zyraxon-ai/own-timer": [
+        "./own-timer/src/index.ts"
+      ],
+      "@zyraxon-ai/own-timer/*": [
+        "./own-timer/src/*"
+      ],
+      "@zyraxon-ai/own-websocket": [
+        "./own-websocket/src/index.ts"
+      ],
+      "@zyraxon-ai/own-websocket/*": [
+        "./own-websocket/src/*"
+      ],
+      "@zyraxon-ai/own-list": [
+        "./own-list/src/index.ts"
+      ],
+      "@zyraxon-ai/own-list/*": [
+        "./own-list/src/*"
+      ],
+      "@zyraxon-ai/own-presence": [
+        "./own-presence/src/index.ts"
+      ],
+      "@zyraxon-ai/own-presence/*": [
+        "./own-presence/src/*"
+      ]
+    }
+  }
+}

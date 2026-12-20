@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-reactive",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Fine-grained reactive runtime: signals, memos, effects, owners, batching, stores, resources, selectors, array reconciliation, observability metrics.",
+  "replaces": "solid-js",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

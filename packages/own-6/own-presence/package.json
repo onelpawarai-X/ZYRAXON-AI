@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-presence",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Presence state machine for enter/exit animations with injectable timing, stacking and reduced-motion support.",
+  "replaces": "solid-presence",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

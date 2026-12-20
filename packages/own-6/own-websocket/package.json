@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-websocket",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "WebSocket client with reconnect/backoff, heartbeats, message queues, backpressure and typed reactive state.",
+  "replaces": "@solid-primitives/websocket",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

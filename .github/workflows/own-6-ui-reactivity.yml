@@ -1,0 +1,84 @@
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
+# Verify the group `6-ui-reactivity` own-stack packages: every package under
+# packages/own-6 must typecheck standalone and pass its own test suite, and no
+# package may declare a third-party runtime dependency.
+name: own-6-ui-reactivity
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - "packages/own-6/**"
+      - ".github/workflows/own-6-ui-reactivity.yml"
+  pull_request:
+    paths:
+      - "packages/own-6/**"
+      - ".github/workflows/own-6-ui-reactivity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  HUSKY: "0"
+
+jobs:
+  verify:
+    name: verify (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - ubuntu-latest
+          - macos-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: packages/own-6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Setup Bun and install dependencies
+        uses: ./.github/actions/setup-bun
+        with:
+          install-flags: --frozen-lockfile
+
+      - name: No third-party runtime dependencies
+        run: |
+          status=0
+          for pkg in own-*; do
+            deps=$(bun -e '
+              const pkg = await Bun.file(process.argv[1]).json();
+              const names = Object.keys({ ...(pkg.dependencies ?? {}), ...(pkg.peerDependencies ?? {}) });
+              console.log(names.filter((name) => !name.startsWith("@zyraxon-ai/")).join(" "));
+            ' "$pkg/package.json")
+            if [ -n "$deps" ]; then
+              echo "::error file=$pkg/package.json::third-party runtime dependencies: $deps"
+              status=1
+            fi
+          done
+          exit $status
+
+      - name: Typecheck every package
+        run: |
+          status=0
+          for pkg in own-*; do
+            echo "::group::typecheck $pkg"
+            (cd "$pkg" && ../../../node_modules/.bin/tsgo --noEmit -p tsconfig.json) || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Test every package
+        run: |
+          status=0
+          for pkg in own-*; do
+            echo "::group::test $pkg"
+            (cd "$pkg" && bun test) || status=1
+            echo "::endgroup::"
+          done
+          exit $status

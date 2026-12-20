@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-event-bus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed event bus with sync/async emit, reactive subscriptions, scoping and wildcard listeners.",
+  "replaces": "@solid-primitives/event-bus",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

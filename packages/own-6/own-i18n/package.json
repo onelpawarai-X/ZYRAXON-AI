@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-i18n",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed i18n: ICU-style interpolation, plural/gender/select rules, locale fallback, reactive dictionaries and formatting.",
+  "replaces": "@solid-primitives/i18n",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@zyraxon-ai/own-start",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SSR/start layer: Web-standard request handler, streaming SSR, hydration payload, signed server functions, islands, middleware, cache headers.",
+  "replaces": "@solidjs/start",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-meta": "workspace:*",
+    "@zyraxon-ai/own-router": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

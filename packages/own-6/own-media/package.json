@@ -1,0 +1,23 @@
+{
+  "name": "@zyraxon-ai/own-media",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Media queries, breakpoint maps, dark-mode, reduced-motion and orientation primitives.",
+  "replaces": "@solid-primitives/media",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-event-listener": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}
