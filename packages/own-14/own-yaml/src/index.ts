@@ -899,7 +899,7 @@ function splitDocuments(source: string): string[] {
   return docs;
 }
 
-function parseDocumentText(source: string, options: YamlParseOptions): { value: YamlValue; metrics: ReturnType<Parser["metrics"]> } {
+function parseDocumentText(source: string, options: YamlParseOptions): { value: YamlValue; metrics: Parser["metrics"] } {
   const lines = splitLines(source);
   const parser = new Parser(lines, options);
   const value = parser.parseDocument();
@@ -911,27 +911,27 @@ function parseDocumentText(source: string, options: YamlParseOptions): { value: 
 }
 
 /** Parse a single YAML document. */
-export function parse<T = YamlValue>(source: string, options: YamlParseOptions = {}): T {
+export function parse(source: string, options: YamlParseOptions = {}): YamlValue {
   const maxLength = options.maxLength ?? 64 * 1024 * 1024;
   if (source.length > maxLength) throw new YAMLParseError(`Input exceeds ${maxLength} characters`, 1, 1);
   const docs = splitDocuments(source);
-  if (docs.length === 0) return null as T;
-  return parseDocumentText(docs[0]!, options).value as T;
+  if (docs.length === 0) return null;
+  return parseDocumentText(docs[0]!, options).value;
 }
 
 /** Parse every document in a YAML stream. */
-export function parseAll<T = YamlValue>(source: string, options: YamlParseOptions = {}): T[] {
+export function parseAll(source: string, options: YamlParseOptions = {}): YamlValue[] {
   const maxLength = options.maxLength ?? 64 * 1024 * 1024;
   if (source.length > maxLength) throw new YAMLParseError(`Input exceeds ${maxLength} characters`, 1, 1);
-  return splitDocuments(source).map((doc) => parseDocumentText(doc, options).value as T);
+  return splitDocuments(source).map((doc) => parseDocumentText(doc, options).value);
 }
 
 /** Parse with node/alias/depth statistics. */
-export function parseWithInfo<T = YamlValue>(source: string, options: YamlParseOptions = {}): YamlParseInfo<T> {
+export function parseWithInfo(source: string, options: YamlParseOptions = {}): YamlParseInfo {
   const docs = splitDocuments(source);
-  if (docs.length === 0) return { value: null as T, documents: 0, nodes: 0, aliases: 0, depth: 0 };
+  if (docs.length === 0) return { value: null, documents: 0, nodes: 0, aliases: 0, depth: 0 };
   const result = parseDocumentText(docs[0]!, options);
-  return { value: result.value as T, documents: docs.length, ...result.metrics };
+  return { value: result.value, documents: docs.length, ...result.metrics };
 }
 
 /** Alias for `parse`, matching js-yaml. */
@@ -1043,7 +1043,7 @@ export interface YamlDocument<T = YamlValue> {
 /** Minimal document wrapper compatible with common `yaml` usage. */
 export function parseDocument<T = YamlValue>(source: string, options: YamlParseOptions = {}): YamlDocument<T> {
   try {
-    const contents = parse<T>(source, options);
+    const contents = parse(source, options) as T;
     return {
       contents,
       errors: [],
