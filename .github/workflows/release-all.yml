@@ -2,10 +2,13 @@
 
 # One YML that releases the whole product for every platform at once.
 #
-# Publishing a release (or dispatching by tag) fans out to six jobs: a desktop
-# installer and a CLI archive set for Linux, Windows and macOS. Each job runs on
-# the runner that can actually build that platform, then attaches its own assets
-# to the same GitHub release.
+# Dispatching by tag fans out to six jobs: a desktop installer and a CLI archive
+# set for Linux, Windows and macOS. Each job runs on the runner that can
+# actually build that platform, then attaches its own assets to the same GitHub
+# release.
+#
+# Manual only: publishing a release must not start a multi-platform build on its
+# own. Run this workflow from the Actions UI when the assets are wanted.
 #
 # This file is the only release entry point: run it once and every platform
 # lands on the release together. To retry a single platform, re-run just that
@@ -13,8 +16,6 @@
 name: Release (All platforms)
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
     inputs:
       tag:
