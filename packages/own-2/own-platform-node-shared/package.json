@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-platform-node-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared Node platform services: POSIX path helpers, filesystem, HTTP client (retries, SSE, NDJSON) and command execution.",
+  "replaces": "@effect/platform-node-shared",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-effect": "workspace:*"
+  }
+}

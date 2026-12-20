@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-platform-node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Node platform integration: signal-aware runtime, Bun HTTP server with routing/middleware and process/terminal management.",
+  "replaces": "@effect/platform-node",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-effect": "workspace:*",
+    "@zyraxon-ai/own-platform-node-shared": "workspace:*"
+  }
+}

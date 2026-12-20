@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-openrouter",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenRouter language-model provider: routing preferences, usage accounting, model/credit discovery and reasoning extraction.",
+  "replaces": "@openrouter/ai-sdk-provider",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-ai": "workspace:*",
+    "@zyraxon-ai/own-openai": "workspace:*"
+  }
+}

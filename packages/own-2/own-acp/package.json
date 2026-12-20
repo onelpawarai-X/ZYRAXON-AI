@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-acp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent Client Protocol: NDJSON JSON-RPC transport, agent/client roles, sessions, permissions, fs and terminal capabilities.",
+  "replaces": "@agentclientprotocol/sdk",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

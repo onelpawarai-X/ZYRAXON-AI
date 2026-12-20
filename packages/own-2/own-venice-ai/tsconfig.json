@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-ai": [
+        "../own-ai/src/index.ts"
+      ],
+      "@zyraxon-ai/own-openai": [
+        "../own-openai/src/index.ts"
+      ],
+      "@zyraxon-ai/own-openrouter": [
+        "../own-openrouter/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ai-gateway": [
+        "../own-ai-gateway/src/index.ts"
+      ],
+      "@zyraxon-ai/own-gitlab-ai": [
+        "../own-gitlab-ai/src/index.ts"
+      ],
+      "@zyraxon-ai/own-venice-ai": [
+        "../own-venice-ai/src/index.ts"
+      ],
+      "@zyraxon-ai/own-aws-credentials": [
+        "../own-aws-credentials/src/index.ts"
+      ],
+      "@zyraxon-ai/own-aws4fetch": [
+        "../own-aws4fetch/src/index.ts"
+      ],
+      "@zyraxon-ai/own-google-auth": [
+        "../own-google-auth/src/index.ts"
+      ],
+      "@zyraxon-ai/own-eventstream-codec": [
+        "../own-eventstream-codec/src/index.ts"
+      ],
+      "@zyraxon-ai/own-utf8": [
+        "../own-utf8/src/index.ts"
+      ],
+      "@zyraxon-ai/own-mcp": [
+        "../own-mcp/src/index.ts"
+      ],
+      "@zyraxon-ai/own-acp": [
+        "../own-acp/src/index.ts"
+      ],
+      "@zyraxon-ai/own-effect": [
+        "../own-effect/src/index.ts"
+      ],
+      "@zyraxon-ai/own-platform-node": [
+        "../own-platform-node/src/index.ts"
+      ],
+      "@zyraxon-ai/own-platform-node-shared": [
+        "../own-platform-node-shared/src/index.ts"
+      ],
+      "@zyraxon-ai/own-otel": [
+        "../own-otel/src/index.ts"
+      ],
+      "@zyraxon-ai/own-sql-sqlite": [
+        "../own-sql-sqlite/src/index.ts"
+      ],
+      "@zyraxon-ai/own-drizzle": [
+        "../own-drizzle/src/index.ts"
+      ],
+      "@zyraxon-ai/own-drizzle-kit": [
+        "../own-drizzle-kit/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ai/*": [
+        "../own-ai/src/*"
+      ],
+      "@zyraxon-ai/own-openai/*": [
+        "../own-openai/src/*"
+      ],
+      "@zyraxon-ai/own-openrouter/*": [
+        "../own-openrouter/src/*"
+      ],
+      "@zyraxon-ai/own-ai-gateway/*": [
+        "../own-ai-gateway/src/*"
+      ],
+      "@zyraxon-ai/own-gitlab-ai/*": [
+        "../own-gitlab-ai/src/*"
+      ],
+      "@zyraxon-ai/own-venice-ai/*": [
+        "../own-venice-ai/src/*"
+      ],
+      "@zyraxon-ai/own-aws-credentials/*": [
+        "../own-aws-credentials/src/*"
+      ],
+      "@zyraxon-ai/own-aws4fetch/*": [
+        "../own-aws4fetch/src/*"
+      ],
+      "@zyraxon-ai/own-google-auth/*": [
+        "../own-google-auth/src/*"
+      ],
+      "@zyraxon-ai/own-eventstream-codec/*": [
+        "../own-eventstream-codec/src/*"
+      ],
+      "@zyraxon-ai/own-utf8/*": [
+        "../own-utf8/src/*"
+      ],
+      "@zyraxon-ai/own-mcp/*": [
+        "../own-mcp/src/*"
+      ],
+      "@zyraxon-ai/own-acp/*": [
+        "../own-acp/src/*"
+      ],
+      "@zyraxon-ai/own-effect/*": [
+        "../own-effect/src/*"
+      ],
+      "@zyraxon-ai/own-platform-node/*": [
+        "../own-platform-node/src/*"
+      ],
+      "@zyraxon-ai/own-platform-node-shared/*": [
+        "../own-platform-node-shared/src/*"
+      ],
+      "@zyraxon-ai/own-otel/*": [
+        "../own-otel/src/*"
+      ],
+      "@zyraxon-ai/own-sql-sqlite/*": [
+        "../own-sql-sqlite/src/*"
+      ],
+      "@zyraxon-ai/own-drizzle/*": [
+        "../own-drizzle/src/*"
+      ],
+      "@zyraxon-ai/own-drizzle-kit/*": [
+        "../own-drizzle-kit/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
