@@ -3,12 +3,12 @@
 import { createHash } from "node:crypto"
 import { DbError } from "./errors.ts"
 import { Metrics } from "./metrics.ts"
-import { quoteIdent, splitStatements, type SqlDialect } from "./sql.ts"
+import { quoteIdent, splitStatements, type DriverDialect, type SqlDialect } from "./sql.ts"
 
 export interface MigrationContext {
   driver: MigrationDriver
   migration: Migration
-  dialect: SqlDialect
+  dialect: DriverDialect
 }
 
 export interface Migration {
@@ -19,7 +19,7 @@ export interface Migration {
 }
 
 export interface MigrationDriver {
-  dialect: SqlDialect
+  dialect: DriverDialect
   query<T = Record<string, unknown>>(text: string, params?: readonly unknown[]): Promise<T[]>
   execute(text: string, params?: readonly unknown[]): Promise<{ rowCount: number }>
   transaction<T>(fn: (tx: MigrationDriver) => Promise<T>): Promise<T>

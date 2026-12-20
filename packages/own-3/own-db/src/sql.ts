@@ -2,6 +2,9 @@
 
 export type SqlDialect = "postgres" | "mysql" | "sqlite" | "duckdb"
 
+/** SQL dialects plus the non-SQL key/value dialect. */
+export type DriverDialect = SqlDialect | "kv"
+
 export interface SplitOptions {
   /** MySQL treats `\` as an escape inside string literals. Defaults to true. */
   backslashEscapes?: boolean
@@ -253,12 +256,12 @@ export function namedToPositional(sql: string, params: Record<string, unknown>):
   return { text, values }
 }
 
-export function quoteIdent(name: string, dialect: SqlDialect): string {
+export function quoteIdent(name: string, dialect: DriverDialect): string {
   if (dialect === "mysql") return `\`${name.replace(/`/g, "``")}\``
   return `"${name.replace(/"/g, '""')}"`
 }
 
-export function quoteQualifiedIdent(name: string, dialect: SqlDialect): string {
+export function quoteQualifiedIdent(name: string, dialect: DriverDialect): string {
   return name
     .split(".")
     .map((part) => (part === "*" ? "*" : quoteIdent(part, dialect)))

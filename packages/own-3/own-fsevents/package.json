@@ -1,0 +1,11 @@
+{
+  "name": "@zyraxon-ai/own-fsevents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "macOS FSEvents-compatible watcher surface with portable fallback: EventEmitter watchers, change flags, event ids and getInfo().",
+  "replaces": ["fsevents"],
+  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
+  "scripts": { "test": "bun test", "typecheck": "tsgo --noEmit -p tsconfig.json" },
+  "dependencies": { "@zyraxon-ai/own-db": "workspace:*", "@zyraxon-ai/own-watcher": "workspace:*" }
+}

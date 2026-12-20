@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-duckdb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Embedded analytical SQL engine with a DuckDB-compatible API: typed tables, a SQL parser/planner, WHERE/GROUP BY/HAVING/ORDER BY/LIMIT, aggregates, joins, parameter binding, MVCC-style transactions with savepoints, prepared statements, appenders, snapshots and metrics.",
+  "replaces": ["@duckdb/node-api"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*"
+  }
+}

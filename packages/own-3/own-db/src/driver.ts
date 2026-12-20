@@ -5,7 +5,7 @@ import { DbError } from "./errors.ts"
 import { Metrics, type MetricsSnapshot } from "./metrics.ts"
 import { Migrator, type Migration, type MigrationDriver } from "./migrator.ts"
 import { retry, type RetryOptions } from "./retry.ts"
-import type { SqlDialect } from "./sql.ts"
+import { type DriverDialect, type SqlDialect } from "./sql.ts"
 import { parseDatabaseUrl, type DatabaseUrl } from "./url.ts"
 
 export type DriverKind = "sql" | "kv"
@@ -35,7 +35,7 @@ export interface ExecuteResult {
 export interface DatabaseDriver {
   readonly kind: DriverKind
   readonly name: string
-  readonly dialect: SqlDialect
+  readonly dialect: DriverDialect
   query<T = Record<string, unknown>>(text: string, params?: readonly unknown[]): Promise<QueryResult<T>>
   execute(text: string, params?: readonly unknown[]): Promise<ExecuteResult>
   transaction<T>(fn: (tx: DatabaseDriver) => Promise<T>): Promise<T>
@@ -155,7 +155,7 @@ export class Database {
     return this.driver.name
   }
 
-  get dialect(): SqlDialect {
+  get dialect(): DriverDialect {
     return this.driver.dialect
   }
 

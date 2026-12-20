@@ -1,0 +1,27 @@
+{
+  "name": "@zyraxon-ai/own-node-pty-darwin-x64",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "macOS x64 native pty descriptor for @zyraxon-ai/own-node-pty (spawna/posix_spawna backend selection).",
+  "replaces": [
+    "@lydell/node-pty-darwin-x64"
+  ],
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*",
+    "@zyraxon-ai/own-node-pty": "workspace:*"
+  }
+}

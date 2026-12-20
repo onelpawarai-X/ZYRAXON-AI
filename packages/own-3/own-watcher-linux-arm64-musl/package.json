@@ -1,0 +1,29 @@
+{
+  "name": "@zyraxon-ai/own-watcher-linux-arm64-musl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Platform package for @zyraxon-ai/own-watcher on linux-arm64-musl. Registers the native backend descriptor and delegates to the portable watcher core.",
+  "replaces": [
+    "@parcel/watcher-linux-arm64-musl"
+  ],
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-watcher": "workspace:*"
+  },
+  "libc": [
+    "musl"
+  ]
+}
