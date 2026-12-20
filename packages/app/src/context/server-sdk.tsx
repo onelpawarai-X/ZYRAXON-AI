@@ -5,7 +5,7 @@ import { createSimpleContext } from "@zyraxon-ai/ui/context"
 import { createGlobalEmitter } from "@solid-primitives/event-bus"
 import { makeEventListener } from "@solid-primitives/event-listener"
 import { type Accessor, batch, createMemo, onCleanup, onMount } from "solid-js"
-import { createSdkForServer } from "@/utils/server"
+import { authTokenFromCredentials, createSdkForServer } from "@/utils/server"
 import { useLanguage } from "./language"
 import { usePlatform } from "./platform"
 import { ServerConnection, useServer } from "./server"
@@ -242,9 +242,13 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
               await wait(0)
             }
           }
+          const socketAuth = server.http.password
+            ? `?auth_token=${encodeURIComponent(authTokenFromCredentials(server.http))}`
+            : ""
           const socketURL =
             server.http.url.replace(/^http:/, "ws:").replace(/^https:/, "wss:").replace(/\/$/, "") +
-            "/event/connect"
+            "/event/connect" +
+            socketAuth
           try {
             await pump(socketEvents(socketURL, attempt.signal))
           } catch (socketError) {
