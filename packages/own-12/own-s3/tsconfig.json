@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "types": ["bun"],
+    "paths": {
+      "@zyraxon-ai/own-sts": ["../own-sts/src/index.ts"],
+      "@zyraxon-ai/own-sts/*": ["../own-sts/src/*"]
+    }
+  },
+  "include": ["src", "test"]
+}

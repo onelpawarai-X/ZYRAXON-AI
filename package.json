@@ -82,7 +82,8 @@
       "packages/own-8/*",
       "packages/own-9/*",
       "packages/own-10/*",
-      "packages/own-11/*"
+      "packages/own-11/*",
+      "packages/own-12/*"
     ],
     "catalog": {
       "@effect/opentelemetry": "4.0.0-beta.83",
