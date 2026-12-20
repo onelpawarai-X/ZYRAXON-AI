@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-utf8",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UTF-8 encode/decode helpers, byte-length, base64/hex codecs and byte concatenation.",
+  "replaces": "@smithy/util-utf8",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

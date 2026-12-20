@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-drizzle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed schema, SQL expression builders and query builder for SQLite/Postgres dialects with relations queries and migrations DDL.",
+  "replaces": "drizzle-orm",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-sql-sqlite": "workspace:*"
+  }
+}

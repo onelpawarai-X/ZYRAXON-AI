@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-openai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI (and OpenAI-compatible) API client with chat, responses, embeddings, images, moderation, SSE streaming, retries and error mapping.",
+  "replaces": "openai",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-ai": "workspace:*",
+    "@zyraxon-ai/own-utf8": "workspace:*"
+  }
+}

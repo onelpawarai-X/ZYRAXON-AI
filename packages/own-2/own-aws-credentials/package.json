@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-aws-credentials",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AWS credential provider chain: env, ini profiles, web identity, ECS/EC2 metadata, AssumeRole (SigV4-signed STS) with caching.",
+  "replaces": "@aws-sdk/credential-providers",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-aws4fetch": "workspace:*"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-google-auth",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Google service-account JWT, OAuth2 refresh, ID-token verification (JWKS), impersonation and authorized fetch.",
+  "replaces": "google-auth-library",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-drizzle-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Schema diffing and migration toolkit: generate, migrate, push, introspect and check against real databases.",
+  "replaces": "drizzle-kit",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-drizzle": "workspace:*"
+  }
+}

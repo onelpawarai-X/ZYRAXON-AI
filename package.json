@@ -72,6 +72,7 @@
       "packages/stats/*",
       "packages/sdk/js",
       "packages/slack",
+      "packages/own-2/*",
       "packages/own-3/*"
     ],
     "catalog": {

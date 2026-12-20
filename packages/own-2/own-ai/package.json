@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Streaming text/tool-call runtime, object generation, embeddings, middleware, provider registry, retries, metrics and caching.",
+  "replaces": "ai",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}
