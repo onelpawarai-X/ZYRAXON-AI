@@ -1,8 +1,10 @@
 # Copyright (c) 2026 onelpawarai. All rights reserved.
 
-# The final release: build every npm package and every VS Code VSIX,
-# publish the npm packages, publish the extension to Open VSX (and the VS Code
-# Marketplace when VSCE_PAT is set), then create the GitHub release.
+# Publish the npm packages and the VS Code extension.
+# npm packages go to npmjs.com; the extension goes to Open VSX (and the VS Code
+# Marketplace when VSCE_PAT is set). This workflow also creates the GitHub
+# release page, but attaches no assets: release-all.yml builds and uploads the
+# desktop installers and CLI archives when the release is published.
 #
 # Run release-npm-vscode-test.yml first. This workflow publishes for real.
 
@@ -63,8 +65,6 @@ jobs:
           gh release delete v20.7.1 --cleanup-tag --yes || true
 
       - name: Build CLI binaries
-        env:
-          ZYRAXON_RELEASE: "1"
         run: |
           bun ./packages/zyraxon/script/build.ts
           bun ./packages/cli/script/build.ts
@@ -92,9 +92,11 @@ jobs:
           git push origin HEAD:main --no-verify
           git push origin "v${ZYRAXON_VERSION}" --force --no-verify
 
+      # release-all.yml triggers on release: published and attaches every
+      # desktop installer and CLI archive. Do not attach build artifacts here:
+      # npm packages belong to npmjs.com and the extension to Open VSX.
       - name: Create GitHub release
         run: |
           gh release create "v${ZYRAXON_VERSION}" \
             --title "ZYRAXON AI v${ZYRAXON_VERSION}" \
-            --generate-notes --latest \
-            packages/zyraxon/dist/*.zip packages/zyraxon/dist/*.tar.gz sdks/vscode/dist/*.vsix
+            --generate-notes --latest

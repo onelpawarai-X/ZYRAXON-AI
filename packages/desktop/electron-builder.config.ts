@@ -188,13 +188,13 @@ const getBase = (appId: string): Configuration =>
   },
   win: {
     icon: `resources/icons/icon.ico`,
-    // Windows shows this name in the installer, Apps & features and the UAC
-    // publisher line. It must match the code-signing certificate's subject.
-    publisherName: "ZYRAXON",
     legalTrademarks: "ZYRAXON",
     requestedExecutionLevel: "asInvoker",
     signAndEditExecutable: true,
     signtoolOptions: {
+      // electron-builder 26 only accepts publisherName inside signtoolOptions;
+      // a top-level win.publisherName fails WindowsConfiguration validation.
+      publisherName: "ZYRAXON",
       sign: signWindows,
     },
     target: ["nsis"],
