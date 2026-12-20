@@ -7,7 +7,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto'
 import { EventEmitter } from 'node:events'
-import { createWebSocket, type WebSocket } from '@zyraxon-ai/own-ws'
+import { createWebSocket, type WebSocket } from '@zyraxon-ai/own-desktop-ws'
 
 export const DEFAULT_ENDPOINT =
   'wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1'

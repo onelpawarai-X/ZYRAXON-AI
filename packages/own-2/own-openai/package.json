@@ -1,5 +1,5 @@
 {
-  "name": "@zyraxon-ai/own-openai",
+  "name": "@zyraxon-ai/own-runtime-openai",
   "version": "0.1.0",
   "private": true,
   "type": "module",

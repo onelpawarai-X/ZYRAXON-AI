@@ -11,7 +11,7 @@ import {
   toOpenAIMessages,
   toOpenAIToolChoice,
   toOpenAITools,
-} from "@zyraxon-ai/own-openai"
+} from "@zyraxon-ai/own-runtime-openai"
 import type { LanguageModelStreamPart } from "@zyraxon-ai/own-ai"
 
 function sse(lines: string[]): Response {

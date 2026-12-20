@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zyraxon-ai/own-planetscale",
+  "name": "@zyraxon-ai/own-cloud-planetscale",
   "version": "1.0.0",
   "private": true,
   "type": "module",

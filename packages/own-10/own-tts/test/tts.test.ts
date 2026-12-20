@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { WebSocketServer } from '@zyraxon-ai/own-ws'
+import { WebSocketServer } from '@zyraxon-ai/own-desktop-ws'
 import {
   EdgeTts,
   TtsError,
@@ -39,7 +39,7 @@ function fakeTtsServer(options: { failTimes?: number; neverEnd?: boolean } = {})
   const state: FakeTts = { url: '', received, connections: 0 }
   const server = new WebSocketServer({ port: 0, heartbeatInterval: 0 })
   servers.push(server)
-  server.on('connection', (socket: import('@zyraxon-ai/own-ws').WebSocket) => {
+  server.on('connection', (socket: import('@zyraxon-ai/own-desktop-ws').WebSocket) => {
     state.connections++
     socket.on('message', (raw: unknown) => {
       const data = typeof raw === 'string' ? raw : new TextDecoder().decode(raw as Uint8Array)

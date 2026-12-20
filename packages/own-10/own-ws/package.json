@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zyraxon-ai/own-ws",
+  "name": "@zyraxon-ai/own-desktop-ws",
   "version": "1.0.0",
   "private": true,
   "type": "module",

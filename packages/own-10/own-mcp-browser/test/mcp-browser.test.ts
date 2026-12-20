@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { Browser, type CdpTransport } from '@zyraxon-ai/own-playwright'
+import { Browser, type CdpTransport } from '@zyraxon-ai/own-desktop-playwright'
 import { McpBrowserServer, TOOLS, createMcpBrowserServer } from '../src/index.ts'
 
 class FakeCdpTransport implements CdpTransport {

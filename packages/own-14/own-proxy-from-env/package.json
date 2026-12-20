@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zyraxon-ai/own-proxy-from-env",
+  "name": "@zyraxon-ai/own-utilities-proxy-from-env",
   "version": "1.0.0",
   "private": true,
   "type": "module",

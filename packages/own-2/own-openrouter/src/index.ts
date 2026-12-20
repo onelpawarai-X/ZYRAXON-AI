@@ -7,7 +7,7 @@ import {
   mapUsage,
   type OpenAIChatRequest,
   type OpenAIProviderSettings,
-} from "@zyraxon-ai/own-openai"
+} from "@zyraxon-ai/own-runtime-openai"
 
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 

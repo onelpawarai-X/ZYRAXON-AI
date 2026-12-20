@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zyraxon-ai/own-socks-proxy-agent",
+  "name": "@zyraxon-ai/own-utilities-socks-proxy-agent",
   "version": "1.0.0",
   "private": true,
   "type": "module",

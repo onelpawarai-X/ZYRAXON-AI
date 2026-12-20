@@ -2,7 +2,7 @@
  * Type surface for WebSocket implementations.
  *
  * Replaces `@types/ws` with a standalone declaration package that describes the
- * event map, options and handler shapes used by `@zyraxon-ai/own-ws` while
+ * event map, options and handler shapes used by `@zyraxon-ai/own-desktop-ws` while
  * staying structurally compatible with the WHATWG `WebSocket` interface.
  */
 

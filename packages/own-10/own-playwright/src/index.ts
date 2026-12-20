@@ -7,7 +7,7 @@
  * same code runs against a real Chromium or an in-process CDP endpoint.
  */
 import { EventEmitter } from 'node:events'
-import { createWebSocket } from '@zyraxon-ai/own-ws'
+import { createWebSocket } from '@zyraxon-ai/own-desktop-ws'
 
 export interface CdpTransport {
   send(data: string): void

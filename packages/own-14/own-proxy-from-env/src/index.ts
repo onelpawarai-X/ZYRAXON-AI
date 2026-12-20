@@ -1,5 +1,5 @@
 /**
- * `@zyraxon-ai/own-proxy-from-env` — resolve the proxy for a URL from the
+ * `@zyraxon-ai/own-utilities-proxy-from-env` — resolve the proxy for a URL from the
  * conventional environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`
  * and `NO_PROXY`).
  *

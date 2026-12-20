@@ -5,7 +5,7 @@
  * event-driven surface plus structured metrics:
  *
  * ```ts
- * import { WebSocketServer, WebSocket } from '@zyraxon-ai/own-ws'
+ * import { WebSocketServer, WebSocket } from '@zyraxon-ai/own-desktop-ws'
  *
  * const server = new WebSocketServer({ port: 8080 })
  * server.on('connection', (socket) => socket.on('message', (data) => socket.send(data)))

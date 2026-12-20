@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "name": "@zyraxon-ai/own-bidi",
+  "name": "@zyraxon-ai/own-desktop-bidi",
   "version": "1.0.0",
   "private": true,
   "type": "module",

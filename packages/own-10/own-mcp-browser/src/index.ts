@@ -6,7 +6,7 @@
  * wait, close) backed by our own browser automation client. The JSON-RPC
  * transport is injectable, so the server runs over stdio, a socket or in-process.
  */
-import { Browser, PlaywrightError, type Page } from '@zyraxon-ai/own-playwright'
+import { Browser, PlaywrightError, type Page } from '@zyraxon-ai/own-desktop-playwright'
 
 export interface JsonRpcRequest {
   jsonrpc: '2.0'

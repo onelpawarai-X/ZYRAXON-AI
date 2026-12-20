@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { WebSocketServer } from '@zyraxon-ai/own-ws'
+import { WebSocketServer } from '@zyraxon-ai/own-desktop-ws'
 import { BIDI_ERRORS, BidiClient, BidiError, WebSocketTransport } from '../src/index.ts'
 
 const servers: WebSocketServer[] = []
@@ -16,10 +16,10 @@ interface FakeBidi {
 
 function fakeBidi(handlers: Record<string, (params: Record<string, unknown>, id: number) => unknown> = {}): FakeBidi {
   const received: FakeBidi['received'] = []
-  let socket: import('@zyraxon-ai/own-ws').WebSocket | undefined
+  let socket: import('@zyraxon-ai/own-desktop-ws').WebSocket | undefined
   const server = new WebSocketServer({ port: 0, heartbeatInterval: 0 })
   servers.push(server)
-  server.on('connection', (client: import('@zyraxon-ai/own-ws').WebSocket) => {
+  server.on('connection', (client: import('@zyraxon-ai/own-desktop-ws').WebSocket) => {
     socket = client
     client.on('message', (raw: unknown) => {
       const message = JSON.parse(typeof raw === 'string' ? raw : new TextDecoder().decode(raw as Uint8Array)) as { id: number; method: string; params: Record<string, unknown> }

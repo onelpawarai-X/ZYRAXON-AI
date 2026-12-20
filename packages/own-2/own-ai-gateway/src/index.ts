@@ -1,7 +1,7 @@
 /** Cloudflare AI Gateway provider: URL building, BYOK headers and universal endpoint. */
 
 import type { LanguageModelV3, ProviderV3 } from "@zyraxon-ai/own-ai"
-import { OpenAIClient, OpenAILanguageModel, type OpenAIChatRequest, type OpenAIProviderSettings } from "@zyraxon-ai/own-openai"
+import { OpenAIClient, OpenAILanguageModel, type OpenAIChatRequest, type OpenAIProviderSettings } from "@zyraxon-ai/own-runtime-openai"
 
 export const GATEWAY_BASE_URL = "https://gateway.ai.cloudflare.com/v1"
 

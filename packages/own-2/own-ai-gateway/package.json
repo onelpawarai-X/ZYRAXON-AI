@@ -15,6 +15,6 @@
   },
   "dependencies": {
     "@zyraxon-ai/own-ai": "workspace:*",
-    "@zyraxon-ai/own-openai": "workspace:*"
+    "@zyraxon-ai/own-runtime-openai": "workspace:*"
   }
 }

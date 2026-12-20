@@ -7,7 +7,7 @@
  * storage, input, log).
  */
 import { EventEmitter } from 'node:events'
-import { createWebSocket, type WebSocket } from '@zyraxon-ai/own-ws'
+import { createWebSocket, type WebSocket } from '@zyraxon-ai/own-desktop-ws'
 
 export interface BidiTransport {
   send(data: string): void

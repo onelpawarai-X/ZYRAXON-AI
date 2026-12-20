@@ -1,5 +1,5 @@
 /**
- * `@zyraxon-ai/own-planetscale` — PlanetScale serverless driver.
+ * `@zyraxon-ai/own-cloud-planetscale` — PlanetScale serverless driver.
  *
  * Executes queries over the `psdb.v1alpha1.Database` HTTP API, decodes base64
  * row values into typed records (numbers, bigints, JSON, dates, nulls), runs

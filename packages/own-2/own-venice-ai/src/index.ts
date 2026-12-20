@@ -7,7 +7,7 @@ import {
   mapUsage,
   type OpenAIChatRequest,
   type OpenAIProviderSettings,
-} from "@zyraxon-ai/own-openai"
+} from "@zyraxon-ai/own-runtime-openai"
 
 export const VENICE_BASE_URL = "https://api.venice.ai/api/v1"
 
