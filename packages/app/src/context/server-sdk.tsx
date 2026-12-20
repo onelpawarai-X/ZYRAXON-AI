@@ -140,6 +140,53 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
 
   let streamErrorLogged = false
   const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+  async function* socketEvents(url: string, signal: AbortSignal) {
+    const socket = new WebSocket(url)
+    const pending: Array<{ directory?: string; payload: Event }> = []
+    let closed = false
+    let failure: unknown
+    let wake: (() => void) | undefined
+    const notify = () => {
+      const fn = wake
+      wake = undefined
+      fn?.()
+    }
+    socket.onmessage = (message) => {
+      try {
+        const data = JSON.parse(String(message.data)) as { directory?: string; payload?: Event }
+        if (data.payload) pending.push({ directory: data.directory, payload: data.payload })
+      } catch {}
+      notify()
+    }
+    socket.onerror = (error) => {
+      failure = error
+      closed = true
+      notify()
+    }
+    socket.onclose = () => {
+      closed = true
+      notify()
+    }
+    const abort = () => socket.close()
+    signal.addEventListener("abort", abort, { once: true })
+    try {
+      while (!closed || pending.length > 0) {
+        if (pending.length === 0) {
+          await new Promise<void>((resolve) => {
+            wake = resolve
+          })
+          continue
+        }
+        yield pending.shift()!
+      }
+      if (failure) throw failure
+    } finally {
+      signal.removeEventListener("abort", abort)
+      socket.close()
+    }
+  }
+
   let attempt: AbortController | undefined
   let run: Promise<void> | undefined
   let started = false
@@ -176,22 +223,7 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
         }
         abort.signal.addEventListener("abort", onAbort)
         try {
-          const events = await eventSdk.global.event({
-            signal: attempt.signal,
-            onSseError: (error) => {
-              if (isStreamClosed(error, attempt?.signal)) return
-              if (streamErrorLogged) return
-              streamErrorLogged = true
-              console.error("[global-sdk] event stream error", {
-                url: server.http.url,
-                fetch: eventFetch ? "platform" : "webview",
-                error,
-              })
-            },
-          })
-          let yielded = Date.now()
-          resetHeartbeat()
-          for await (const event of events.stream) {
+          const consume = (event: { directory?: string; payload: Event }) => {
             resetHeartbeat()
             streamErrorLogged = false
             if (event.payload.type !== "sync") {
@@ -199,10 +231,38 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
               const payload = event.payload as Event
               if (enqueueServerEvent(queue, { directory, payload })) schedule()
             }
-
-            if (Date.now() - yielded < STREAM_YIELD_MS) continue
-            yielded = Date.now()
-            await wait(0)
+          }
+          const pump = async (events: AsyncIterable<{ directory?: string; payload: Event }>) => {
+            let yielded = Date.now()
+            resetHeartbeat()
+            for await (const event of events) {
+              consume(event)
+              if (Date.now() - yielded < STREAM_YIELD_MS) continue
+              yielded = Date.now()
+              await wait(0)
+            }
+          }
+          const socketURL =
+            server.http.url.replace(/^http:/, "ws:").replace(/^https:/, "wss:").replace(/\/$/, "") +
+            "/event/connect"
+          try {
+            await pump(socketEvents(socketURL, attempt.signal))
+          } catch (socketError) {
+            if (attempt.signal.aborted) throw socketError
+            const events = await eventSdk.global.event({
+              signal: attempt.signal,
+              onSseError: (error) => {
+                if (isStreamClosed(error, attempt?.signal)) return
+                if (streamErrorLogged) return
+                streamErrorLogged = true
+                console.error("[global-sdk] event stream error", {
+                  url: server.http.url,
+                  fetch: eventFetch ? "platform" : "webview",
+                  error,
+                })
+              },
+            })
+            await pump(events.stream as AsyncIterable<{ directory?: string; payload: Event }>)
           }
         } catch (error) {
           if (!isStreamClosed(error, attempt?.signal) && !streamErrorLogged) {

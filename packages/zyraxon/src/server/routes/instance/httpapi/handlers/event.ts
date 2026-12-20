@@ -6,7 +6,7 @@ import { GlobalBus } from "@/bus/global"
 import { EventV2 } from "@zyraxon-ai/core/event"
 import { Effect, Queue } from "effect"
 import * as Stream from "effect/Stream"
-import { HttpServerResponse } from "effect/unstable/http"
+import { HttpServerRequest, HttpServerResponse } from "effect/unstable/http"
 import { HttpApiBuilder } from "effect/unstable/httpapi"
 import * as Sse from "effect/unstable/encoding/Sse"
 import { EventApi } from "../groups/event"
@@ -24,7 +24,7 @@ function eventID() {
   return EventV2.ID.create()
 }
 
-function eventResponse(events: EventV2.Interface) {
+function eventStream(events: EventV2.Interface) {
   return Effect.gen(function* () {
     const instance = yield* InstanceState.context
     const workspaceID = yield* InstanceState.workspaceID
@@ -66,11 +66,21 @@ function eventResponse(events: EventV2.Interface) {
       Stream.drop(1),
       Stream.map(() => ({ id: eventID(), type: "server.heartbeat", properties: {} })),
     )
+    return {
+      directory: instance.directory,
+      stream: Stream.make({ id: eventID(), type: "server.connected", properties: {} }).pipe(
+        Stream.concat(output.pipe(Stream.merge(heartbeat, { haltStrategy: "left" }))),
+      ),
+    }
+  })
+}
 
+function eventResponse(events: EventV2.Interface) {
+  return Effect.gen(function* () {
+    const { stream } = yield* eventStream(events)
     yield* Effect.logInfo("event connected")
     return HttpServerResponse.stream(
-      Stream.make({ id: eventID(), type: "server.connected", properties: {} }).pipe(
-        Stream.concat(output.pipe(Stream.merge(heartbeat, { haltStrategy: "left" }))),
+      stream.pipe(
         Stream.map(eventData),
         Stream.pipeThroughChannel(Sse.encode()),
         Stream.encodeText,
@@ -91,11 +101,31 @@ function eventResponse(events: EventV2.Interface) {
 export const eventHandlers = HttpApiBuilder.group(EventApi, "event", (handlers) =>
   Effect.gen(function* () {
     const events = yield* EventV2Bridge.Service
-    return handlers.handleRaw(
-      "subscribe",
-      Effect.fn("EventHttpApi.subscribe")(function* () {
-        return yield* eventResponse(events)
-      }),
-    )
+    return handlers
+      .handleRaw(
+        "subscribe",
+        Effect.fn("EventHttpApi.subscribe")(function* () {
+          return yield* eventResponse(events)
+        }),
+      )
+      .handleRaw(
+        "connect",
+        Effect.fn("EventHttpApi.connect")(function* (ctx: { request: HttpServerRequest.HttpServerRequest }) {
+          const { directory, stream } = yield* eventStream(events)
+          const socket = yield* Effect.orDie(ctx.request.upgrade)
+          const write = yield* socket.writer
+          yield* Effect.race(
+            stream.pipe(
+              Stream.runForEach((event) => write(JSON.stringify({ directory, payload: event }))),
+              Effect.catch(() => Effect.void),
+            ),
+            socket.runRaw(() => Effect.void),
+          ).pipe(
+            Effect.catchReason("SocketError", "SocketCloseError", () => Effect.void),
+            Effect.orDie,
+          )
+          return HttpServerResponse.empty()
+        }),
+      )
   }),
 )

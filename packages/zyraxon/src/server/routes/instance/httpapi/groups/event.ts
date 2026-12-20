@@ -24,6 +24,12 @@ export const EventApi = HttpApi.make("event").add(
         }),
       ),
     )
+    .add(
+      HttpApiEndpoint.get("connect", "/event/connect", {
+        query: WorkspaceRoutingQuery,
+        success: Schema.Boolean,
+      }),
+    )
     .middleware(InstanceContextMiddleware)
     .middleware(WorkspaceRoutingMiddleware)
     .middleware(Authorization)
