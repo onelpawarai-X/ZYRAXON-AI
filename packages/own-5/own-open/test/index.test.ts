@@ -110,13 +110,18 @@ describe("opening for real", () => {
 })
 
 describe("application discovery", () => {
-  test("parses .desktop entries", () => {
+  test("parses platform application entries", () => {
     const appsDir = join(dir, "applications")
     mkdirSync(appsDir)
     writeFileSync(join(appsDir, "editor.desktop"), "[Desktop Entry]\nName=Zyraxon Editor\nExec=zed %F\n")
     writeFileSync(join(appsDir, "ignored.txt"), "not a desktop file")
-    const apps = getApps([appsDir])
-    expect(apps).toEqual([{ name: "Zyraxon Editor", path: join(appsDir, "editor.desktop") }])
+
+    if (detectPlatform() === "darwin") {
+      mkdirSync(join(appsDir, "Zyraxon Editor.app"))
+      expect(getApps([appsDir])).toEqual([{ name: "Zyraxon Editor", path: join(appsDir, "Zyraxon Editor.app") }])
+    } else {
+      expect(getApps([appsDir])).toEqual([{ name: "Zyraxon Editor", path: join(appsDir, "editor.desktop") }])
+    }
     expect(getApps([join(dir, "missing")])).toEqual([])
   })
 })
