@@ -109,6 +109,8 @@ export class Renderer {
         return `<strong>${this.render(token.tokens ?? [])}</strong>`
       case "em":
         return `<em>${this.render(token.tokens ?? [])}</em>`
+      case "emstrong":
+        return `<em><strong>${this.render(token.tokens ?? [])}</strong></em>`
       case "del":
         return `<del>${this.render(token.tokens ?? [])}</del>`
       case "codespan":

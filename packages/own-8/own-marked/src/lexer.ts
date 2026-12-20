@@ -526,6 +526,12 @@ export class Lexer {
         continue
       }
 
+      if (text.startsWith("\\\n")) {
+        tokens.push({ type: "br", raw: "\\\n", hard: true })
+        text = text.slice(2)
+        continue
+      }
+
       const escape = ESCAPABLE.exec(text)
       if (escape) {
         tokens.push({ type: "text", raw: escape[0], text: escape[1]! })
@@ -609,6 +615,13 @@ export class Lexer {
       if (strike) {
         tokens.push({ type: "del", raw: strike[0], tokens: this.lexInline(strike[1]!) })
         text = text.slice(strike[0].length)
+        continue
+      }
+
+      const strongEm = /^(\*\*\*|___)(?=\S)([\s\S]*?\S)\1/.exec(text)
+      if (strongEm) {
+        tokens.push({ type: "emstrong", raw: strongEm[0], tokens: this.lexInline(strongEm[2]!) })
+        text = text.slice(strongEm[0].length)
         continue
       }
 
