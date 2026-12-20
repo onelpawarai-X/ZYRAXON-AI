@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-electron": [
+        "../own-electron/src/index.ts"
+      ],
+      "@zyraxon-ai/own-electron/*": [
+        "../own-electron/src/*"
+      ],
+      "@zyraxon-ai/own-context-menu": [
+        "../own-context-menu/src/index.ts"
+      ],
+      "@zyraxon-ai/own-context-menu/*": [
+        "../own-context-menu/src/*"
+      ],
+      "@zyraxon-ai/own-log": [
+        "../own-log/src/index.ts"
+      ],
+      "@zyraxon-ai/own-log/*": [
+        "../own-log/src/*"
+      ],
+      "@zyraxon-ai/own-store": [
+        "../own-store/src/index.ts"
+      ],
+      "@zyraxon-ai/own-store/*": [
+        "../own-store/src/*"
+      ],
+      "@zyraxon-ai/own-window-state": [
+        "../own-window-state/src/index.ts"
+      ],
+      "@zyraxon-ai/own-window-state/*": [
+        "../own-window-state/src/*"
+      ],
+      "@zyraxon-ai/own-electron-vite": [
+        "../own-electron-vite/src/index.ts"
+      ],
+      "@zyraxon-ai/own-electron-vite/*": [
+        "../own-electron-vite/src/*"
+      ],
+      "@zyraxon-ai/own-builder": [
+        "../own-builder/src/index.ts"
+      ],
+      "@zyraxon-ai/own-builder/*": [
+        "../own-builder/src/*"
+      ],
+      "@zyraxon-ai/own-fuses": [
+        "../own-fuses/src/index.ts"
+      ],
+      "@zyraxon-ai/own-fuses/*": [
+        "../own-fuses/src/*"
+      ],
+      "@zyraxon-ai/own-bytenode": [
+        "../own-bytenode/src/index.ts"
+      ],
+      "@zyraxon-ai/own-bytenode/*": [
+        "../own-bytenode/src/*"
+      ],
+      "@zyraxon-ai/own-zip": [
+        "../own-zip/src/index.ts"
+      ],
+      "@zyraxon-ai/own-zip/*": [
+        "../own-zip/src/*"
+      ],
+      "@zyraxon-ai/own-sqlite": [
+        "../own-sqlite/src/index.ts"
+      ],
+      "@zyraxon-ai/own-sqlite/*": [
+        "../own-sqlite/src/*"
+      ],
+      "@zyraxon-ai/own-jsonc": [
+        "../own-jsonc/src/index.ts"
+      ],
+      "@zyraxon-ai/own-jsonc/*": [
+        "../own-jsonc/src/*"
+      ],
+      "@zyraxon-ai/own-tts": [
+        "../own-tts/src/index.ts"
+      ],
+      "@zyraxon-ai/own-tts/*": [
+        "../own-tts/src/*"
+      ],
+      "@zyraxon-ai/own-ws": [
+        "../own-ws/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ws/*": [
+        "../own-ws/src/*"
+      ],
+      "@zyraxon-ai/own-ws-types": [
+        "../own-ws-types/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ws-types/*": [
+        "../own-ws-types/src/*"
+      ],
+      "@zyraxon-ai/own-test-runner": [
+        "../own-test-runner/src/index.ts"
+      ],
+      "@zyraxon-ai/own-test-runner/*": [
+        "../own-test-runner/src/*"
+      ],
+      "@zyraxon-ai/own-playwright": [
+        "../own-playwright/src/index.ts"
+      ],
+      "@zyraxon-ai/own-playwright/*": [
+        "../own-playwright/src/*"
+      ],
+      "@zyraxon-ai/own-bidi": [
+        "../own-bidi/src/index.ts"
+      ],
+      "@zyraxon-ai/own-bidi/*": [
+        "../own-bidi/src/*"
+      ],
+      "@zyraxon-ai/own-mcp-browser": [
+        "../own-mcp-browser/src/index.ts"
+      ],
+      "@zyraxon-ai/own-mcp-browser/*": [
+        "../own-mcp-browser/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
