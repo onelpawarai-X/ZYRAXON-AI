@@ -9,6 +9,7 @@ import { Tag } from "@zyraxon-ai/ui/v2/badge-v2"
 import { useLanguage } from "@/context/language"
 import { useModels } from "@/context/models"
 import { useServer } from "@/context/server"
+import { authHeadersForServer } from "@/utils/server"
 import { showToast } from "@/utils/toast"
 import { SettingsListV2 } from "./parts/list"
 import { SettingsRowV2 } from "./parts/row"
@@ -78,7 +79,9 @@ export const SettingsLocalV2: Component = () => {
   const [installed, { refetch: refetchInstalled }] = createResource(
     () => baseUrl(),
     async (url): Promise<LocalModel[]> => {
-      const res = await fetch(`${url}/local/models`)
+      const res = await fetch(`${url}/local/models`, {
+        headers: server.current?.http ? authHeadersForServer(server.current.http) : {},
+      })
       if (!res.ok) return []
       return (await res.json()) as LocalModel[]
     },
@@ -87,7 +90,9 @@ export const SettingsLocalV2: Component = () => {
   const [backends] = createResource(
     () => baseUrl(),
     async (url): Promise<Backend[]> => {
-      const res = await fetch(`${url}/local/backends`)
+      const res = await fetch(`${url}/local/backends`, {
+        headers: server.current?.http ? authHeadersForServer(server.current.http) : {},
+      })
       if (!res.ok) return []
       return (await res.json()) as Backend[]
     },
@@ -120,7 +125,9 @@ export const SettingsLocalV2: Component = () => {
     setFiles([])
     setFilesLoading(true)
     try {
-      const res = await fetch(`${url}/local/files?repo=${encodeURIComponent(repo)}`)
+      const res = await fetch(`${url}/local/files?repo=${encodeURIComponent(repo)}`, {
+        headers: server.current?.http ? authHeadersForServer(server.current.http) : {},
+      })
       setFiles(res.ok ? ((await res.json()) as HfFile[]) : [])
     } finally {
       setFilesLoading(false)

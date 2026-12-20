@@ -7,7 +7,7 @@ import { filter, firstBy, flat, groupBy, mapValues, pipe, uniqueBy, values } fro
 import { createSimpleContext } from "@zyraxon-ai/ui/context"
 import { useProviders } from "@/hooks/use-providers"
 import { Persist, persisted } from "@/utils/persist"
-import { createSdkForServer } from "@/utils/server"
+import { authHeadersForServer, createSdkForServer } from "@/utils/server"
 import { useServer } from "./server"
 
 export type LocalPinnedModel = {
@@ -81,7 +81,9 @@ export const { use: useModels, provider: ModelsProvider } = createSimpleContext(
     const [serverModels, { refetch: refetchServerModels }] = createResource(serverUrl, async (url) => {
       if (!url) return [] as string[]
       try {
-        const res = await fetch(`${url}/local/models`)
+        const res = await fetch(`${url}/local/models`, {
+          headers: server.current?.http ? authHeadersForServer(server.current.http) : {},
+        })
         if (!res.ok) return [] as string[]
         const data = (await res.json()) as Array<{ id: string }>
         return data.map((m) => m.id)
@@ -103,7 +105,10 @@ export const { use: useModels, provider: ModelsProvider } = createSimpleContext(
       try {
         const res = await fetch(`${url}/local/download`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: {
+            "content-type": "application/json",
+            ...(server.current?.http ? authHeadersForServer(server.current.http) : {}),
+          },
           body: JSON.stringify(input),
         })
         if (!res.ok) return { success: false, error: await res.text() }
@@ -120,7 +125,9 @@ export const { use: useModels, provider: ModelsProvider } = createSimpleContext(
       const url = serverUrl()
       if (!url) return []
       try {
-        const res = await fetch(`${url}/local/search?q=${encodeURIComponent(query)}`)
+        const res = await fetch(`${url}/local/search?q=${encodeURIComponent(query)}`, {
+          headers: server.current?.http ? authHeadersForServer(server.current.http) : {},
+        })
         if (!res.ok) return []
         return (await res.json()) as Array<{ id: string; downloads: number; likes: number; kind: string }>
       } catch {
