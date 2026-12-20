@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-npa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Package spec parser: registry ranges/tags, git, remote tarballs, files, directories, aliases and workspace specs.",
+  "replaces": "npm-package-arg",
+  "dependencies": {
+    "@zyraxon-ai/own-semver": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-cross-spawn",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portable child-process spawning: shebang handling, PATHEXT resolution, Windows shim quoting and structured ENOENT errors.",
+  "replaces": "cross-spawn",
+  "dependencies": {
+    "@zyraxon-ai/own-which": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

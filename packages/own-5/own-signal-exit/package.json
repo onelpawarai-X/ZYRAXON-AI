@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-signal-exit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Exit/signal hooks: run cleanup on process exit, SIGINT/SIGTERM/SIGHUP/SIGQUIT, uncaught exceptions and unhandled rejections.",
+  "replaces": "signal-exit",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

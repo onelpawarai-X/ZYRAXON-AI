@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": false,
+    "types": [
+      "bun"
+    ],
+    "paths": {
+      "@zyraxon-ai/own-ms": [
+        "../own-ms/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ms/*": [
+        "../own-ms/src/*"
+      ],
+      "@zyraxon-ai/own-retry": [
+        "../own-retry/src/index.ts"
+      ],
+      "@zyraxon-ai/own-retry/*": [
+        "../own-retry/src/*"
+      ],
+      "@zyraxon-ai/own-debug": [
+        "../own-debug/src/index.ts"
+      ],
+      "@zyraxon-ai/own-debug/*": [
+        "../own-debug/src/*"
+      ],
+      "@zyraxon-ai/own-which": [
+        "../own-which/src/index.ts"
+      ],
+      "@zyraxon-ai/own-which/*": [
+        "../own-which/src/*"
+      ],
+      "@zyraxon-ai/own-signal-exit": [
+        "../own-signal-exit/src/index.ts"
+      ],
+      "@zyraxon-ai/own-signal-exit/*": [
+        "../own-signal-exit/src/*"
+      ],
+      "@zyraxon-ai/own-graceful-fs": [
+        "../own-graceful-fs/src/index.ts"
+      ],
+      "@zyraxon-ai/own-graceful-fs/*": [
+        "../own-graceful-fs/src/*"
+      ],
+      "@zyraxon-ai/own-get-stream": [
+        "../own-get-stream/src/index.ts"
+      ],
+      "@zyraxon-ai/own-get-stream/*": [
+        "../own-get-stream/src/*"
+      ],
+      "@zyraxon-ai/own-ignore": [
+        "../own-ignore/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ignore/*": [
+        "../own-ignore/src/*"
+      ],
+      "@zyraxon-ai/own-mime": [
+        "../own-mime/src/index.ts"
+      ],
+      "@zyraxon-ai/own-mime/*": [
+        "../own-mime/src/*"
+      ],
+      "@zyraxon-ai/own-mime-types": [
+        "../own-mime-types/src/index.ts"
+      ],
+      "@zyraxon-ai/own-mime-types/*": [
+        "../own-mime-types/src/*"
+      ],
+      "@zyraxon-ai/own-minimatch": [
+        "../own-minimatch/src/index.ts"
+      ],
+      "@zyraxon-ai/own-minimatch/*": [
+        "../own-minimatch/src/*"
+      ],
+      "@zyraxon-ai/own-glob": [
+        "../own-glob/src/index.ts"
+      ],
+      "@zyraxon-ai/own-glob/*": [
+        "../own-glob/src/*"
+      ],
+      "@zyraxon-ai/own-cross-spawn": [
+        "../own-cross-spawn/src/index.ts"
+      ],
+      "@zyraxon-ai/own-cross-spawn/*": [
+        "../own-cross-spawn/src/*"
+      ],
+      "@zyraxon-ai/own-open": [
+        "../own-open/src/index.ts"
+      ],
+      "@zyraxon-ai/own-open/*": [
+        "../own-open/src/*"
+      ],
+      "@zyraxon-ai/own-semver": [
+        "../own-semver/src/index.ts"
+      ],
+      "@zyraxon-ai/own-semver/*": [
+        "../own-semver/src/*"
+      ],
+      "@zyraxon-ai/own-npa": [
+        "../own-npa/src/index.ts"
+      ],
+      "@zyraxon-ai/own-npa/*": [
+        "../own-npa/src/*"
+      ],
+      "@zyraxon-ai/own-ws": [
+        "../own-ws/src/index.ts"
+      ],
+      "@zyraxon-ai/own-ws/*": [
+        "../own-ws/src/*"
+      ],
+      "@zyraxon-ai/own-npm-config": [
+        "../own-npm-config/src/index.ts"
+      ],
+      "@zyraxon-ai/own-npm-config/*": [
+        "../own-npm-config/src/*"
+      ],
+      "@zyraxon-ai/own-pacote": [
+        "../own-pacote/src/index.ts"
+      ],
+      "@zyraxon-ai/own-pacote/*": [
+        "../own-pacote/src/*"
+      ],
+      "@zyraxon-ai/own-arborist": [
+        "../own-arborist/src/index.ts"
+      ],
+      "@zyraxon-ai/own-arborist/*": [
+        "../own-arborist/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}

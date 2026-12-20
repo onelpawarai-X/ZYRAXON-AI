@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-retry",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Retry engine: exponential timeouts, forever/max-retry-time strategies, jitter, async-await helpers and abort support.",
+  "replaces": "retry",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

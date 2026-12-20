@@ -1,0 +1,19 @@
+{
+  "name": "@zyraxon-ai/own-debug",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Namespaced debug logging: DEBUG enable/disable patterns, ANSI colours, formatters, timers and structured JSON mode.",
+  "replaces": "debug",
+  "dependencies": {
+    "@zyraxon-ai/own-ms": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

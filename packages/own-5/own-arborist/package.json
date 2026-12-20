@@ -1,0 +1,21 @@
+{
+  "name": "@zyraxon-ai/own-arborist",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Dependency manager: virtual/actual/ideal trees, hoisting and dedupe, lockfile read/write, reify, prune and diff.",
+  "replaces": "@npmcli/arborist",
+  "dependencies": {
+    "@zyraxon-ai/own-npa": "workspace:*",
+    "@zyraxon-ai/own-pacote": "workspace:*",
+    "@zyraxon-ai/own-semver": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@zyraxon-ai/own-pacote",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Package fetcher: packuments, manifest picking, tarball streaming, SRI integrity, disk cache with offline mode and tar extract/pack.",
+  "replaces": "pacote",
+  "dependencies": {
+    "@zyraxon-ai/own-npa": "workspace:*",
+    "@zyraxon-ai/own-semver": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

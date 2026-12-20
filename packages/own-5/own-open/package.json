@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-open",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open URLs/files/apps in the platform handler (macOS, Linux, Windows, WSL) with wait/background modes and app discovery.",
+  "replaces": "open",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}

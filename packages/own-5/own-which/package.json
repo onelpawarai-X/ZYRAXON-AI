@@ -1,0 +1,16 @@
+{
+  "name": "@zyraxon-ai/own-which",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cross-platform PATH resolution with PATHEXT support, executable checks, all-match lookup and caching.",
+  "replaces": "which",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  }
+}
