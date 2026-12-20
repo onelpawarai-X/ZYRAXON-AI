@@ -1,6 +1,6 @@
 {
   "name": "@jarvis/browser-chromium",
-  "version": "1.63.0-next",
+  "version": "20.7.0",
   "description": "Jarvis package that automatically installs Chromium",
   "repository": {
     "type": "git",
