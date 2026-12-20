@@ -714,10 +714,6 @@
         "@zyraxon-ai/own-effect": "workspace:*",
       },
     },
-    "packages/own-2/testkit": {
-      "name": "@zyraxon-ai/own-testkit",
-      "version": "0.1.0",
-    },
     "packages/own-2/own-utf8": {
       "name": "@zyraxon-ai/own-utf8",
       "version": "0.1.0",
@@ -728,6 +724,172 @@
       "dependencies": {
         "@zyraxon-ai/own-ai": "workspace:*",
         "@zyraxon-ai/own-openai": "workspace:*",
+      },
+    },
+    "packages/own-2/testkit": {
+      "name": "@zyraxon-ai/own-testkit",
+      "version": "0.1.0",
+    },
+    "packages/own-4/own-bidi": {
+      "name": "@zyraxon-ai/own-bidi",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+      },
+    },
+    "packages/own-4/own-browser": {
+      "name": "@zyraxon-ai/own-browser",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+      },
+    },
+    "packages/own-4/own-browser-core": {
+      "name": "@zyraxon-ai/own-browser-core",
+      "version": "1.0.0",
+    },
+    "packages/own-4/own-browser-logos": {
+      "name": "@zyraxon-ai/own-browser-logos",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-png": "workspace:*",
+      },
+    },
+    "packages/own-4/own-browser-test": {
+      "name": "@zyraxon-ai/own-browser-test",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser": "workspace:*",
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+        "@zyraxon-ai/own-playwright": "workspace:*",
+      },
+      "devDependencies": {
+        "@zyraxon-ai/own-png": "workspace:*",
+      },
+    },
+    "packages/own-4/own-desktop-commander": {
+      "name": "@zyraxon-ai/own-desktop-commander",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+        "@zyraxon-ai/own-mcp-browser": "workspace:*",
+      },
+    },
+    "packages/own-4/own-jpeg": {
+      "name": "@zyraxon-ai/own-jpeg",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@zyraxon-ai/own-playwright": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-chrome": {
+      "name": "@zyraxon-ai/own-logo-chrome",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-chrome-beta": {
+      "name": "@zyraxon-ai/own-logo-chrome-beta",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-chrome-canary": {
+      "name": "@zyraxon-ai/own-logo-chrome-canary",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-chrome-dev": {
+      "name": "@zyraxon-ai/own-logo-chrome-dev",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-chromium": {
+      "name": "@zyraxon-ai/own-logo-chromium",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-edge": {
+      "name": "@zyraxon-ai/own-logo-edge",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-firefox": {
+      "name": "@zyraxon-ai/own-logo-firefox",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-firefox-beta": {
+      "name": "@zyraxon-ai/own-logo-firefox-beta",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-firefox-nightly": {
+      "name": "@zyraxon-ai/own-logo-firefox-nightly",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-logo-safari": {
+      "name": "@zyraxon-ai/own-logo-safari",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-browser-logos": "workspace:*",
+      },
+    },
+    "packages/own-4/own-mcp-browser": {
+      "name": "@zyraxon-ai/own-mcp-browser",
+      "version": "1.0.0",
+      "bin": {
+        "zyraxon-mcp-browser": "./src/cli.ts",
+      },
+      "dependencies": {
+        "@zyraxon-ai/own-browser": "workspace:*",
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+        "@zyraxon-ai/own-playwright": "workspace:*",
+      },
+    },
+    "packages/own-4/own-playwright": {
+      "name": "@zyraxon-ai/own-playwright",
+      "version": "1.0.0",
+      "bin": {
+        "zyraxon-browser": "./src/cli.ts",
+      },
+      "dependencies": {
+        "@zyraxon-ai/own-browser": "workspace:*",
+        "@zyraxon-ai/own-browser-core": "workspace:*",
+      },
+    },
+    "packages/own-4/own-png": {
+      "name": "@zyraxon-ai/own-png",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@zyraxon-ai/own-playwright": "workspace:*",
+      },
+    },
+    "packages/own-4/own-qr": {
+      "name": "@zyraxon-ai/own-qr",
+      "version": "1.0.0",
+      "dependencies": {
+        "@zyraxon-ai/own-png": "workspace:*",
+      },
+      "devDependencies": {
+        "@zyraxon-ai/own-playwright": "workspace:*",
       },
     },
     "packages/plugin": {
@@ -3207,6 +3369,18 @@
 
     "@zyraxon-ai/own-aws4fetch": ["@zyraxon-ai/own-aws4fetch@workspace:packages/own-2/own-aws4fetch"],
 
+    "@zyraxon-ai/own-bidi": ["@zyraxon-ai/own-bidi@workspace:packages/own-4/own-bidi"],
+
+    "@zyraxon-ai/own-browser": ["@zyraxon-ai/own-browser@workspace:packages/own-4/own-browser"],
+
+    "@zyraxon-ai/own-browser-core": ["@zyraxon-ai/own-browser-core@workspace:packages/own-4/own-browser-core"],
+
+    "@zyraxon-ai/own-browser-logos": ["@zyraxon-ai/own-browser-logos@workspace:packages/own-4/own-browser-logos"],
+
+    "@zyraxon-ai/own-browser-test": ["@zyraxon-ai/own-browser-test@workspace:packages/own-4/own-browser-test"],
+
+    "@zyraxon-ai/own-desktop-commander": ["@zyraxon-ai/own-desktop-commander@workspace:packages/own-4/own-desktop-commander"],
+
     "@zyraxon-ai/own-drizzle": ["@zyraxon-ai/own-drizzle@workspace:packages/own-2/own-drizzle"],
 
     "@zyraxon-ai/own-drizzle-kit": ["@zyraxon-ai/own-drizzle-kit@workspace:packages/own-2/own-drizzle-kit"],
@@ -3219,7 +3393,31 @@
 
     "@zyraxon-ai/own-google-auth": ["@zyraxon-ai/own-google-auth@workspace:packages/own-2/own-google-auth"],
 
+    "@zyraxon-ai/own-jpeg": ["@zyraxon-ai/own-jpeg@workspace:packages/own-4/own-jpeg"],
+
+    "@zyraxon-ai/own-logo-chrome": ["@zyraxon-ai/own-logo-chrome@workspace:packages/own-4/own-logo-chrome"],
+
+    "@zyraxon-ai/own-logo-chrome-beta": ["@zyraxon-ai/own-logo-chrome-beta@workspace:packages/own-4/own-logo-chrome-beta"],
+
+    "@zyraxon-ai/own-logo-chrome-canary": ["@zyraxon-ai/own-logo-chrome-canary@workspace:packages/own-4/own-logo-chrome-canary"],
+
+    "@zyraxon-ai/own-logo-chrome-dev": ["@zyraxon-ai/own-logo-chrome-dev@workspace:packages/own-4/own-logo-chrome-dev"],
+
+    "@zyraxon-ai/own-logo-chromium": ["@zyraxon-ai/own-logo-chromium@workspace:packages/own-4/own-logo-chromium"],
+
+    "@zyraxon-ai/own-logo-edge": ["@zyraxon-ai/own-logo-edge@workspace:packages/own-4/own-logo-edge"],
+
+    "@zyraxon-ai/own-logo-firefox": ["@zyraxon-ai/own-logo-firefox@workspace:packages/own-4/own-logo-firefox"],
+
+    "@zyraxon-ai/own-logo-firefox-beta": ["@zyraxon-ai/own-logo-firefox-beta@workspace:packages/own-4/own-logo-firefox-beta"],
+
+    "@zyraxon-ai/own-logo-firefox-nightly": ["@zyraxon-ai/own-logo-firefox-nightly@workspace:packages/own-4/own-logo-firefox-nightly"],
+
+    "@zyraxon-ai/own-logo-safari": ["@zyraxon-ai/own-logo-safari@workspace:packages/own-4/own-logo-safari"],
+
     "@zyraxon-ai/own-mcp": ["@zyraxon-ai/own-mcp@workspace:packages/own-2/own-mcp"],
+
+    "@zyraxon-ai/own-mcp-browser": ["@zyraxon-ai/own-mcp-browser@workspace:packages/own-4/own-mcp-browser"],
 
     "@zyraxon-ai/own-openai": ["@zyraxon-ai/own-openai@workspace:packages/own-2/own-openai"],
 
@@ -3231,11 +3429,17 @@
 
     "@zyraxon-ai/own-platform-node-shared": ["@zyraxon-ai/own-platform-node-shared@workspace:packages/own-2/own-platform-node-shared"],
 
+    "@zyraxon-ai/own-playwright": ["@zyraxon-ai/own-playwright@workspace:packages/own-4/own-playwright"],
+
+    "@zyraxon-ai/own-png": ["@zyraxon-ai/own-png@workspace:packages/own-4/own-png"],
+
+    "@zyraxon-ai/own-qr": ["@zyraxon-ai/own-qr@workspace:packages/own-4/own-qr"],
+
     "@zyraxon-ai/own-sql-sqlite": ["@zyraxon-ai/own-sql-sqlite@workspace:packages/own-2/own-sql-sqlite"],
 
-    "@zyraxon-ai/own-utf8": ["@zyraxon-ai/own-utf8@workspace:packages/own-2/own-utf8"],
-
     "@zyraxon-ai/own-testkit": ["@zyraxon-ai/own-testkit@workspace:packages/own-2/testkit"],
+
+    "@zyraxon-ai/own-utf8": ["@zyraxon-ai/own-utf8@workspace:packages/own-2/own-utf8"],
 
     "@zyraxon-ai/own-venice-ai": ["@zyraxon-ai/own-venice-ai@workspace:packages/own-2/own-venice-ai"],
 

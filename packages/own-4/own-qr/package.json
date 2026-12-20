@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-qr",
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Self-owned QR code engine: spec-accurate encoder (versions 1-10, L/M/Q/H, mask penalty scoring, Reed-Solomon), PNG rendering, and a decoder with adaptive binarisation, finder detection, affine sampling and RS error correction.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-png": "workspace:*"
+  },
+  "devDependencies": {
+    "@zyraxon-ai/own-playwright": "workspace:*"
+  },
+  "sideEffects": false
+}
