@@ -49,7 +49,9 @@ const result = await Effect.runPromise(Effect.provide(program, CounterLive))
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 27 tests cover fiber interruption, finalizer ordering, layer composition, queue backpressure, schema failures and schedules.

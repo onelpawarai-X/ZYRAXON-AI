@@ -1,5 +1,7 @@
 /** Transports: in-memory duplex, stdio (child process) and HTTP (streamable POST). */
 
+import { spawn, type ChildProcessByStdio } from "node:child_process"
+import type { Readable, Writable } from "node:stream"
 import type { JsonRpcMessage, Transport } from "./jsonrpc.ts"
 
 class LineDecoder {
@@ -66,65 +68,85 @@ export interface StdioTransportOptions {
 }
 
 export class StdioTransport implements Transport {
-  private proc: ReturnType<typeof Bun.spawn> | undefined
+  private child: ChildProcessByStdio<Writable, Readable, null> | undefined
+  private exit: Promise<number | null> | undefined
   private readonly decoder = new LineDecoder()
+  private readonly encoder = new TextEncoder()
   private closed = false
 
   constructor(private readonly options: StdioTransportOptions) {}
 
   async start(onMessage: (message: JsonRpcMessage) => void, onClose?: (error?: Error) => void): Promise<void> {
-    const stdout =
-      this.options.stdout ??
-      (() => {
-        this.proc = Bun.spawn([this.options.command, ...(this.options.args ?? [])], {
-          cwd: this.options.cwd,
-          env: { ...process.env, ...this.options.env } as Record<string, string>,
-          stdin: "pipe",
-          stdout: "pipe",
-          stderr: "inherit",
-        })
-        return this.proc.stdout as ReadableStream<Uint8Array>
-      })()
+    let chunks: AsyncIterable<Uint8Array | string>
+    if (this.options.stdout) {
+      chunks = webStreamChunks(this.options.stdout)
+    } else {
+      // `node:child_process` keeps this transport usable on Node and Bun alike.
+      this.child = spawn(this.options.command, this.options.args ?? [], {
+        cwd: this.options.cwd,
+        env: { ...process.env, ...this.options.env } as NodeJS.ProcessEnv,
+        stdio: ["pipe", "pipe", "inherit"],
+      }) as ChildProcessByStdio<Writable, Readable, null>
+      this.child.stdin.on("error", () => undefined)
+      this.exit = new Promise<number | null>((resolve) => this.child!.once("close", (code) => resolve(code)))
+      chunks = this.child.stdout
+    }
 
     void (async () => {
-      const reader = stdout.getReader()
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        for (const line of this.decoder.push(value)) {
+      try {
+        for await (const chunk of chunks) {
+          const bytes = typeof chunk === "string" ? this.encoder.encode(chunk) : chunk
+          for (const line of this.decoder.push(bytes)) {
+            try {
+              onMessage(JSON.parse(line) as JsonRpcMessage)
+            } catch {
+              // Ignore non-JSON lines such as child process logging.
+            }
+          }
+        }
+        for (const line of this.decoder.flush()) {
           try {
             onMessage(JSON.parse(line) as JsonRpcMessage)
           } catch {
-            // Ignore non-JSON lines such as child process logging.
+            // ignore
           }
         }
+        await this.exit
+        onClose?.()
+      } catch (error) {
+        onClose?.(error as Error)
       }
-      for (const line of this.decoder.flush()) {
-        try {
-          onMessage(JSON.parse(line) as JsonRpcMessage)
-        } catch {
-          // ignore
-        }
-      }
-      if (this.proc) await this.proc.exited
-      onClose?.()
     })()
   }
 
   async send(message: JsonRpcMessage): Promise<void> {
     if (this.closed) throw new Error("transport closed")
-    const stdin = this.options.stdin ?? this.proc?.stdin
-    if (!stdin || typeof stdin === "number") throw new Error("stdio transport has no stdin")
+    const stdin = this.options.stdin ?? this.child?.stdin
+    if (!stdin) throw new Error("stdio transport has no stdin")
     stdin.write(`${JSON.stringify(message)}\n`)
-    stdin.flush?.()
+    ;(stdin as { flush?: () => void }).flush?.()
   }
 
   async close(): Promise<void> {
     this.closed = true
-    if (this.proc) {
-      this.proc.kill()
-      await this.proc.exited
+    if (!this.child) return
+    if (this.child.exitCode === null) this.child.kill()
+    await this.exit
+    this.child = undefined
+  }
+}
+
+/** Adapts a web `ReadableStream` into an async iterable of byte chunks. */
+async function* webStreamChunks(stream: ReadableStream<Uint8Array>): AsyncGenerator<Uint8Array> {
+  const reader = stream.getReader()
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) return
+      yield value
     }
+  } finally {
+    reader.releaseLock()
   }
 }
 

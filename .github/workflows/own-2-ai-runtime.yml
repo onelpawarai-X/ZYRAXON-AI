@@ -82,3 +82,9 @@ jobs:
             echo "::endgroup::"
           done
           exit $status
+
+      # The sources avoid Bun-only APIs, so the suites must also pass on Node
+      # (through the bun:test shim in scripts/node-test). This guards portability.
+      - name: Typecheck and test every package on Node
+        working-directory: .
+        run: node packages/own-2/run-tests.mjs

@@ -42,7 +42,9 @@ const rows = await db.select().from(users).where(eq(users.email, "ada@example.co
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 11 tests execute real SQL against SQLite through the executor adapter, covering joins, relations, aggregates and DDL.

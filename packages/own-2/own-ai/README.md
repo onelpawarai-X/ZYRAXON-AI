@@ -56,7 +56,9 @@ for await (const part of stream.textStream) process.stdout.write(part)
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 31 tests drive real streaming models, tool loops, middleware, caching and object generation end to end.

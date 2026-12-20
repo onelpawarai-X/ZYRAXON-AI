@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, test } from "bun:test"
+import { expect, startTestServer, type TestServer } from "../../testkit/src/index.ts"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -103,7 +104,7 @@ describe("environment provider", () => {
 })
 
 describe("metadata providers", () => {
-  let server: ReturnType<typeof Bun.serve>
+  let server: TestServer
   let base: string
   const roleBody = {
     AccessKeyId: "ASIA_IMDS",
@@ -112,10 +113,8 @@ describe("metadata providers", () => {
     Expiration: new Date(Date.now() + 3_600_000).toISOString(),
   }
 
-  beforeAll(() => {
-    server = Bun.serve({
-      port: 0,
-      async fetch(request) {
+  beforeAll(async () => {
+    server = await startTestServer(async (request) => {
         const url = new URL(request.url)
         if (url.pathname === "/latest/api/token" && request.method === "PUT") return new Response("imds-token-v2")
         if (url.pathname === "/latest/meta-data/iam/security-credentials/") return new Response("my-role\n")
@@ -131,13 +130,12 @@ describe("metadata providers", () => {
           })
         }
         return new Response("not found", { status: 404 })
-      },
     })
-    base = `http://127.0.0.1:${server.port}`
+    base = server.url
   })
 
-  afterAll(() => {
-    server.stop(true)
+  afterAll(async () => {
+    await server.close()
   })
 
   test("IMDSv2 token flow returns instance role credentials", async () => {

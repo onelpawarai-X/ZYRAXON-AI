@@ -1,5 +1,7 @@
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, describe, test } from "bun:test"
+import { expect, sleep } from "../../testkit/src/index.ts"
 import { mkdtempSync, rmSync } from "node:fs"
+import { readFile, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { AcpAgent, AcpClient, AcpErrorCodes, connectInMemory, memoryTransportPair, streamTransport } from "@zyraxon-ai/own-acp"
 
@@ -152,7 +154,7 @@ describe("cancellation", () => {
     })
     const session = await client.newSession({ cwd: tempDir() })
     const pending = client.ask(session.sessionId, "long task")
-    await Bun.sleep(10)
+    await sleep(10)
     client.cancel(session.sessionId)
     expect(await pending).toBe("cancelled")
     expect(aborted).toBe(true)
@@ -163,7 +165,7 @@ describe("client capabilities", () => {
   test("reads and writes files through the client", async () => {
     const dir = tempDir()
     const file = `${dir}/note.txt`
-    await Bun.write(file, "line1\nline2\nline3")
+    await writeFile(file, "line1\nline2\nline3")
     const { client } = await connectInMemory({
       name: "fs-agent",
       version: "1",
@@ -179,7 +181,7 @@ describe("client capabilities", () => {
     const session = await client.newSession({ cwd: dir })
     await client.ask(session.sessionId, "files")
     expect(client.messageText(session.sessionId)).toBe("read:3slice:line2")
-    expect(await Bun.file(`${dir}/out.txt`).text()).toBe("written")
+    expect(await readFile(`${dir}/out.txt`, "utf8")).toBe("written")
   })
 
   test("rejects fs access when the capability is not advertised", async () => {

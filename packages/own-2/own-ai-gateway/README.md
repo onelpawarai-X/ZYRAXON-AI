@@ -45,7 +45,9 @@ const universal = await gateway.universal({
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Covers URL encoding, header mapping, gateway-routed chat, universal endpoint and streaming, plus error propagation.

@@ -1,4 +1,6 @@
-/** HTTP server on Bun.serve with path params, middleware and graceful shutdown. */
+/** HTTP server with path params, middleware and graceful shutdown. */
+
+import { serve, type ServedServer } from "./node-http.ts"
 
 export interface ServerRequest {
   method: string
@@ -43,7 +45,7 @@ export interface ListenOptions {
 export class HttpServer {
   private readonly routes: Route[] = []
   private readonly middleware: Middleware[] = []
-  private server: ReturnType<typeof Bun.serve> | undefined
+  private server: ServedServer | undefined
   private readonly onError: (error: unknown, request: ServerRequest) => Response | Promise<Response>
 
   constructor(options: { onError?: ListenOptions["onError"] } = {}) {
@@ -80,27 +82,27 @@ export class HttpServer {
     return this
   }
 
-  listen(options: ListenOptions = {}): { url: string; port: number } {
+  async listen(options: ListenOptions = {}): Promise<{ url: string; port: number }> {
     if (this.server) throw new HttpError(500, "server already listening", "ALREADY_LISTENING")
-    this.server = Bun.serve({
+    this.server = await serve({
       port: options.port ?? 0,
       hostname: options.hostname ?? "127.0.0.1",
       fetch: (raw) => this.handle(raw),
-      error: (error) => this.defaultErrorResponse(error),
+      onError: (error) => this.defaultErrorResponse(error),
     })
-    const port = this.server.port ?? 0
-    return { url: `http://${this.server.hostname}:${port}`, port }
+    return { url: this.server.url, port: this.server.port }
   }
 
   get url(): string {
     if (!this.server) throw new HttpError(500, "server is not listening", "NOT_LISTENING")
-    return `http://${this.server.hostname}:${this.server.port}`
+    return this.server.url
   }
 
   async stop(closeActive = true): Promise<void> {
-    if (!this.server) return
-    await this.server.stop(closeActive)
+    const server = this.server
+    if (!server) return
     this.server = undefined
+    await server.stop(closeActive)
   }
 
   private async handle(raw: Request): Promise<Response> {

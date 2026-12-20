@@ -45,7 +45,9 @@ for await (const chunk of openai.client.chat.completions.stream({
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Tests run against real local HTTP servers covering streaming, retries, error mapping, provider generation and embeddings.

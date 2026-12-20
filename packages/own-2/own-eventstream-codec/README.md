@@ -37,7 +37,9 @@ console.log(new TextDecoder().decode(message.body))
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Round-trips every header type, splits frames across chunk boundaries and rejects corrupted CRCs.

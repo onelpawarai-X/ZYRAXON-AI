@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, describe, test } from "bun:test"
+import { expect, sleep, startTestServer } from "../../testkit/src/index.ts"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import {
@@ -93,7 +94,7 @@ describe("filesystem", () => {
     const stop = fs.watch(dir, (event) => events.push(event.path))
     await fs.writeFile(join(dir, "watched.txt"), "x")
     const deadline = Date.now() + 2_000
-    while (events.length === 0 && Date.now() < deadline) await Bun.sleep(20)
+    while (events.length === 0 && Date.now() < deadline) await sleep(20)
     stop()
     expect(events.some((path) => path.endsWith("watched.txt"))).toBe(true)
   })
@@ -164,9 +165,7 @@ describe("command executor", () => {
 
 describe("http client", () => {
   test("performs JSON requests with query parameters", async () => {
-    const server = Bun.serve({
-      port: 0,
-      fetch(request) {
+    const server = await startTestServer((request) => {
         const url = new URL(request.url)
         if (url.pathname === "/json") {
           return Response.json({ q: url.searchParams.get("q"), header: request.headers.get("x-test") })
@@ -175,15 +174,14 @@ describe("http client", () => {
           return request.json().then((body) => Response.json({ body, method: request.method }))
         }
         return new Response("missing", { status: 404 })
-      },
     })
-    const client = new HttpClient({ baseUrl: `http://localhost:${server.port}`, headers: { "x-test": "1" } })
+    const client = new HttpClient({ baseUrl: server.url, headers: { "x-test": "1" } })
     try {
       expect(await client.json<Record<string, unknown>>("/json", { query: { q: "hello" } })).toEqual({ q: "hello", header: "1" })
       expect(await client.json<Record<string, unknown>>("/echo", { body: { a: 1 } })).toEqual({ body: { a: 1 }, method: "POST" })
       await expect(client.json("/missing")).rejects.toThrow(HttpClientError)
     } finally {
-      server.stop(true)
+      await server.close()
     }
   })
 
@@ -217,50 +215,44 @@ describe("http client", () => {
   })
 
   test("streams server-sent events", async () => {
-    const server = Bun.serve({
-      port: 0,
-      fetch() {
-        const stream = new ReadableStream({
-          start(controller) {
-            const encoder = new TextEncoder()
-            controller.enqueue(encoder.encode("data: one\n\n"))
-            controller.enqueue(encoder.encode("data: two\n\n"))
-            controller.close()
-          },
-        })
-        return new Response(stream, { headers: { "content-type": "text/event-stream" } })
-      },
+    const server = await startTestServer(() => {
+      const stream = new ReadableStream({
+        start(controller) {
+          const encoder = new TextEncoder()
+          controller.enqueue(encoder.encode("data: one\n\n"))
+          controller.enqueue(encoder.encode("data: two\n\n"))
+          controller.close()
+        },
+      })
+      return new Response(stream, { headers: { "content-type": "text/event-stream" } })
     })
-    const client = new HttpClient({ baseUrl: `http://localhost:${server.port}` })
+    const client = new HttpClient({ baseUrl: server.url })
     try {
       const events: string[] = []
       for await (const data of client.sse("/events")) events.push(data)
       expect(events).toEqual(["one", "two"])
     } finally {
-      server.stop(true)
+      await server.close()
     }
   })
 
   test("streams newline delimited JSON", async () => {
-    const server = Bun.serve({
-      port: 0,
-      fetch() {
-        const stream = new ReadableStream({
-          start(controller) {
-            controller.enqueue(new TextEncoder().encode('{"n":1}\n{"n":2}\n'))
-            controller.close()
-          },
-        })
-        return new Response(stream)
-      },
+    const server = await startTestServer(() => {
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('{"n":1}\n{"n":2}\n'))
+          controller.close()
+        },
+      })
+      return new Response(stream)
     })
-    const client = new HttpClient({ baseUrl: `http://localhost:${server.port}` })
+    const client = new HttpClient({ baseUrl: server.url })
     try {
       const values: number[] = []
       for await (const value of client.ndjson<{ n: number }>("/ndjson")) values.push(value.n)
       expect(values).toEqual([1, 2])
     } finally {
-      server.stop(true)
+      await server.close()
     }
   })
 

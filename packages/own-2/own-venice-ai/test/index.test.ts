@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import {
   VENICE_BASE_URL,
   createVenice,
@@ -7,18 +8,7 @@ import {
   withVeniceParameters,
 } from "@zyraxon-ai/own-venice-ai"
 
-function mockServer(handler: (request: Request, body: any) => Response | Promise<Response>) {
-  const requests: Array<{ url: string; body: any; headers: Headers }> = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const body = await request.json().catch(() => undefined)
-      requests.push({ url: request.url, body, headers: request.headers })
-      return handler(request, body)
-    },
-  })
-  return { server, requests, baseURL: `http://localhost:${server.port}/api/v1` }
-}
+const mockServer = (handler: TestHandler) => mockApi(handler, { basePath: "/api/v1" })
 
 describe("venice parameters", () => {
   test("maps camelCase options to venice_parameters", () => {
@@ -65,7 +55,7 @@ describe("venice parameters", () => {
 
 describe("provider", () => {
   test("sends venice_parameters with chat requests", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({
         id: "1",
         object: "chat.completion",
@@ -96,7 +86,7 @@ describe("provider", () => {
   })
 
   test("uses the private model variant when requested", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({ id: "1", object: "chat.completion", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: "x" } }] }),
     )
     const provider = createVenice({ apiKey: "k", baseURL, privateModel: true })
@@ -112,7 +102,7 @@ describe("provider", () => {
   })
 
   test("per-call venice parameters override defaults", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({ id: "1", object: "chat.completion", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: "x" } }] }),
     )
     const provider = createVenice({ apiKey: "k", baseURL, venice: { enableWebSearch: "off" } })
@@ -128,7 +118,7 @@ describe("provider", () => {
   })
 
   test("lists model specs and fetches a single model", async () => {
-    const { server, baseURL } = mockServer(() =>
+    const { server, baseURL } = await mockServer(() =>
       Response.json({
         data: [
           { id: "llama-3.3-70b", object: "model", owned_by: "venice", model_spec: { name: "Llama", availableContextTokens: 65536, privacy: "private" } },
@@ -148,7 +138,7 @@ describe("provider", () => {
   })
 
   test("generates images", async () => {
-    const { server, requests, baseURL } = mockServer(() => Response.json({ images: ["base64-image"] }))
+    const { server, requests, baseURL } = await mockServer(() => Response.json({ images: ["base64-image"] }))
     const provider = createVenice({ apiKey: "k", baseURL })
     try {
       const result = await provider.image({ prompt: "a cat", model: "flux-dev", width: 512, height: 512 })

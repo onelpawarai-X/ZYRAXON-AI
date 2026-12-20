@@ -39,7 +39,9 @@ const assumed = await assumeRole({
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Tests use temp credential files, a mocked IMDS/ECS endpoint and a local STS server that verifies the SigV4 signature.

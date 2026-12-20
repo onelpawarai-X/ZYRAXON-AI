@@ -38,7 +38,9 @@ await migrate({ path: "./drizzle", client: db })
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 7 tests generate migrations from real schemas and apply them to real SQLite databases, including introspection round trips.

@@ -29,6 +29,7 @@ typechecks standalone.
 | 18 | `@effect/sql-sqlite-bun` | [`own-sql-sqlite`](./own-sql-sqlite) | ✅ implemented + tested |
 | 19 | `drizzle-orm` | [`own-drizzle`](./own-drizzle) | ✅ implemented + tested |
 | 20 | `drizzle-kit` | [`own-drizzle-kit`](./own-drizzle-kit) | ✅ implemented + tested |
+| — | _(test infrastructure)_ | [`testkit`](./testkit) | ✅ private helper package |
 
 ## Layering
 
@@ -68,22 +69,37 @@ own-mcp, own-acp (standalone protocol stacks)
   STS AssumeRole, Google service-account JWT/OAuth2/JWKS verification.
 - **Cross-cutting** — structured errors everywhere, retries with backoff and `retry-after`, metrics
   hooks, caching (`ResponseCache`, gateway cache headers), and OpenTelemetry-compatible export.
+- **Runtime portability** — no Bun-only APIs in `src/` (`Bun.serve`, `Bun.spawn`, `Bun.file`,
+  `Bun.write`, `bun:sqlite`); the SQLite driver prefers `bun:sqlite` when present and falls back to
+  `node:sqlite`. Every suite runs on both Bun and Node.
 
 ## Verify
 
-Run from this directory (`packages/own-2`):
+One command typechecks and tests every package, under Bun or Node:
 
 ```bash
-# typecheck + tests for every package
-for p in own-*; do
-  (cd "$p" && ../../../node_modules/.bin/tsgo --noEmit -p tsconfig.json && bun test) || echo "FAILED: $p"
-done
+bun packages/own-2/run-tests.mjs    # Bun
+node packages/own-2/run-tests.mjs   # Node (uses the bun:test shim in scripts/node-test)
 ```
 
-The same matrix runs in CI via `.github/workflows/own-2-ai-runtime.yml` (typecheck job + test job).
+A single package:
+
+```bash
+cd packages/own-2/own-ai
+bun test
+# or, on Node:
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"
+```
+
+Both runtimes are supported end to end: sources use `node:*` built-ins (`node:http`,
+`node:child_process`, `node:sqlite`, `node:crypto`, …) rather than Bun globals, and the suites get
+their matchers, HTTP servers, child processes and temp files from [`testkit`](./testkit). The same
+matrix runs in CI via `.github/workflows/own-2-ai-runtime.yml` (typecheck job + test job).
 
 ## Conventions
 
 - Source in `src/`, tests in `test/index.test.ts`, one `tsconfig.json` per package.
 - No third-party runtime dependencies — enforced by `bun run check:deps` in the workflow.
 - Every package exposes a README with features, usage and an API table.
+- Tests must pass on both runtimes; `packages/own-2/run-tests.mjs` is the single source of truth.

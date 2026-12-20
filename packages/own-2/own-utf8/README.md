@@ -32,7 +32,9 @@ console.log(fromBase64(toBase64(bytes))) // "héllo"
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Covers BOM handling, multi-byte boundaries, round trips and invalid input.

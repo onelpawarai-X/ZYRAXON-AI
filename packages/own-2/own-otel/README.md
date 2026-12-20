@@ -46,7 +46,9 @@ await tracer.withSpan("handle-request", async (span) => {
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Payloads are verified against real local OTLP endpoints, and the Effect bridge is exercised with real effects.

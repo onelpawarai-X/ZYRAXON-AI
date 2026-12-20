@@ -1,4 +1,5 @@
 import { SqliteError, type SqlValue, type SqliteAdapter } from "./adapter.ts"
+import { openAdapter as native } from "./native.ts"
 
 export type SqlFragment = { readonly sql: string; readonly params: SqlValue[] }
 
@@ -74,9 +75,8 @@ export class SqliteClient {
       this.adapter = options.adapter
       this.path = options.path ?? ":memory:"
     } else {
-      const { openAdapter } = require("./native.ts") as typeof import("./native.ts")
       this.path = options.path ?? ":memory:"
-      this.adapter = openAdapter(this.path, {
+      this.adapter = native(this.path, {
         readonly: options.readonly,
         timeoutMs: options.busyTimeoutMs ?? 5_000,
       })

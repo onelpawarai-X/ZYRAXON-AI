@@ -51,6 +51,7 @@ class BunStatementAdapter implements SqliteStatement {
 class BunAdapter implements SqliteAdapter {
   readonly name = "bun:sqlite"
   private readonly statements = new Map<string, BunStatement>()
+  private closed = false
 
   constructor(private readonly database: {
     prepare(sql: string): BunStatement
@@ -73,6 +74,8 @@ class BunAdapter implements SqliteAdapter {
   }
 
   close(): void {
+    if (this.closed) return
+    this.closed = true
     this.statements.clear()
     this.database.close()
   }
@@ -94,6 +97,7 @@ interface NodeStatement {
 class NodeAdapter implements SqliteAdapter {
   readonly name = "node:sqlite"
   private readonly statements = new Map<string, NodeStatement>()
+  private closed = false
   constructor(private readonly database: { prepare(sql: string): NodeStatement; exec(sql: string): void; close(): void }) {}
 
   prepare(sql: string): SqliteStatement {
@@ -121,6 +125,8 @@ class NodeAdapter implements SqliteAdapter {
   }
 
   close(): void {
+    if (this.closed) return
+    this.closed = true
     this.statements.clear()
     this.database.close()
   }

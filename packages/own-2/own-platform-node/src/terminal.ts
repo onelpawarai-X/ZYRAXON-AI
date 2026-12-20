@@ -1,4 +1,5 @@
 /** Process/terminal management with output capture and exit tracking. */
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
 
 export class TerminalError extends Error {
   readonly code: string
@@ -29,16 +30,26 @@ export interface TerminalOutput {
 
 interface ManagedProcess {
   id: string
-  proc: ReturnType<typeof Bun.spawn>
+  child: ChildProcessWithoutNullStreams
   stdout: string
   stderr: string
   truncated: boolean
   exitCode: number | null
+  /** `exitCode` is null when the child died from a signal, so exit is tracked separately. */
+  hasExited: boolean
   startedAt: number
+  /** Resolves once stdio is drained and the process exited. */
+  exited: Promise<number | null>
 }
 
 const MAX_BUFFER = 1024 * 1024
 
+/**
+ * Manages child processes with bounded output buffers.
+ *
+ * `node:child_process` is used directly so the same implementation works on Node
+ * and Bun; `Bun.spawn` is not available in every runtime this package targets.
+ */
 export class NodeTerminal {
   private readonly processes = new Map<string, ManagedProcess>()
   private counter = 0
@@ -47,52 +58,58 @@ export class NodeTerminal {
 
   create(options: TerminalProcessOptions): { id: string; pid: number } {
     const id = `proc-${++this.counter}`
-    const proc = Bun.spawn([options.command, ...(options.args ?? [])], {
+    const child = spawn(options.command, options.args ?? [], {
       cwd: options.cwd,
-      env: { ...process.env, ...options.env } as Record<string, string>,
-      stdout: "pipe",
-      stderr: "pipe",
-      stdin: "pipe",
-    })
+      env: { ...process.env, ...options.env } as NodeJS.ProcessEnv,
+      stdio: ["pipe", "pipe", "pipe"],
+    }) as ChildProcessWithoutNullStreams
+
     const managed: ManagedProcess = {
       id,
-      proc,
+      child,
       stdout: "",
       stderr: "",
       truncated: false,
       exitCode: null,
+      hasExited: false,
       startedAt: Date.now(),
+      exited: Promise.resolve(null),
     }
+    // "close" fires after both stdio streams are drained, so no extra flush wait
+    // is needed before reporting the captured output.
+    managed.exited = new Promise<number | null>((resolve) => {
+      child.once("close", (code) => {
+        managed.exitCode = code
+        managed.hasExited = true
+        resolve(code)
+      })
+    })
     this.processes.set(id, managed)
 
-    const consume = async (stream: ReadableStream<Uint8Array>, key: "stdout" | "stderr") => {
-      const reader = stream.getReader()
-      const decoder = new TextDecoder()
-      for (;;) {
-        const { done, value } = await reader.read()
-        if (done) break
-        const text = decoder.decode(value, { stream: true })
-        if (managed[key].length + text.length > this.maxBuffer) {
-          managed[key] = (managed[key] + text).slice(-this.maxBuffer)
-          managed.truncated = true
-        } else {
-          managed[key] += text
-        }
+    const append = (key: "stdout" | "stderr", text: string) => {
+      if (managed[key].length + text.length > this.maxBuffer) {
+        managed[key] = (managed[key] + text).slice(-this.maxBuffer)
+        managed.truncated = true
+      } else {
+        managed[key] += text
       }
     }
 
-    void consume(proc.stdout as ReadableStream<Uint8Array>, "stdout")
-    void consume(proc.stderr as ReadableStream<Uint8Array>, "stderr")
-    void proc.exited.then((code) => {
-      managed.exitCode = code
-    })
+    child.stdout.setEncoding("utf8")
+    child.stderr.setEncoding("utf8")
+    child.stdout.on("data", (chunk: string) => append("stdout", chunk))
+    child.stderr.on("data", (chunk: string) => append("stderr", chunk))
+    // Writing to an exited child raises EPIPE asynchronously; surface it through
+    // `write` instead of letting it become an unhandled stream error.
+    child.stdin.on("error", () => undefined)
 
     if (options.timeoutMs !== undefined) {
-      setTimeout(() => {
-        if (managed.exitCode === null) proc.kill("SIGKILL")
+      const timer = setTimeout(() => {
+        if (!managed.hasExited) child.kill("SIGKILL")
       }, options.timeoutMs)
+      timer.unref?.()
     }
-    return { id, pid: proc.pid }
+    return { id, pid: child.pid ?? -1 }
   }
 
   private get(id: string): ManagedProcess {
@@ -107,65 +124,74 @@ export class NodeTerminal {
       stdout: managed.stdout,
       stderr: managed.stderr,
       exitCode: managed.exitCode,
-      running: managed.exitCode === null,
+      running: !managed.hasExited,
       truncated: managed.truncated,
     }
   }
 
   async waitForExit(id: string, timeoutMs?: number): Promise<TerminalOutput> {
     const managed = this.get(id)
-    if (timeoutMs === undefined) await managed.proc.exited
-    else
+    if (timeoutMs === undefined) {
+      await managed.exited
+      return this.output(id)
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    try {
       await Promise.race([
-        managed.proc.exited,
-        new Promise((_, reject) =>
-          setTimeout(
-            () => reject(new TerminalError(`process ${id} did not exit in ${timeoutMs}ms`, { code: "PROCESS_TIMEOUT", processId: id })),
+        managed.exited,
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () =>
+              reject(
+                new TerminalError(`process ${id} did not exit in ${timeoutMs}ms`, {
+                  code: "PROCESS_TIMEOUT",
+                  processId: id,
+                }),
+              ),
             timeoutMs,
-          ),
-        ),
+          )
+        }),
       ])
-    // Flush buffered stream chunks before reporting.
-    await Bun.sleep(0)
+    } finally {
+      if (timer) clearTimeout(timer)
+    }
     return this.output(id)
   }
 
   write(id: string, data: string): void {
     const managed = this.get(id)
-    const stdin = managed.proc.stdin
-    if (!stdin || typeof stdin === "number") throw new TerminalError(`process ${id} has no stdin`, { code: "NO_STDIN", processId: id })
-    stdin.write(data)
-    stdin.flush()
+    if (managed.hasExited) throw new TerminalError(`process ${id} has exited`, { code: "PROCESS_EXITED", processId: id })
+    managed.child.stdin.write(data)
   }
 
   kill(id: string, signal: NodeJS.Signals = "SIGTERM"): void {
     const managed = this.get(id)
-    if (managed.exitCode === null) managed.proc.kill(signal)
+    if (!managed.hasExited) managed.child.kill(signal)
   }
 
   resize(id: string, _columns: number, _rows: number): void {
-    // Bun.spawn has no pty; size hints are recorded for API compatibility.
+    // Pipes have no terminal size; the call is kept for API compatibility.
     this.get(id)
   }
 
   remove(id: string): void {
     const managed = this.get(id)
-    if (managed.exitCode === null) managed.proc.kill("SIGKILL")
+    if (!managed.hasExited) managed.child.kill("SIGKILL")
     this.processes.delete(id)
   }
 
   list(): Array<{ id: string; pid: number; running: boolean; startedAt: number }> {
     return [...this.processes.values()].map((managed) => ({
       id: managed.id,
-      pid: managed.proc.pid,
-      running: managed.exitCode === null,
+      pid: managed.child.pid ?? -1,
+      running: !managed.hasExited,
       startedAt: managed.startedAt,
     }))
   }
 
   killAll(): void {
     for (const managed of this.processes.values()) {
-      if (managed.exitCode === null) managed.proc.kill("SIGKILL")
+      if (!managed.hasExited) managed.child.kill("SIGKILL")
     }
   }
 }

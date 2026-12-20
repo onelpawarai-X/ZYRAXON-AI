@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import { GitLabError, createGitLab, parseDuoStream, toDuoPrompt } from "@zyraxon-ai/own-gitlab-ai"
 import type { LanguageModelStreamPart } from "@zyraxon-ai/own-ai"
 
@@ -14,19 +15,6 @@ function sse(lines: string[]): Response {
   )
 }
 
-function mockServer(handler: (request: Request, body: any) => Response | Promise<Response>) {
-  const requests: Array<{ url: string; body: any; headers: Headers }> = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const body = await request.json().catch(() => undefined)
-      requests.push({ url: request.url, body, headers: request.headers })
-      return handler(request, body)
-    },
-  })
-  return { server, requests, baseURL: `http://localhost:${server.port}` }
-}
-
 async function collect(stream: ReadableStream<LanguageModelStreamPart>) {
   const parts: LanguageModelStreamPart[] = []
   const reader = stream.getReader()
@@ -37,6 +25,8 @@ async function collect(stream: ReadableStream<LanguageModelStreamPart>) {
   }
   return parts
 }
+
+const mockServer = (handler: TestHandler) => mockApi(handler, { basePath: "" })
 
 describe("prompt mapping", () => {
   test("flattens messages into a Duo prompt", () => {
@@ -88,7 +78,7 @@ describe("stream parsing", () => {
 
 describe("language model", () => {
   test("streams chat completions with instance headers", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       sse(['data: {"content":"Hi"}', 'data: {"content":" there"}', "data: [DONE]"]),
     )
     const provider = createGitLab({
@@ -131,7 +121,7 @@ describe("language model", () => {
   })
 
   test("aggregates generate responses", async () => {
-    const { server, baseURL } = mockServer(() => sse(['data: {"content":"sum"}', 'data: {"content":"mary"}']))
+    const { server, baseURL } = await mockServer(() => sse(['data: {"content":"sum"}', 'data: {"content":"mary"}']))
     const provider = createGitLab({ instanceUrl: baseURL, token: "t" })
     try {
       const result = await provider.languageModel("duo-chat").doGenerate({ prompt: [{ role: "user", content: "hi" }] })
@@ -143,7 +133,7 @@ describe("language model", () => {
   })
 
   test("maps HTTP errors", async () => {
-    const { server, baseURL } = mockServer(() => Response.json({ message: "401 Unauthorized" }, { status: 401 }))
+    const { server, baseURL } = await mockServer(() => Response.json({ message: "401 Unauthorized" }, { status: 401 }))
     const provider = createGitLab({ instanceUrl: baseURL, token: "bad" })
     try {
       const error = await provider.chat().doGenerate({ prompt: [{ role: "user", content: "hi" }] }).catch((caught) => caught)
@@ -155,7 +145,7 @@ describe("language model", () => {
   })
 
   test("surfaces mid-stream errors as error parts", async () => {
-    const { server, baseURL } = mockServer(() => sse(['data: {"errors":["boom"]}']))
+    const { server, baseURL } = await mockServer(() => sse(['data: {"errors":["boom"]}']))
     const provider = createGitLab({ instanceUrl: baseURL, token: "t" })
     try {
       const { stream } = await provider.chat().doStream({ prompt: [{ role: "user", content: "hi" }] })
@@ -169,7 +159,7 @@ describe("language model", () => {
 
 describe("workflow agent mode", () => {
   test("creates, lists and advances workflows", async () => {
-    const { server, requests, baseURL } = mockServer((request) => {
+    const { server, requests, baseURL } = await mockServer((request) => {
       const url = new URL(request.url)
       if (request.method === "POST" && url.pathname.endsWith("/events")) return Response.json({ id: 7, status: "running" })
       if (request.method === "POST") return Response.json({ id: 7, goal: "fix pipeline", status: "created" })

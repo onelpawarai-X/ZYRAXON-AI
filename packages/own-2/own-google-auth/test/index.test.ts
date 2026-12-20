@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, test } from "bun:test"
+import { expect, startTestServer, type TestServer } from "../../testkit/src/index.ts"
 import { createPublicKey, generateKeyPairSync } from "node:crypto"
 import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -30,7 +31,7 @@ const serviceAccount = {
   private_key_id: "kid-1",
 }
 
-let server: ReturnType<typeof Bun.serve>
+let server: TestServer
 let base: string
 let dir: string
 let tokenRequests: URLSearchParams[] = []
@@ -39,9 +40,7 @@ let retryAttempts = 0
 
 beforeAll(async () => {
   dir = await mkdtemp(join(tmpdir(), "own-google-"))
-  server = Bun.serve({
-    port: 0,
-    async fetch(request) {
+  server = await startTestServer(async (request) => {
       const url = new URL(request.url)
       if (url.pathname === "/token") {
         const body = new URLSearchParams(await request.text())
@@ -73,13 +72,12 @@ beforeAll(async () => {
         return Response.json({ keys: [{ ...jwk, kid: "kid-1", alg: "RS256" }] })
       }
       return new Response("not found", { status: 404 })
-    },
   })
-  base = `http://127.0.0.1:${server.port}`
+  base = server.url
 })
 
 afterAll(async () => {
-  server.stop(true)
+  await server.close()
   await rm(dir, { recursive: true, force: true })
 })
 

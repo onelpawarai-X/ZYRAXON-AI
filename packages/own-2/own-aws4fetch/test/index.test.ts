@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, test } from "bun:test"
+import { expect, startTestServer, type TestServer } from "../../testkit/src/index.ts"
 import { createHash, createHmac } from "node:crypto"
 import {
   Aws4FetchError,
@@ -125,13 +126,11 @@ describe("AwsV4Signer", () => {
 describe("AwsClient against a live HTTP server", () => {
   const seen: { headers: Headers; method: string; url: string; body: string }[] = []
   let attempts = 0
-  let server: ReturnType<typeof Bun.serve>
+  let server: TestServer
   let base = ""
 
-  beforeAll(() => {
-    server = Bun.serve({
-      port: 0,
-      async fetch(request) {
+  beforeAll(async () => {
+    server = await startTestServer(async (request) => {
         const url = new URL(request.url)
         const body = request.method === "GET" || request.method === "HEAD" ? "" : await request.text()
         seen.push({ headers: request.headers, method: request.method, url: request.url, body })
@@ -143,14 +142,13 @@ describe("AwsClient against a live HTTP server", () => {
         if (url.pathname === "/always-500") return new Response("boom", { status: 500 })
         if (url.pathname === "/objects" || url.pathname.startsWith("/objects/")) return handleS3(url, request, body)
         if (url.pathname.startsWith("/bucket")) return handleS3(url, request, body)
-        return Response.json({ ok: true, method: request.method })
-      },
+      return Response.json({ ok: true, method: request.method })
     })
-    base = `http://localhost:${server.port}`
+    base = server.url
   })
 
-  afterAll(() => {
-    server.stop(true)
+  afterAll(async () => {
+    await server.close()
   })
 
   test("signs requests with host, date, payload hash and authorization", async () => {

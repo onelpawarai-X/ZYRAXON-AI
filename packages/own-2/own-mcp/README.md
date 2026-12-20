@@ -45,7 +45,9 @@ console.log((await client.callTool("echo", { text: "hi" })).content)
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Covers in-memory round trips, pagination, error mapping, timeouts, sampling/elicitation, a real child-process stdio server and a real HTTP endpoint.

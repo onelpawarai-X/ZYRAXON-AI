@@ -39,7 +39,9 @@ const image = await venice.image({ prompt: "a lighthouse at dusk", width: 1024, 
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Asserts real request bodies (including private model ids and merged parameters) against a local server.

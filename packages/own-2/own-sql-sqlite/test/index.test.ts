@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, describe, test } from "bun:test"
+import { expect } from "../../testkit/src/index.ts"
 import { mkdtemp, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
@@ -7,6 +8,7 @@ import {
   SqliteError,
   inList,
   openFileDatabase,
+  openAdapter,
   openMemoryDatabase,
   sqlFragment,
   type SqliteAdapter,
@@ -137,10 +139,7 @@ describe("transactions", () => {
 
   test("retries busy transactions", () => {
     let attempts = 0
-    const inner: SqliteAdapter = (() => {
-      const { openAdapter } = require("@zyraxon-ai/own-sql-sqlite") as typeof import("@zyraxon-ai/own-sql-sqlite")
-      return openAdapter(":memory:")
-    })()
+    const inner: SqliteAdapter = openAdapter(":memory:")
     const flaky: SqliteAdapter = {
       name: "flaky",
       prepare: (sql) => inner.prepare(sql),

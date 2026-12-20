@@ -1,4 +1,5 @@
-import { afterAll, describe, expect, test } from "bun:test"
+import { afterAll, describe, test } from "bun:test"
+import { expect } from "../../testkit/src/index.ts"
 import { integer, sqliteTable, text, boolean } from "@zyraxon-ai/own-drizzle"
 import { SqliteClient } from "@zyraxon-ai/own-sql-sqlite"
 import { KitError, buildSnapshot, diffSnapshots, generate, introspect, push, snapshotTable } from "@zyraxon-ai/own-drizzle-kit"

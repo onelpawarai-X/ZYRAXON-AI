@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, sleep, startTestServer } from "../../testkit/src/index.ts"
 import { succeed } from "@zyraxon-ai/own-effect"
 import {
   BatchSpanProcessor,
@@ -25,16 +26,13 @@ import {
   withOtelSpan,
 } from "@zyraxon-ai/own-otel"
 
-function collector() {
+async function collector() {
   const bodies: unknown[] = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      bodies.push(await request.json())
-      return new Response(null, { status: 200 })
-    },
+  const server = await startTestServer(async (request) => {
+    bodies.push(await request.json())
+    return new Response(null, { status: 200 })
   })
-  return { server, bodies, url: `http://localhost:${server.port}` }
+  return { server, bodies, url: server.url }
 }
 
 describe("identifiers and propagation", () => {
@@ -165,7 +163,7 @@ describe("batch processor", () => {
     const processor = new BatchSpanProcessor(exporter, { maxBatchSize: 2, scheduledDelayMs: 10 })
     const tracer = new Tracer({ serviceName: "test", processor })
     for (let index = 0; index < 2; index++) tracer.startSpan(`span-${index}`).end()
-    await Bun.sleep(20)
+    await sleep(20)
     expect(exporter.spans).toHaveLength(2)
 
     tracer.startSpan("tail").end()
@@ -206,18 +204,18 @@ describe("OTLP export", () => {
   })
 
   test("posts spans to a real OTLP endpoint", async () => {
-    const { server, bodies, url } = collector()
+    const { server, bodies, url } = await collector()
     try {
       const exporter = new OtlpHttpTraceExporter({ url, headers: { "x-api-key": "secret" } })
       const tracer = new Tracer({ serviceName: "svc", processor: new SimpleSpanProcessor(exporter) })
       tracer.startSpan("job").end()
-      await Bun.sleep(10)
+      await sleep(10)
       expect(exporter.requests[0]!.url).toBe(`${url}/v1/traces`)
       expect(exporter.requests[0]!.headers["x-api-key"]).toBe("secret")
       const body = bodies[0] as { resourceSpans: Array<{ scopeSpans: Array<{ spans: Array<{ name: string }> }> }> }
       expect(body.resourceSpans[0]!.scopeSpans[0]!.spans[0]!.name).toBe("job")
     } finally {
-      server.stop(true)
+      await server.close()
     }
   })
 
@@ -264,7 +262,7 @@ describe("metrics", () => {
   })
 
   test("exports metrics over OTLP/HTTP", async () => {
-    const { server, bodies, url } = collector()
+    const { server, bodies, url } = await collector()
     try {
       const registry = new MetricRegistry()
       registry.add("requests", 1)
@@ -272,7 +270,7 @@ describe("metrics", () => {
       await exporter.export(registry.snapshot(), { "service.name": "svc" })
       expect((bodies[0] as { resourceMetrics: unknown[] }).resourceMetrics).toHaveLength(1)
     } finally {
-      server.stop(true)
+      await server.close()
     }
   })
 })

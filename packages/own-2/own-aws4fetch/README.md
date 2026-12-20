@@ -39,7 +39,9 @@ const signedUrl = await aws.sign("https://bucket.s3.eu-west-1.amazonaws.com/key.
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Signatures are checked against the AWS SigV4 test vectors and against real local HTTP servers.

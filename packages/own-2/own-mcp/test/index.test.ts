@@ -1,6 +1,8 @@
-import { describe, expect, test } from "bun:test"
-import { mkdtempSync, rmSync } from "node:fs"
+import { describe, test } from "bun:test"
+import { expect, sleep, startTestServer } from "../../testkit/src/index.ts"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
+import { pathToFileURL } from "node:url"
 import {
   HttpTransport,
   JsonRpcConnection,
@@ -13,6 +15,13 @@ import {
   promptMessage,
   type SamplingRequest,
 } from "@zyraxon-ai/own-mcp"
+
+/** Arguments that let the current runtime execute a TypeScript entrypoint. */
+function runtimeArgs(script: string): string[] {
+  if (typeof (globalThis as { Bun?: unknown }).Bun !== "undefined") return [script]
+  const loader = new URL("../../../../scripts/node-test/loader.mjs", import.meta.url).href
+  return ["--experimental-transform-types", "--import", loader, script]
+}
 
 function buildServer() {
   return new McpServer({ name: "test-server", version: "1.2.3", instructions: "be nice" })
@@ -162,7 +171,7 @@ describe("in-memory client/server", () => {
   test("times out unresponsive requests and emits cancellation", async () => {
     const pair = memoryTransportPair()
     const server = new McpServer({ name: "slow", version: "1" }).tool("slow", {}, async () => {
-      await Bun.sleep(500)
+      await sleep(500)
       return "late"
     })
     const client = buildClient()
@@ -227,7 +236,7 @@ describe("server initiated requests", () => {
     await server.connect(pair.server)
     await client.connect(pair.client)
     await client.callTool("work")
-    await Bun.sleep(10)
+    await sleep(10)
     expect(logs[0]).toEqual(["info", "starting", "worker"])
     expect(progress).toEqual([1])
   })
@@ -237,9 +246,9 @@ describe("stdio transport", () => {
   test("talks to a real child MCP server", async () => {
     const dir = mkdtempSync(`${tmpdir()}/own-mcp-`)
     const script = `${dir}/server.ts`
-    await Bun.write(
+    writeFileSync(
       script,
-      `import { McpServer } from "${process.cwd()}/src/index.ts"
+      `import { McpServer } from ${JSON.stringify(pathToFileURL(`${process.cwd()}/src/index.ts`).href)}
 
 const transport = {
   async start(onMessage) {
@@ -268,7 +277,7 @@ await server.connect(transport)
     )
     const client = buildClient()
     try {
-      const transport = new StdioTransport({ command: process.execPath, args: [script], cwd: dir })
+      const transport = new StdioTransport({ command: process.execPath, args: runtimeArgs(script), cwd: dir })
       const result = await client.connect(transport)
       expect(result.serverInfo.name).toBe("child")
       expect((await client.callTool("upper", { text: "abc" })).content[0]).toEqual({ type: "text", text: "ABC" })
@@ -282,9 +291,7 @@ await server.connect(transport)
 describe("http transport", () => {
   test("exchanges messages with a streamable HTTP endpoint", async () => {
     const server = buildServer()
-    const httpServer = Bun.serve({
-      port: 0,
-      async fetch(request) {
+    const httpServer = await startTestServer(async (request) => {
         if (request.method === "DELETE") return new Response(null, { status: 204 })
         const message = (await request.json()) as { id?: number | string }
         const pair = memoryTransportPair()
@@ -292,19 +299,18 @@ describe("http transport", () => {
         const responses: unknown[] = []
         await pair.client.start((response) => responses.push(response))
         await pair.client.send(message as never)
-        await Bun.sleep(5)
+        await sleep(5)
         if (responses.length === 0) return new Response(null, { status: 202 })
         return Response.json(responses[0], { headers: { "mcp-session-id": "session-1" } })
-      },
     })
     const client = buildClient()
     try {
-      const transport = new HttpTransport({ url: `http://localhost:${httpServer.port}/mcp` })
+      const transport = new HttpTransport({ url: `${httpServer.url}/mcp` })
       await client.connect(transport)
       expect((await client.callTool("echo", { text: "http" })).content[0]).toEqual({ type: "text", text: "echo:http" })
     } finally {
       await client.close()
-      httpServer.stop(true)
+      await httpServer.close()
     }
   })
 })

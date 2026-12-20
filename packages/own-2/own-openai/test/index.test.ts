@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import {
   OpenAIClient,
   OpenAIError,
@@ -12,19 +13,6 @@ import {
   toOpenAITools,
 } from "@zyraxon-ai/own-openai"
 import type { LanguageModelStreamPart } from "@zyraxon-ai/own-ai"
-
-function mockServer(handler: (request: Request, body: any) => Response | Promise<Response>) {
-  const requests: Array<{ url: string; body: any; headers: Headers }> = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const body = await request.json().catch(() => undefined)
-      requests.push({ url: request.url, body, headers: request.headers })
-      return handler(request, body)
-    },
-  })
-  return { server, requests, baseURL: `http://localhost:${server.port}/v1` }
-}
 
 function sse(lines: string[]): Response {
   const stream = new ReadableStream({
@@ -46,6 +34,8 @@ async function collect(stream: ReadableStream<LanguageModelStreamPart>): Promise
   }
   return parts
 }
+
+const mockServer = (handler: TestHandler) => mockApi(handler, { basePath: "/v1" })
 
 describe("mapping", () => {
   test("converts model messages including tool calls and results", () => {
@@ -123,7 +113,7 @@ describe("mapping", () => {
 
 describe("client", () => {
   test("creates chat completions with auth headers", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({
         id: "chatcmpl-1",
         object: "chat.completion",
@@ -150,7 +140,7 @@ describe("client", () => {
   })
 
   test("streams chat chunks and usage", async () => {
-    const { server, baseURL } = mockServer(() =>
+    const { server, baseURL } = await mockServer(() =>
       sse([
         'data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"content":"Hel"}}]}',
         'data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"content":"lo"}}]}',
@@ -174,7 +164,7 @@ describe("client", () => {
   })
 
   test("maps API errors and exposes retry metadata", async () => {
-    const { server, baseURL } = mockServer(
+    const { server, baseURL } = await mockServer(
       () =>
         Response.json(
           { error: { message: "bad key", type: "invalid_request_error", code: "invalid_api_key", param: null } },
@@ -200,7 +190,7 @@ describe("client", () => {
 
   test("retries rate limits then succeeds", async () => {
     let attempts = 0
-    const { server, baseURL } = mockServer(() => {
+    const { server, baseURL } = await mockServer(() => {
       attempts++
       if (attempts === 1)
         return Response.json({ error: { message: "slow down" } }, { status: 429, headers: { "retry-after": "0" } })
@@ -219,7 +209,7 @@ describe("client", () => {
   })
 
   test("supports embeddings, images, moderation, responses and models", async () => {
-    const { server, baseURL } = mockServer((request) => {
+    const { server, baseURL } = await mockServer((request) => {
       const path = new URL(request.url).pathname
       if (path.endsWith("/embeddings"))
         return Response.json({ object: "list", model: "e", data: [{ index: 0, embedding: [0.1, 0.2], object: "embedding" }], usage: { prompt_tokens: 2, total_tokens: 2 } })
@@ -246,7 +236,7 @@ describe("client", () => {
 
 describe("provider", () => {
   test("generates text and tool calls", async () => {
-    const { server, baseURL, requests } = mockServer(() =>
+    const { server, baseURL, requests } = await mockServer(() =>
       Response.json({
         id: "chatcmpl-2",
         object: "chat.completion",
@@ -292,7 +282,7 @@ describe("provider", () => {
   })
 
   test("streams text, reasoning and tool calls", async () => {
-    const { server, baseURL } = mockServer(() =>
+    const { server, baseURL } = await mockServer(() =>
       sse([
         'data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"reasoning_content":"plan"}}]}',
         'data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"content":"Look"}}]}',
@@ -318,7 +308,7 @@ describe("provider", () => {
   })
 
   test("embeds documents", async () => {
-    const { server, baseURL } = mockServer(() =>
+    const { server, baseURL } = await mockServer(() =>
       Response.json({
         object: "list",
         model: "e",

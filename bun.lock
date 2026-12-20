@@ -714,6 +714,10 @@
         "@zyraxon-ai/own-effect": "workspace:*",
       },
     },
+    "packages/own-2/testkit": {
+      "name": "@zyraxon-ai/own-testkit",
+      "version": "0.1.0",
+    },
     "packages/own-2/own-utf8": {
       "name": "@zyraxon-ai/own-utf8",
       "version": "0.1.0",
@@ -3230,6 +3234,8 @@
     "@zyraxon-ai/own-sql-sqlite": ["@zyraxon-ai/own-sql-sqlite@workspace:packages/own-2/own-sql-sqlite"],
 
     "@zyraxon-ai/own-utf8": ["@zyraxon-ai/own-utf8@workspace:packages/own-2/own-utf8"],
+
+    "@zyraxon-ai/own-testkit": ["@zyraxon-ai/own-testkit@workspace:packages/own-2/testkit"],
 
     "@zyraxon-ai/own-venice-ai": ["@zyraxon-ai/own-venice-ai@workspace:packages/own-2/own-venice-ai"],
 

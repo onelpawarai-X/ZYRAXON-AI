@@ -12,3 +12,4 @@ export {
   type FileInfo,
   type NodePlatform,
 } from "@zyraxon-ai/own-platform-node-shared"
+export { serve, type ServeOptions, type ServedServer } from "./node-http.ts"

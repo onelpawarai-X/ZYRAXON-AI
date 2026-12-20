@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import {
   OPENROUTER_BASE_URL,
   createOpenRouter,
@@ -8,19 +9,6 @@ import {
   withRouting,
 } from "@zyraxon-ai/own-openrouter"
 import type { LanguageModelStreamPart } from "@zyraxon-ai/own-ai"
-
-function mockServer(handler: (request: Request, body: any) => Response | Promise<Response>) {
-  const requests: Array<{ url: string; body: any; headers: Headers }> = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const body = await request.json().catch(() => undefined)
-      requests.push({ url: request.url, body, headers: request.headers })
-      return handler(request, body)
-    },
-  })
-  return { server, requests, baseURL: `http://localhost:${server.port}/api/v1` }
-}
 
 async function collect(stream: ReadableStream<LanguageModelStreamPart>) {
   const parts: LanguageModelStreamPart[] = []
@@ -32,6 +20,8 @@ async function collect(stream: ReadableStream<LanguageModelStreamPart>) {
   }
   return parts
 }
+
+const mockServer = (handler: TestHandler) => mockApi(handler, { basePath: "/api/v1" })
 
 describe("routing preferences", () => {
   test("maps camelCase routing to OpenRouter provider fields", () => {
@@ -89,7 +79,7 @@ describe("usage and reasoning", () => {
 
 describe("provider", () => {
   test("uses the OpenRouter base URL and attribution headers", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({
         id: "gen-1",
         object: "chat.completion",
@@ -128,7 +118,7 @@ describe("provider", () => {
   })
 
   test("per-call routing overrides the default", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({ id: "1", object: "chat.completion", created: 1, model: "m", choices: [{ index: 0, message: { role: "assistant", content: "x" } }] }),
     )
     const provider = createOpenRouter({ apiKey: "k", baseURL, routing: { order: ["a"] } })
@@ -145,7 +135,7 @@ describe("provider", () => {
 
   test("streams reasoning and cost", async () => {
     const encoder = new TextEncoder()
-    const { server, baseURL } = mockServer(() => {
+    const { server, baseURL } = await mockServer(() => {
       const lines = [
         'data: {"id":"c","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"reasoning":"why"}}]}',
         'data: {"id":"c","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"content":"answer"}}]}',
@@ -174,7 +164,7 @@ describe("provider", () => {
   })
 
   test("discovers models, credits and generation stats", async () => {
-    const { server, baseURL, requests } = mockServer((request) => {
+    const { server, baseURL, requests } = await mockServer((request) => {
       const url = new URL(request.url)
       if (url.pathname.endsWith("/models"))
         return Response.json({

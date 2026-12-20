@@ -41,7 +41,9 @@ const credits = await openrouter.credits()
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Tests assert real request bodies and headers against a local server, including streaming cost/reasoning handling.

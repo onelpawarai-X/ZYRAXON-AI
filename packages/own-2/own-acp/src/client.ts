@@ -1,5 +1,7 @@
 /** ACP client: session lifecycle, update handling, fs and terminal capabilities. */
 
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
+import { readFile, writeFile } from "node:fs/promises"
 import { AcpConnection, AcpError, AcpErrorCodes, type AcpTransport } from "./rpc.ts"
 import {
   ACP_PROTOCOL_VERSION,
@@ -24,10 +26,13 @@ import {
 
 export interface TerminalRecord {
   id: string
-  proc: ReturnType<typeof Bun.spawn>
+  proc: ChildProcessWithoutNullStreams
   output: string
   truncated: boolean
   exitCode: number | null
+  /** Resolves once the child exits; `exitCode` stays null for signal deaths. */
+  exited: Promise<number | null>
+  hasExited: boolean
   limit: number
 }
 
@@ -98,7 +103,7 @@ export class AcpClient {
 
     connection.handle("fs/read_text_file", async (params) => {
       const input = params as ReadTextFileParams
-      const text = await Bun.file(input.path).text()
+      const text = await readFile(input.path, "utf8")
       if (input.line === undefined && input.limit === undefined) return { content: text } satisfies ReadTextFileResult
       const lines = text.split("\n")
       const start = Math.max(0, (input.line ?? 1) - 1)
@@ -108,49 +113,54 @@ export class AcpClient {
 
     connection.handle("fs/write_text_file", async (params) => {
       const input = params as WriteTextFileParams
-      await Bun.write(input.path, input.content)
+      await writeFile(input.path, input.content)
       return null
     })
 
     connection.handle("terminal/create", (params) => {
       const input = params as CreateTerminalParams
       const id = `term-${++this.terminalCounter}`
-      const proc = Bun.spawn([input.command, ...(input.args ?? [])], {
+      const proc = spawn(input.command, input.args ?? [], {
         cwd: input.cwd,
         env: {
           ...process.env,
           ...Object.fromEntries((input.env ?? []).map((entry) => [entry.name, entry.value])),
-        } as Record<string, string>,
-        stdout: "pipe",
-        stderr: "pipe",
-      })
+        } as NodeJS.ProcessEnv,
+        stdio: ["pipe", "pipe", "pipe"],
+      }) as ChildProcessWithoutNullStreams
+      proc.stdin.on("error", () => undefined)
+
       const record: TerminalRecord = {
         id,
         proc,
         output: "",
         truncated: false,
         exitCode: null,
+        exited: Promise.resolve(null),
+        hasExited: false,
         limit: input.outputByteLimit ?? 64 * 1024,
       }
+      record.exited = new Promise<number | null>((resolve) => {
+        proc.once("close", (code) => {
+          record.exitCode = code
+          record.hasExited = true
+          resolve(code)
+        })
+      })
       this.terminals.set(id, record)
-      const collect = async (stream: ReadableStream<Uint8Array>) => {
-        const reader = stream.getReader()
-        const decoder = new TextDecoder()
-        for (;;) {
-          const { done, value } = await reader.read()
-          if (done) break
-          record.output += decoder.decode(value, { stream: true })
+
+      const collect = async (stream: NodeJS.ReadableStream) => {
+        stream.setEncoding("utf8")
+        for await (const chunk of stream as AsyncIterable<string>) {
+          record.output += chunk
           if (record.output.length > record.limit) {
             record.output = record.output.slice(-record.limit)
             record.truncated = true
           }
         }
       }
-      void collect(proc.stdout as ReadableStream<Uint8Array>)
-      void collect(proc.stderr as ReadableStream<Uint8Array>)
-      void proc.exited.then((code) => {
-        record.exitCode = code
-      })
+      void collect(proc.stdout)
+      void collect(proc.stderr)
       return { terminalId: id } satisfies { terminalId: string }
     })
 
@@ -165,19 +175,19 @@ export class AcpClient {
 
     connection.handle("terminal/wait_for_exit", async (params) => {
       const record = this.terminal(params as { terminalId: string })
-      const exitCode = await record.proc.exited
+      const exitCode = await record.exited
       return { exitCode }
     })
 
     connection.handle("terminal/kill", (params) => {
       const record = this.terminal(params as { terminalId: string })
-      if (record.exitCode === null) record.proc.kill("SIGTERM")
+      if (!record.hasExited) record.proc.kill("SIGTERM")
       return null
     })
 
     connection.handle("terminal/release", (params) => {
       const record = this.terminal(params as { terminalId: string })
-      if (record.exitCode === null) record.proc.kill("SIGKILL")
+      if (!record.hasExited) record.proc.kill("SIGKILL")
       this.terminals.delete(record.id)
       return null
     })
@@ -230,7 +240,7 @@ export class AcpClient {
 
   async close(): Promise<void> {
     for (const record of this.terminals.values()) {
-      if (record.exitCode === null) record.proc.kill("SIGKILL")
+      if (!record.hasExited) record.proc.kill("SIGKILL")
     }
     this.terminals.clear()
     await this.connection?.close()

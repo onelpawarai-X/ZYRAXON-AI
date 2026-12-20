@@ -41,7 +41,9 @@ db.transaction(() => {
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Runs against real SQLite databases: tagged queries, savepoints, busy retries, migrations and async transactions.

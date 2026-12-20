@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test"
+import { afterAll, beforeAll, describe, test } from "bun:test"
+import { expect } from "../../testkit/src/index.ts"
 import {
   DrizzleError,
   InvalidArgumentError,

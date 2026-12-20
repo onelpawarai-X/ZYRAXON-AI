@@ -53,7 +53,9 @@ console.log(await client.ask(sessionId, "what host am I on?"))
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Exercises handshakes, streaming updates, permission grants/declines, cancellation, real file IO, real terminals and a streaming NDJSON transport.

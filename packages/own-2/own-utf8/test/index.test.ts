@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect } from "../../testkit/src/index.ts"
 import {
   concatBytes,
   equalsBytes,

@@ -1,6 +1,9 @@
-import { afterAll, describe, expect, test } from "bun:test"
-import { mkdtempSync, rmSync } from "node:fs"
+import { afterAll, describe, test } from "bun:test"
+import { expect } from "../../testkit/src/index.ts"
+import { spawn } from "node:child_process"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
+import { pathToFileURL } from "node:url"
 import { HttpError, HttpServer, NodeRuntime, NodeTerminal, makeHttpServer, makeNodeRuntime } from "@zyraxon-ai/own-platform-node"
 
 const dirs: string[] = []
@@ -8,6 +11,13 @@ function tempDir() {
   const dir = mkdtempSync(`${tmpdir()}/own-platform-node-`)
   dirs.push(dir)
   return dir
+}
+
+/** Arguments that let the current runtime execute a TypeScript entrypoint. */
+function runtimeArgs(script: string): string[] {
+  if (typeof (globalThis as { Bun?: unknown }).Bun !== "undefined") return [script]
+  const loader = new URL("../../../../scripts/node-test/loader.mjs", import.meta.url).href
+  return ["--experimental-transform-types", "--import", loader, script]
 }
 
 afterAll(() => {
@@ -69,9 +79,9 @@ describe("runtime", () => {
   test("handles a real SIGTERM in a child process", async () => {
     const dir = tempDir()
     const script = `${dir}/app.ts`
-    await Bun.write(
+    writeFileSync(
       script,
-      `import { NodeRuntime } from "${process.cwd()}/src/index.ts"
+      `import { NodeRuntime } from ${JSON.stringify(pathToFileURL(`${process.cwd()}/src/index.ts`).href)}
 const runtime = new NodeRuntime({ signals: ["SIGTERM"], shutdownTimeoutMs: 1000 })
 runtime.onShutdown(() => { console.log("graceful") })
 runtime.install()
@@ -80,22 +90,18 @@ setInterval(() => {}, 1000)
 await runtime.keepAlive()
 `,
     )
-    const proc = Bun.spawn([process.execPath, script], { stdout: "pipe", stderr: "pipe", cwd: dir })
-    const reader = proc.stdout.getReader()
+    const child = spawn(process.execPath, runtimeArgs(script), { cwd: dir, stdio: ["ignore", "pipe", "pipe"] })
     const decoder = new TextDecoder()
     let buffer = ""
-    while (!buffer.includes("ready")) {
-      const { value, done } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-    }
-    proc.kill("SIGTERM")
-    for (;;) {
-      const { value, done } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-    }
-    const exitCode = await proc.exited
+    let ready!: () => void
+    const sawReady = new Promise<void>((resolve) => (ready = resolve))
+    child.stdout.on("data", (chunk: Buffer) => {
+      buffer += decoder.decode(chunk, { stream: true })
+      if (buffer.includes("ready")) ready()
+    })
+    await Promise.race([sawReady, new Promise((_, reject) => setTimeout(() => reject(new Error("child never became ready")), 10_000))])
+    child.kill("SIGTERM")
+    const exitCode = await new Promise<number | null>((resolve) => child.once("close", resolve))
     expect(buffer).toContain("graceful")
     expect(exitCode).toBe(0)
   }, 20_000)
@@ -120,7 +126,7 @@ describe("http server", () => {
       throw new HttpError(418, "teapot", "TEAPOT")
     })
 
-    const { url } = server.listen()
+    const { url } = await server.listen()
     try {
       const health = await fetch(`${url}/health`)
       expect(health.headers.get("x-trace")).toBe("1")
@@ -148,7 +154,7 @@ describe("http server", () => {
     server.get("/fail", () => {
       throw new Error("unexpected")
     })
-    const { url } = server.listen()
+    const { url } = await server.listen()
     try {
       const response = await fetch(`${url}/fail`)
       expect(response.status).toBe(500)
@@ -161,7 +167,7 @@ describe("http server", () => {
   test("stops accepting connections", async () => {
     const server = new HttpServer()
     server.get("/", () => new Response("ok"))
-    const { url } = server.listen()
+    const { url } = await server.listen()
     expect(await (await fetch(url)).text()).toBe("ok")
     await server.stop(true)
     await expect(fetch(url)).rejects.toThrow()

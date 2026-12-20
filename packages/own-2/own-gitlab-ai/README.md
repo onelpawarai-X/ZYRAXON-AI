@@ -41,7 +41,9 @@ const workflow = await gitlab.createWorkflow({ goal: "Fix the failing pipeline",
 ## Testing
 
 ```bash
-bun test
+bun test                                                    # Bun
+node --import ../../../scripts/node-test/loader.mjs \
+  --experimental-transform-types --test --test-force-exit "test/**/*.test.ts"   # Node
 ```
 
 Uses a local server to verify headers, prompt mapping, SSE aggregation, error events and workflow calls.

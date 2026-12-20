@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test"
+import { describe, test } from "bun:test"
+import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import {
   GATEWAY_BASE_URL,
   UNIVERSAL_PATH,
@@ -7,18 +8,7 @@ import {
   gatewayHeaders,
 } from "@zyraxon-ai/own-ai-gateway"
 
-function mockServer(handler: (request: Request, body: any) => Response | Promise<Response>) {
-  const requests: Array<{ url: string; body: any; headers: Headers }> = []
-  const server = Bun.serve({
-    port: 0,
-    async fetch(request) {
-      const body = await request.json().catch(() => undefined)
-      requests.push({ url: request.url, body, headers: request.headers })
-      return handler(request, body)
-    },
-  })
-  return { server, requests, baseURL: `http://localhost:${server.port}/v1` }
-}
+const mockServer = (handler: TestHandler) => mockApi(handler, { basePath: "/v1" })
 
 describe("url building", () => {
   test("builds provider and universal URLs", () => {
@@ -60,7 +50,7 @@ describe("gateway headers", () => {
 
 describe("provider", () => {
   test("routes chat completions through the gateway", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({
         id: "1",
         object: "chat.completion",
@@ -94,7 +84,7 @@ describe("provider", () => {
   })
 
   test("calls the universal endpoint with provider override", async () => {
-    const { server, requests, baseURL } = mockServer(() =>
+    const { server, requests, baseURL } = await mockServer(() =>
       Response.json({ choices: [{ message: { content: "universal" } }] }),
     )
     const gateway = createAiGateway({ accountId: "acc", gatewayId: "gw", apiKey: "k", baseURL })
@@ -118,7 +108,7 @@ describe("provider", () => {
 
   test("streams universal endpoint events", async () => {
     const encoder = new TextEncoder()
-    const { server, baseURL } = mockServer(() => {
+    const { server, baseURL } = await mockServer(() => {
       const payload = ['data: {"choices":[{"delta":{"content":"a"}}]}', 'data: {"choices":[{"delta":{"content":"b"}}]}', "data: [DONE]"]
       return new Response(
         new ReadableStream({
@@ -142,7 +132,7 @@ describe("provider", () => {
   })
 
   test("surfaces gateway errors", async () => {
-    const { server, baseURL } = mockServer(() => Response.json({ error: "unauthorized" }, { status: 401 }))
+    const { server, baseURL } = await mockServer(() => Response.json({ error: "unauthorized" }, { status: 401 }))
     const gateway = createAiGateway({ accountId: "acc", gatewayId: "gw", apiKey: "k", baseURL })
     try {
       await expect(gateway.universal({ model: "m", messages: [] })).rejects.toThrow(/401/)

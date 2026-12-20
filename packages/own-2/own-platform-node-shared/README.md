@@ -8,7 +8,7 @@ dependencies: path helpers, filesystem, HTTP client and command execution.
 - `path` — POSIX `join`/`resolve`/`normalize`/`relative`/`parse`/`toPosix` helpers.
 - `FileSystem` — typed (`FileSystemError`) reads/writes, JSON helpers, recursive listing, copy, watch.
 - `HttpClient` — retries with jitter and `retry-after`, timeouts, JSON/text/bytes helpers, SSE and NDJSON streaming.
-- `CommandExecutor` — `Bun.spawn` based execution with env/cwd/stdin, timeouts, line streaming and `which`.
+- `CommandExecutor` — `node:child_process` execution with env/cwd/stdin, timeouts, abort signals, line streaming and `which`.
 - `makeNodePlatform()` — bundles all services for dependency injection.
 
 ## Usage
@@ -43,4 +43,4 @@ bun test
 ../../../node_modules/.bin/tsgo --noEmit -p tsconfig.json
 ```
 
-Tests exercise real files in temp directories, real `Bun.spawn` processes and real local HTTP servers.
+Tests exercise real files in temp directories, real child processes (`node:child_process`) and real local HTTP servers started through `testkit`.
