@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@zyraxon-ai/own-jose",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "JOSE/JWT toolkit: JWS (HS/RS/PS/ES/EdDSA), JWE (dir, RSA-OAEP, ECDH-ES, A256KW), JWK/JWKS with caching, claims validation and RFC 7638 thumbprints.",
+  "replaces": "jose",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
