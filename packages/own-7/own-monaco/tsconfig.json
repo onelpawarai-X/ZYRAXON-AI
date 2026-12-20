@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@zyraxon-ai/own-diffs": [
+        "../own-diffs/src/index.ts"
+      ],
+      "@zyraxon-ai/own-diffs/*": [
+        "../own-diffs/src/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "test"
+  ]
+}
