@@ -1,0 +1,23 @@
+{
+  "name": "@zyraxon-ai/own-bounds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Element bounds tracking with a pluggable observer, derived helpers and change detection.",
+  "replaces": "@solid-primitives/bounds",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-resize-observer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

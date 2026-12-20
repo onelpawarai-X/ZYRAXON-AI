@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-scheduled",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Debounce, throttle, schedule-once and idle scheduling with cancellation and flush semantics.",
+  "replaces": "@solid-primitives/scheduled",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

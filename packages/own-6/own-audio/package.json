@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-audio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Audio playback controller over an injectable media element: play/pause/seek/rate/volume, buffering and error states.",
+  "replaces": "@solid-primitives/audio",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

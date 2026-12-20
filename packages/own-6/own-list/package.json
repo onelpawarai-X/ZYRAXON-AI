@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-list",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "List controller: roving focus, typeahead, multi-select, wrapping, virtual windowing and aria wiring.",
+  "replaces": "solid-list",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Reactive storage over pluggable adapters with serialization, cross-tab sync, TTL and quota-safe writes.",
+  "replaces": "@solid-primitives/storage",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-router",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Typed router: path matcher with params/wildcards/optional segments, nested layouts, loaders/actions, history adapters, blocking, scroll restoration, preload.",
+  "replaces": "@solidjs/router",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

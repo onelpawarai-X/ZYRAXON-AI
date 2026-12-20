@@ -1,0 +1,22 @@
+{
+  "name": "@zyraxon-ai/own-meta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SSR-safe document head manager: title templates, meta/link/script/style/base, dedupe, priority ordering, escaping, streaming serialization.",
+  "replaces": "@solidjs/meta",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@zyraxon-ai/own-active-element",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Active element tracking, focus-within helpers and focus history.",
+  "replaces": "@solid-primitives/active-element",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-reactive": "workspace:*",
+    "@zyraxon-ai/own-event-listener": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "catalog:"
+  }
+}
