@@ -49,7 +49,15 @@ export function parsePatch(text: string): FilePatch[] {
     const line = lines[lineIndex]!
     if (lineIndex === lines.length - 1 && line === "") break
     if (line.startsWith("diff --git")) continue
-    if (line.startsWith("index ") || line.startsWith("new file mode") || line.startsWith("deleted file mode") || line.startsWith("similarity index") || line.startsWith("rename from") || line.startsWith("rename to")) continue
+    if (
+      line.startsWith("index ") ||
+      line.startsWith("new file mode") ||
+      line.startsWith("deleted file mode") ||
+      line.startsWith("similarity index") ||
+      line.startsWith("rename from") ||
+      line.startsWith("rename to")
+    )
+      continue
     if (line.startsWith("--- ")) {
       if (current && current.hunks.length > 0) patches.push(current)
       current = { oldPath: stripPrefix(line.slice(4)), newPath: "", hunks: [] }
@@ -124,7 +132,9 @@ export function formatPatch(patches: readonly FilePatch[]): string {
     output.push(`--- ${patch.isNew ? "/dev/null" : `a/${patch.oldPath}`}`)
     output.push(`+++ ${patch.isDeleted ? "/dev/null" : `b/${patch.newPath}`}`)
     for (const hunk of patch.hunks) {
-      output.push(`@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@${hunk.header ? ` ${hunk.header}` : ""}`)
+      output.push(
+        `@@ -${hunk.oldStart},${hunk.oldCount} +${hunk.newStart},${hunk.newCount} @@${hunk.header ? ` ${hunk.header}` : ""}`,
+      )
       for (const line of hunk.lines) {
         const prefix = line.type === "add" ? "+" : line.type === "delete" ? "-" : " "
         output.push(`${prefix}${line.content}`)

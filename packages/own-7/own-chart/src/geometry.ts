@@ -11,7 +11,8 @@ function fmt(value: number): string {
 export function linePath(points: readonly XYPoint[], tension = 0): string {
   if (points.length === 0) return ""
   if (points.length === 1) return `M${fmt(points[0]!.x)},${fmt(points[0]!.y)}`
-  if (tension <= 0) return points.map((point, index) => `${index === 0 ? "M" : "L"}${fmt(point.x)},${fmt(point.y)}`).join("")
+  if (tension <= 0)
+    return points.map((point, index) => `${index === 0 ? "M" : "L"}${fmt(point.x)},${fmt(point.y)}`).join("")
   return monotoneCubicPath(points)
 }
 
@@ -157,11 +158,25 @@ export function pieArcs(values: readonly number[], options: ArcOptions): Arc[] {
     const to = angle + sweep - padAngle / 2
     angle += sweep
     const path = arcPath(options.centerX, options.centerY, innerRadius, options.outerRadius, from, to)
-    return { startAngle: from, endAngle: to, innerRadius, outerRadius: options.outerRadius, path, midAngle: (from + to) / 2 }
+    return {
+      startAngle: from,
+      endAngle: to,
+      innerRadius,
+      outerRadius: options.outerRadius,
+      path,
+      midAngle: (from + to) / 2,
+    }
   })
 }
 
-export function arcPath(cx: number, cy: number, innerRadius: number, outerRadius: number, startAngle: number, endAngle: number): string {
+export function arcPath(
+  cx: number,
+  cy: number,
+  innerRadius: number,
+  outerRadius: number,
+  startAngle: number,
+  endAngle: number,
+): string {
   const sweep = endAngle - startAngle
   const largeArc = sweep > Math.PI ? 1 : 0
   const outerStart = polar(cx, cy, outerRadius, startAngle)

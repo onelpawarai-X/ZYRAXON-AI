@@ -127,6 +127,10 @@ describe("FileTree", () => {
   test("grouping, breadcrumbs and helpers", () => {
     const tree = buildFileTree(paths)
     expect(groupByTopLevel(tree).get("src")!.length).toBe(3)
-    expect(breadcrumbs("src/components/Button.tsx").map((crumb) => crumb.name)).toEqual(["src", "components", "Button.tsx"])
+    expect(breadcrumbs("src/components/Button.tsx").map((crumb) => crumb.name)).toEqual([
+      "src",
+      "components",
+      "Button.tsx",
+    ])
   })
 })

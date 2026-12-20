@@ -56,7 +56,7 @@ export function rubberband(offset: number, min: number, max: number, constant = 
 
 /** Projected travel of a fling, used to pick the landing snap point. */
 export function projectInertia(velocity: number, power = 0.8, timeConstant = 325): number {
-  return (velocity * timeConstant) / 1000 * power
+  return ((velocity * timeConstant) / 1000) * power
 }
 
 export function snapPoint(value: number, points: readonly number[]): number {
@@ -72,7 +72,10 @@ export function snapPoint(value: number, points: readonly number[]): number {
   return best
 }
 
-export function snapToGrid(value: { x: number; y: number }, grid: number | readonly [number, number]): { x: number; y: number } {
+export function snapToGrid(
+  value: { x: number; y: number },
+  grid: number | readonly [number, number],
+): { x: number; y: number } {
   const [stepX, stepY] = typeof grid === "number" ? [grid, grid] : grid
   return { x: Math.round(value.x / stepX) * stepX, y: Math.round(value.y / stepY) * stepY }
 }

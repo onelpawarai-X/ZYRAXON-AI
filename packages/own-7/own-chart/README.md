@@ -13,14 +13,14 @@ Replaces `chart.js`. Chart engine: layout, scales, hit-testing, tooltips, animat
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Chart | `Chart`, `createChart`, `ChartConfig`, `ChartData`, `ChartDataset`, `ChartOptions` |
-| Layout | `ChartLayout`, `AxisLayout`, `LegendItem`, `ChartElement`, `buildAxis` |
-| Geometry | `linePath`, `monotoneCubicPath`, `stepPath`, `areaPath`, `barRect`, `pieArcs`, `bubbleRadius` |
-| Interaction | `Chart.hitTest`, `Chart.tooltip`, `pointInRect`, `angleWithin` |
-| Animation | `interpolateData`, `easeOutCubic`, `easeInOutQuad` |
-| Rendering | `renderChart`, `escapeXml`, `DEFAULT_COLORS` |
+| Area        | Exports                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------- |
+| Chart       | `Chart`, `createChart`, `ChartConfig`, `ChartData`, `ChartDataset`, `ChartOptions`            |
+| Layout      | `ChartLayout`, `AxisLayout`, `LegendItem`, `ChartElement`, `buildAxis`                        |
+| Geometry    | `linePath`, `monotoneCubicPath`, `stepPath`, `areaPath`, `barRect`, `pieArcs`, `bubbleRadius` |
+| Interaction | `Chart.hitTest`, `Chart.tooltip`, `pointInRect`, `angleWithin`                                |
+| Animation   | `interpolateData`, `easeOutCubic`, `easeInOutQuad`                                            |
+| Rendering   | `renderChart`, `escapeXml`, `DEFAULT_COLORS`                                                  |
 
 ## Usage
 
@@ -32,10 +32,10 @@ const chart = new Chart({
   data: { labels: ["Q1", "Q2", "Q3"], datasets: [{ label: "Revenue", data: [12, 19, 8] }] },
   options: { title: { text: "Quarterly revenue" }, legend: { position: "bottom" } },
 })
-const svg = renderChart(chart)                       // SSR-safe string
-const hit = chart.hitTest({ x: 120, y: 200 })        // { datasetIndex, index, element }
+const svg = renderChart(chart) // SSR-safe string
+const hit = chart.hitTest({ x: 120, y: 200 }) // { datasetIndex, index, element }
 chart.update({ labels: ["Q1", "Q2", "Q3"], datasets: [{ label: "Revenue", data: [15, 22, 11] }] })
-chart.setProgress(0.5)                               // animated frame
+chart.setProgress(0.5) // animated frame
 ```
 
 ## Design notes

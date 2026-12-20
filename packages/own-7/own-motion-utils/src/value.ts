@@ -145,7 +145,10 @@ export function parseTransform(input: string | undefined | null): TransformMap {
 
 function normalizeTransformValue(key: TransformKey, value: string | number): string {
   const unitless = key === "scale" || key === "scaleX" || key === "scaleY"
-  if (typeof value === "number") return unitless ? String(value) : formatUnit(value, key.startsWith("rotate") || key.startsWith("skew") ? "deg" : "px")
+  if (typeof value === "number")
+    return unitless
+      ? String(value)
+      : formatUnit(value, key.startsWith("rotate") || key.startsWith("skew") ? "deg" : "px")
   return value
 }
 
@@ -156,7 +159,10 @@ export function buildTransform(map: TransformMap): string {
   for (const key of TRANSFORM_ORDER) {
     const value = map[key]
     if (value === undefined || value === null) continue
-    if ((key === "scale" && (map.scaleX !== undefined || map.scaleY !== undefined)) || (key === "rotate" && map.rotateZ !== undefined)) {
+    if (
+      (key === "scale" && (map.scaleX !== undefined || map.scaleY !== undefined)) ||
+      (key === "rotate" && map.rotateZ !== undefined)
+    ) {
       continue
     }
     used.add(key)
@@ -220,7 +226,12 @@ export function interpolate(from: number | string, to: number | string): Interpo
     const a = typeof from === "number" ? from : splitUnit(from)?.value
     const b = typeof to === "number" ? to : splitUnit(to)?.value
     if (a === undefined || b === undefined) return discrete(from, to)
-    const unit = typeof from === "number" ? (typeof to === "number" ? "" : splitUnit(to)?.unit ?? "") : splitUnit(from)?.unit ?? ""
+    const unit =
+      typeof from === "number"
+        ? typeof to === "number"
+          ? ""
+          : (splitUnit(to)?.unit ?? "")
+        : (splitUnit(from)?.unit ?? "")
     return (t) => formatUnit(lerp(a, b, t), unit)
   }
 

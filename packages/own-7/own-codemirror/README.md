@@ -14,23 +14,26 @@ Replaces `codemirror`. Transactional editor state: change sets, state fields, fa
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Changes | `ChangeSet`, `Change`, `ChangeSpec`, `ChangeSet.compose`, `ChangeSet.mapPos` |
-| State | `EditorState`, `Text`, `EditorSelection`, `SelectionRange`, `StateField`, `StateEffect`, `Facet` |
-| Transactions | `Transaction`, `TransactionSpec`, `transactionFilter`, `transactionExtender`, `Compartment` |
-| History | `history`, `undo`, `redo`, `historyField` |
-| Commands | `defaultKeymap`, `keymap`, `executeKey`, `indentMore`, `toggleComment`, `moveLineDown` |
-| Search | `search`, `searchField`, `findNext`, `findPrevious`, `replaceAllCommand` |
-| Highlight | `syntaxHighlight`, `highlightField`, `tokenizeLineText`, `bracketMatching`, `bracketField` |
-| View | `EditorViewport`, `createViewport`, `lineNumbers` |
+| Area         | Exports                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Changes      | `ChangeSet`, `Change`, `ChangeSpec`, `ChangeSet.compose`, `ChangeSet.mapPos`                     |
+| State        | `EditorState`, `Text`, `EditorSelection`, `SelectionRange`, `StateField`, `StateEffect`, `Facet` |
+| Transactions | `Transaction`, `TransactionSpec`, `transactionFilter`, `transactionExtender`, `Compartment`      |
+| History      | `history`, `undo`, `redo`, `historyField`                                                        |
+| Commands     | `defaultKeymap`, `keymap`, `executeKey`, `indentMore`, `toggleComment`, `moveLineDown`           |
+| Search       | `search`, `searchField`, `findNext`, `findPrevious`, `replaceAllCommand`                         |
+| Highlight    | `syntaxHighlight`, `highlightField`, `tokenizeLineText`, `bracketMatching`, `bracketField`       |
+| View         | `EditorViewport`, `createViewport`, `lineNumbers`                                                |
 
 ## Usage
 
 ```ts
 import { EditorState, EditorViewport, history, keymap, defaultKeymap, search } from "@zyraxon-ai/own-codemirror"
 
-let state = EditorState.create({ doc: "const a = 1", extensions: [history(), keymap(defaultKeymap()), search({ query: "a" })] })
+let state = EditorState.create({
+  doc: "const a = 1",
+  extensions: [history(), keymap(defaultKeymap()), search({ query: "a" })],
+})
 const transaction = state.update({ changes: { from: 10, insert: "\nconst b = 2" } })
 state = transaction.state
 const viewport = new EditorViewport(state, { lineHeight: 20, viewportHeight: 400 })

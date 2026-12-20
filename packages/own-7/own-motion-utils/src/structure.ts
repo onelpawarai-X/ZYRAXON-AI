@@ -96,7 +96,10 @@ function defaultSchedule(flush: () => void): void {
   else Promise.resolve().then(flush)
 }
 
-export function memoize<Args extends unknown[], Result>(fn: (...args: Args) => Result, keyOf: (...args: Args) => string = (...args) => JSON.stringify(args)): ((...args: Args) => Result) & { clear(): void; size(): number } {
+export function memoize<Args extends unknown[], Result>(
+  fn: (...args: Args) => Result,
+  keyOf: (...args: Args) => string = (...args) => JSON.stringify(args),
+): ((...args: Args) => Result) & { clear(): void; size(): number } {
   const cache = new Map<string, Result>()
   const memoized = (...args: Args): Result => {
     const key = keyOf(...args)

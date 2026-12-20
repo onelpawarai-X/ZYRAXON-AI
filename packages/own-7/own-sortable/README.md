@@ -12,12 +12,12 @@ Replaces `@thisbeyond/solid-dnd`. Sortable engine with pluggable layout strategi
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Engine | `createSortableEngine`, `SortableEngine`, `SortableSnapshot`, `SortableEndResult` |
+| Area       | Exports                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Engine     | `createSortableEngine`, `SortableEngine`, `SortableSnapshot`, `SortableEndResult`                       |
 | Strategies | `verticalListSortingStrategy`, `horizontalListSortingStrategy`, `gridSortingStrategy`, `LayoutStrategy` |
-| Collision | `closestCenterStrategy`, `closestCornersStrategy`, `rectIntersectionStrategy`, `resolveStrategy` |
-| Styles | `sortableStyle`, `SortableAxis` |
+| Collision  | `closestCenterStrategy`, `closestCornersStrategy`, `rectIntersectionStrategy`, `resolveStrategy`        |
+| Styles     | `sortableStyle`, `SortableAxis`                                                                         |
 
 ## Usage
 

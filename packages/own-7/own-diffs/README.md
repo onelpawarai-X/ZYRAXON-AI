@@ -12,13 +12,13 @@ Replaces `@pierre/diffs`. Diffing toolkit: Myers sequence diff, word/char diffs,
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Diff | `diffSequences`, `diffLines`, `diffWords`, `diffChars`, `wordDiff`, `similarity` |
-| Patch | `createPatch`, `formatPatch`, `parsePatch`, `applyPatches`, `reversePatch`, `patchStats` |
-| Model | `FilePatch`, `Hunk`, `HunkLine`, `DiffEntry`, `DiffOperation` |
-| Views | `toUnifiedLines`, `toSplitRows`, `collapseContext`, `groupDiff` |
-| Helpers | `diffStats`, `hunkLabel`, `summarizePatch`, `longestCommonSubsequence` |
+| Area    | Exports                                                                                  |
+| ------- | ---------------------------------------------------------------------------------------- |
+| Diff    | `diffSequences`, `diffLines`, `diffWords`, `diffChars`, `wordDiff`, `similarity`         |
+| Patch   | `createPatch`, `formatPatch`, `parsePatch`, `applyPatches`, `reversePatch`, `patchStats` |
+| Model   | `FilePatch`, `Hunk`, `HunkLine`, `DiffEntry`, `DiffOperation`                            |
+| Views   | `toUnifiedLines`, `toSplitRows`, `collapseContext`, `groupDiff`                          |
+| Helpers | `diffStats`, `hunkLabel`, `summarizePatch`, `longestCommonSubsequence`                   |
 
 ## Usage
 
@@ -26,8 +26,8 @@ Replaces `@pierre/diffs`. Diffing toolkit: Myers sequence diff, word/char diffs,
 import { createPatch, applyPatches, toSplitRows } from "@zyraxon-ai/own-diffs"
 
 const patch = createPatch("file.ts", before, after, { context: 3 })
-const restored = applyPatches(patch, [{ path: "file.ts", content: after }])   // reverse apply
-const rows = toSplitRows(patch.files[0]!.hunks)                                // side-by-side UI
+const restored = applyPatches(patch, [{ path: "file.ts", content: after }]) // reverse apply
+const rows = toSplitRows(patch.files[0]!.hunks) // side-by-side UI
 ```
 
 ## Design notes

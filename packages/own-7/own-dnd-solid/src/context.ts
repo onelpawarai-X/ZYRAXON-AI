@@ -94,7 +94,8 @@ export function createDndContext(options: DndContextOptions = {}): DndContext {
         return draggableAttributes({ id, active: engine.snapshot.activeId === id, over: engine.snapshot.overId === id })
       },
       get style() {
-        const transform = engine.snapshot.activeId === id ? engine.snapshot.transform : { x: 0, y: 0, scaleX: 1, scaleY: 1 }
+        const transform =
+          engine.snapshot.activeId === id ? engine.snapshot.transform : { x: 0, y: 0, scaleX: 1, scaleY: 1 }
         return { transform: buildTransform(transform), "will-change": "transform" }
       },
       get isDragging() {
@@ -144,7 +145,11 @@ export function createDndContext(options: DndContextOptions = {}): DndContext {
     }
   }
 
-  const sortable = (sortableOptions: { items: readonly string[]; strategy?: SortableStrategy; columns?: number }): SortableListHandle => {
+  const sortable = (sortableOptions: {
+    items: readonly string[]
+    strategy?: SortableStrategy
+    columns?: number
+  }): SortableListHandle => {
     const context = new SortableContext({
       items: sortableOptions.items,
       strategy: sortableOptions.strategy ?? options.strategy,
@@ -175,7 +180,16 @@ export function createDndContext(options: DndContextOptions = {}): DndContext {
         return context.move(activeId, overId)
       },
       styleFor(id) {
-        return { transform: buildTransform(context.getTransforms(engine.snapshot.activeId, engine.snapshot.overId).get(id) ?? { x: 0, y: 0, scaleX: 1, scaleY: 1 }) }
+        return {
+          transform: buildTransform(
+            context.getTransforms(engine.snapshot.activeId, engine.snapshot.overId).get(id) ?? {
+              x: 0,
+              y: 0,
+              scaleX: 1,
+              scaleY: 1,
+            },
+          ),
+        }
       },
     }
   }

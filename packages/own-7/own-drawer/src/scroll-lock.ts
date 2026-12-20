@@ -63,10 +63,19 @@ export class ScrollLock {
 }
 
 /** Browser document port; only construct in a browser environment. */
-export function createDocumentScrollLockPort(doc: {
-  body: { style: { setProperty(name: string, value: string): void; removeProperty(name: string): void; getPropertyValue(name: string): string } }
-  documentElement: { clientWidth: number }
-}, win: { scrollY: number; innerWidth: number; scrollTo(options: { top: number }): void; ontouchstart?: unknown }): ScrollLockDocumentPort {
+export function createDocumentScrollLockPort(
+  doc: {
+    body: {
+      style: {
+        setProperty(name: string, value: string): void
+        removeProperty(name: string): void
+        getPropertyValue(name: string): string
+      }
+    }
+    documentElement: { clientWidth: number }
+  },
+  win: { scrollY: number; innerWidth: number; scrollTo(options: { top: number }): void; ontouchstart?: unknown },
+): ScrollLockDocumentPort {
   return {
     getScrollY: () => win.scrollY,
     setScrollY: (y) => win.scrollTo({ top: y }),

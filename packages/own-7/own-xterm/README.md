@@ -12,13 +12,13 @@ Replaces `@xterm/xterm`. Terminal emulator: VT100/xterm screen, ANSI parser, scr
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Screen | `Screen`, `Cell`, `CellAttributes`, `CursorState`, `charWidth`, `isCombining` |
-| Parser | `Parser`, `ParserState`, `indexedColor`, `colorToCss` |
-| Terminal | `Terminal`, `TerminalBuffer`, `BufferLine`, `TerminalTheme`, `DEFAULT_THEME` |
-| Input | `encodeKey`, `encodeMouse`, `encodePaste`, `encodeFocus`, `KeyModifiers` |
-| Rendering | `rowToSpans`, `blankCell`, `defaultAttributes` |
+| Area      | Exports                                                                       |
+| --------- | ----------------------------------------------------------------------------- |
+| Screen    | `Screen`, `Cell`, `CellAttributes`, `CursorState`, `charWidth`, `isCombining` |
+| Parser    | `Parser`, `ParserState`, `indexedColor`, `colorToCss`                         |
+| Terminal  | `Terminal`, `TerminalBuffer`, `BufferLine`, `TerminalTheme`, `DEFAULT_THEME`  |
+| Input     | `encodeKey`, `encodeMouse`, `encodePaste`, `encodeFocus`, `KeyModifiers`      |
+| Rendering | `rowToSpans`, `blankCell`, `defaultAttributes`                                |
 
 ## Usage
 

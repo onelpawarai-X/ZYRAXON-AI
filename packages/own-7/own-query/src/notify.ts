@@ -119,7 +119,11 @@ export function createAtom<T>(initial: T, options: AtomOptions<T> = {}): Atom<T>
 export interface DerivedAtom<T> extends Pick<Atom<T>, "get" | "subscribe"> {}
 
 /** Derived atom that recomputes lazily and only notifies on changed values. */
-export function deriveAtom<T>(sources: ReadonlyArray<Atom<any>>, compute: () => T, equals: (a: T, b: T) => boolean = deepEqual): DerivedAtom<T> {
+export function deriveAtom<T>(
+  sources: ReadonlyArray<Atom<any>>,
+  compute: () => T,
+  equals: (a: T, b: T) => boolean = deepEqual,
+): DerivedAtom<T> {
   let cached = compute()
   const listeners = new Set<(value: T) => void>()
   let unsubscribers: Array<() => void> = []

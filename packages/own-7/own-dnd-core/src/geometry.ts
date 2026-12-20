@@ -161,5 +161,10 @@ export function edgesOf(rect: Rect): Edges {
 }
 
 export function expandRect(rect: Rect, padding: number): Rect {
-  return { top: rect.top - padding, left: rect.left - padding, width: rect.width + padding * 2, height: rect.height + padding * 2 }
+  return {
+    top: rect.top - padding,
+    left: rect.left - padding,
+    width: rect.width + padding * 2,
+    height: rect.height + padding * 2,
+  }
 }

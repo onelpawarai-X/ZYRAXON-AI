@@ -13,13 +13,13 @@ Replaces `monaco-editor`. Code editor model: text buffer, edit operations, undo/
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Buffer | `TextBuffer`, `Position`, `Range`, `EditOperation`, `detectEol` |
-| Model | `TextModel`, `createTextModel`, `TextModelOptions` |
-| Tokenizer | `tokenizeDocument`, `tokenizeLine`, `TokenizedDocument`, `LANGUAGE_REGISTRY`, `languageForExtension` |
-| Language | `findMatchingBracket`, `computeCompletions`, `computeIndentation`, `formatEdits`, `toggleCommentEdits` |
-| Editor | `createEditor`, `EditorController`, `Decoration`, `FoldRange`, `FindOptions`, `VisibleLine` |
+| Area      | Exports                                                                                                |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Buffer    | `TextBuffer`, `Position`, `Range`, `EditOperation`, `detectEol`                                        |
+| Model     | `TextModel`, `createTextModel`, `TextModelOptions`                                                     |
+| Tokenizer | `tokenizeDocument`, `tokenizeLine`, `TokenizedDocument`, `LANGUAGE_REGISTRY`, `languageForExtension`   |
+| Language  | `findMatchingBracket`, `computeCompletions`, `computeIndentation`, `formatEdits`, `toggleCommentEdits` |
+| Editor    | `createEditor`, `EditorController`, `Decoration`, `FoldRange`, `FindOptions`, `VisibleLine`            |
 
 ## Usage
 

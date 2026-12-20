@@ -15,16 +15,16 @@ Replaces `@tanstack/solid-query`. Async state runtime: query cache, observers, m
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Cache | `QueryCache`, `Query`, `QueryState`, `hashQueryKey`, `queryKeyMatches`, `replaceEqualDeep` |
-| Observers | `QueryObserver`, `QueryResult`, `ObservableBatchNotifier`, `NotifyStats` |
-| Client | `QueryClient`, `createQueryClient`, `QueryClientProvider`, `defaultRetryDelay`, `resolveRetryValue` |
-| Mutations | `createMutation`, `Mutation`, `MutationCache`, `MutationResource` |
-| Infinite | `createInfiniteQuery`, `InfiniteData`, `getPageInfo`, `trimPages`, `createInfiniteQueryFn` |
-| Atoms | `createAtom`, `deriveAtom`, `Atom`, `AtomOptions` |
-| Hydration | `dehydrate`, `hydrate`, `serializeDehydratedState`, `parseDehydratedState` |
-| Environment | `OnlineManager`, `FocusManager`, `NetworkPort`, `DocumentPort` |
+| Area        | Exports                                                                                             |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| Cache       | `QueryCache`, `Query`, `QueryState`, `hashQueryKey`, `queryKeyMatches`, `replaceEqualDeep`          |
+| Observers   | `QueryObserver`, `QueryResult`, `ObservableBatchNotifier`, `NotifyStats`                            |
+| Client      | `QueryClient`, `createQueryClient`, `QueryClientProvider`, `defaultRetryDelay`, `resolveRetryValue` |
+| Mutations   | `createMutation`, `Mutation`, `MutationCache`, `MutationResource`                                   |
+| Infinite    | `createInfiniteQuery`, `InfiniteData`, `getPageInfo`, `trimPages`, `createInfiniteQueryFn`          |
+| Atoms       | `createAtom`, `deriveAtom`, `Atom`, `AtomOptions`                                                   |
+| Hydration   | `dehydrate`, `hydrate`, `serializeDehydratedState`, `parseDehydratedState`                          |
+| Environment | `OnlineManager`, `FocusManager`, `NetworkPort`, `DocumentPort`                                      |
 
 ## Usage
 

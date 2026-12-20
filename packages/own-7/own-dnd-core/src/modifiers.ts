@@ -1,4 +1,12 @@
-import { clampPoint, identityTransform, rectBottom, rectRight, type Point, type Rect, type Transform } from "./geometry.ts"
+import {
+  clampPoint,
+  identityTransform,
+  rectBottom,
+  rectRight,
+  type Point,
+  type Rect,
+  type Transform,
+} from "./geometry.ts"
 
 export interface ModifierArgs {
   transform: Transform
@@ -26,12 +34,15 @@ export function snapToGrid(grid: number | readonly [number, number]): Modifier {
 export function restrictToRect(containerRect: Rect): Modifier {
   return ({ transform, activeRect }) => {
     const moved = { ...activeRect, left: activeRect.left + transform.x, top: activeRect.top + transform.y }
-    const clamped = clampPoint({ x: moved.left, y: moved.top }, {
-      top: containerRect.top,
-      left: containerRect.left,
-      width: Math.max(0, containerRect.width - activeRect.width),
-      height: Math.max(0, containerRect.height - activeRect.height),
-    })
+    const clamped = clampPoint(
+      { x: moved.left, y: moved.top },
+      {
+        top: containerRect.top,
+        left: containerRect.left,
+        width: Math.max(0, containerRect.width - activeRect.width),
+        height: Math.max(0, containerRect.height - activeRect.height),
+      },
+    )
     return { ...transform, x: clamped.x - activeRect.left, y: clamped.y - activeRect.top }
   }
 }
@@ -45,7 +56,11 @@ export function createModifier(fn: (args: ModifierArgs) => Partial<Transform>): 
   return (args) => ({ ...args.transform, ...fn(args) })
 }
 
-export function applyModifiers(transform: Transform, modifiers: readonly Modifier[], args: Omit<ModifierArgs, "transform">): Transform {
+export function applyModifiers(
+  transform: Transform,
+  modifiers: readonly Modifier[],
+  args: Omit<ModifierArgs, "transform">,
+): Transform {
   let current = transform
   for (const modifier of modifiers) current = modifier({ ...args, transform: current })
   return current

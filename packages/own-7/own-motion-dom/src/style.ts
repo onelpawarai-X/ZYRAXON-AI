@@ -61,7 +61,14 @@ export function classifyProp(prop: string): "transform" | "cssVar" | "style" {
 function normalizeStyleValue(prop: string, value: number | string, unitless: Set<string>): string {
   if (typeof value === "string") return value
   if (unitless.has(prop)) return String(value)
-  if (prop === "rotate" || prop === "rotateX" || prop === "rotateY" || prop === "skew" || prop === "skewX" || prop === "skewY") {
+  if (
+    prop === "rotate" ||
+    prop === "rotateX" ||
+    prop === "rotateY" ||
+    prop === "skew" ||
+    prop === "skewX" ||
+    prop === "skewY"
+  ) {
     return formatUnit(value, "deg")
   }
   return formatUnit(value, "px")

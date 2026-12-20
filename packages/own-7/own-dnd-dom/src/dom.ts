@@ -111,7 +111,10 @@ export function computeSortableTransforms(
     let offset = 0
     if (activeIndex < overIndex && index > activeIndex && index <= overIndex) offset = -size
     else if (activeIndex > overIndex && index >= overIndex && index < activeIndex) offset = size
-    transforms.set(item.id, axis === "vertical" ? { x: 0, y: offset, scaleX: 1, scaleY: 1 } : { x: offset, y: 0, scaleX: 1, scaleY: 1 })
+    transforms.set(
+      item.id,
+      axis === "vertical" ? { x: 0, y: offset, scaleX: 1, scaleY: 1 } : { x: offset, y: 0, scaleX: 1, scaleY: 1 },
+    )
   })
   return transforms
 }
@@ -138,7 +141,9 @@ export function dropAnimation(options: DropAnimationOptions): DropAnimation {
   const translateY = options.to.y - options.from.y
   return {
     keyframes: [
-      { transform: `translate3d(${round(translateX)}px, ${round(translateY)}px, 0) scaleX(${round(scaleX)}) scaleY(${round(scaleY)})` },
+      {
+        transform: `translate3d(${round(translateX)}px, ${round(translateY)}px, 0) scaleX(${round(scaleX)}) scaleY(${round(scaleY)})`,
+      },
       { transform: "translate3d(0, 0, 0) scaleX(1) scaleY(1)" },
     ],
     duration: options.duration ?? 200,
@@ -261,7 +266,9 @@ export interface ScrollElementPort {
 }
 
 /** Creates a scroll port for a single scrollable element. */
-export function createElementScrollPort(element: ScrollElementPort): { scrollBy(delta: { x: number; y: number }): void } {
+export function createElementScrollPort(element: ScrollElementPort): {
+  scrollBy(delta: { x: number; y: number }): void
+} {
   return {
     scrollBy(delta) {
       element.scrollBy({ top: delta.y, left: delta.x })

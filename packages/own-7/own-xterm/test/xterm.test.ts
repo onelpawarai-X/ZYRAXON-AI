@@ -128,7 +128,11 @@ describe("Parser", () => {
     const responses: string[] = []
     const titles: string[] = []
     let bells = 0
-    const parser = new Parser(screen, { onResponse: (data) => responses.push(data), onTitle: (title) => titles.push(title), onBell: () => bells++ })
+    const parser = new Parser(screen, {
+      onResponse: (data) => responses.push(data),
+      onTitle: (title) => titles.push(title),
+      onBell: () => bells++,
+    })
     return { screen, parser, responses, titles, bells: () => bells }
   }
 

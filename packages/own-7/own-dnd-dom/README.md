@@ -13,14 +13,14 @@ Replaces `@dnd-kit/dom`. DOM bindings for the DnD engine: pointer/keyboard bindi
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Bindings | `bindPointerEvents`, `bindKeyboardEvents`, `PointerBindingOptions`, `KeyboardBindingOptions` |
-| Attributes | `draggableAttributes`, `droppableAttributes` |
-| Sortable | `SortableContext`, `computeSortableTransforms`, `SortableSnapshot`, `SortableStrategy` |
-| Transforms | `buildTransform`, `sortableTransform` |
-| Animation | `dropAnimation`, `DropAnimationOptions` |
-| Scroll | `findScrollableAncestors`, `createElementScrollPort`, `ScrollElementPort` |
+| Area       | Exports                                                                                      |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| Bindings   | `bindPointerEvents`, `bindKeyboardEvents`, `PointerBindingOptions`, `KeyboardBindingOptions` |
+| Attributes | `draggableAttributes`, `droppableAttributes`                                                 |
+| Sortable   | `SortableContext`, `computeSortableTransforms`, `SortableSnapshot`, `SortableStrategy`       |
+| Transforms | `buildTransform`, `sortableTransform`                                                        |
+| Animation  | `dropAnimation`, `DropAnimationOptions`                                                      |
+| Scroll     | `findScrollableAncestors`, `createElementScrollPort`, `ScrollElementPort`                    |
 
 ## Usage
 

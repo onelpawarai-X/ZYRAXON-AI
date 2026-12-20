@@ -28,12 +28,7 @@ export interface CollisionArgs {
 }
 
 export type CollisionStrategy =
-  | "rectIntersection"
-  | "closestCenter"
-  | "closestCorners"
-  | "pointerWithin"
-  | "closestEdge"
-  | "pointerProximity"
+  "rectIntersection" | "closestCenter" | "closestCorners" | "pointerWithin" | "closestEdge" | "pointerProximity"
 
 export type CollisionDetector = (args: CollisionArgs) => Collision[]
 
@@ -53,13 +48,15 @@ export const rectIntersection: CollisionDetector = ({ activeRect, droppableRects
 
 export const closestCenter: CollisionDetector = ({ activeRect, droppableRects }) => {
   const collisions: Collision[] = []
-  for (const [id, rect] of droppableRects) collisions.push({ id, rect, ratio: 0, distance: centerDistance(activeRect, rect) })
+  for (const [id, rect] of droppableRects)
+    collisions.push({ id, rect, ratio: 0, distance: centerDistance(activeRect, rect) })
   return collisions.sort((a, b) => a.distance - b.distance)
 }
 
 export const closestCorners: CollisionDetector = ({ activeRect, droppableRects }) => {
   const collisions: Collision[] = []
-  for (const [id, rect] of droppableRects) collisions.push({ id, rect, ratio: 0, distance: cornerDistance(activeRect, rect) })
+  for (const [id, rect] of droppableRects)
+    collisions.push({ id, rect, ratio: 0, distance: cornerDistance(activeRect, rect) })
   return collisions.sort((a, b) => a.distance - b.distance)
 }
 
@@ -74,7 +71,10 @@ export const pointerWithin: CollisionDetector = ({ droppableRects, pointer, acti
 }
 
 export const closestEdge: CollisionDetector = (args) => {
-  const point = args.pointer ?? { x: args.activeRect.left + args.activeRect.width / 2, y: args.activeRect.top + args.activeRect.height / 2 }
+  const point = args.pointer ?? {
+    x: args.activeRect.left + args.activeRect.width / 2,
+    y: args.activeRect.top + args.activeRect.height / 2,
+  }
   const collisions: Collision[] = []
   for (const [id, rect] of args.droppableRects) {
     const { edge, distance } = closestRectEdge(rect, point)
@@ -85,7 +85,10 @@ export const closestEdge: CollisionDetector = (args) => {
 
 /** Pointer distance with a small bias towards rects already under the pointer. */
 export const pointerProximity: CollisionDetector = (args) => {
-  const point = args.pointer ?? { x: args.activeRect.left + args.activeRect.width / 2, y: args.activeRect.top + args.activeRect.height / 2 }
+  const point = args.pointer ?? {
+    x: args.activeRect.left + args.activeRect.width / 2,
+    y: args.activeRect.top + args.activeRect.height / 2,
+  }
   const collisions: Collision[] = []
   for (const [id, rect] of args.droppableRects) {
     const inside = rectContainsPoint(rect, point)

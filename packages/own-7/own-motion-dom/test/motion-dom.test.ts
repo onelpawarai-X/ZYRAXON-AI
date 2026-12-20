@@ -165,7 +165,12 @@ describe("AnimationRunner", () => {
     const scheduler = new FrameScheduler(clock)
     const opacity = motionValue(0)
     const runner = createRunner(
-      [{ value: opacity as MotionValue<unknown>, track: new TweenTrack(0, 1, { duration: 50, easing: "linear" }) as never }],
+      [
+        {
+          value: opacity as MotionValue<unknown>,
+          track: new TweenTrack(0, 1, { duration: 50, easing: "linear" }) as never,
+        },
+      ],
       { scheduler },
     )
     const done = runner.play()
@@ -181,7 +186,15 @@ describe("AnimationRunner", () => {
     const clock = createManualClock({ frameDuration: 10 })
     const scheduler = new FrameScheduler(clock)
     const x = motionValue(0)
-    const runner = new AnimationRunner([{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 100, { duration: 100, easing: "linear" }) as never }], { scheduler })
+    const runner = new AnimationRunner(
+      [
+        {
+          value: x as MotionValue<unknown>,
+          track: new TweenTrack(0, 100, { duration: 100, easing: "linear" }) as never,
+        },
+      ],
+      { scheduler },
+    )
     const done = runner.play()
     clock.advance(30)
     runner.pause()
@@ -198,7 +211,10 @@ describe("AnimationRunner", () => {
     const clock = createManualClock({ frameDuration: 10 })
     const scheduler = new FrameScheduler(clock)
     const x = motionValue(0)
-    const runner = new AnimationRunner([{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 100, { duration: 100 }) as never }], { scheduler })
+    const runner = new AnimationRunner(
+      [{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 100, { duration: 100 }) as never }],
+      { scheduler },
+    )
     const done = runner.play()
     clock.advance(20)
     runner.stop()
@@ -210,10 +226,16 @@ describe("AnimationRunner", () => {
     const clock = createManualClock({ frameDuration: 10 })
     const scheduler = new FrameScheduler(clock)
     const x = motionValue(0)
-    const first = new AnimationRunner([{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 100, { duration: 100 }) as never }], { scheduler })
+    const first = new AnimationRunner(
+      [{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 100, { duration: 100 }) as never }],
+      { scheduler },
+    )
     const firstDone = first.play()
     clock.advance(20)
-    const second = new AnimationRunner([{ value: x as MotionValue<unknown>, track: new TweenTrack(x.get(), 0, { duration: 100 }) as never }], { scheduler })
+    const second = new AnimationRunner(
+      [{ value: x as MotionValue<unknown>, track: new TweenTrack(x.get(), 0, { duration: 100 }) as never }],
+      { scheduler },
+    )
     const secondDone = second.play()
     expect((await firstDone).finished).toBe(false)
     clock.advance(120)
@@ -227,8 +249,23 @@ describe("AnimationRunner", () => {
     const x = motionValue(0)
     const sequence = new AnimationSequence(
       [
-        { bindings: [{ value: x as MotionValue<unknown>, track: new TweenTrack(0, 10, { duration: 20, easing: "linear" }) as never }] },
-        { delay: 30, bindings: [{ value: x as MotionValue<unknown>, track: new TweenTrack(10, 20, { duration: 20, easing: "linear" }) as never }] },
+        {
+          bindings: [
+            {
+              value: x as MotionValue<unknown>,
+              track: new TweenTrack(0, 10, { duration: 20, easing: "linear" }) as never,
+            },
+          ],
+        },
+        {
+          delay: 30,
+          bindings: [
+            {
+              value: x as MotionValue<unknown>,
+              track: new TweenTrack(10, 20, { duration: 20, easing: "linear" }) as never,
+            },
+          ],
+        },
       ],
       { scheduler, clock },
     )
@@ -324,7 +361,10 @@ describe("scroll math", () => {
 
   test("elementProgress matches the start-end recipe", () => {
     expect(elementProgress({ containerTop: 0, containerHeight: 500, targetTop: 600, targetHeight: 100 })).toBe(0)
-    expect(elementProgress({ containerTop: 400, containerHeight: 500, targetTop: 600, targetHeight: 100 })).toBeCloseTo(0.5, 5)
+    expect(elementProgress({ containerTop: 400, containerHeight: 500, targetTop: 600, targetHeight: 100 })).toBeCloseTo(
+      0.5,
+      5,
+    )
     expect(elementProgress({ containerTop: 700, containerHeight: 500, targetTop: 600, targetHeight: 100 })).toBe(1)
   })
 

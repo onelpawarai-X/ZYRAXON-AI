@@ -89,9 +89,15 @@ export function geoPath(projection?: Projection | null): GeoPath {
       case "LineString":
         return ringPath(geometry.coordinates, false)
       case "MultiLineString":
-        return geometry.coordinates.map((line) => ringPath(line, false)).filter(Boolean).join("")
+        return geometry.coordinates
+          .map((line) => ringPath(line, false))
+          .filter(Boolean)
+          .join("")
       case "Polygon":
-        return geometry.coordinates.map((ring) => ringPath(ring, true)).filter(Boolean).join("")
+        return geometry.coordinates
+          .map((ring) => ringPath(ring, true))
+          .filter(Boolean)
+          .join("")
       case "MultiPolygon":
         return geometry.coordinates.map((polygon) => polygon.map((ring) => ringPath(ring, true)).join("")).join("")
       case "GeometryCollection":
@@ -105,7 +111,11 @@ export function geoPath(projection?: Projection | null): GeoPath {
 
   const path = ((object: GeoObject | null | undefined): string => {
     if (!object) return ""
-    if (object.type === "FeatureCollection") return object.features.map((feature) => path(feature)).filter(Boolean).join("")
+    if (object.type === "FeatureCollection")
+      return object.features
+        .map((feature) => path(feature))
+        .filter(Boolean)
+        .join("")
     if (object.type === "Feature") return object.geometry ? geometryPath(object.geometry) : ""
     return geometryPath(object)
   }) as GeoPath
@@ -124,7 +134,12 @@ export function geoPath(projection?: Projection | null): GeoPath {
         maxX = Math.max(maxX, point[0])
         maxY = Math.max(maxY, point[1])
       })
-      return found ? [[minX, minY], [maxX, maxY]] : null
+      return found
+        ? [
+            [minX, minY],
+            [maxX, maxY],
+          ]
+        : null
     },
     centroid(object: GeoObject): [number, number] | null {
       let totalX = 0
@@ -146,7 +161,11 @@ export function geoPath(projection?: Projection | null): GeoPath {
   return path
 }
 
-function forEachProjected(object: GeoObject, project: Projection | ((point: GeoPoint) => [number, number]), callback: (point: [number, number]) => void): void {
+function forEachProjected(
+  object: GeoObject,
+  project: Projection | ((point: GeoPoint) => [number, number]),
+  callback: (point: [number, number]) => void,
+): void {
   const visit = (geometry: GeoObject | null): void => {
     if (!geometry) return
     if (geometry.type === "FeatureCollection") {
@@ -216,17 +235,26 @@ export interface Graticule {
 export function geoGraticule(options: GraticuleOptions = {}): Graticule {
   let stepMinor: [number, number] = options.stepMinor ?? [10, 10]
   let stepMajor: [number, number] = options.stepMajor ?? [90, 360]
-  let extent: [[number, number], [number, number]] = options.extentMajor ?? [[-180, -80], [180, 80]]
+  let extent: [[number, number], [number, number]] = options.extentMajor ?? [
+    [-180, -80],
+    [180, 80],
+  ]
 
   const graticule = (() => graticule.lines()) as Graticule
   const lines = (): GeoMultiLineString => {
     const coordinates: GeoPoint[][] = []
     const [[x0, y0], [x1, y1]] = extent
     for (let longitude = Math.ceil(x0 / stepMinor[0]) * stepMinor[0]; longitude <= x1; longitude += stepMinor[0]) {
-      coordinates.push([[longitude, y0], [longitude, y1]])
+      coordinates.push([
+        [longitude, y0],
+        [longitude, y1],
+      ])
     }
     for (let latitude = Math.ceil(y0 / stepMinor[1]) * stepMinor[1]; latitude <= y1; latitude += stepMinor[1]) {
-      coordinates.push([[x0, latitude], [x1, latitude]])
+      coordinates.push([
+        [x0, latitude],
+        [x1, latitude],
+      ])
     }
     void stepMajor
     return { type: "MultiLineString", coordinates }
@@ -235,7 +263,15 @@ export function geoGraticule(options: GraticuleOptions = {}): Graticule {
     const [[x0, y0], [x1, y1]] = extent
     return {
       type: "Polygon",
-      coordinates: [[[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]],
+      coordinates: [
+        [
+          [x0, y0],
+          [x1, y0],
+          [x1, y1],
+          [x0, y1],
+          [x0, y0],
+        ],
+      ],
     }
   }
   Object.assign(graticule, {
@@ -280,8 +316,18 @@ export function destination(origin: GeoPoint, distanceDegrees: number, bearingDe
   const delta = (distanceDegrees * Math.PI) / 180
   const theta = (bearingDegrees * Math.PI) / 180
   const phi1 = Math.asin(Math.sin(phi0) * Math.cos(delta) + Math.cos(phi0) * Math.sin(delta) * Math.cos(theta))
-  const lambda1 = lambda0 + Math.atan2(Math.sin(theta) * Math.sin(delta) * Math.cos(phi0), Math.cos(delta) - Math.sin(phi0) * Math.sin(phi1))
+  const lambda1 =
+    lambda0 +
+    Math.atan2(Math.sin(theta) * Math.sin(delta) * Math.cos(phi0), Math.cos(delta) - Math.sin(phi0) * Math.sin(phi1))
   return [(lambda1 * 180) / Math.PI, (phi1 * 180) / Math.PI]
 }
 
-export type { GeoLineString, GeoMultiLineString, GeoMultiPoint, GeoMultiPolygon, GeoPointGeometry, GeoPolygon, GeoPoint }
+export type {
+  GeoLineString,
+  GeoMultiLineString,
+  GeoMultiPoint,
+  GeoMultiPolygon,
+  GeoPointGeometry,
+  GeoPolygon,
+  GeoPoint,
+}

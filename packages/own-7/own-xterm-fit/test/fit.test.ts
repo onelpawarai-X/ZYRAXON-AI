@@ -24,8 +24,14 @@ const createPort = (container: { width: number; height: number }, cell = { width
 
 describe("proposeDimensions", () => {
   test("fits whole cells", () => {
-    expect(proposeDimensions({ container: { width: 800, height: 400 }, cell: { width: 8, height: 16 } })).toEqual({ cols: 100, rows: 25 })
-    expect(proposeDimensions({ container: { width: 803, height: 407 }, cell: { width: 8, height: 16 } })).toEqual({ cols: 100, rows: 25 })
+    expect(proposeDimensions({ container: { width: 800, height: 400 }, cell: { width: 8, height: 16 } })).toEqual({
+      cols: 100,
+      rows: 25,
+    })
+    expect(proposeDimensions({ container: { width: 803, height: 407 }, cell: { width: 8, height: 16 } })).toEqual({
+      cols: 100,
+      rows: 25,
+    })
   })
 
   test("accounts for padding and scrollbar", () => {
@@ -41,9 +47,21 @@ describe("proposeDimensions", () => {
   })
 
   test("respects minimum and maximum bounds", () => {
-    expect(proposeDimensions({ container: { width: 4, height: 4 }, cell: { width: 8, height: 16 } })).toEqual({ cols: 2, rows: 1 })
-    expect(proposeDimensions({ container: { width: 800, height: 400 }, cell: { width: 8, height: 16 }, maxCols: 40, maxRows: 10 })).toEqual({ cols: 40, rows: 10 })
-    expect(proposeDimensions({ container: { width: 0, height: 0 }, cell: { width: 0, height: 0 }, minCols: 5, minRows: 3 })).toEqual({ cols: 5, rows: 3 })
+    expect(proposeDimensions({ container: { width: 4, height: 4 }, cell: { width: 8, height: 16 } })).toEqual({
+      cols: 2,
+      rows: 1,
+    })
+    expect(
+      proposeDimensions({
+        container: { width: 800, height: 400 },
+        cell: { width: 8, height: 16 },
+        maxCols: 40,
+        maxRows: 10,
+      }),
+    ).toEqual({ cols: 40, rows: 10 })
+    expect(
+      proposeDimensions({ container: { width: 0, height: 0 }, cell: { width: 0, height: 0 }, minCols: 5, minRows: 3 }),
+    ).toEqual({ cols: 5, rows: 3 })
   })
 })
 
@@ -54,13 +72,26 @@ describe("cell measurement", () => {
   })
 
   test("falls back to estimates when measurement fails", () => {
-    const cell = measureCell({ measureText: () => ({ width: 0 }) }, { font: "16px mono", fallback: { width: 9, height: 20 } })
+    const cell = measureCell(
+      { measureText: () => ({ width: 0 }) },
+      { font: "16px mono", fallback: { width: 9, height: 20 } },
+    )
     expect(cell).toEqual({ width: 9, height: 20 })
-    const thrown = measureCell({ measureText: () => { throw new Error("no canvas") } }, { font: "16px mono" })
+    const thrown = measureCell(
+      {
+        measureText: () => {
+          throw new Error("no canvas")
+        },
+      },
+      { font: "16px mono" },
+    )
     expect(thrown.width).toBeCloseTo(9.6, 5)
     expect(thrown.height).toBe(22)
     expect(measureCell(null, { fallback: { width: 1, height: 2 } })).toEqual({ width: 1, height: 2 })
-    expect(estimateCellFromFont({ fontSize: 10, charWidthRatio: 0.5, lineHeightRatio: 1.2 })).toEqual({ width: 5, height: 12 })
+    expect(estimateCellFromFont({ fontSize: 10, charWidthRatio: 0.5, lineHeightRatio: 1.2 })).toEqual({
+      width: 5,
+      height: 12,
+    })
   })
 
   test("scrollbar width", () => {

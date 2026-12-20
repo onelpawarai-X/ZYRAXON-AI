@@ -12,22 +12,22 @@ Replaces `@dnd-kit/helpers`. Collection and tree helpers for sortable lists, kan
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Arrays | `arrayMove`, `moveItem`, `insertAt`, `removeAt`, `replaceAt`, `swap`, `clampIndex` |
-| Containers | `flattenContainers`, `findContainerOf`, `moveBetweenContainers`, `moveWithinContainer` |
-| Trees | `TreeNode`, `insertNode`, `removeNode`, `moveNode`, `moveInHierarchy`, `findNode`, `findPath` |
-| Traversal | `walkTree`, `flattenTree`, `filterTree`, `visibleRows`, `toRows`, `treeDepth` |
-| Sorting | `applySortableMove`, `DropPosition`, `ContainerLocation` |
+| Area       | Exports                                                                                       |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| Arrays     | `arrayMove`, `moveItem`, `insertAt`, `removeAt`, `replaceAt`, `swap`, `clampIndex`            |
+| Containers | `flattenContainers`, `findContainerOf`, `moveBetweenContainers`, `moveWithinContainer`        |
+| Trees      | `TreeNode`, `insertNode`, `removeNode`, `moveNode`, `moveInHierarchy`, `findNode`, `findPath` |
+| Traversal  | `walkTree`, `flattenTree`, `filterTree`, `visibleRows`, `toRows`, `treeDepth`                 |
+| Sorting    | `applySortableMove`, `DropPosition`, `ContainerLocation`                                      |
 
 ## Usage
 
 ```ts
 import { arrayMove, moveInHierarchy, visibleRows } from "@zyraxon-ai/own-dnd-helpers"
 
-const reordered = arrayMove(["a", "b", "c"], 0, 2)          // ["b", "c", "a"]
-const moved = moveInHierarchy(tree, "child", "root", 0)      // reparent without cycles
-const rows = visibleRows(tree, new Set(["root"]))            // flattened, collapse-aware
+const reordered = arrayMove(["a", "b", "c"], 0, 2) // ["b", "c", "a"]
+const moved = moveInHierarchy(tree, "child", "root", 0) // reparent without cycles
+const rows = visibleRows(tree, new Set(["root"])) // flattened, collapse-aware
 ```
 
 ## Design notes

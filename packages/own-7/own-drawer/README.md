@@ -13,13 +13,13 @@ Replaces `@corvu/drawer`. Accessible drawer/sheet primitives: focus trap, scroll
 
 ## API
 
-| Area | Exports |
-|---|---|
+| Area       | Exports                                                                        |
+| ---------- | ------------------------------------------------------------------------------ |
 | Controller | `createDrawer`, `DrawerController`, `DrawerState`, `DrawerPhase`, `DrawerSide` |
-| Focus | `FocusTrap`, `isTabbable`, `TabbableInfo`, `FocusHost` |
-| Scroll | `ScrollLock`, `createDocumentScrollLockPort`, `ScrollStylePort` |
-| Stack | `DrawerStack`, `DrawerStackEntry`, `DrawerStackOptions` |
-| A11y | `buildDrawerAria`, `DrawerAria`, `cleanAria`, `createLiveRegion`, `LiveRegion` |
+| Focus      | `FocusTrap`, `isTabbable`, `TabbableInfo`, `FocusHost`                         |
+| Scroll     | `ScrollLock`, `createDocumentScrollLockPort`, `ScrollStylePort`                |
+| Stack      | `DrawerStack`, `DrawerStackEntry`, `DrawerStackOptions`                        |
+| A11y       | `buildDrawerAria`, `DrawerAria`, `cleanAria`, `createLiveRegion`, `LiveRegion` |
 
 ## Usage
 

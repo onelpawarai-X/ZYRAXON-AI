@@ -28,7 +28,12 @@ import {
 describe("Myers diff", () => {
   test("computes a minimal edit script", () => {
     const entries = diffSequences([1, 2, 3], [1, 3, 4])
-    expect(entries.map((entry) => `${entry.type}:${entry.value}`)).toEqual(["equal:1", "delete:2", "equal:3", "insert:4"])
+    expect(entries.map((entry) => `${entry.type}:${entry.value}`)).toEqual([
+      "equal:1",
+      "delete:2",
+      "equal:3",
+      "insert:4",
+    ])
     expect(diffSequences([], [1])).toEqual([{ type: "insert", value: 1, aIndex: 0, bIndex: 0 }])
     expect(diffSequences([1], [])).toEqual([{ type: "delete", value: 1, aIndex: 0, bIndex: 0 }])
     expect(diffSequences([1, 2], [1, 2]).every((entry) => entry.type === "equal")).toBe(true)
@@ -138,7 +143,9 @@ describe("patch creation and parsing", () => {
   })
 
   test("no newline markers are preserved", () => {
-    const patch = parsePatch("--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file\n")
+    const patch = parsePatch(
+      "--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n\\ No newline at end of file\n+b\n\\ No newline at end of file\n",
+    )
     expect(patch[0]!.hunks[0]!.lines[0]!.noNewline).toBe(true)
     const text = formatPatch(patch)
     expect(text).toContain("\\ No newline at end of file")
@@ -177,7 +184,11 @@ describe("diff views", () => {
     expect(summary.changed).toBe(true)
     expect(summary.additions).toBeGreaterThan(0)
     expect(hunkLabel(patch.hunks[0]!)).toContain("→")
-    const longContext = createPatch(Array.from({ length: 20 }, (_, i) => `l${i}`).join("\n"), Array.from({ length: 20 }, (_, i) => (i === 10 ? "changed" : `l${i}`)).join("\n"), { context: 20 })
+    const longContext = createPatch(
+      Array.from({ length: 20 }, (_, i) => `l${i}`).join("\n"),
+      Array.from({ length: 20 }, (_, i) => (i === 10 ? "changed" : `l${i}`)).join("\n"),
+      { context: 20 },
+    )
     const collapsed = collapseContext(toUnifiedLines(longContext), 4)
     expect(collapsed.some((line) => line.type === "collapsed")).toBe(true)
   })

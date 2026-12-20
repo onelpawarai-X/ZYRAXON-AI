@@ -101,7 +101,8 @@ export function computeCompletions(
   if (prefix.length < minPrefix) return []
   const seen = new Map<string, Completion>()
   for (const keyword of keywords) {
-    if (keyword.startsWith(prefix) && keyword !== prefix) seen.set(keyword, { label: keyword, kind: "keyword", insertText: keyword })
+    if (keyword.startsWith(prefix) && keyword !== prefix)
+      seen.set(keyword, { label: keyword, kind: "keyword", insertText: keyword })
   }
   const wordPattern = /[A-Za-z_$][\w$]{1,}/g
   for (let lineNumber = 1; lineNumber <= model.lineCount; lineNumber++) {
@@ -109,7 +110,8 @@ export function computeCompletions(
     let match: RegExpExecArray | null
     while ((match = wordPattern.exec(text))) {
       const word = match[0]
-      if (word.startsWith(prefix) && word !== prefix && !seen.has(word)) seen.set(word, { label: word, kind: "word", insertText: word })
+      if (word.startsWith(prefix) && word !== prefix && !seen.has(word))
+        seen.set(word, { label: word, kind: "word", insertText: word })
     }
   }
   return [...seen.values()].slice(0, options.maxSuggestions ?? 50)
@@ -137,14 +139,22 @@ export function findMatches(model: TextModel, query: string, options: FindOption
         pattern.lastIndex++
         continue
       }
-      matches.push({ start: { line, column: match.index + 1 }, end: { line, column: match.index + match[0].length + 1 } })
+      matches.push({
+        start: { line, column: match.index + 1 },
+        end: { line, column: match.index + match[0].length + 1 },
+      })
       if (matches.length >= limit) break
     }
   }
   return matches
 }
 
-export function replaceAllEdits(model: TextModel, query: string, replacement: string, options: FindOptions = {}): EditOperation[] {
+export function replaceAllEdits(
+  model: TextModel,
+  query: string,
+  replacement: string,
+  options: FindOptions = {},
+): EditOperation[] {
   return findMatches(model, query, options).map((range) => ({ range, text: replacement }))
 }
 
@@ -163,16 +173,31 @@ export function toggleCommentEdits(model: TextModel, range: Range, lineComment =
     if (allCommented) {
       const start = line.indexOf(lineComment)
       const removeLength = line[start + lineComment.length] === " " ? lineComment.length + 1 : lineComment.length
-      edits.push({ range: { start: { line: lineNumber, column: start + 1 }, end: { line: lineNumber, column: start + 1 + removeLength } }, text: "" })
+      edits.push({
+        range: {
+          start: { line: lineNumber, column: start + 1 },
+          end: { line: lineNumber, column: start + 1 + removeLength },
+        },
+        text: "",
+      })
     } else {
       const indent = leadingWhitespace(line).length
-      edits.push({ range: { start: { line: lineNumber, column: indent + 1 }, end: { line: lineNumber, column: indent + 1 } }, text: `${lineComment} ` })
+      edits.push({
+        range: { start: { line: lineNumber, column: indent + 1 }, end: { line: lineNumber, column: indent + 1 } },
+        text: `${lineComment} `,
+      })
     }
   }
   return edits
 }
 
-export function indentEdits(model: TextModel, range: Range, delta: number, tabSize = 2, insertSpaces = true): EditOperation[] {
+export function indentEdits(
+  model: TextModel,
+  range: Range,
+  delta: number,
+  tabSize = 2,
+  insertSpaces = true,
+): EditOperation[] {
   const first = Math.min(range.start.line, range.end.line)
   const last = Math.max(range.start.line, range.end.line)
   const unit = indentationUnit(tabSize, insertSpaces)
@@ -183,7 +208,8 @@ export function indentEdits(model: TextModel, range: Range, delta: number, tabSi
       edits.push({ range: { start: { line, column: 1 }, end: { line, column: 1 } }, text: unit.repeat(delta) })
       continue
     }
-    if (delta > 0) edits.push({ range: { start: { line, column: 1 }, end: { line, column: 1 } }, text: unit.repeat(delta) })
+    if (delta > 0)
+      edits.push({ range: { start: { line, column: 1 }, end: { line, column: 1 } }, text: unit.repeat(delta) })
     else {
       let remove = 0
       while (remove < Math.abs(delta) * unit.length && remove < text.length && /[ \t]/.test(text[remove]!)) remove++
@@ -208,16 +234,28 @@ export function formatEdits(model: TextModel, options: FormatOptions = {}): Edit
     const text = model.getLineContent(line)
     if (options.trimTrailingWhitespace !== false) {
       const trimmed = text.replace(/[ \t]+$/, "")
-      if (trimmed !== text) edits.push({ range: { start: { line, column: trimmed.length + 1 }, end: { line, column: text.length + 1 } }, text: "" })
+      if (trimmed !== text)
+        edits.push({
+          range: { start: { line, column: trimmed.length + 1 }, end: { line, column: text.length + 1 } },
+          text: "",
+        })
     }
     if (options.convertTabs) {
       const converted = text.replace(/\t/g, unit)
-      if (converted !== text) edits.push({ range: { start: { line, column: 1 }, end: { line, column: text.length + 1 } }, text: converted })
+      if (converted !== text)
+        edits.push({ range: { start: { line, column: 1 }, end: { line, column: text.length + 1 } }, text: converted })
     }
   }
   if (options.insertFinalNewline) {
     const lastLine = model.getLineContent(model.lineCount)
-    if (lastLine.trim().length > 0) edits.push({ range: { start: { line: model.lineCount, column: lastLine.length + 1 }, end: { line: model.lineCount, column: lastLine.length + 1 } }, text: model.eol })
+    if (lastLine.trim().length > 0)
+      edits.push({
+        range: {
+          start: { line: model.lineCount, column: lastLine.length + 1 },
+          end: { line: model.lineCount, column: lastLine.length + 1 },
+        },
+        text: model.eol,
+      })
   }
   return edits
 }

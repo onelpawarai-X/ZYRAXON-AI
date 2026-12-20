@@ -162,7 +162,8 @@ export function springCurve(stiffness = 100, damping = 10, mass = 1): EasingFunc
   const zeta = damping / (2 * Math.sqrt(stiffness * mass))
   if (zeta < 1) {
     const omegaD = omega * Math.sqrt(1 - zeta * zeta)
-    return (t) => 1 - Math.exp(-zeta * omega * t) * (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t))
+    return (t) =>
+      1 - Math.exp(-zeta * omega * t) * (Math.cos(omegaD * t) + ((zeta * omega) / omegaD) * Math.sin(omegaD * t))
   }
   return (t) => 1 - Math.exp(-omega * t) * (1 + omega * t)
 }

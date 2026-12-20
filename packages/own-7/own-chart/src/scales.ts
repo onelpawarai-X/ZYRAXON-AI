@@ -38,9 +38,14 @@ export function buildAxis(build: AxisBuildOptions): AxisLayout {
   const format = build.options.ticks?.format ?? ((value: number | string) => formatTickLabel(value))
 
   if (type === "category") {
-    const labels = build.data.labels?.map(String) ?? build.data.datasets[0]?.data.map((_datum, index) => String(index)) ?? []
+    const labels =
+      build.data.labels?.map(String) ?? build.data.datasets[0]?.data.map((_datum, index) => String(index)) ?? []
     const scale = bandScale(labels, [0, build.length], { padding: 0.2 })
-    const ticks: TickMark[] = labels.map((label) => ({ value: label, position: scale(label)! + scale.bandwidth / 2, label: format(label) }))
+    const ticks: TickMark[] = labels.map((label) => ({
+      value: label,
+      position: scale(label)! + scale.bandwidth / 2,
+      label: format(label),
+    }))
     return {
       type,
       rect: { x: 0, y: 0, width: build.length, height: 0 },
@@ -58,7 +63,10 @@ export function buildAxis(build: AxisBuildOptions): AxisLayout {
   if (type === "log") {
     const values = numericValues(build.data.datasets, build.stacked).filter((value) => value > 0)
     const [min, max] = values.length > 0 ? extent(values) : [1, 10]
-    const scale = logScale([build.options.min ?? Math.max(0.1, min / 2), build.options.max ?? max * 2], [0, build.length])
+    const scale = logScale(
+      [build.options.min ?? Math.max(0.1, min / 2), build.options.max ?? max * 2],
+      [0, build.length],
+    )
     const tickValues = scale.ticks(tickCount)
     return {
       type,

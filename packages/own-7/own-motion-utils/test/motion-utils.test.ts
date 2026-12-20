@@ -218,7 +218,11 @@ describe("values", () => {
     const parsed = parseTransform("translateX(10px) translateY(5px) scale(1.5) rotate(45deg)")
     expect(parsed).toEqual({ translateX: "10px", translateY: "5px", scale: 1.5, rotate: "45deg" })
     expect(buildTransform(parsed)).toBe("translateX(10px) translateY(5px) scale(1.5) rotate(45deg)")
-    expect(parseTransform("translate3d(1px, 2px, 3px)")).toEqual({ translateX: "1px", translateY: "2px", translateZ: "3px" })
+    expect(parseTransform("translate3d(1px, 2px, 3px)")).toEqual({
+      translateX: "1px",
+      translateY: "2px",
+      translateZ: "3px",
+    })
     expect(buildTransform({})).toBe("none")
     expect(isTransformProp("rotate")).toBe(true)
     expect(isTransformProp("color")).toBe(false)

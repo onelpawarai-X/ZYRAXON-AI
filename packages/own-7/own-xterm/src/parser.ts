@@ -24,7 +24,10 @@ export class Parser {
   private lastPrinted = ""
   events: TerminalEvents
 
-  constructor(private screen: Screen, events: TerminalEvents = {}) {
+  constructor(
+    private screen: Screen,
+    events: TerminalEvents = {},
+  ) {
     this.events = events
   }
 
@@ -252,7 +255,8 @@ export class Parser {
         break
       case "n":
         if (first === 5) this.events.onResponse?.("\x1b[0n")
-        else if (first === 6) this.events.onResponse?.(`\x1b[${this.screen.cursor.row + 1};${this.screen.cursor.col + 1}R`)
+        else if (first === 6)
+          this.events.onResponse?.(`\x1b[${this.screen.cursor.row + 1};${this.screen.cursor.col + 1}R`)
         break
       case "c":
         this.events.onResponse?.("\x1b[?62;c")
@@ -290,7 +294,7 @@ export class Parser {
       else if (code === 5) attrs.blink = true
       else if (code === 7) attrs.inverse = true
       else if (code === 9) attrs.strikethrough = true
-      else if (code === 22) attrs.bold = false, attrs.dim = false
+      else if (code === 22) ((attrs.bold = false), (attrs.dim = false))
       else if (code === 23) attrs.italic = false
       else if (code === 24) attrs.underline = false
       else if (code === 25) attrs.blink = false
@@ -358,8 +362,8 @@ export class Parser {
 export function indexedColor(index: number): number {
   if (index < 16) {
     const base = [
-      0x000000, 0xcd0000, 0x00cd00, 0xcdcd00, 0x0000ee, 0xcd00cd, 0x00cdcd, 0xe5e5e5,
-      0x7f7f7f, 0xff0000, 0x00ff00, 0xffff00, 0x5c5cff, 0xff00ff, 0x00ffff, 0xffffff,
+      0x000000, 0xcd0000, 0x00cd00, 0xcdcd00, 0x0000ee, 0xcd00cd, 0x00cdcd, 0xe5e5e5, 0x7f7f7f, 0xff0000, 0x00ff00,
+      0xffff00, 0x5c5cff, 0xff00ff, 0x00ffff, 0xffffff,
     ]
     return base[index] ?? 0
   }

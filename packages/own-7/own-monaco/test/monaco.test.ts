@@ -54,7 +54,11 @@ describe("TextBuffer", () => {
 
   test("word extraction and range text", () => {
     const buffer = new TextBuffer("const value = 42")
-    expect(buffer.getWordAt({ line: 1, column: 8 })).toEqual({ word: "value", start: { line: 1, column: 7 }, end: { line: 1, column: 12 } })
+    expect(buffer.getWordAt({ line: 1, column: 8 })).toEqual({
+      word: "value",
+      start: { line: 1, column: 7 },
+      end: { line: 1, column: 12 },
+    })
     expect(buffer.getText({ start: { line: 1, column: 1 }, end: { line: 1, column: 6 } })).toBe("const")
     expect(detectEol("a\r\nb")).toBe("\r\n")
     expect(detectEol("a\nb")).toBe("\n")
@@ -123,10 +127,16 @@ describe("TextModel", () => {
 
   test("decorations and markers", () => {
     const model = new TextModel("one\ntwo")
-    const id = model.addDecoration(1, { start: { line: 1, column: 1 }, end: { line: 1, column: 4 } }, { className: "error" })
+    const id = model.addDecoration(
+      1,
+      { start: { line: 1, column: 1 }, end: { line: 1, column: 4 } },
+      { className: "error" },
+    )
     expect(model.getDecorations().length).toBe(1)
     expect(model.getDecorations()[0]!.id).toBe(id)
-    model.setMarkers(1, [{ severity: "error", message: "bad", range: { start: { line: 2, column: 1 }, end: { line: 2, column: 4 } } }])
+    model.setMarkers(1, [
+      { severity: "error", message: "bad", range: { start: { line: 2, column: 1 }, end: { line: 2, column: 4 } } },
+    ])
     expect(model.getMarkers()[0]!.message).toBe("bad")
     model.removeDecorations(1)
     expect(model.getDecorations()).toEqual([])

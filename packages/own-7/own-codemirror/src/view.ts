@@ -72,7 +72,8 @@ export class EditorViewport {
         const from = Math.max(range.from, line.from)
         const to = Math.min(range.to, line.to)
         if (from <= to && (from < to || range.from === range.to)) {
-          if (range.to > line.from && range.from <= line.to) selection.push({ from: from - line.from, to: to - line.from })
+          if (range.to > line.from && range.from <= line.to)
+            selection.push({ from: from - line.from, to: to - line.from })
         }
       }
       rows.push({
@@ -93,7 +94,12 @@ export class EditorViewport {
   coordsAt(position: number): { top: number; left: number; line: number; column: number } {
     const line = this.state.doc.lineAt(position)
     const column = position - line.from
-    return { top: (line.number - 1) * this.config.lineHeight, left: column * this.config.charWidth, line: line.number, column }
+    return {
+      top: (line.number - 1) * this.config.lineHeight,
+      left: column * this.config.charWidth,
+      line: line.number,
+      column,
+    }
   }
 
   posAtCoords(coords: { top: number; left: number }): number {

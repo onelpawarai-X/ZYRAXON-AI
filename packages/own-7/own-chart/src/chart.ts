@@ -137,13 +137,22 @@ export class Chart {
     }
 
     const title = titleVisible
-      ? { text: this.options.title!.text!, x: outer.x + outer.width / 2, y: outer.y + (this.options.title?.fontSize ?? 14) }
+      ? {
+          text: this.options.title!.text!,
+          x: outer.x + outer.width / 2,
+          y: outer.y + (this.options.title?.fontSize ?? 14),
+        }
       : null
 
     if (this.isRadial()) {
       const radius = Math.max(10, Math.min(plot.width, plot.height) / 2 - 12)
       const innerRatio = this.type === "doughnut" ? (this.options.doughnut?.innerRadiusRatio ?? 0.55) : 0
-      const center = { x: plot.x + plot.width / 2, y: plot.y + plot.height / 2, innerRadius: radius * innerRatio, outerRadius: radius }
+      const center = {
+        x: plot.x + plot.width / 2,
+        y: plot.y + plot.height / 2,
+        innerRadius: radius * innerRatio,
+        outerRadius: radius,
+      }
       return {
         width: this.width,
         height: this.height,
@@ -170,8 +179,24 @@ export class Chart {
       height: Math.max(10, plot.height - (xDisplay ? xAxisHeight : 0)),
     }
     const stacked = this.options.stacked ?? false
-    const xAxis = buildAxis({ axis: "x", type: this.type, options: xAxisOptions, data, length: innerPlot.width, stacked, indexAxis })
-    const yAxis = buildAxis({ axis: "y", type: this.type, options: yAxisOptions, data, length: innerPlot.height, stacked, indexAxis })
+    const xAxis = buildAxis({
+      axis: "x",
+      type: this.type,
+      options: xAxisOptions,
+      data,
+      length: innerPlot.width,
+      stacked,
+      indexAxis,
+    })
+    const yAxis = buildAxis({
+      axis: "y",
+      type: this.type,
+      options: yAxisOptions,
+      data,
+      length: innerPlot.height,
+      stacked,
+      indexAxis,
+    })
     xAxis.rect = { x: innerPlot.x, y: innerPlot.y + innerPlot.height, width: innerPlot.width, height: xAxisHeight }
     yAxis.rect = { x: plot.x, y: innerPlot.y, width: yAxisWidth, height: innerPlot.height }
     return {
@@ -185,7 +210,13 @@ export class Chart {
     }
   }
 
-  private buildLegend(data: ChartData, outer: Rect, legendBox: { width: number; height: number; rows: number }, position: string, radial: boolean): LegendItem[] {
+  private buildLegend(
+    data: ChartData,
+    outer: Rect,
+    legendBox: { width: number; height: number; rows: number },
+    position: string,
+    radial: boolean,
+  ): LegendItem[] {
     const legend = this.options.legend ?? {}
     if (legend.display === false) return []
     const gap = legend.gap ?? 12
@@ -193,8 +224,16 @@ export class Chart {
     const items: LegendItem[] = []
     const colors = this.options.colors ?? DEFAULT_COLORS
     const entries = radial
-      ? (data.labels ?? []).map((label, index) => ({ label: String(label), index, color: colors[index % colors.length]! }))
-      : data.datasets.map((dataset, index) => ({ label: dataset.label ?? `Series ${index + 1}`, index, color: resolveColor(this.options, index, dataset) }))
+      ? (data.labels ?? []).map((label, index) => ({
+          label: String(label),
+          index,
+          color: colors[index % colors.length]!,
+        }))
+      : data.datasets.map((dataset, index) => ({
+          label: dataset.label ?? `Series ${index + 1}`,
+          index,
+          color: resolveColor(this.options, index, dataset),
+        }))
     const perRow = position === "left" || position === "right" ? 1 : Math.max(1, Math.floor((this.width - 32) / 120))
     entries.forEach((entry, entryIndex) => {
       const row = Math.floor(entryIndex / perRow)
@@ -299,7 +338,8 @@ export class Chart {
         }
         const point = toPoint(datum, index, data.labels)
         if (!point) return
-        const xValue = this.type === "scatter" || this.type === "bubble" ? point.x : String(data.labels?.[index] ?? index)
+        const xValue =
+          this.type === "scatter" || this.type === "bubble" ? point.x : String(data.labels?.[index] ?? index)
         const x = xAxis.scale(xValue as number | string)
         const y = yAxis.scale(point.y)
         if (x === undefined || y === undefined) return
@@ -342,27 +382,41 @@ export class Chart {
     for (const element of elements) {
       if (element.type === "bar") {
         const rect = { x: element.x!, y: element.y!, width: element.width!, height: element.height! }
-        if (pointInRect(point, rect)) return { datasetIndex: element.datasetIndex, index: element.index, element, distance: 0 }
+        if (pointInRect(point, rect))
+          return { datasetIndex: element.datasetIndex, index: element.index, element, distance: 0 }
         continue
       }
       const center = { x: element.x!, y: element.y! }
       const gap = distance(point, center)
       if (gap <= Math.max(radius, (element.width ?? 0) / 2)) {
-        if (!best || gap < best.distance) best = { datasetIndex: element.datasetIndex, index: element.index, element, distance: gap }
+        if (!best || gap < best.distance)
+          best = { datasetIndex: element.datasetIndex, index: element.index, element, distance: gap }
       }
     }
     return best
   }
 
   /** Tooltip payload for a hover position. */
-  tooltip(point: { x: number; y: number }): { title: string; label: string; value: number; color: string; datasetIndex: number; index: number } | null {
+  tooltip(point: {
+    x: number
+    y: number
+  }): { title: string; label: string; value: number; color: string; datasetIndex: number; index: number } | null {
     const hit = this.hitTest(point)
     if (!hit) return null
     const data = this.renderData
     const dataset = data.datasets[hit.datasetIndex]
     const label = dataset?.label ?? `Series ${hit.datasetIndex + 1}`
-    const title = this.isRadial() ? String(data.labels?.[hit.index] ?? "") : String(data.labels?.[hit.index] ?? `${hit.index}`)
-    return { title, label, value: hit.element.value ?? 0, color: hit.element.color, datasetIndex: hit.datasetIndex, index: hit.index }
+    const title = this.isRadial()
+      ? String(data.labels?.[hit.index] ?? "")
+      : String(data.labels?.[hit.index] ?? `${hit.index}`)
+    return {
+      title,
+      label,
+      value: hit.element.value ?? 0,
+      color: hit.element.color,
+      datasetIndex: hit.datasetIndex,
+      index: hit.index,
+    }
   }
 
   /** Human readable summary used for screen readers and SSR fallbacks. */
@@ -371,7 +425,9 @@ export class Chart {
     const visible = data.datasets.filter((dataset) => !dataset.hidden)
     const parts: string[] = [`${this.type} chart with ${visible.length} series`]
     if (data.labels && data.labels.length > 0) {
-      parts.push(`${data.labels.length} categories from ${String(data.labels[0])} to ${String(data.labels[data.labels.length - 1])}`)
+      parts.push(
+        `${data.labels.length} categories from ${String(data.labels[0])} to ${String(data.labels[data.labels.length - 1])}`,
+      )
     }
     const values = numericValues(data.datasets, this.options.stacked ?? false)
     if (values.length > 0) {
@@ -379,11 +435,15 @@ export class Chart {
       parts.push(`values range from ${formatTickLabel(min)} to ${formatTickLabel(max)}`)
     }
     for (const dataset of visible) {
-      const seriesValues = dataset.data.map((datum) => toNumber(datum)).filter((value): value is number => value !== null)
+      const seriesValues = dataset.data
+        .map((datum) => toNumber(datum))
+        .filter((value): value is number => value !== null)
       if (seriesValues.length === 0) continue
       const [min, max] = extent(seriesValues)
       const total = seriesValues.reduce((sum, value) => sum + value, 0)
-      parts.push(`${dataset.label ?? "series"}: min ${formatTickLabel(min)}, max ${formatTickLabel(max)}, total ${formatTickLabel(total)}`)
+      parts.push(
+        `${dataset.label ?? "series"}: min ${formatTickLabel(min)}, max ${formatTickLabel(max)}, total ${formatTickLabel(total)}`,
+      )
     }
     return parts.join("; ")
   }

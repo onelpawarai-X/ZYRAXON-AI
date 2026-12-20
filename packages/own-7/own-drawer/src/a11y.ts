@@ -20,7 +20,8 @@ export function isTabbable(info: TabbableInfo): boolean {
   if (info.isContentEditable) return true
   if (info.tagName && NON_TABBABLE_TAGS.has(info.tagName)) return info.tabIndex !== undefined && info.tabIndex >= 0
   if (info.tagName === "input" && info.type && NON_TABBABLE_INPUT_TYPES.has(info.type)) return false
-  if (info.tagName === "a" || info.tagName === "button" || info.tagName === "select" || info.tagName === "textarea") return true
+  if (info.tagName === "a" || info.tagName === "button" || info.tagName === "select" || info.tagName === "textarea")
+    return true
   if (info.tagName === "input") return true
   return info.tabIndex !== undefined && info.tabIndex >= 0
 }

@@ -140,7 +140,10 @@ export function summarizePatch(patch: FilePatch): PatchSummary {
 }
 
 /** Collapses long runs of context lines into expandable separators. */
-export function collapseContext(lines: readonly UnifiedLine[], maxContext = 6): Array<UnifiedLine | { type: "collapsed"; count: number }> {
+export function collapseContext(
+  lines: readonly UnifiedLine[],
+  maxContext = 6,
+): Array<UnifiedLine | { type: "collapsed"; count: number }> {
   const output: Array<UnifiedLine | { type: "collapsed"; count: number }> = []
   let run: UnifiedLine[] = []
   const flush = (): void => {

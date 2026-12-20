@@ -66,7 +66,12 @@ describe("geometry", () => {
   })
 
   test("applyTransform scales around the origin", () => {
-    expect(applyTransform(rect(10, 10), { x: 5, y: -5, scaleX: 2, scaleY: 0.5 })).toEqual({ left: 15, top: 5, width: 200, height: 25 })
+    expect(applyTransform(rect(10, 10), { x: 5, y: -5, scaleX: 2, scaleY: 0.5 })).toEqual({
+      left: 15,
+      top: 5,
+      width: 200,
+      height: 25,
+    })
   })
 })
 
@@ -90,9 +95,17 @@ describe("collision detection", () => {
   })
 
   test("pointer strategies", () => {
-    expect(pointerWithin({ activeRect: rect(0, 0), droppableRects: droppables, pointer: { x: 210, y: 10 } })[0]!.id).toBe("b")
-    expect(pointerWithin({ activeRect: rect(0, 0), droppableRects: droppables, pointer: { x: 1000, y: 1000 } })).toEqual([])
-    const proximity = pointerProximity({ activeRect: rect(0, 0), droppableRects: droppables, pointer: { x: 250, y: 25 } })
+    expect(
+      pointerWithin({ activeRect: rect(0, 0), droppableRects: droppables, pointer: { x: 210, y: 10 } })[0]!.id,
+    ).toBe("b")
+    expect(
+      pointerWithin({ activeRect: rect(0, 0), droppableRects: droppables, pointer: { x: 1000, y: 1000 } }),
+    ).toEqual([])
+    const proximity = pointerProximity({
+      activeRect: rect(0, 0),
+      droppableRects: droppables,
+      pointer: { x: 250, y: 25 },
+    })
     expect(proximity[0]!.id).toBe("b")
   })
 
@@ -122,8 +135,14 @@ describe("modifiers", () => {
   })
 
   test("grid snapping", () => {
-    expect(snapToGrid(10)({ transform: { x: 24, y: 26, scaleX: 1, scaleY: 1 }, activeRect })).toMatchObject({ x: 20, y: 30 })
-    expect(snapToGrid([20, 5])({ transform: { x: 24, y: 26, scaleX: 1, scaleY: 1 }, activeRect })).toMatchObject({ x: 20, y: 25 })
+    expect(snapToGrid(10)({ transform: { x: 24, y: 26, scaleX: 1, scaleY: 1 }, activeRect })).toMatchObject({
+      x: 20,
+      y: 30,
+    })
+    expect(snapToGrid([20, 5])({ transform: { x: 24, y: 26, scaleX: 1, scaleY: 1 }, activeRect })).toMatchObject({
+      x: 20,
+      y: 25,
+    })
   })
 
   test("window edges clamp the transformed rect", () => {
@@ -135,11 +154,9 @@ describe("modifiers", () => {
   })
 
   test("applyModifiers chains in order", () => {
-    const transform = applyModifiers(
-      { x: 24, y: 26, scaleX: 1, scaleY: 1 },
-      [snapToGrid(10), restrictToVerticalAxis],
-      { activeRect },
-    )
+    const transform = applyModifiers({ x: 24, y: 26, scaleX: 1, scaleY: 1 }, [snapToGrid(10), restrictToVerticalAxis], {
+      activeRect,
+    })
     expect(transform).toEqual({ x: 0, y: 30, scaleX: 1, scaleY: 1 })
   })
 })
@@ -227,7 +244,11 @@ describe("auto scroll", () => {
   test("controller applies deltas to a scroll port", () => {
     const scrolled: Array<{ x: number; y: number }> = []
     const controller = new AutoScrollController({ threshold: 50, maxSpeed: 10 })
-    const delta = controller.apply({ scrollBy: (value) => scrolled.push(value) }, { x: 495, y: 250 }, rect(0, 0, 500, 500))
+    const delta = controller.apply(
+      { scrollBy: (value) => scrolled.push(value) },
+      { x: 495, y: 250 },
+      rect(0, 0, 500, 500),
+    )
     expect(delta.x).toBeGreaterThan(0)
     expect(scrolled.length).toBe(1)
     controller.stop()

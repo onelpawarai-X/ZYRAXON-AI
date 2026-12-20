@@ -13,13 +13,13 @@ Replaces `@tanstack/solid-virtual`. Virtualisation engine: fixed/dynamic row hei
 
 ## API
 
-| Area | Exports |
-|---|---|
-| List | `Virtualizer`, `VirtualItem`, `VirtualizerOptions`, `Range`, `ScrollAlign` |
-| Grid | `GridVirtualizer`, `GridItem`, `GridVirtualizerOptions` |
-| Measurements | `FenwickTree`, `LaneMeasurements`, `assignMasonryLanes` |
-| Adapters | `createVirtualizerAdapter`, `createElementScrollHost`, `createWindowScrollHost`, `createStaticScrollHost` |
-| Ports | `ScrollElementLike`, `WindowLike`, `ElementRectPort`, `ResizeObserverPort` |
+| Area         | Exports                                                                                                   |
+| ------------ | --------------------------------------------------------------------------------------------------------- |
+| List         | `Virtualizer`, `VirtualItem`, `VirtualizerOptions`, `Range`, `ScrollAlign`                                |
+| Grid         | `GridVirtualizer`, `GridItem`, `GridVirtualizerOptions`                                                   |
+| Measurements | `FenwickTree`, `LaneMeasurements`, `assignMasonryLanes`                                                   |
+| Adapters     | `createVirtualizerAdapter`, `createElementScrollHost`, `createWindowScrollHost`, `createStaticScrollHost` |
+| Ports        | `ScrollElementLike`, `WindowLike`, `ElementRectPort`, `ResizeObserverPort`                                |
 
 ## Usage
 
@@ -29,7 +29,7 @@ import { Virtualizer, createStaticScrollHost } from "@zyraxon-ai/own-virtual"
 const host = createStaticScrollHost({ scrollTop: 0, viewportHeight: 600, scrollHeight: 20_000 })
 const virtualizer = new Virtualizer({ count: 1000, estimateSize: (i) => 24, overscan: 6, host })
 for (const item of virtualizer.getVirtualItems()) {
-  renderRow(item.index, item.start)   // item.size / item.end are exact
+  renderRow(item.index, item.start) // item.size / item.end are exact
 }
 ```
 

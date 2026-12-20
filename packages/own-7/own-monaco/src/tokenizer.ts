@@ -62,10 +62,48 @@ const EMPTY_STATE: TokenizerState = { block: null }
 export const javascriptLanguage: LanguageDefinition = {
   id: "javascript",
   keywords: [
-    "break", "case", "catch", "class", "const", "continue", "debugger", "default", "delete", "do", "else", "export",
-    "extends", "finally", "for", "from", "function", "get", "if", "import", "in", "instanceof", "let", "new", "of",
-    "return", "set", "static", "super", "switch", "this", "throw", "try", "typeof", "var", "void", "while", "with",
-    "yield", "async", "await", "as",
+    "break",
+    "case",
+    "catch",
+    "class",
+    "const",
+    "continue",
+    "debugger",
+    "default",
+    "delete",
+    "do",
+    "else",
+    "export",
+    "extends",
+    "finally",
+    "for",
+    "from",
+    "function",
+    "get",
+    "if",
+    "import",
+    "in",
+    "instanceof",
+    "let",
+    "new",
+    "of",
+    "return",
+    "set",
+    "static",
+    "super",
+    "switch",
+    "this",
+    "throw",
+    "try",
+    "typeof",
+    "var",
+    "void",
+    "while",
+    "with",
+    "yield",
+    "async",
+    "await",
+    "as",
   ],
   constants: ["true", "false", "null", "undefined", "NaN", "Infinity"],
   types: ["string", "number", "boolean", "object", "symbol", "bigint", "any", "unknown", "never", "void"],
@@ -77,7 +115,24 @@ export const javascriptLanguage: LanguageDefinition = {
 export const typescriptLanguage: LanguageDefinition = {
   ...javascriptLanguage,
   id: "typescript",
-  keywords: [...javascriptLanguage.keywords, "interface", "type", "enum", "implements", "declare", "namespace", "abstract", "readonly", "keyof", "infer", "satisfies", "override", "public", "private", "protected"],
+  keywords: [
+    ...javascriptLanguage.keywords,
+    "interface",
+    "type",
+    "enum",
+    "implements",
+    "declare",
+    "namespace",
+    "abstract",
+    "readonly",
+    "keyof",
+    "infer",
+    "satisfies",
+    "override",
+    "public",
+    "private",
+    "protected",
+  ],
 }
 
 export const jsonLanguage: LanguageDefinition = {
@@ -103,7 +158,40 @@ export const cssLanguage: LanguageDefinition = {
 
 export const pythonLanguage: LanguageDefinition = {
   id: "python",
-  keywords: ["and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield"],
+  keywords: [
+    "and",
+    "as",
+    "assert",
+    "async",
+    "await",
+    "break",
+    "class",
+    "continue",
+    "def",
+    "del",
+    "elif",
+    "else",
+    "except",
+    "finally",
+    "for",
+    "from",
+    "global",
+    "if",
+    "import",
+    "in",
+    "is",
+    "lambda",
+    "nonlocal",
+    "not",
+    "or",
+    "pass",
+    "raise",
+    "return",
+    "try",
+    "while",
+    "with",
+    "yield",
+  ],
   constants: ["True", "False", "None", "self", "cls"],
   lineComment: "#",
   strings: ["'", '"'],
@@ -149,7 +237,11 @@ export function languageForExtension(extension: string): LanguageDefinition | un
  * Line tokenizer driven by a language definition. Multi-line comments and strings
  * carry state across lines so highlighting stays correct in large files.
  */
-export function tokenizeLine(text: string, language: LanguageDefinition, incoming: TokenizerState = EMPTY_STATE): TokenizeResult {
+export function tokenizeLine(
+  text: string,
+  language: LanguageDefinition,
+  incoming: TokenizerState = EMPTY_STATE,
+): TokenizeResult {
   const tokens: Token[] = []
   let state: TokenizerState = { ...incoming }
   let index = 0
@@ -181,7 +273,9 @@ export function tokenizeLine(text: string, language: LanguageDefinition, incomin
     state = { block: null }
   }
 
-  const lowerKeywords = new Set((language.caseInsensitive ? language.keywords.map((word) => word.toLowerCase()) : language.keywords) as string[])
+  const lowerKeywords = new Set(
+    (language.caseInsensitive ? language.keywords.map((word) => word.toLowerCase()) : language.keywords) as string[],
+  )
   const constants = new Set((language.constants ?? []) as string[])
   const types = new Set((language.types ?? []) as string[])
   const quoteChars = language.strings ?? ['"', "'"]

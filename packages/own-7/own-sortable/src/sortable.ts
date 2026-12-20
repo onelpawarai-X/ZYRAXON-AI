@@ -47,7 +47,10 @@ function linearStrategy(defaultAxis: SortableAxis): LayoutStrategy {
       const id = items[index]
       if (!id) continue
       const offset = forward ? -step : step
-      transforms.set(id, axis === "vertical" ? { x: 0, y: offset, scaleX: 1, scaleY: 1 } : { x: offset, y: 0, scaleX: 1, scaleY: 1 })
+      transforms.set(
+        id,
+        axis === "vertical" ? { x: 0, y: offset, scaleX: 1, scaleY: 1 } : { x: offset, y: 0, scaleX: 1, scaleY: 1 },
+      )
     }
     return transforms
   }
@@ -122,7 +125,9 @@ export function rectIntersectionStrategy(options: CollisionStrategyOptions = {})
   }
 }
 
-export function resolveStrategy(name: "vertical" | "horizontal" | "grid" | "closestCenter" | "closestCorners" | "rectIntersection"): LayoutStrategy {
+export function resolveStrategy(
+  name: "vertical" | "horizontal" | "grid" | "closestCenter" | "closestCorners" | "rectIntersection",
+): LayoutStrategy {
   switch (name) {
     case "horizontal":
       return horizontalListSortingStrategy
@@ -149,7 +154,8 @@ export interface SortableSnapshot {
 
 export interface SortableEngineOptions {
   items: readonly string[]
-  strategy?: LayoutStrategy | "vertical" | "horizontal" | "grid" | "closestCenter" | "closestCorners" | "rectIntersection"
+  strategy?:
+    LayoutStrategy | "vertical" | "horizontal" | "grid" | "closestCenter" | "closestCorners" | "rectIntersection"
   axis?: SortableAxis
   gap?: number
   columns?: number
@@ -175,7 +181,10 @@ export class SortableEngine {
 
   constructor(options: SortableEngineOptions) {
     this.items = [...options.items]
-    this.strategy = typeof options.strategy === "string" ? resolveStrategy(options.strategy) : options.strategy ?? verticalListSortingStrategy
+    this.strategy =
+      typeof options.strategy === "string"
+        ? resolveStrategy(options.strategy)
+        : (options.strategy ?? verticalListSortingStrategy)
     this.axis = options.axis ?? "vertical"
     this.gap = options.gap ?? 0
     this.columns = Math.max(1, options.columns ?? 1)
@@ -196,7 +205,7 @@ export class SortableEngine {
   }
 
   setStrategy(strategy: LayoutStrategy | SortableEngineOptions["strategy"]): void {
-    this.strategy = typeof strategy === "string" ? resolveStrategy(strategy) : strategy ?? this.strategy
+    this.strategy = typeof strategy === "string" ? resolveStrategy(strategy) : (strategy ?? this.strategy)
     this.recompute()
   }
 
@@ -226,7 +235,9 @@ export class SortableEngine {
   end(): SortableEndResult {
     const { activeId, overId } = this.state
     const moved = Boolean(activeId && overId && activeId !== overId)
-    const order = moved ? arrayMove(this.items, this.items.indexOf(activeId!), this.items.indexOf(overId!)) : [...this.items]
+    const order = moved
+      ? arrayMove(this.items, this.items.indexOf(activeId!), this.items.indexOf(overId!))
+      : [...this.items]
     this.state = { ...this.state, phase: "dropping", order }
     this.emit()
     if (moved) this.items = order
@@ -264,9 +275,18 @@ export class SortableEngine {
   private recompute(): void {
     const activeIndex = this.state.activeId ? this.items.indexOf(this.state.activeId) : -1
     const overIndex = this.state.overId ? this.items.indexOf(this.state.overId) : -1
-    const transforms = this.state.phase === "dragging" && activeIndex !== -1 && overIndex !== -1
-      ? this.strategy({ items: this.items, activeIndex, overIndex, rects: this.rects, axis: this.axis, gap: this.gap, columns: this.columns })
-      : new Map<string, Transform>()
+    const transforms =
+      this.state.phase === "dragging" && activeIndex !== -1 && overIndex !== -1
+        ? this.strategy({
+            items: this.items,
+            activeIndex,
+            overIndex,
+            rects: this.rects,
+            axis: this.axis,
+            gap: this.gap,
+            columns: this.columns,
+          })
+        : new Map<string, Transform>()
     this.state = { ...this.state, transforms, order: this.projectedOrder() }
     this.emit()
   }

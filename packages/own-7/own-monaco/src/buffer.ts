@@ -61,7 +61,8 @@ export class TextBuffer {
 
   private computeLength(): number {
     let total = 0
-    for (let i = 0; i < this.lines.length; i++) total += this.lines[i]!.length + (i < this.lines.length - 1 ? this.eol.length : 0)
+    for (let i = 0; i < this.lines.length; i++)
+      total += this.lines[i]!.length + (i < this.lines.length - 1 ? this.eol.length : 0)
     return total
   }
 
@@ -164,7 +165,11 @@ export class TextBuffer {
     while (start > 0 && isWordChar(line[start - 1])) start--
     while (end < line.length && isWordChar(line[end])) end++
     if (start === end) return null
-    return { word: line.slice(start, end), start: { line: position.line, column: start + 1 }, end: { line: position.line, column: end + 1 } }
+    return {
+      word: line.slice(start, end),
+      start: { line: position.line, column: start + 1 },
+      end: { line: position.line, column: end + 1 },
+    }
   }
 
   clone(): TextBuffer {

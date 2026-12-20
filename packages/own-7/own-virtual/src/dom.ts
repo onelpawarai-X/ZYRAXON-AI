@@ -67,10 +67,14 @@ export function createVirtualizerAdapter(host: ScrollHost, options: VirtualizerO
 }
 
 /** Resize observer helper that reports content-box sizes through a port. */
-export function createResizeObserverPort(observerFactory: (callback: (entries: Array<{ target: unknown; contentRect: { width: number; height: number } }>) => void) => {
-  observe(target: unknown): void
-  disconnect(): void
-}): ResizeObserverPort {
+export function createResizeObserverPort(
+  observerFactory: (
+    callback: (entries: Array<{ target: unknown; contentRect: { width: number; height: number } }>) => void,
+  ) => {
+    observe(target: unknown): void
+    disconnect(): void
+  },
+): ResizeObserverPort {
   return {
     observe(target, listener) {
       const observer = observerFactory((entries) => {

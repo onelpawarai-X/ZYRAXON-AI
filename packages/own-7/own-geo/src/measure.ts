@@ -6,7 +6,8 @@ const EARTH_RADIUS_KM = 6371.0088
 export function geoDistance(a: GeoPoint, b: GeoPoint): number {
   const [lambda0, phi0] = [radians(a[0]), radians(a[1])]
   const [lambda1, phi1] = [radians(b[0]), radians(b[1])]
-  const value = Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2
+  const value =
+    Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2
   return 2 * Math.asin(Math.min(1, Math.sqrt(value)))
 }
 
@@ -185,7 +186,8 @@ export function geoLength(object: GeoObject): number {
     if (geometry.type === "LineString") addLine(geometry.coordinates)
     else if (geometry.type === "MultiLineString") for (const line of geometry.coordinates) addLine(line)
     else if (geometry.type === "Polygon") for (const ring of geometry.coordinates) addLine([...ring, ring[0]!])
-    else if (geometry.type === "MultiPolygon") for (const polygon of geometry.coordinates) for (const ring of polygon) addLine([...ring, ring[0]!])
+    else if (geometry.type === "MultiPolygon")
+      for (const polygon of geometry.coordinates) for (const ring of polygon) addLine([...ring, ring[0]!])
   }
   visit(object)
   return length
@@ -200,9 +202,12 @@ export function geoContains(object: GeoObject, point: GeoPoint): boolean {
     if (geometry.type === "GeometryCollection") return geometry.geometries.some((entry) => visit(entry))
     if (geometry.type === "Sphere") return true
     if (geometry.type === "Point") return distanceSquared(geometry.coordinates, point) < 1e-9
-    if (geometry.type === "MultiPoint") return geometry.coordinates.some((candidate) => distanceSquared(candidate, point) < 1e-9)
-    if (geometry.type === "LineString") return geometry.coordinates.some((candidate) => distanceSquared(candidate, point) < 1e-9)
-    if (geometry.type === "MultiLineString") return geometry.coordinates.some((line) => line.some((candidate) => distanceSquared(candidate, point) < 1e-9))
+    if (geometry.type === "MultiPoint")
+      return geometry.coordinates.some((candidate) => distanceSquared(candidate, point) < 1e-9)
+    if (geometry.type === "LineString")
+      return geometry.coordinates.some((candidate) => distanceSquared(candidate, point) < 1e-9)
+    if (geometry.type === "MultiLineString")
+      return geometry.coordinates.some((line) => line.some((candidate) => distanceSquared(candidate, point) < 1e-9))
     if (geometry.type === "Polygon") return polygonContains(geometry.coordinates, point)
     if (geometry.type === "MultiPolygon") return geometry.coordinates.some((polygon) => polygonContains(polygon, point))
     return false
@@ -225,7 +230,8 @@ function ringContains(ring: GeoPoint[], point: GeoPoint): boolean {
   for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index++) {
     const [xi, yi] = ring[index]!
     const [xj, yj] = ring[previous]!
-    const intersects = yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi || Number.EPSILON) + xi
+    const intersects =
+      yi > point[1] !== yj > point[1] && point[0] < ((xj - xi) * (point[1] - yi)) / (yj - yi || Number.EPSILON) + xi
     if (intersects) inside = !inside
   }
   return inside

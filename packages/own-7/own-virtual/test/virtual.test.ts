@@ -129,7 +129,13 @@ describe("Virtualizer", () => {
   })
 
   test("supports gaps and padding in offsets", () => {
-    const virtualizer = new Virtualizer({ count: 5, estimateSize: () => 10, viewportSize: 100, gap: 2, paddingStart: 5 })
+    const virtualizer = new Virtualizer({
+      count: 5,
+      estimateSize: () => 10,
+      viewportSize: 100,
+      gap: 2,
+      paddingStart: 5,
+    })
     expect(virtualizer.offsetOf(1)).toBe(17)
     expect(virtualizer.getTotalSize()).toBe(5 + 50 + 8)
   })

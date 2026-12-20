@@ -132,16 +132,7 @@ export interface HitResult {
   distance: number
 }
 
-export const DEFAULT_COLORS = [
-  "#4f8ef7",
-  "#f7784f",
-  "#4ff7a1",
-  "#f7e24f",
-  "#c04ff7",
-  "#f74f8e",
-  "#4ff7f0",
-  "#9af74f",
-]
+export const DEFAULT_COLORS = ["#4f8ef7", "#f7784f", "#4ff7a1", "#f7e24f", "#c04ff7", "#f74f8e", "#4ff7f0", "#9af74f"]
 
 export function resolveColor(options: ChartOptions, index: number, dataset?: ChartDataset): string {
   if (dataset?.color) return dataset.color
@@ -217,7 +208,12 @@ export function formatTickLabel(value: number | string): string {
 }
 
 export function escapeXml(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;")
 }
 
 export function easeOutCubic(progress: number): number {

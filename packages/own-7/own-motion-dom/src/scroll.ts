@@ -28,7 +28,11 @@ function edgeOffset(edge: ScrollEdge, start: number, size: number): number {
  * Resolves a `[target-edge, container-edge]` pair into a scroll-offset range.
  * `"start end"` maps progress 0 to the moment the target's start meets the viewport's end.
  */
-export function resolveScrollRange(targetEdge: ScrollEdge, containerEdge: ScrollEdge, geometry: ScrollGeometry): ScrollRange {
+export function resolveScrollRange(
+  targetEdge: ScrollEdge,
+  containerEdge: ScrollEdge,
+  geometry: ScrollGeometry,
+): ScrollRange {
   const targetPoint = edgeOffset(targetEdge, geometry.target, geometry.targetSize)
   const containerPoint = edgeOffset(containerEdge, 0, geometry.viewport)
   const from = targetPoint - containerPoint
@@ -90,7 +94,10 @@ export interface ElementGeometry {
  * Computes 0→1 progress for an element travelling through a viewport, matching
  * the common `offset: ["start end", "end start"]` recipe.
  */
-export function elementProgress(geometry: ElementGeometry, offsets: [ScrollEdge, ScrollEdge] = ["start", "end"]): number {
+export function elementProgress(
+  geometry: ElementGeometry,
+  offsets: [ScrollEdge, ScrollEdge] = ["start", "end"],
+): number {
   const targetStart = edgeOffset(offsets[0], geometry.targetTop, geometry.targetHeight)
   // Offsets are expressed at scroll 0, so the viewport edge is its own size, not the current scroll.
   const viewportEdge = edgeOffset(offsets[1], 0, geometry.containerHeight)

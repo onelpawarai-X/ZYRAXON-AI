@@ -18,16 +18,7 @@ import {
 import { LANGUAGE_REGISTRY } from "./tokenizer.ts"
 
 export type CursorDirection =
-  | "left"
-  | "right"
-  | "up"
-  | "down"
-  | "wordLeft"
-  | "wordRight"
-  | "lineStart"
-  | "lineEnd"
-  | "docStart"
-  | "docEnd"
+  "left" | "right" | "up" | "down" | "wordLeft" | "wordRight" | "lineStart" | "lineEnd" | "docStart" | "docEnd"
 
 export interface EditorSelection {
   anchor: Position
@@ -152,12 +143,18 @@ export class EditorController {
   }
 
   selectAll(): void {
-    this.setSelection({ start: { line: 1, column: 1 }, end: { line: this.model.lineCount, column: this.model.getLineMaxColumn(this.model.lineCount) } })
+    this.setSelection({
+      start: { line: 1, column: 1 },
+      end: { line: this.model.lineCount, column: this.model.getLineMaxColumn(this.model.lineCount) },
+    })
   }
 
   selectLine(line = this.position.line): void {
     const target = Math.min(Math.max(1, line), this.model.lineCount)
-    this.setSelection({ start: { line: target, column: 1 }, end: { line: target, column: this.model.getLineMaxColumn(target) } })
+    this.setSelection({
+      start: { line: target, column: 1 },
+      end: { line: target, column: this.model.getLineMaxColumn(target) },
+    })
   }
 
   selectWord(): void {
@@ -189,9 +186,13 @@ export class EditorController {
     const char = text.length === 1 ? text : null
     const edits: EditOperation[] = []
     for (const selection of this.selections) {
-      const range = comparePositions(selection.anchor, selection.head) <= 0 ? { start: selection.anchor, end: selection.head } : { start: selection.head, end: selection.anchor }
+      const range =
+        comparePositions(selection.anchor, selection.head) <= 0
+          ? { start: selection.anchor, end: selection.head }
+          : { start: selection.head, end: selection.anchor }
       let insert = text
-      if (char && !this.hasSelection() && shouldAutoClose(this.model, selection.head, char)) insert = char + AUTO_CLOSING[char]!
+      if (char && !this.hasSelection() && shouldAutoClose(this.model, selection.head, char))
+        insert = char + AUTO_CLOSING[char]!
       edits.push({ range, text: insert })
     }
     this.apply(edits, { line: this.primary.head.line, column: this.primary.head.column + text.length })
@@ -212,7 +213,8 @@ export class EditorController {
     }
     const { line, column } = this.primary.head
     if (column === 1 && line === 1) return
-    const start = column === 1 ? { line: line - 1, column: this.model.getLineMaxColumn(line - 1) } : { line, column: column - 1 }
+    const start =
+      column === 1 ? { line: line - 1, column: this.model.getLineMaxColumn(line - 1) } : { line, column: column - 1 }
     this.apply([{ range: { start, end: this.primary.head }, text: "" }], start)
   }
 
@@ -225,7 +227,8 @@ export class EditorController {
     }
     const { line, column } = this.primary.head
     if (line === this.model.lineCount && column === this.model.getLineMaxColumn(line)) return
-    const end = column === this.model.getLineMaxColumn(line) ? { line: line + 1, column: 1 } : { line, column: column + 1 }
+    const end =
+      column === this.model.getLineMaxColumn(line) ? { line: line + 1, column: 1 } : { line, column: column + 1 }
     this.apply([{ range: { start: this.primary.head, end }, text: "" }], this.primary.head)
   }
 
@@ -254,7 +257,8 @@ export class EditorController {
   }
 
   indent(): void {
-    if (this.hasSelection()) this.apply(indentEdits(this.model, this.selectionRange(), 1, this.options.tabSize, this.options.insertSpaces))
+    if (this.hasSelection())
+      this.apply(indentEdits(this.model, this.selectionRange(), 1, this.options.tabSize, this.options.insertSpaces))
     else this.type(this.options.insertSpaces ? " ".repeat(this.options.tabSize) : "\t")
   }
 
@@ -271,17 +275,34 @@ export class EditorController {
     const line = this.primary.head.line
     const text = this.model.getLineContent(line)
     const end = { line, column: this.model.getLineMaxColumn(line) }
-    this.apply([{ range: { start: end, end }, text: `${this.model.eol}${text}` }], { line: line + 1, column: this.primary.head.column })
+    this.apply([{ range: { start: end, end }, text: `${this.model.eol}${text}` }], {
+      line: line + 1,
+      column: this.primary.head.column,
+    })
   }
 
   deleteLine(): void {
     const line = this.primary.head.line
     if (this.model.lineCount === 1) {
-      this.apply([{ range: { start: { line: 1, column: 1 }, end: { line: 1, column: this.model.getLineMaxColumn(1) } }, text: "" }], { line: 1, column: 1 })
+      this.apply(
+        [
+          {
+            range: { start: { line: 1, column: 1 }, end: { line: 1, column: this.model.getLineMaxColumn(1) } },
+            text: "",
+          },
+        ],
+        { line: 1, column: 1 },
+      )
       return
     }
-    const end = line === this.model.lineCount ? { line: line, column: this.model.getLineMaxColumn(line) } : { line: line + 1, column: 1 }
-    const start = line === this.model.lineCount ? { line: line - 1, column: this.model.getLineMaxColumn(line - 1) } : { line, column: 1 }
+    const end =
+      line === this.model.lineCount
+        ? { line: line, column: this.model.getLineMaxColumn(line) }
+        : { line: line + 1, column: 1 }
+    const start =
+      line === this.model.lineCount
+        ? { line: line - 1, column: this.model.getLineMaxColumn(line - 1) }
+        : { line, column: 1 }
     this.apply([{ range: { start, end }, text: "" }], start)
   }
 
@@ -293,7 +314,10 @@ export class EditorController {
     const other = this.model.getLineContent(target)
     this.apply(
       [
-        { range: { start: { line: target, column: 1 }, end: { line: target, column: other.length + 1 } }, text: current },
+        {
+          range: { start: { line: target, column: 1 }, end: { line: target, column: other.length + 1 } },
+          text: current,
+        },
         { range: { start: { line, column: 1 }, end: { line, column: current.length + 1 } }, text: other },
       ],
       { line: target, column: this.primary.head.column },
@@ -306,11 +330,23 @@ export class EditorController {
     switch (direction) {
       case "left":
         if (this.hasSelection() && !options.select) next = this.selectionRange().start
-        else next = head.column > 1 ? { line: head.line, column: head.column - 1 } : head.line > 1 ? { line: head.line - 1, column: this.model.getLineMaxColumn(head.line - 1) } : head
+        else
+          next =
+            head.column > 1
+              ? { line: head.line, column: head.column - 1 }
+              : head.line > 1
+                ? { line: head.line - 1, column: this.model.getLineMaxColumn(head.line - 1) }
+                : head
         break
       case "right":
         if (this.hasSelection() && !options.select) next = this.selectionRange().end
-        else next = head.column < this.model.getLineMaxColumn(head.line) ? { line: head.line, column: head.column + 1 } : head.line < this.model.lineCount ? { line: head.line + 1, column: 1 } : head
+        else
+          next =
+            head.column < this.model.getLineMaxColumn(head.line)
+              ? { line: head.line, column: head.column + 1 }
+              : head.line < this.model.lineCount
+                ? { line: head.line + 1, column: 1 }
+                : head
         break
       case "up":
         next = { line: Math.max(1, head.line - 1), column: head.column }
@@ -381,7 +417,10 @@ export class EditorController {
   replaceCurrent(replacement: string): boolean {
     const match = this.search.matches[this.search.index]
     if (!match) return false
-    this.apply([{ range: match, text: replacement }], { line: match.start.line, column: match.start.column + replacement.length })
+    this.apply([{ range: match, text: replacement }], {
+      line: match.start.line,
+      column: match.start.column + replacement.length,
+    })
     return true
   }
 
@@ -499,7 +538,8 @@ export class EditorController {
     if (index === -1) return this.scrollTop
     const top = index * this.options.lineHeight
     if (top < this.scrollTop) this.scrollTop = top
-    else if (top + this.options.lineHeight > this.scrollTop + this.viewportHeight) this.scrollTop = top + this.options.lineHeight - this.viewportHeight
+    else if (top + this.options.lineHeight > this.scrollTop + this.viewportHeight)
+      this.scrollTop = top + this.options.lineHeight - this.viewportHeight
     this.emitView()
     return this.scrollTop
   }
@@ -588,7 +628,11 @@ export class EditorController {
   }
 
   private emitCursor(): void {
-    const event: CursorChangeEvent = { position: this.primary.head, selection: this.primary, selections: this.selections }
+    const event: CursorChangeEvent = {
+      position: this.primary.head,
+      selection: this.primary,
+      selections: this.selections,
+    }
     for (const listener of [...this.cursorListeners]) listener(event)
   }
 

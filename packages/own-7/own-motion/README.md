@@ -14,15 +14,15 @@ Replaces `motion`. Declarative animation API: variants, orchestration, gestures,
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Variants | `resolveVariant`, `planVariantAnimation`, `inheritVariant`, `variantTargetValues`, `Variant` |
-| Orchestration | `resolveOrchestration`, `stagger`, `scheduleChildren`, `animationDurationOf` |
-| Gestures | `DragRecognizer`, `HoverPressRecognizer`, `constrainPoint`, `rubberband`, `projectInertia`, `snapToGrid` |
-| Presence | `PresenceManager`, `planExit`, `PresenceMode`, `PresenceUpdate` |
-| In-view | `createInView`, `InViewOptions`, `InViewHandle` |
-| Layout | `measureFlip`, `flipStyle`, `SharedLayoutTracker`, `suggestLayoutDuration` |
-| Config | `createMotionConfig`, `resolveTransition`, `mergeTransitions`, `KeyframeSet`, `animate` |
+| Area          | Exports                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------- |
+| Variants      | `resolveVariant`, `planVariantAnimation`, `inheritVariant`, `variantTargetValues`, `Variant`             |
+| Orchestration | `resolveOrchestration`, `stagger`, `scheduleChildren`, `animationDurationOf`                             |
+| Gestures      | `DragRecognizer`, `HoverPressRecognizer`, `constrainPoint`, `rubberband`, `projectInertia`, `snapToGrid` |
+| Presence      | `PresenceManager`, `planExit`, `PresenceMode`, `PresenceUpdate`                                          |
+| In-view       | `createInView`, `InViewOptions`, `InViewHandle`                                                          |
+| Layout        | `measureFlip`, `flipStyle`, `SharedLayoutTracker`, `suggestLayoutDuration`                               |
+| Config        | `createMotionConfig`, `resolveTransition`, `mergeTransitions`, `KeyframeSet`, `animate`                  |
 
 ## Usage
 

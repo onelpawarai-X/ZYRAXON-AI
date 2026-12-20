@@ -3,16 +3,9 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@zyraxon-ai/own-diffs": [
-        "../own-diffs/src/index.ts"
-      ],
-      "@zyraxon-ai/own-diffs/*": [
-        "../own-diffs/src/*"
-      ]
+      "@zyraxon-ai/own-diffs": ["../own-diffs/src/index.ts"],
+      "@zyraxon-ai/own-diffs/*": ["../own-diffs/src/*"]
     }
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "test"]
 }

@@ -190,7 +190,8 @@ export class FileTree {
     if (!node) throw new Error(`Unknown path ${fromPath}`)
     const normalizedTarget = normalizePath(toPath)
     if (normalizedTarget === node.path) return node.path
-    if (node.type === "directory" && normalizedTarget.startsWith(`${node.path}/`)) throw new Error("Cannot move a directory into itself")
+    if (node.type === "directory" && normalizedTarget.startsWith(`${node.path}/`))
+      throw new Error("Cannot move a directory into itself")
 
     const relocate = (current: FileNode, nextPath: string): void => {
       this.nodes.delete(current.path)
@@ -373,7 +374,8 @@ export class FileTree {
         break
       case "ArrowRight":
         if (current.type === "directory" && !current.expanded) this.setExpanded(current.path, true)
-        else if (current.type === "directory" && current.children.length > 0) index = Math.min(rows.length - 1, index + 1)
+        else if (current.type === "directory" && current.children.length > 0)
+          index = Math.min(rows.length - 1, index + 1)
         break
       case "ArrowLeft":
         if (current.type === "directory" && current.expanded) this.setExpanded(current.path, false)
@@ -468,7 +470,15 @@ export function groupByTopLevel(tree: FileTree): Map<string, string[]> {
 
 /** Counts files per status for badge rendering. */
 export function statusCounts(tree: FileTree): Record<FileStatus, number> {
-  const counts: Record<FileStatus, number> = { added: 0, modified: 0, deleted: 0, renamed: 0, untracked: 0, conflict: 0, clean: 0 }
+  const counts: Record<FileStatus, number> = {
+    added: 0,
+    modified: 0,
+    deleted: 0,
+    renamed: 0,
+    untracked: 0,
+    conflict: 0,
+    clean: 0,
+  }
   for (const node of tree.flatten()) if (node.type === "file") counts[node.status] += 1
   return counts
 }

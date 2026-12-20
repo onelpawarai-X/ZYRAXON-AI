@@ -41,7 +41,11 @@ export function defaultAttributes(): CellAttributes {
 }
 
 export function blankCell(attrs: CellAttributes = defaultAttributes()): Cell {
-  return { char: " ", width: 1, attrs: { ...attrs, inverse: false, underline: false, strikethrough: false, blink: false } }
+  return {
+    char: " ",
+    width: 1,
+    attrs: { ...attrs, inverse: false, underline: false, strikethrough: false, blink: false },
+  }
 }
 
 export interface CursorState {
@@ -162,7 +166,8 @@ export class Screen {
     const row = this.grid[this.cursor.row]
     if (!row) return
     row[this.cursor.col] = { char, width, attrs: { ...this.currentAttrs } }
-    if (width === 2 && this.cursor.col + 1 < this.cols) row[this.cursor.col + 1] = { char: "", width: 0, attrs: { ...this.currentAttrs } }
+    if (width === 2 && this.cursor.col + 1 < this.cols)
+      row[this.cursor.col + 1] = { char: "", width: 0, attrs: { ...this.currentAttrs } }
     this.lastChar = { char, row: this.cursor.row, col: this.cursor.col }
     const next = this.cursor.col + width
     if (next >= this.cols) {
@@ -202,14 +207,22 @@ export class Screen {
         this.scrollback.push(removed)
         if (this.scrollback.length > this.scrollbackLimit) this.scrollback.shift()
       }
-      this.grid.splice(bottom, 0, Array.from({ length: this.cols }, () => blankCell()))
+      this.grid.splice(
+        bottom,
+        0,
+        Array.from({ length: this.cols }, () => blankCell()),
+      )
     }
   }
 
   scrollDown(count: number, top = 0, bottom = this.rows - 1): void {
     for (let index = 0; index < count; index++) {
       this.grid.splice(bottom, 1)
-      this.grid.splice(top, 0, Array.from({ length: this.cols }, () => blankCell()))
+      this.grid.splice(
+        top,
+        0,
+        Array.from({ length: this.cols }, () => blankCell()),
+      )
     }
   }
 
@@ -273,7 +286,11 @@ export class Screen {
     const bottom = this.scrollRegion ? this.scrollRegion.bottom : this.rows - 1
     for (let index = 0; index < count; index++) {
       this.grid.splice(bottom, 1)
-      this.grid.splice(this.cursor.row, 0, Array.from({ length: this.cols }, () => blankCell()))
+      this.grid.splice(
+        this.cursor.row,
+        0,
+        Array.from({ length: this.cols }, () => blankCell()),
+      )
     }
   }
 
@@ -281,7 +298,11 @@ export class Screen {
     const bottom = this.scrollRegion ? this.scrollRegion.bottom : this.rows - 1
     for (let index = 0; index < count; index++) {
       this.grid.splice(this.cursor.row, 1)
-      this.grid.splice(bottom, 0, Array.from({ length: this.cols }, () => blankCell()))
+      this.grid.splice(
+        bottom,
+        0,
+        Array.from({ length: this.cols }, () => blankCell()),
+      )
     }
   }
 
@@ -304,11 +325,13 @@ export class Screen {
     }
     if (mode === 0) {
       this.eraseInLine(0)
-      for (let row = this.cursor.row + 1; row < this.rows; row++) this.grid[row] = Array.from({ length: this.cols }, () => blankCell(this.currentAttrs))
+      for (let row = this.cursor.row + 1; row < this.rows; row++)
+        this.grid[row] = Array.from({ length: this.cols }, () => blankCell(this.currentAttrs))
       return
     }
     this.eraseInLine(1)
-    for (let row = 0; row < this.cursor.row; row++) this.grid[row] = Array.from({ length: this.cols }, () => blankCell(this.currentAttrs))
+    for (let row = 0; row < this.cursor.row; row++)
+      this.grid[row] = Array.from({ length: this.cols }, () => blankCell(this.currentAttrs))
   }
 
   saveCursor(): void {
@@ -368,7 +391,10 @@ export class Screen {
     const logicalLines: Cell[][] = []
     let current: Cell[] = []
     for (const line of [...this.scrollback, ...this.grid]) {
-      const text = line.map((cell) => cell.char).join("").replace(/\s+$/, "")
+      const text = line
+        .map((cell) => cell.char)
+        .join("")
+        .replace(/\s+$/, "")
       current.push(...line)
       if (text.length >= this.cols && line.length === this.cols && line[this.cols - 1]?.char !== " ") continue
       logicalLines.push(current)
@@ -418,7 +444,12 @@ export class Screen {
       if (!line) continue
       const from = row === Math.min(start.row, end.row) ? (start.row <= end.row ? start.col : end.col) : 0
       const to = row === lastRow ? (start.row <= end.row ? end.col : start.col) : line.length
-      output.push(line.slice(from, to).map((cell) => (cell.width === 0 ? "" : cell.char)).join(""))
+      output.push(
+        line
+          .slice(from, to)
+          .map((cell) => (cell.width === 0 ? "" : cell.char))
+          .join(""),
+      )
     }
     return output.join("\n")
   }
@@ -428,13 +459,25 @@ export function charWidth(codePoint: number): 1 | 2 {
   if (codePoint === 0) return 1
   if (codePoint < 32 || (codePoint >= 0x7f && codePoint < 0xa0)) return 1
   const wide = [
-    [0x1100, 0x115f], [0x2e80, 0xa4cf], [0xac00, 0xd7a3], [0xf900, 0xfaff], [0xfe30, 0xfe6f],
-    [0xff00, 0xff60], [0xffe0, 0xffe6], [0x1f300, 0x1f64f], [0x1f900, 0x1f9ff], [0x20000, 0x3fffd],
+    [0x1100, 0x115f],
+    [0x2e80, 0xa4cf],
+    [0xac00, 0xd7a3],
+    [0xf900, 0xfaff],
+    [0xfe30, 0xfe6f],
+    [0xff00, 0xff60],
+    [0xffe0, 0xffe6],
+    [0x1f300, 0x1f64f],
+    [0x1f900, 0x1f9ff],
+    [0x20000, 0x3fffd],
   ]
   for (const [from, to] of wide) if (codePoint >= from! && codePoint <= to!) return 2
   return 1
 }
 
 export function isCombining(codePoint: number): boolean {
-  return (codePoint >= 0x0300 && codePoint <= 0x036f) || (codePoint >= 0x1ab0 && codePoint <= 0x1aff) || (codePoint >= 0x20d0 && codePoint <= 0x20ff)
+  return (
+    (codePoint >= 0x0300 && codePoint <= 0x036f) ||
+    (codePoint >= 0x1ab0 && codePoint <= 0x1aff) ||
+    (codePoint >= 0x20d0 && codePoint <= 0x20ff)
+  )
 }

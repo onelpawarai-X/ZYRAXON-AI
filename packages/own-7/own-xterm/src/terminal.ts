@@ -158,12 +158,21 @@ export class Terminal {
 
   buffer(): TerminalBuffer {
     const lines = this.screen.allLines().map((cells, index) => {
-      const text = cells.map((cell) => (cell.width === 0 ? "" : cell.char)).join("").replace(/\s+$/, "")
+      const text = cells
+        .map((cell) => (cell.width === 0 ? "" : cell.char))
+        .join("")
+        .replace(/\s+$/, "")
       const next = this.screen.allLines()[index + 1]
       const wrapped = cells.length === this.screen.cols && cells[this.screen.cols - 1]?.char !== " " && Boolean(next)
       return { text, cells, wrapped }
     })
-    return { lines, cursor: { ...this.screen.cursor }, rows: this.screen.rows, cols: this.screen.cols, alternate: this.screen.alternateActive }
+    return {
+      lines,
+      cursor: { ...this.screen.cursor },
+      rows: this.screen.rows,
+      cols: this.screen.cols,
+      alternate: this.screen.alternateActive,
+    }
   }
 
   line(row: number): string {
@@ -198,7 +207,12 @@ export class Terminal {
 
   /** Serialises the buffer for reconnecting clients. */
   serialize(): string {
-    return JSON.stringify({ rows: this.rows, cols: this.cols, lines: this.buffer().lines.map((line) => line.text), title: this.title })
+    return JSON.stringify({
+      rows: this.rows,
+      cols: this.cols,
+      lines: this.buffer().lines.map((line) => line.text),
+      title: this.title,
+    })
   }
 
   static deserialize(payload: string): Terminal {
@@ -242,7 +256,8 @@ const FUNCTION_KEYS: Record<string, string> = {
 
 /** Encodes a key event into the byte sequence a PTY expects. */
 export function encodeKey(key: string, modifiers: KeyModifiers = {}, applicationCursor = false): string {
-  const modifierCode = 1 + (modifiers.shift ? 1 : 0) + (modifiers.alt ? 2 : 0) + (modifiers.ctrl ? 4 : 0) + (modifiers.meta ? 8 : 0)
+  const modifierCode =
+    1 + (modifiers.shift ? 1 : 0) + (modifiers.alt ? 2 : 0) + (modifiers.ctrl ? 4 : 0) + (modifiers.meta ? 8 : 0)
   const arrow = ARROWS[key]
   if (arrow) {
     const base = applicationCursor ? arrow.application : arrow.normal
@@ -295,7 +310,8 @@ export interface MouseEventInput {
 
 /** Encodes mouse input using SGR (1006) or legacy X10 reporting. */
 export function encodeMouse(event: MouseEventInput, protocol: "sgr" | "x10" = "sgr"): string {
-  const modifierBits = (event.modifiers?.shift ? 4 : 0) | (event.modifiers?.alt ? 8 : 0) | (event.modifiers?.ctrl ? 16 : 0)
+  const modifierBits =
+    (event.modifiers?.shift ? 4 : 0) | (event.modifiers?.alt ? 8 : 0) | (event.modifiers?.ctrl ? 16 : 0)
   const wheel = event.type === "wheelUp" ? 64 : event.type === "wheelDown" ? 65 : 0
   const motion = event.type === "move" ? 32 : 0
   const button = wheel || motion || (event.button ?? 0)
@@ -319,16 +335,38 @@ export function encodeFocus(focused: boolean): string {
 }
 
 /** Converts a buffer row into styled spans for rendering. */
-export function rowToSpans(cells: readonly Cell[], theme: TerminalTheme): Array<{ text: string; fg: string; bg: string; attrs: CellAttributes }> {
+export function rowToSpans(
+  cells: readonly Cell[],
+  theme: TerminalTheme,
+): Array<{ text: string; fg: string; bg: string; attrs: CellAttributes }> {
   const spans: Array<{ text: string; fg: string; bg: string; attrs: CellAttributes }> = []
   for (const cell of cells) {
     if (cell.width === 0) continue
     const attrs = cell.attrs
     const fgIndex = attrs.fg.mode === "indexed" ? attrs.fg.value : -1
     const bgIndex = attrs.bg.mode === "indexed" ? attrs.bg.value : -1
-    const palette: string[] = [theme.black, theme.red, theme.green, theme.yellow, theme.blue, theme.magenta, theme.cyan, theme.white]
-    const fg = attrs.fg.mode === "default" ? theme.defaultFg : attrs.fg.mode === "rgb" ? `#${attrs.fg.value.toString(16).padStart(6, "0")}` : (palette[fgIndex % 8] ?? theme.defaultFg)
-    const bg = attrs.bg.mode === "default" ? theme.defaultBg : attrs.bg.mode === "rgb" ? `#${attrs.bg.value.toString(16).padStart(6, "0")}` : (palette[bgIndex % 8] ?? theme.defaultBg)
+    const palette: string[] = [
+      theme.black,
+      theme.red,
+      theme.green,
+      theme.yellow,
+      theme.blue,
+      theme.magenta,
+      theme.cyan,
+      theme.white,
+    ]
+    const fg =
+      attrs.fg.mode === "default"
+        ? theme.defaultFg
+        : attrs.fg.mode === "rgb"
+          ? `#${attrs.fg.value.toString(16).padStart(6, "0")}`
+          : (palette[fgIndex % 8] ?? theme.defaultFg)
+    const bg =
+      attrs.bg.mode === "default"
+        ? theme.defaultBg
+        : attrs.bg.mode === "rgb"
+          ? `#${attrs.bg.value.toString(16).padStart(6, "0")}`
+          : (palette[bgIndex % 8] ?? theme.defaultBg)
     spans.push({ text: cell.char, fg: attrs.inverse ? bg : fg, bg: attrs.inverse ? fg : bg, attrs })
   }
   return spans

@@ -142,7 +142,9 @@ export class EditorSelection {
   }
 
   eq(other: EditorSelection): boolean {
-    return this.ranges.length === other.ranges.length && this.ranges.every((range, index) => range.eq(other.ranges[index]!))
+    return (
+      this.ranges.length === other.ranges.length && this.ranges.every((range, index) => range.eq(other.ranges[index]!))
+    )
   }
 }
 
@@ -209,7 +211,10 @@ export class StateField<T> {
     this.updateFn = config.update
   }
 
-  static define<T>(config: { create: (state: EditorState) => T; update: (value: T, tr: Transaction) => T }): StateField<T> {
+  static define<T>(config: {
+    create: (state: EditorState) => T
+    update: (value: T, tr: Transaction) => T
+  }): StateField<T> {
     return new StateField<T>(config)
   }
 
@@ -303,8 +308,14 @@ const tabSizeFacet = Facet.define<number>({ combine: (values) => values[0] ?? 4,
 const readOnlyFacet = Facet.define<boolean>({ combine: (values) => values.some(Boolean), default: false })
 const lineSeparatorFacet = Facet.define<string>({ combine: (values) => values[0] ?? "\n", default: "\n" })
 const keymapFacet = Facet.define<KeyBinding, readonly KeyBinding[]>({ combine: (values) => values, default: [] })
-const changeFilterFacet = Facet.define<{ filter: (changes: ChangeSet) => ChangeSet }, readonly { filter: (changes: ChangeSet) => ChangeSet }[]>({ combine: (values) => values, default: [] })
-const updateListenerFacet = Facet.define<(update: { state: EditorState; transactions: readonly Transaction[] }) => void, ReadonlyArray<(update: { state: EditorState; transactions: readonly Transaction[] }) => void>>({ combine: (values) => values, default: [] })
+const changeFilterFacet = Facet.define<
+  { filter: (changes: ChangeSet) => ChangeSet },
+  readonly { filter: (changes: ChangeSet) => ChangeSet }[]
+>({ combine: (values) => values, default: [] })
+const updateListenerFacet = Facet.define<
+  (update: { state: EditorState; transactions: readonly Transaction[] }) => void,
+  ReadonlyArray<(update: { state: EditorState; transactions: readonly Transaction[] }) => void>
+>({ combine: (values) => values, default: [] })
 
 export interface EditorStateConfig {
   doc?: string | Text
@@ -324,7 +335,13 @@ export class EditorState {
   private readonly computedFacets = new Map<Facet<any, any>, unknown>()
   private listenerState: { lastTransactions: Transaction[] } = { lastTransactions: [] }
 
-  private constructor(doc: Text, selection: EditorSelection, config: Configuration, fieldValues: Map<StateField<any>, any>, sourceExtension: Extension = []) {
+  private constructor(
+    doc: Text,
+    selection: EditorSelection,
+    config: Configuration,
+    fieldValues: Map<StateField<any>, any>,
+    sourceExtension: Extension = [],
+  ) {
     this.doc = doc
     this.selection = selection
     this.config = config
@@ -337,7 +354,7 @@ export class EditorState {
 
   static create(config: EditorStateConfig = {}): EditorState {
     const built = buildConfiguration(config.extensions ?? [])
-    const doc = typeof config.doc === "string" ? new Text(config.doc) : config.doc ?? new Text("")
+    const doc = typeof config.doc === "string" ? new Text(config.doc) : (config.doc ?? new Text(""))
     const selection = config.selection ?? EditorSelection.cursor(0)
     const fieldValues = new Map<StateField<any>, any>()
     const placeholder = new EditorState(doc, selection, built, fieldValues, config.extensions ?? [])
@@ -415,10 +432,17 @@ export class EditorState {
     const nextConfig = reconfigured ? buildConfiguration(this.sourceExtension) : this.config
     const nextValues = new Map<StateField<any>, any>()
     for (const field of nextConfig.fields) {
-      if (this.fieldValues.has(field)) nextValues.set(field, field.update(this.fieldValues.get(field), finalTransaction))
+      if (this.fieldValues.has(field))
+        nextValues.set(field, field.update(this.fieldValues.get(field), finalTransaction))
       else nextValues.set(field, field.init(this))
     }
-    const nextState = new EditorState(finalTransaction.newDoc, clampSelection(finalTransaction.selection, finalTransaction.newDoc.length), nextConfig, nextValues, this.sourceExtension)
+    const nextState = new EditorState(
+      finalTransaction.newDoc,
+      clampSelection(finalTransaction.selection, finalTransaction.newDoc.length),
+      nextConfig,
+      nextValues,
+      this.sourceExtension,
+    )
     finalTransaction.finish(nextState)
     return finalTransaction
   }
@@ -447,7 +471,10 @@ export class EditorState {
   }
 
   toJSON(): { doc: string; selection: Array<{ anchor: number; head: number }> } {
-    return { doc: this.doc.toString(), selection: this.selection.ranges.map((range) => ({ anchor: range.anchor, head: range.head })) }
+    return {
+      doc: this.doc.toString(),
+      selection: this.selection.ranges.map((range) => ({ anchor: range.anchor, head: range.head })),
+    }
   }
 
   get transactionCount(): number {
@@ -540,7 +567,14 @@ export class Transaction {
 }
 
 export function buildConfiguration(extension: Extension | readonly Extension[]): Configuration {
-  const config: Configuration = { fields: [], facetValues: new Map(), filters: [], extenders: [], keymaps: [], compartments: [] }
+  const config: Configuration = {
+    fields: [],
+    facetValues: new Map(),
+    filters: [],
+    extenders: [],
+    keymaps: [],
+    compartments: [],
+  }
   const visit = (value: unknown): void => {
     if (value === null || value === undefined || value === false) return
     if (Array.isArray(value)) {
@@ -616,6 +650,8 @@ export function changeFilter(filter: (changes: ChangeSet) => ChangeSet): Extensi
   return { facetProvider: changeFilterFacet, values: [{ filter }] }
 }
 
-export function updateListener(listener: (update: { state: EditorState; transactions: readonly Transaction[] }) => void): Extension {
+export function updateListener(
+  listener: (update: { state: EditorState; transactions: readonly Transaction[] }) => void,
+): Extension {
   return { facetProvider: updateListenerFacet, values: [listener] }
 }

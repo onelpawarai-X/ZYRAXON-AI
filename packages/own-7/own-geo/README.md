@@ -11,19 +11,25 @@ Replaces `d3-geo`. Geographic projections and GeoJSON path generation: mercator,
 
 ## API
 
-| Area | Exports |
-|---|---|
+| Area        | Exports                                                                                                                                 |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Projections | `geoMercator`, `geoOrthographic`, `geoAzimuthalEqualArea`, `geoAlbers`, `geoStereographic`, `geoConicEquidistant`, `geoEquirectangular` |
-| Paths | `geoPath`, `GeoPath`, `geoSphere`, `geoCircle`, `geoGraticule` |
-| Measurement | `geoDistance`, `geoDistanceKm`, `geoBounds`, `geoCentroid`, `geoArea`, `geoLength`, `geoContains` |
-| Math | `interpolateGreatCircle`, `angularDistance`, `destination`, `geoRotation` |
+| Paths       | `geoPath`, `GeoPath`, `geoSphere`, `geoCircle`, `geoGraticule`                                                                          |
+| Measurement | `geoDistance`, `geoDistanceKm`, `geoBounds`, `geoCentroid`, `geoArea`, `geoLength`, `geoContains`                                       |
+| Math        | `interpolateGreatCircle`, `angularDistance`, `destination`, `geoRotation`                                                               |
 
 ## Usage
 
 ```ts
 import { geoMercator, geoPath, geoGraticule, geoSphere } from "@zyraxon-ai/own-geo"
 
-const projection = geoMercator().fitExtent([[0, 0], [800, 500]], land)
+const projection = geoMercator().fitExtent(
+  [
+    [0, 0],
+    [800, 500],
+  ],
+  land,
+)
 const path = geoPath(projection)
 svg.innerHTML = [
   `<path d="${path(geoSphere())}" fill="#0b0f1a"/>`,

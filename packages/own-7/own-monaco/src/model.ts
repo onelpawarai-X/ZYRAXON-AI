@@ -57,7 +57,12 @@ class UndoStack {
 
   push(entry: UndoEntry): void {
     const last = this.undoEntries[this.undoEntries.length - 1]
-    const canMerge = last && entry.timestamp < this.mergeUntil && last.forward.length === 1 && entry.forward.length === 1 && last.inverse.length === 1
+    const canMerge =
+      last &&
+      entry.timestamp < this.mergeUntil &&
+      last.forward.length === 1 &&
+      entry.forward.length === 1 &&
+      last.inverse.length === 1
     if (canMerge) {
       const previous = last.forward[0]!
       const next = entry.forward[0]!
@@ -206,10 +211,16 @@ export class TextModel {
     this.buffer.setEol(eol)
   }
 
-  applyEdits(edits: readonly EditOperation[], options: { pushUndo?: boolean; selectionsBefore?: Position[]; selectionsAfter?: Position[] } = {}): ModelChangeEvent | null {
+  applyEdits(
+    edits: readonly EditOperation[],
+    options: { pushUndo?: boolean; selectionsBefore?: Position[]; selectionsAfter?: Position[] } = {},
+  ): ModelChangeEvent | null {
     if (edits.length === 0) return null
     const normalized = edits.map((edit) => ({
-      range: { start: this.buffer.validatePosition(edit.range.start), end: this.buffer.validatePosition(edit.range.end) },
+      range: {
+        start: this.buffer.validatePosition(edit.range.start),
+        end: this.buffer.validatePosition(edit.range.end),
+      },
       text: edit.text,
     }))
     const inverse: EditOperation[] = normalized.map((edit) => {
@@ -221,7 +232,9 @@ export class TextModel {
           : { line: edit.range.start.line + lines.length - 1, column: lines[lines.length - 1]!.length + 1 }
       return { range: { start: edit.range.start, end }, text: removed }
     })
-    for (const edit of [...normalized].sort((a, b) => this.buffer.offsetAt(b.range.start) - this.buffer.offsetAt(a.range.start))) {
+    for (const edit of [...normalized].sort(
+      (a, b) => this.buffer.offsetAt(b.range.start) - this.buffer.offsetAt(a.range.start),
+    )) {
       this.buffer.replace(edit.range, edit.text)
     }
     this.versionId++
@@ -235,7 +248,12 @@ export class TextModel {
         timestamp: Date.now(),
       })
     }
-    const event: ModelChangeEvent = { versionId: this.versionId, changes: normalized, isUndoing: false, isRedoing: false }
+    const event: ModelChangeEvent = {
+      versionId: this.versionId,
+      changes: normalized,
+      isUndoing: false,
+      isRedoing: false,
+    }
     this.emit(event)
     return event
   }
@@ -255,7 +273,12 @@ export class TextModel {
     for (const edit of entry.inverse) this.buffer.replace(edit.range, edit.text)
     this.versionId++
     this.tokenCache = null
-    const event: ModelChangeEvent = { versionId: this.versionId, changes: entry.inverse, isUndoing: true, isRedoing: false }
+    const event: ModelChangeEvent = {
+      versionId: this.versionId,
+      changes: entry.inverse,
+      isUndoing: true,
+      isRedoing: false,
+    }
     this.emit(event)
     return event
   }
@@ -279,7 +302,8 @@ export class TextModel {
   }
 
   removeDecorations(ownerId?: number): void {
-    for (const [id, decoration] of this.decorations) if (ownerId === undefined || decoration.ownerId === ownerId) this.decorations.delete(id)
+    for (const [id, decoration] of this.decorations)
+      if (ownerId === undefined || decoration.ownerId === ownerId) this.decorations.delete(id)
   }
 
   getDecorations(): Decoration[] {
@@ -287,7 +311,10 @@ export class TextModel {
   }
 
   setMarkers(ownerId: number, markers: readonly Marker[]): void {
-    this.markers.set(ownerId, markers.map((marker) => ({ ...marker, range: this.normalizeRange(marker.range) })))
+    this.markers.set(
+      ownerId,
+      markers.map((marker) => ({ ...marker, range: this.normalizeRange(marker.range) })),
+    )
   }
 
   getMarkers(): Marker[] {
@@ -297,7 +324,8 @@ export class TextModel {
   normalizeRange(range: Range): Range {
     const start = this.buffer.validatePosition(range.start)
     const end = this.buffer.validatePosition(range.end)
-    if (start.line > end.line || (start.line === end.line && start.column > end.column)) return { start: end, end: start }
+    if (start.line > end.line || (start.line === end.line && start.column > end.column))
+      return { start: end, end: start }
     return { start, end }
   }
 

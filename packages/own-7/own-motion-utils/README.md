@@ -13,23 +13,23 @@ Replaces `motion-utils`. Framework-agnostic math, easing, colour, timing and str
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Easing | `easeIn…easeInOutCubic`, `cubicBezier`, `steps`, `resolveEasing`, `springCurve`, `linearStops` |
-| Colour | `parseColor`, `toRgbString`, `toHslString`, `mixColors`, `withAlpha`, `luminance`, `contrastRatio`, `readableTextColor` |
-| Math | `clamp`, `lerp`, `remap`, `progress`, `snap`, `interpolate`, `bisectLeft`, `newtonRaphson` |
-| Timing | `Clock`, `createManualClock`, `FrameScheduler`, `Stopwatch`, `throttle`, `debounce`, `delay` |
-| Structure | `shallowEqual`, `deepEqual`, `LRUCache`, `Emitter`, `BatchNotifier`, `createId` |
-| Values | `parseValueKind`, `splitUnit`, `formatUnit`, `parseTransform`, `buildTransform`, `TRANSFORM_PROPS` |
+| Area      | Exports                                                                                                                 |
+| --------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Easing    | `easeIn…easeInOutCubic`, `cubicBezier`, `steps`, `resolveEasing`, `springCurve`, `linearStops`                          |
+| Colour    | `parseColor`, `toRgbString`, `toHslString`, `mixColors`, `withAlpha`, `luminance`, `contrastRatio`, `readableTextColor` |
+| Math      | `clamp`, `lerp`, `remap`, `progress`, `snap`, `interpolate`, `bisectLeft`, `newtonRaphson`                              |
+| Timing    | `Clock`, `createManualClock`, `FrameScheduler`, `Stopwatch`, `throttle`, `debounce`, `delay`                            |
+| Structure | `shallowEqual`, `deepEqual`, `LRUCache`, `Emitter`, `BatchNotifier`, `createId`                                         |
+| Values    | `parseValueKind`, `splitUnit`, `formatUnit`, `parseTransform`, `buildTransform`, `TRANSFORM_PROPS`                      |
 
 ## Usage
 
 ```ts
 import { easeOutCubic, mixColors, createManualClock } from "@zyraxon-ai/own-motion-utils"
 
-const eased = easeOutCubic(0.4)                 // 0.784
+const eased = easeOutCubic(0.4) // 0.784
 const blended = mixColors("#4f8ef7", "#f7784f", 0.5)
-const clock = createManualClock()               // deterministic time in tests
+const clock = createManualClock() // deterministic time in tests
 clock.advance(16.7)
 ```
 

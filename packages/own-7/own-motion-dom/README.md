@@ -13,13 +13,13 @@ Replaces `motion-dom`. DOM animation engine: motion values, tween/spring/inertia
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Values | `motionValue`, `MotionValue`, `isMotionValue`, `MotionValueOptions` |
-| Tracks | `createTrack`, `TweenTrack`, `SpringTrack`, `InertiaTrack`, `BoundTrack`, `RepeatType` |
+| Area   | Exports                                                                                    |
+| ------ | ------------------------------------------------------------------------------------------ |
+| Values | `motionValue`, `MotionValue`, `isMotionValue`, `MotionValueOptions`                        |
+| Tracks | `createTrack`, `TweenTrack`, `SpringTrack`, `InertiaTrack`, `BoundTrack`, `RepeatType`     |
 | Runner | `createRunner`, `AnimationRunner`, `AnimationSequence`, `PlaybackControls`, `SequenceStep` |
-| Style | `applyStyle`, `buildStyle`, `styleString`, `parseStyleString`, `classifyProp`, `kebabCase` |
-| Scroll | `scrollProgress`, `ScrollTimeline`, `resolveScrollRange`, `parallax`, `elementProgress` |
+| Style  | `applyStyle`, `buildStyle`, `styleString`, `parseStyleString`, `classifyProp`, `kebabCase` |
+| Scroll | `scrollProgress`, `ScrollTimeline`, `resolveScrollRange`, `parallax`, `elementProgress`    |
 
 ## Usage
 

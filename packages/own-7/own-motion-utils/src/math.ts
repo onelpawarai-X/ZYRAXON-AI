@@ -14,7 +14,14 @@ export function inverseLerp(from: number, to: number, value: number): number {
   return (value - from) / (to - from)
 }
 
-export function remap(value: number, inMin: number, inMax: number, outMin: number, outMax: number, shouldClamp = false): number {
+export function remap(
+  value: number,
+  inMin: number,
+  inMax: number,
+  outMin: number,
+  outMax: number,
+  shouldClamp = false,
+): number {
   const t = inverseLerp(inMin, inMax, value)
   const mapped = lerp(outMin, outMax, t)
   return shouldClamp ? clamp(mapped, Math.min(outMin, outMax), Math.max(outMin, outMax)) : mapped

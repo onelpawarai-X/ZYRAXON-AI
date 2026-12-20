@@ -12,12 +12,12 @@ Replaces `@pierre/trees`. File tree model: build from paths, status rollups, sel
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Build | `buildFileTree`, `FileInput`, `FileTreeOptions` |
-| Nodes | `FileNode`, `FileNodeType`, `FileStatus` |
-| Selection | `FileTree.select`, `SelectOptions`, `breadcrumbs` |
-| Aggregation | `statusCounts`, `groupByTopLevel` |
+| Area        | Exports                                           |
+| ----------- | ------------------------------------------------- |
+| Build       | `buildFileTree`, `FileInput`, `FileTreeOptions`   |
+| Nodes       | `FileNode`, `FileNodeType`, `FileStatus`          |
+| Selection   | `FileTree.select`, `SelectOptions`, `breadcrumbs` |
+| Aggregation | `statusCounts`, `groupByTopLevel`                 |
 
 ## Usage
 

@@ -64,13 +64,21 @@ describe("collection helpers", () => {
   })
 
   test("rejects unknown containers and indices", () => {
-    expect(() => moveBetweenContainers({ a: [1] }, { container: "a", index: 0 }, { container: "b", index: 0 })).toThrow(/Unknown container/)
-    expect(() => moveBetweenContainers({ a: [1] }, { container: "a", index: 5 }, { container: "a", index: 0 })).toThrow(/No item/)
+    expect(() => moveBetweenContainers({ a: [1] }, { container: "a", index: 0 }, { container: "b", index: 0 })).toThrow(
+      /Unknown container/,
+    )
+    expect(() => moveBetweenContainers({ a: [1] }, { container: "a", index: 5 }, { container: "a", index: 0 })).toThrow(
+      /No item/,
+    )
   })
 
   test("flattening and lookup", () => {
     const containers = { a: [1, 2], b: [3] }
-    expect(flattenContainers(containers).map((entry) => `${entry.container}:${entry.index}`)).toEqual(["a:0", "a:1", "b:0"])
+    expect(flattenContainers(containers).map((entry) => `${entry.container}:${entry.index}`)).toEqual([
+      "a:0",
+      "a:1",
+      "b:0",
+    ])
     expect(flattenContainers(containers, ["b", "a"]).map((entry) => entry.container)).toEqual(["b", "a", "a"])
     expect(findContainerOf(containers, 1)).toBe("a")
     expect(findContainerOf(containers, 2)).toBeUndefined()

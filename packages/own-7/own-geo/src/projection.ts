@@ -150,7 +150,7 @@ function createProjection(name: string, raw: RawProjection, options: ProjectionO
   let translateValue: [number, number] = options.translate ?? [480, 250]
   let rotateValue: [number, number, number] = options.rotate ?? [0, 0, 0]
   let centerValue: GeoPoint = options.center ?? [0, 0]
-  let clipAngleValue: number | null = options.clipAngle ?? (raw.clipAngle ?? null)
+  let clipAngleValue: number | null = options.clipAngle ?? raw.clipAngle ?? null
   let precisionValue = options.precision ?? 2.5
 
   const project = (point: GeoPoint): [number, number] | null => {
@@ -229,13 +229,25 @@ function createProjection(name: string, raw: RawProjection, options: ProjectionO
       if (!bounds) return projection
       const [[bx0], [,]] = bounds
       const objectWidth = Math.max(1e-9, bounds[1][0] - bx0)
-      return api.fitExtent([[0, 0], [width, width * (bounds[1][1] - bounds[0][1]) / objectWidth]], object)
+      return api.fitExtent(
+        [
+          [0, 0],
+          [width, (width * (bounds[1][1] - bounds[0][1])) / objectWidth],
+        ],
+        object,
+      )
     },
     fitHeight(height: number, object: GeoObject): Projection {
       const bounds = projectionBounds(projection, object)
       if (!bounds) return projection
       const objectHeight = Math.max(1e-9, bounds[1][1] - bounds[0][1])
-      return api.fitExtent([[0, 0], [height * (bounds[1][0] - bounds[0][0]) / objectHeight, height]], object)
+      return api.fitExtent(
+        [
+          [0, 0],
+          [(height * (bounds[1][0] - bounds[0][0])) / objectHeight, height],
+        ],
+        object,
+      )
     },
   }
   Object.assign(projection, api)
@@ -258,7 +270,12 @@ function projectionBounds(projection: Projection, object: GeoObject): [[number, 
     maxX = Math.max(maxX, projected[0])
     maxY = Math.max(maxY, projected[1])
   })
-  return found ? [[minX, minY], [maxX, maxY]] : null
+  return found
+    ? [
+        [minX, minY],
+        [maxX, maxY],
+      ]
+    : null
 }
 
 export function forEachCoordinate(object: GeoObject, callback: (point: GeoPoint) => void): void {
@@ -312,7 +329,7 @@ export function geoOrthographic(options: ProjectionOptions = {}): Projection {
     if (rho > 1) return null
     const c = Math.asin(Math.min(1, rho))
     const lambda = Math.atan2(x, Math.sqrt(1 - rho * rho) || 0)
-    const phi = rho === 0 ? 0 : Math.asin(Math.min(1, Math.max(-1, y / rho))) * Math.cos(c) / Math.cos(c)
+    const phi = rho === 0 ? 0 : (Math.asin(Math.min(1, Math.max(-1, y / rho))) * Math.cos(c)) / Math.cos(c)
     return [lambda, rho === 0 ? 0 : phi]
   }
   raw.clipAngle = 90
@@ -362,7 +379,10 @@ export function geoStereographic(options: ProjectionOptions = {}): Projection {
   raw.invert = (x, y) => {
     const rho = Math.hypot(x, y)
     const c = 2 * Math.atan(rho)
-    return [Math.atan2(x * Math.sin(c), rho * Math.cos(c)), Math.asin(Math.min(1, Math.max(-1, rho === 0 ? 0 : (y * Math.sin(c)) / rho)))]
+    return [
+      Math.atan2(x * Math.sin(c), rho * Math.cos(c)),
+      Math.asin(Math.min(1, Math.max(-1, rho === 0 ? 0 : (y * Math.sin(c)) / rho))),
+    ]
   }
   raw.clipAngle = 90
   return createProjection("stereographic", raw, options)
@@ -387,7 +407,13 @@ export function geoConicEquidistant(options: ProjectionOptions & { parallels?: [
 export function interpolateGreatCircle(a: GeoPoint, b: GeoPoint, t: number): GeoPoint {
   const [lambda0, phi0] = [radians(a[0]), radians(a[1])]
   const [lambda1, phi1] = [radians(b[0]), radians(b[1])]
-  const d = 2 * Math.asin(Math.sqrt(Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2))
+  const d =
+    2 *
+    Math.asin(
+      Math.sqrt(
+        Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2,
+      ),
+    )
   if (d === 0) return [...a]
   const A = Math.sin((1 - t) * d) / Math.sin(d)
   const B = Math.sin(t * d) / Math.sin(d)
@@ -400,6 +426,7 @@ export function interpolateGreatCircle(a: GeoPoint, b: GeoPoint, t: number): Geo
 export function angularDistance(a: GeoPoint, b: GeoPoint): number {
   const [lambda0, phi0] = [radians(a[0]), radians(a[1])]
   const [lambda1, phi1] = [radians(b[0]), radians(b[1])]
-  const value = Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2
+  const value =
+    Math.sin((phi1 - phi0) / 2) ** 2 + Math.cos(phi0) * Math.cos(phi1) * Math.sin((lambda1 - lambda0) / 2) ** 2
   return 2 * Math.asin(Math.min(1, Math.sqrt(value)))
 }

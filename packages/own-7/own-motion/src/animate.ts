@@ -90,7 +90,10 @@ function writeTarget(target: AnimationTarget, prop: string, value: AnimatableVal
 
 const UNITLESS = new Set(["opacity", "zIndex", "lineHeight", "flex", "order", "scale", "fontWeight"])
 
-function normalizeKeyframes(input: Keyframes | readonly KeyframeObject[], from?: AnimatableValue): Map<string, AnimatableValue[]> {
+function normalizeKeyframes(
+  input: Keyframes | readonly KeyframeObject[],
+  from?: AnimatableValue,
+): Map<string, AnimatableValue[]> {
   const map = new Map<string, AnimatableValue[]>()
   if (Array.isArray(input)) {
     for (const frame of input as readonly KeyframeObject[]) {
@@ -136,7 +139,8 @@ export function animate(
       writeTarget(target, prop, next)
       options.onUpdate?.({ ...latest })
     })
-    const numeric = typeof framesWithStart[0] === "number" && typeof framesWithStart[framesWithStart.length - 1] === "number"
+    const numeric =
+      typeof framesWithStart[0] === "number" && typeof framesWithStart[framesWithStart.length - 1] === "number"
     const springOptions: SpringOptions = {
       stiffness: options.stiffness,
       damping: options.damping,
@@ -147,7 +151,11 @@ export function animate(
     }
     const track =
       options.type === "spring" && numeric
-        ? new SpringTrack(Number(framesWithStart[0]), Number(framesWithStart[framesWithStart.length - 1]), springOptions)
+        ? new SpringTrack(
+            Number(framesWithStart[0]),
+            Number(framesWithStart[framesWithStart.length - 1]),
+            springOptions,
+          )
         : new TweenTrack(framesWithStart[0], framesWithStart[framesWithStart.length - 1], {
             keyframes: framesWithStart,
             duration: options.duration ?? 300,
@@ -192,7 +200,10 @@ export function animate(
   return controls
 }
 
-export function stagger(delay: number, options: { start?: number; from?: "first" | "last" | "center"; ease?: (t: number) => number } = {}): (index: number, total: number) => number {
+export function stagger(
+  delay: number,
+  options: { start?: number; from?: "first" | "last" | "center"; ease?: (t: number) => number } = {},
+): (index: number, total: number) => number {
   const start = options.start ?? 0
   const ease = options.ease ?? ((t: number) => t)
   return (index: number, total: number) => {

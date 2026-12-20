@@ -82,7 +82,11 @@ export interface ContinuousScale {
 }
 
 /** Linear scale with invert, ticks, nice and clamping. */
-export function linearScale(domain: readonly number[], range: readonly number[], options: ContinuousScaleOptions = {}): ContinuousScale {
+export function linearScale(
+  domain: readonly number[],
+  range: readonly number[],
+  options: ContinuousScaleOptions = {},
+): ContinuousScale {
   let domainValues: [number, number] = [domain[0] ?? 0, domain[1] ?? 1]
   let rangeValues: [number, number] = [range[0] ?? 0, range[1] ?? 1]
   let clampEnabled = options.clamp ?? false
@@ -243,7 +247,11 @@ export interface BandScale {
 }
 
 /** Band scale for categorical axes (bar charts). */
-export function bandScale(domain: readonly string[], range: readonly [number, number], options: BandScaleOptions = {}): BandScale {
+export function bandScale(
+  domain: readonly string[],
+  range: readonly [number, number],
+  options: BandScaleOptions = {},
+): BandScale {
   const values = [...domain]
   const padding = options.padding ?? 0
   const inner = options.paddingInner ?? padding
@@ -293,7 +301,11 @@ export interface PointScale {
 }
 
 /** Point scale: band scale with zero bandwidth. */
-export function pointScale(domain: readonly string[], range: readonly [number, number], options: BandScaleOptions = {}): PointScale {
+export function pointScale(
+  domain: readonly string[],
+  range: readonly [number, number],
+  options: BandScaleOptions = {},
+): PointScale {
   const values = [...domain]
   const padding = options.padding ?? 0
   const outer = options.paddingOuter ?? padding
@@ -301,7 +313,8 @@ export function pointScale(domain: readonly string[], range: readonly [number, n
   const start = range[0]
   const stop = range[1]
   const step = values.length > 1 ? (stop - start) / (values.length - 1 + outer * 2) : 0
-  const offset = values.length > 1 ? start + step * outer + (stop - start - step * (values.length - 1)) * align : (start + stop) / 2
+  const offset =
+    values.length > 1 ? start + step * outer + (stop - start - step * (values.length - 1)) * align : (start + stop) / 2
   const positions = new Map<string, number>()
   values.forEach((value, index) => positions.set(value, offset + index * step))
   const scale = ((value: string): number | undefined => positions.get(value)) as PointScale
@@ -327,7 +340,11 @@ export interface OrdinalScale<T = string> {
 }
 
 /** Ordinal scale mapping categories onto discrete values (colours, shapes). */
-export function ordinalScale<T = string>(domain: readonly string[], range: readonly T[], unknownValue?: T): OrdinalScale<T> {
+export function ordinalScale<T = string>(
+  domain: readonly string[],
+  range: readonly T[],
+  unknownValue?: T,
+): OrdinalScale<T> {
   let values = [...domain]
   let outputs = [...range]
   let unknown = unknownValue
@@ -416,7 +433,10 @@ export function thresholdScale(domain: readonly number[], range: readonly number
     invertExtent(value: number): [number, number] {
       const index = range.indexOf(value)
       if (index === -1) return [Number.NaN, Number.NaN]
-      return [index === 0 ? Number.NEGATIVE_INFINITY : thresholds[index - 1]!, index === thresholds.length ? Number.POSITIVE_INFINITY : thresholds[index]!]
+      return [
+        index === 0 ? Number.NEGATIVE_INFINITY : thresholds[index - 1]!,
+        index === thresholds.length ? Number.POSITIVE_INFINITY : thresholds[index]!,
+      ]
     },
     copy: () => thresholdScale(thresholds, range),
   })
@@ -453,7 +473,8 @@ export function logScale(domain: readonly number[], range: readonly number[], op
           if (position >= d0 - 1e-9 && position <= d1 + 1e-9) values.push(value)
         }
       }
-      if (values.length > count * 4) return values.filter((_value, index) => index % Math.ceil(values.length / count) === 0)
+      if (values.length > count * 4)
+        return values.filter((_value, index) => index % Math.ceil(values.length / count) === 0)
       return values
     },
     nice(count = 10): LogScale {
@@ -474,7 +495,11 @@ export interface PowScaleOptions extends ContinuousScaleOptions {
 }
 
 /** Power scale (sqrt is exponent 0.5). */
-export function powScale(domain: readonly number[], range: readonly number[], options: PowScaleOptions = {}): ContinuousScale {
+export function powScale(
+  domain: readonly number[],
+  range: readonly number[],
+  options: PowScaleOptions = {},
+): ContinuousScale {
   const exponent = options.exponent ?? 1
   const transform = (value: number): number => Math.sign(value) * Math.abs(value) ** exponent
   const untransform = (value: number): number => Math.sign(value) * Math.abs(value) ** (1 / exponent)

@@ -12,12 +12,12 @@ Replaces `@xterm/addon-fit`. Terminal fit addon: cell measurement, grid proposal
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Proposal | `proposeDimensions`, `FitDimensions`, `ProposeOptions`, `normalizePadding` |
-| Measurement | `measureCell`, `estimateCellFromFont`, `TextMeasurePort` |
-| Addon | `FitAddon`, `createFitAddon`, `FitResult`, `FitPort`, `ObserverPort` |
-| Utilities | `computeScrollbarWidth`, `debounce` |
+| Area        | Exports                                                                    |
+| ----------- | -------------------------------------------------------------------------- |
+| Proposal    | `proposeDimensions`, `FitDimensions`, `ProposeOptions`, `normalizePadding` |
+| Measurement | `measureCell`, `estimateCellFromFont`, `TextMeasurePort`                   |
+| Addon       | `FitAddon`, `createFitAddon`, `FitResult`, `FitPort`, `ObserverPort`       |
+| Utilities   | `computeScrollbarWidth`, `debounce`                                        |
 
 ## Usage
 

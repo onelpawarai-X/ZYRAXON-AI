@@ -47,7 +47,12 @@ export function createManualClock(options: ManualClockOptions = {}): ManualClock
   const frames = new Map<number, ScheduledTimer>()
   let lastFrameTime = now
 
-  const schedule = (collection: Map<number, ScheduledTimer>, callback: (time: number, delta: number) => void, delay: number, frame: boolean): number => {
+  const schedule = (
+    collection: Map<number, ScheduledTimer>,
+    callback: (time: number, delta: number) => void,
+    delay: number,
+    frame: boolean,
+  ): number => {
     const id = nextId++
     collection.set(id, {
       id,
@@ -264,7 +269,11 @@ export class FrameScheduler {
   }
 }
 
-export function throttle<Args extends unknown[]>(fn: (...args: Args) => void, waitMs: number, clock: Clock): (...args: Args) => void {
+export function throttle<Args extends unknown[]>(
+  fn: (...args: Args) => void,
+  waitMs: number,
+  clock: Clock,
+): (...args: Args) => void {
   let last = -Infinity
   let pendingArgs: Args | null = null
   let timer: TimerHandle | null = null
@@ -293,7 +302,11 @@ export function throttle<Args extends unknown[]>(fn: (...args: Args) => void, wa
   }
 }
 
-export function debounce<Args extends unknown[]>(fn: (...args: Args) => void, waitMs: number, clock: Clock): (...args: Args) => void {
+export function debounce<Args extends unknown[]>(
+  fn: (...args: Args) => void,
+  waitMs: number,
+  clock: Clock,
+): (...args: Args) => void {
   let timer: TimerHandle | null = null
   return (...args: Args) => {
     if (timer) clock.clearTimeout(timer)

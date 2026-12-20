@@ -125,7 +125,12 @@ export class SortableContext {
     for (let index = start; index <= end; index++) {
       const id = this.items[index]!
       if (id === activeId) continue
-      transforms.set(id, axis === "y" ? { x: 0, y: forward ? -step : step, scaleX: 1, scaleY: 1 } : { x: forward ? -step : step, y: 0, scaleX: 1, scaleY: 1 })
+      transforms.set(
+        id,
+        axis === "y"
+          ? { x: 0, y: forward ? -step : step, scaleX: 1, scaleY: 1 }
+          : { x: forward ? -step : step, y: 0, scaleX: 1, scaleY: 1 },
+      )
     }
     return transforms
   }
@@ -140,7 +145,8 @@ export class SortableContext {
     if (total === 0) return 0
     const step = key === "ArrowLeft" || key === "ArrowUp" ? -1 : key === "ArrowRight" || key === "ArrowDown" ? 1 : 0
     if (step === 0) return current
-    const delta = this.strategy === "grid" ? (key === "ArrowUp" || key === "ArrowDown" ? step * this.columns : step) : step
+    const delta =
+      this.strategy === "grid" ? (key === "ArrowUp" || key === "ArrowDown" ? step * this.columns : step) : step
     return Math.min(Math.max(0, current + delta), total - 1)
   }
 }

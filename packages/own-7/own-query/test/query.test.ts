@@ -34,7 +34,9 @@ async function settle(clock: ReturnType<typeof createManualClock>, steps = 6): P
 
 describe("key helpers", () => {
   test("hashQueryKey is order independent", () => {
-    expect(hashQueryKey(["todos", { status: "done", page: 1 }])).toBe(hashQueryKey(["todos", { page: 1, status: "done" }]))
+    expect(hashQueryKey(["todos", { status: "done", page: 1 }])).toBe(
+      hashQueryKey(["todos", { page: 1, status: "done" }]),
+    )
     expect(hashQueryKey(["todos", 1])).not.toBe(hashQueryKey(["todos", 2]))
   })
 

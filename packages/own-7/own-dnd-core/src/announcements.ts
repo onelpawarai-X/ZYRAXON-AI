@@ -18,9 +18,13 @@ const positionText = (context: AnnouncementContext): string =>
 export const defaultAnnouncements: DragAnnouncements = {
   onDragStart: ({ activeId }) => `Picked up draggable item ${activeId}.`,
   onDragOver: ({ activeId, overId, position, total }) =>
-    overId ? `Draggable item ${activeId} was moved over droppable area ${overId}${positionText({ activeId, overId, position, total })}.` : `Draggable item ${activeId} is no longer over a droppable area.`,
+    overId
+      ? `Draggable item ${activeId} was moved over droppable area ${overId}${positionText({ activeId, overId, position, total })}.`
+      : `Draggable item ${activeId} is no longer over a droppable area.`,
   onDragEnd: ({ activeId, overId }) =>
-    overId ? `Draggable item ${activeId} was dropped over droppable area ${overId}.` : `Draggable item ${activeId} was dropped.`,
+    overId
+      ? `Draggable item ${activeId} was dropped over droppable area ${overId}.`
+      : `Draggable item ${activeId} was dropped.`,
   onDragCancel: ({ activeId }) => `Dragging was cancelled. Draggable item ${activeId} was dropped.`,
 }
 
@@ -43,7 +47,11 @@ export class DragAnnouncer {
     this.messages = { ...defaultAnnouncements, ...messages }
   }
 
-  announce(event: keyof DragAnnouncements, context: AnnouncementContext, priority: "polite" | "assertive" = "polite"): void {
+  announce(
+    event: keyof DragAnnouncements,
+    context: AnnouncementContext,
+    priority: "polite" | "assertive" = "polite",
+  ): void {
     const message = this.messages[event](context)
     if (message === this.lastMessage) return
     this.lastMessage = message
@@ -60,7 +68,10 @@ export class DragAnnouncer {
 }
 
 /** In-memory live region used by tests and non-DOM adapters. */
-export function createMemoryLiveRegion(): LiveRegionPort & { readonly history: string[]; readonly lastMessage: string } {
+export function createMemoryLiveRegion(): LiveRegionPort & {
+  readonly history: string[]
+  readonly lastMessage: string
+} {
   const history: string[] = []
   return {
     announce(message: string) {

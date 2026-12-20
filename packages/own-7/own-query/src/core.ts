@@ -71,7 +71,8 @@ export function hashQueryKey(key: QueryKey): string {
   return JSON.stringify(key, (_key, value) => {
     if (value && typeof value === "object" && !Array.isArray(value)) {
       const sorted: Record<string, unknown> = {}
-      for (const key of Object.keys(value as Record<string, unknown>).sort()) sorted[key] = (value as Record<string, unknown>)[key]
+      for (const key of Object.keys(value as Record<string, unknown>).sort())
+        sorted[key] = (value as Record<string, unknown>)[key]
       return sorted
     }
     return value
@@ -168,7 +169,7 @@ export class Query<TData = unknown, TKey extends QueryKey = QueryKey> {
       fetchStatus: "idle",
       data: initial,
       error: null,
-      dataUpdatedAt: initial !== undefined ? options.initialDataUpdatedAt ?? this.clock.now() : 0,
+      dataUpdatedAt: initial !== undefined ? (options.initialDataUpdatedAt ?? this.clock.now()) : 0,
       errorUpdatedAt: 0,
       failureCount: 0,
       isInvalidated: false,
@@ -256,49 +257,49 @@ export class Query<TData = unknown, TKey extends QueryKey = QueryKey> {
       let failureCount = this.state.failureCount
       try {
         for (;;) {
-        try {
-          const data = await queryFn({
-            queryKey: this.options.queryKey,
-            signal: controller.signal,
-            meta: this.options.meta,
-            client: this.client,
-          })
-          if (controller.signal.aborted) throw new Error("Query aborted")
-          const previous = this.state.data
-          const next = this.options.structuralSharing === false ? data : replaceEqualDeep(previous as TData, data)
-          this.setState({
-            status: "success",
-            data: next,
-            error: null,
-            errorUpdatedAt: 0,
-            dataUpdatedAt: this.clock.now(),
-            failureCount: 0,
-            isInvalidated: false,
-            fetchStatus: "idle",
-          })
-          this.resolveSelected(next)
-          return next
-        } catch (error) {
-          if (controller.signal.aborted) {
-            this.setState({ fetchStatus: "idle" })
-            throw error
-          }
-          failureCount += 1
-          const shouldRetry = resolveRetryValue(this.options.retry, failureCount, error)
-          if (!shouldRetry) {
+          try {
+            const data = await queryFn({
+              queryKey: this.options.queryKey,
+              signal: controller.signal,
+              meta: this.options.meta,
+              client: this.client,
+            })
+            if (controller.signal.aborted) throw new Error("Query aborted")
+            const previous = this.state.data
+            const next = this.options.structuralSharing === false ? data : replaceEqualDeep(previous as TData, data)
             this.setState({
-              status: "error",
-              error,
-              errorUpdatedAt: this.clock.now(),
-              failureCount,
+              status: "success",
+              data: next,
+              error: null,
+              errorUpdatedAt: 0,
+              dataUpdatedAt: this.clock.now(),
+              failureCount: 0,
+              isInvalidated: false,
               fetchStatus: "idle",
             })
-            throw error
+            this.resolveSelected(next)
+            return next
+          } catch (error) {
+            if (controller.signal.aborted) {
+              this.setState({ fetchStatus: "idle" })
+              throw error
+            }
+            failureCount += 1
+            const shouldRetry = resolveRetryValue(this.options.retry, failureCount, error)
+            if (!shouldRetry) {
+              this.setState({
+                status: "error",
+                error,
+                errorUpdatedAt: this.clock.now(),
+                failureCount,
+                fetchStatus: "idle",
+              })
+              throw error
+            }
+            const delay = (this.options.retryDelay ?? defaultRetryDelay)(failureCount, error)
+            this.setState({ failureCount, fetchStatus: "fetching" })
+            await this.wait(delay, controller.signal)
           }
-          const delay = (this.options.retryDelay ?? defaultRetryDelay)(failureCount, error)
-          this.setState({ failureCount, fetchStatus: "fetching" })
-          await this.wait(delay, controller.signal)
-        }
         }
       } finally {
         this.promise = null
@@ -340,7 +341,10 @@ export class Query<TData = unknown, TKey extends QueryKey = QueryKey> {
   }
 
   setData(updater: TData | ((previous: TData | undefined) => TData | undefined)): TData | undefined {
-    const next = typeof updater === "function" ? (updater as (previous: TData | undefined) => TData | undefined)(this.state.data) : updater
+    const next =
+      typeof updater === "function"
+        ? (updater as (previous: TData | undefined) => TData | undefined)(this.state.data)
+        : updater
     this.setState({
       data: next,
       status: next === undefined ? "pending" : "success",
@@ -558,7 +562,14 @@ export class QueryObserver<TData = unknown, TKey extends QueryKey = QueryKey> {
         ? (this.options.placeholderData as (previous: TData | undefined) => TData | undefined)(undefined)
         : this.options.placeholderData
     if (placeholder === undefined) return result
-    return { ...result, data: placeholder, isPlaceholderData: true, status: "success", isSuccess: true, isPending: false }
+    return {
+      ...result,
+      data: placeholder,
+      isPlaceholderData: true,
+      status: "success",
+      isSuccess: true,
+      isPending: false,
+    }
   }
 
   private notify(): void {
@@ -593,7 +604,12 @@ export interface MutationOptions<TData = unknown, TVariables = void, TError = un
   onMutate?: (variables: TVariables) => Promise<unknown> | unknown
   onSuccess?: (data: TData, variables: TVariables, context: unknown) => Promise<unknown> | unknown
   onError?: (error: TError, variables: TVariables, context: unknown) => Promise<unknown> | unknown
-  onSettled?: (data: TData | undefined, error: TError | null, variables: TVariables, context: unknown) => Promise<unknown> | unknown
+  onSettled?: (
+    data: TData | undefined,
+    error: TError | null,
+    variables: TVariables,
+    context: unknown,
+  ) => Promise<unknown> | unknown
   retry?: RetryValue
   retryDelay?: (attemptIndex: number, error: unknown) => number
   meta?: Record<string, unknown>
@@ -674,7 +690,14 @@ export class Mutation<TData = unknown, TVariables = void, TError = unknown> {
   }
 
   reset(): void {
-    this.setState({ status: "idle", data: undefined, error: null, variables: undefined, failureCount: 0, isPaused: false })
+    this.setState({
+      status: "idle",
+      data: undefined,
+      error: null,
+      variables: undefined,
+      failureCount: 0,
+      isPaused: false,
+    })
   }
 
   async execute(variables: TVariables): Promise<TData> {
@@ -806,7 +829,9 @@ export class QueryClient {
     return this.defaultOptions
   }
 
-  query<TData = unknown, TKey extends QueryKey = QueryKey>(options: QueryOptions<TData, TKey>): QueryObserver<TData, TKey> {
+  query<TData = unknown, TKey extends QueryKey = QueryKey>(
+    options: QueryOptions<TData, TKey>,
+  ): QueryObserver<TData, TKey> {
     return new QueryObserver(this, { ...(this.defaultOptions as unknown as QueryOptions<TData, TKey>), ...options })
   }
 
@@ -816,10 +841,14 @@ export class QueryClient {
   }
 
   prefetchQuery<TData = unknown, TKey extends QueryKey = QueryKey>(options: QueryOptions<TData, TKey>): Promise<void> {
-    return this.fetchQuery(options).then(() => undefined).catch(() => undefined)
+    return this.fetchQuery(options)
+      .then(() => undefined)
+      .catch(() => undefined)
   }
 
-  ensureQueryData<TData = unknown, TKey extends QueryKey = QueryKey>(options: QueryOptions<TData, TKey>): Promise<TData> {
+  ensureQueryData<TData = unknown, TKey extends QueryKey = QueryKey>(
+    options: QueryOptions<TData, TKey>,
+  ): Promise<TData> {
     const observer = this.query(options)
     const result = observer.getCurrentResult()
     if (result.data !== undefined && !result.isStale) return Promise.resolve(result.data)
@@ -830,7 +859,10 @@ export class QueryClient {
     return this.queryCache.get(hashQueryKey(key))?.getState().data as TData | undefined
   }
 
-  setQueryData<TData>(key: QueryKey, updater: TData | ((previous: TData | undefined) => TData | undefined)): TData | undefined {
+  setQueryData<TData>(
+    key: QueryKey,
+    updater: TData | ((previous: TData | undefined) => TData | undefined),
+  ): TData | undefined {
     const query = this.queryCache.get(hashQueryKey(key))
     if (!query) return undefined
     return query.setData(updater as never) as TData | undefined
@@ -840,7 +872,9 @@ export class QueryClient {
     const queries = this.queryCache.find(filters)
     for (const query of queries) query.invalidate()
     if (options.refetch === false) return Promise.resolve()
-    return Promise.all(queries.filter((query) => query.observerCount > 0).map((query) => query.fetch().catch(() => undefined))).then(() => undefined)
+    return Promise.all(
+      queries.filter((query) => query.observerCount > 0).map((query) => query.fetch().catch(() => undefined)),
+    ).then(() => undefined)
   }
 
   refetchQueries(filters: QueryFilters = {}): Promise<void> {
@@ -868,7 +902,9 @@ export class QueryClient {
     return this.mutationCache.getAll().filter((mutation) => mutation.getState().status === "pending").length
   }
 
-  mutation<TData = unknown, TVariables = void, TError = unknown>(options: MutationOptions<TData, TVariables, TError>): MutationObserver<TData, TVariables, TError> {
+  mutation<TData = unknown, TVariables = void, TError = unknown>(
+    options: MutationOptions<TData, TVariables, TError>,
+  ): MutationObserver<TData, TVariables, TError> {
     return new MutationObserver(this, options)
   }
 

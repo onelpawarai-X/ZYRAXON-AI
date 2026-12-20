@@ -12,12 +12,12 @@ Replaces `@dnd-kit/solid`. Solid integration: reactive DnD context, draggable/dr
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Context | `createDndContext`, `DndContext`, `DndContextOptions` |
+| Area    | Exports                                                    |
+| ------- | ---------------------------------------------------------- |
+| Context | `createDndContext`, `DndContext`, `DndContextOptions`      |
 | Handles | `DraggableHandle`, `DroppableHandle`, `SortableListHandle` |
-| Overlay | `dragOverlayState`, `DragOverlayState` |
-| Sorting | `reorderOnDrop` |
+| Overlay | `dragOverlayState`, `DragOverlayState`                     |
+| Sorting | `reorderOnDrop`                                            |
 
 ## Usage
 
@@ -26,7 +26,10 @@ import { createDndContext, reorderOnDrop } from "@zyraxon-ai/own-dnd-solid"
 
 const dnd = createDndContext({ collision: "closestCenter" })
 const handle = dnd.draggable("card-1", { data: { column: "todo" } })
-const list = dnd.sortableList({ items: () => cards(), onReorder: (from, to) => setCards(reorderOnDrop(cards(), from, to)) })
+const list = dnd.sortableList({
+  items: () => cards(),
+  onReorder: (from, to) => setCards(reorderOnDrop(cards(), from, to)),
+})
 ```
 
 ## Design notes

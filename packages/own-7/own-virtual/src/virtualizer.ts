@@ -78,7 +78,8 @@ export class Virtualizer {
     const previousEstimate = this.options.estimateSize
     this.options = { ...this.options, ...options }
     if (options.count !== undefined) this.count = Math.max(0, options.count)
-    if (this.count !== previousCount || (options.estimateSize && options.estimateSize !== previousEstimate)) this.rebuild()
+    if (this.count !== previousCount || (options.estimateSize && options.estimateSize !== previousEstimate))
+      this.rebuild()
     this.invalidateRange()
     this.emit()
   }
@@ -365,7 +366,10 @@ export class GridVirtualizer {
 }
 
 /** Computes masonry column placement for a set of items. */
-export function assignMasonryLanes(sizes: readonly number[], laneCount: number): { lanes: number[]; heights: number[] } {
+export function assignMasonryLanes(
+  sizes: readonly number[],
+  laneCount: number,
+): { lanes: number[]; heights: number[] } {
   const heights = new Array<number>(laneCount).fill(0)
   const lanes: number[] = []
   for (const size of sizes) {

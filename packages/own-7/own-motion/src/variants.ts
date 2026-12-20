@@ -45,7 +45,12 @@ export function resolveVariant(options: ResolveVariantOptions): Variant | undefi
   return label as Variant
 }
 
-function lookupVariant(label: string, variants: Variants | undefined, custom: unknown, current: string | undefined): Variant | undefined {
+function lookupVariant(
+  label: string,
+  variants: Variants | undefined,
+  custom: unknown,
+  current: string | undefined,
+): Variant | undefined {
   const definition = variants?.[label]
   if (!definition) return undefined
   if (typeof definition === "function") {
@@ -124,7 +129,10 @@ export function scheduleChildren(orchestration: Orchestration, childCount: numbe
     schedule.push({
       index,
       delay: orchestration.delayChildren + orchestration.staggerChildren * position,
-      parentDelay: orchestration.when === "afterChildren" ? orchestration.delayChildren + orchestration.staggerChildren * childCount : 0,
+      parentDelay:
+        orchestration.when === "afterChildren"
+          ? orchestration.delayChildren + orchestration.staggerChildren * childCount
+          : 0,
       order: orchestration.when === "afterChildren" ? "child-first" : "parent-first",
     })
   }
@@ -148,7 +156,7 @@ export function planVariantAnimation(
   const parentTransition = parent?.transition
   const parentStep: VariantPlanStep = {
     index: -1,
-    delay: orchestration.when === "afterChildren" ? schedule[0]?.parentDelay ?? 0 : 0,
+    delay: orchestration.when === "afterChildren" ? (schedule[0]?.parentDelay ?? 0) : 0,
     values: variantTargetValues(parent),
     transition: parentTransition,
   }

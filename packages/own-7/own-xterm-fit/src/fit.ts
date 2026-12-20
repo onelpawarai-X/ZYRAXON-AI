@@ -42,7 +42,10 @@ export function normalizePadding(padding: Padding | number = 0): Required<Paddin
  */
 export function proposeDimensions(options: ProposeOptions): FitDimensions {
   const padding = normalizePadding(options.padding)
-  const availableWidth = Math.max(0, options.container.width - padding.left - padding.right - (options.scrollbarWidth ?? 0))
+  const availableWidth = Math.max(
+    0,
+    options.container.width - padding.left - padding.right - (options.scrollbarWidth ?? 0),
+  )
   const availableHeight = Math.max(0, options.container.height - padding.top - padding.bottom)
   const cellWidth = options.cell.width > 0 ? options.cell.width : 1
   const cellHeight = options.cell.height > 0 ? options.cell.height : 1
@@ -88,7 +91,10 @@ export function measureCell(port: TextMeasurePort | null | undefined, options: M
       // fall through to estimate
     }
   }
-  return options.fallback ?? estimateCellFromFont({ fontSize: parseFontSize(font), lineHeightRatio: options.lineHeightRatio })
+  return (
+    options.fallback ??
+    estimateCellFromFont({ fontSize: parseFontSize(font), lineHeightRatio: options.lineHeightRatio })
+  )
 }
 
 export interface EstimateOptions {

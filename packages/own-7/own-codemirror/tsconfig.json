@@ -4,8 +4,5 @@
   "compilerOptions": {
     "paths": {}
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "test"]
 }

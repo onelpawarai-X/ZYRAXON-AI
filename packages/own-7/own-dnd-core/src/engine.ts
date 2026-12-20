@@ -1,19 +1,14 @@
 import { createHostClock, type Clock } from "@zyraxon-ai/own-motion-utils"
-import {
-  detectCollisions,
-  withoutActive,
-  type Collision,
-  type CollisionStrategy,
-} from "./collision.ts"
-import {
-  applyTransform,
-  identityTransform,
-  type Point,
-  type Rect,
-  type Transform,
-} from "./geometry.ts"
+import { detectCollisions, withoutActive, type Collision, type CollisionStrategy } from "./collision.ts"
+import { applyTransform, identityTransform, type Point, type Rect, type Transform } from "./geometry.ts"
 import { applyModifiers, type Modifier } from "./modifiers.ts"
-import { DragAnnouncer, type AnnouncementContext, type DragAnnouncements, type LiveRegionPort, createMemoryLiveRegion } from "./announcements.ts"
+import {
+  DragAnnouncer,
+  type AnnouncementContext,
+  type DragAnnouncements,
+  type LiveRegionPort,
+  createMemoryLiveRegion,
+} from "./announcements.ts"
 import { AutoScrollController, type AutoScrollOptions, type ScrollPort } from "./auto-scroll.ts"
 import { KeyboardSensor, PointerSensor, SensorRegistry, type SensorHost } from "./sensors.ts"
 
@@ -240,11 +235,10 @@ export class DragEngine implements SensorHost {
     const activeId = this.state.activeId
     if (!activeId || !this.activeRect) return
     const delta = { x: point.x - this.origin.x, y: point.y - this.origin.y }
-    const transform = applyModifiers(
-      { x: delta.x, y: delta.y, scaleX: 1, scaleY: 1 },
-      this.modifiers,
-      { activeRect: this.activeRect, pointer: point },
-    )
+    const transform = applyModifiers({ x: delta.x, y: delta.y, scaleX: 1, scaleY: 1 }, this.modifiers, {
+      activeRect: this.activeRect,
+      pointer: point,
+    })
     const movedRect = applyTransform(this.activeRect, transform)
     const collisions = withoutActive(
       detectCollisions(this.strategy, {

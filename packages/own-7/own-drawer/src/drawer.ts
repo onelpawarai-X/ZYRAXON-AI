@@ -187,7 +187,8 @@ export class DrawerController {
     const dismissible = this.options.dismissible ?? true
     const dismissVelocity = this.options.velocityThreshold ?? 500
     const elapsed = (time ?? this.clock.now()) - this.dragStart.time
-    const measuredVelocity = elapsed > 0 ? (this.dragStart.height - this.state.height) * size / elapsed * 1000 : velocity
+    const measuredVelocity =
+      elapsed > 0 ? (((this.dragStart.height - this.state.height) * size) / elapsed) * 1000 : velocity
     const effectiveVelocity = Math.abs(velocity) > Math.abs(measuredVelocity) ? velocity : measuredVelocity
     this.dragStart = null
 
@@ -233,7 +234,10 @@ export class DrawerController {
   contentStyle(): Record<string, string> {
     const side = this.side
     const translate = `${this.state.translate}px`
-    const transform = side === "bottom" || side === "top" ? `translate3d(0, ${side === "top" ? -this.state.translate : this.state.translate}px, 0)` : `translate3d(${side === "left" ? -this.state.translate : this.state.translate}px, 0, 0)`
+    const transform =
+      side === "bottom" || side === "top"
+        ? `translate3d(0, ${side === "top" ? -this.state.translate : this.state.translate}px, 0)`
+        : `translate3d(${side === "left" ? -this.state.translate : this.state.translate}px, 0, 0)`
     return {
       transform,
       "--drawer-translate": translate,

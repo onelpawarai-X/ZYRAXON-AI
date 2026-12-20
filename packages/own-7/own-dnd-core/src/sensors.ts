@@ -195,9 +195,7 @@ export class KeyboardSensor implements Sensor {
     if (!direction) return { type: "none" }
     const delta = { x: direction.x * this.step, y: direction.y * this.step }
     this.offset = { x: this.offset.x + delta.x, y: this.offset.y + delta.y }
-    const next = this.coordinateGetter
-      ? this.coordinateGetter({ activeId, offset: this.offset, key })
-      : this.offset
+    const next = this.coordinateGetter ? this.coordinateGetter({ activeId, offset: this.offset, key }) : this.offset
     this.host.moveDrag({ x: next.x, y: next.y })
     return { type: "move", delta }
   }

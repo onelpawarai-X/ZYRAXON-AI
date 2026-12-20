@@ -3,34 +3,15 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@zyraxon-ai/own-dnd-core": [
-        "../own-dnd-core/src/index.ts"
-      ],
-      "@zyraxon-ai/own-dnd-core/*": [
-        "../own-dnd-core/src/*"
-      ],
-      "@zyraxon-ai/own-dnd-dom": [
-        "../own-dnd-dom/src/index.ts"
-      ],
-      "@zyraxon-ai/own-dnd-dom/*": [
-        "../own-dnd-dom/src/*"
-      ],
-      "@zyraxon-ai/own-dnd-helpers": [
-        "../own-dnd-helpers/src/index.ts"
-      ],
-      "@zyraxon-ai/own-dnd-helpers/*": [
-        "../own-dnd-helpers/src/*"
-      ],
-      "@zyraxon-ai/own-motion-utils": [
-        "../own-motion-utils/src/index.ts"
-      ],
-      "@zyraxon-ai/own-motion-utils/*": [
-        "../own-motion-utils/src/*"
-      ]
+      "@zyraxon-ai/own-dnd-core": ["../own-dnd-core/src/index.ts"],
+      "@zyraxon-ai/own-dnd-core/*": ["../own-dnd-core/src/*"],
+      "@zyraxon-ai/own-dnd-dom": ["../own-dnd-dom/src/index.ts"],
+      "@zyraxon-ai/own-dnd-dom/*": ["../own-dnd-dom/src/*"],
+      "@zyraxon-ai/own-dnd-helpers": ["../own-dnd-helpers/src/index.ts"],
+      "@zyraxon-ai/own-dnd-helpers/*": ["../own-dnd-helpers/src/*"],
+      "@zyraxon-ai/own-motion-utils": ["../own-motion-utils/src/index.ts"],
+      "@zyraxon-ai/own-motion-utils/*": ["../own-motion-utils/src/*"]
     }
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "test"]
 }

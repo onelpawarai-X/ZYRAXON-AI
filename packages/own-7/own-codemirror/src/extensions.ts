@@ -103,7 +103,10 @@ export function executeKey(state: EditorState, dispatch: (spec: TransactionSpec)
   return binding.run({ state, dispatch })
 }
 
-export function changeBySelection(state: EditorState, compute: (range: { from: number; to: number; head: number; empty: boolean }) => ChangeSpec | null): ChangeSpec[] {
+export function changeBySelection(
+  state: EditorState,
+  compute: (range: { from: number; to: number; head: number; empty: boolean }) => ChangeSpec | null,
+): ChangeSpec[] {
   const specs: ChangeSpec[] = []
   for (const range of state.selection.ranges) {
     const spec = compute({ from: range.from, to: range.to, head: range.head, empty: range.empty })
@@ -178,7 +181,9 @@ export const indentLess: StateCommand = ({ state, dispatch }) => {
 
 export const toggleComment: StateCommand = ({ state, dispatch }) => {
   const lines = selectedLines(state)
-  const commented = lines.filter((line) => line.text.trim().length > 0).every((line) => line.text.trimStart().startsWith("//"))
+  const commented = lines
+    .filter((line) => line.text.trim().length > 0)
+    .every((line) => line.text.trimStart().startsWith("//"))
   const changes: ChangeSpec[] = []
   for (const line of lines) {
     if (line.text.trim().length === 0) continue
@@ -240,7 +245,11 @@ export const deleteLineCommand: StateCommand = ({ state, dispatch }) => {
   const line = state.doc.lineAt(state.selection.main.head)
   const from = line.from === 0 ? 0 : line.from - 1
   const to = line.number === state.doc.lines ? line.to : line.to + 1
-  dispatch({ changes: [{ from, to, insert: "" }], selection: EditorSelection.single(Math.max(0, from)), userEvent: "delete.line" })
+  dispatch({
+    changes: [{ from, to, insert: "" }],
+    selection: EditorSelection.single(Math.max(0, from)),
+    userEvent: "delete.line",
+  })
   return true
 }
 
@@ -312,7 +321,10 @@ export interface SearchMatch {
   to: number
 }
 
-export const searchFacet = Facet.define<SearchConfig, SearchConfig | null>({ combine: (values) => values[values.length - 1] ?? null, default: null })
+export const searchFacet = Facet.define<SearchConfig, SearchConfig | null>({
+  combine: (values) => values[values.length - 1] ?? null,
+  default: null,
+})
 
 export function computeSearchMatches(doc: Text | string, config: SearchConfig | null): SearchMatch[] {
   if (!config || !config.query) return []
@@ -377,7 +389,10 @@ export function replaceAllCommand(replacement: string): StateCommand {
   return ({ state, dispatch }) => {
     const matches = state.field(searchField, false)
     if (!matches || matches.length === 0) return false
-    dispatch({ changes: matches.map((match) => ({ from: match.from, to: match.to, insert: replacement })), userEvent: "input.replace.all" })
+    dispatch({
+      changes: matches.map((match) => ({ from: match.from, to: match.to, insert: replacement })),
+      userEvent: "input.replace.all",
+    })
     return true
   }
 }
@@ -391,7 +406,47 @@ export interface Token {
   text: string
 }
 
-const KEYWORDS = new Set(["const", "let", "var", "function", "return", "if", "else", "for", "while", "class", "new", "import", "export", "from", "async", "await", "interface", "type", "extends", "implements", "throw", "try", "catch", "finally", "switch", "case", "break", "continue", "default", "null", "undefined", "true", "false", "this", "super", "typeof", "instanceof", "in", "of"])
+const KEYWORDS = new Set([
+  "const",
+  "let",
+  "var",
+  "function",
+  "return",
+  "if",
+  "else",
+  "for",
+  "while",
+  "class",
+  "new",
+  "import",
+  "export",
+  "from",
+  "async",
+  "await",
+  "interface",
+  "type",
+  "extends",
+  "implements",
+  "throw",
+  "try",
+  "catch",
+  "finally",
+  "switch",
+  "case",
+  "break",
+  "continue",
+  "default",
+  "null",
+  "undefined",
+  "true",
+  "false",
+  "this",
+  "super",
+  "typeof",
+  "instanceof",
+  "in",
+  "of",
+])
 
 /** Compact line tokenizer used for syntax highlighting decorations. */
 export function tokenizeLineText(text: string, offset: number): Token[] {
@@ -449,7 +504,10 @@ export function tokenizeLineText(text: string, offset: number): Token[] {
   return tokens
 }
 
-export const highlightFacet = Facet.define<boolean, boolean>({ combine: (values) => values.some(Boolean), default: false })
+export const highlightFacet = Facet.define<boolean, boolean>({
+  combine: (values) => values.some(Boolean),
+  default: false,
+})
 
 export const highlightField = StateField.define<Map<number, Token[]>>({
   create: (state) => computeHighlight(state.doc),
@@ -472,7 +530,10 @@ export function syntaxHighlight(): Extension {
   return [highlightFacet.of(true), highlightField]
 }
 
-export const bracketMatchingFacet = Facet.define<boolean, boolean>({ combine: (values) => values.some(Boolean), default: false })
+export const bracketMatchingFacet = Facet.define<boolean, boolean>({
+  combine: (values) => values.some(Boolean),
+  default: false,
+})
 
 export interface BracketPair {
   open: number
@@ -529,7 +590,10 @@ export function bracketMatching(): Extension {
   return [bracketMatchingFacet.of(true), bracketField]
 }
 
-export const lineNumbersFacet = Facet.define<boolean, boolean>({ combine: (values) => values.some(Boolean), default: false })
+export const lineNumbersFacet = Facet.define<boolean, boolean>({
+  combine: (values) => values.some(Boolean),
+  default: false,
+})
 
 export function lineNumbers(): Extension {
   return lineNumbersFacet.of(true)

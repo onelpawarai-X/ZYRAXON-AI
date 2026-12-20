@@ -12,12 +12,12 @@ Replaces `d3-scale`. Scales and formatting: linear/log/pow/symlog/time, band/poi
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Continuous | `linearScale`, `logScale`, `powScale`, `sqrtScale`, `symlogScale` |
-| Time | `timeScale`, `timeTicks`, `TimeInterval` |
-| Discrete | `bandScale`, `pointScale`, `ordinalScale`, `quantizeScale`, `thresholdScale` |
-| Ticks | `ticks`, `tickStep`, `tickIncrement`, `niceDomain` |
+| Area       | Exports                                                                              |
+| ---------- | ------------------------------------------------------------------------------------ |
+| Continuous | `linearScale`, `logScale`, `powScale`, `sqrtScale`, `symlogScale`                    |
+| Time       | `timeScale`, `timeTicks`, `TimeInterval`                                             |
+| Discrete   | `bandScale`, `pointScale`, `ordinalScale`, `quantizeScale`, `thresholdScale`         |
+| Ticks      | `ticks`, `tickStep`, `tickIncrement`, `niceDomain`                                   |
 | Formatting | `formatNumber`, `formatSI`, `formatPercent`, `applySpecifier`, `createTickFormatter` |
 
 ## Usage

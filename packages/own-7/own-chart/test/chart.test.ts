@@ -30,16 +30,32 @@ describe("geometry", () => {
   test("line paths", () => {
     expect(linePath([])).toBe("")
     expect(linePath([{ x: 1, y: 2 }])).toBe("M1,2")
-    expect(linePath([{ x: 0, y: 0 }, { x: 10, y: 20 }])).toBe("M0,0L10,20")
-    const smooth = monotoneCubicPath([{ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 20, y: 0 }])
+    expect(
+      linePath([
+        { x: 0, y: 0 },
+        { x: 10, y: 20 },
+      ]),
+    ).toBe("M0,0L10,20")
+    const smooth = monotoneCubicPath([
+      { x: 0, y: 0 },
+      { x: 10, y: 10 },
+      { x: 20, y: 0 },
+    ])
     expect(smooth.startsWith("M0,0C")).toBe(true)
     expect(smooth).not.toContain("NaN")
-    const flat = monotoneCubicPath([{ x: 0, y: 5 }, { x: 10, y: 5 }, { x: 20, y: 5 }])
+    const flat = monotoneCubicPath([
+      { x: 0, y: 5 },
+      { x: 10, y: 5 },
+      { x: 20, y: 5 },
+    ])
     expect(flat).not.toContain("NaN")
   })
 
   test("step and area paths", () => {
-    const points = [{ x: 0, y: 0 }, { x: 10, y: 10 }]
+    const points = [
+      { x: 0, y: 0 },
+      { x: 10, y: 10 },
+    ]
     expect(stepPath(points, "after")).toBe("M0,0L10,0L10,10")
     expect(stepPath(points, "before")).toBe("M0,0L0,10L10,10")
     expect(stepPath(points, "middle")).toBe("M0,0L5,0L5,10L10,10")
@@ -55,7 +71,15 @@ describe("geometry", () => {
     expect(first.y).toBe(100)
     expect(first.height).toBe(100)
     expect(first.width).toBeCloseTo(second.width, 6)
-    const capped = barRect({ center: 100, bandwidth: 40, valueStart: 0, valueEnd: 50, groupIndex: 0, groupCount: 1, maxThickness: 8 })
+    const capped = barRect({
+      center: 100,
+      bandwidth: 40,
+      valueStart: 0,
+      valueEnd: 50,
+      groupIndex: 0,
+      groupCount: 1,
+      maxThickness: 8,
+    })
     expect(capped.width).toBe(8)
   })
 
@@ -130,7 +154,11 @@ describe("chart model", () => {
   })
 
   test("pie hit testing uses angle and radius", () => {
-    const chart = new Chart({ type: "pie", data: { labels: ["A", "B"], datasets: [{ data: [1, 1] }] }, options: { legend: { display: false } } })
+    const chart = new Chart({
+      type: "pie",
+      data: { labels: ["A", "B"], datasets: [{ data: [1, 1] }] },
+      options: { legend: { display: false } },
+    })
     const center = chart.layout().center!
     const hit = chart.hitTest({ x: center.x + center.outerRadius / 2, y: center.y - 1 })
     expect(hit!.index).toBe(0)
@@ -150,13 +178,23 @@ describe("chart model", () => {
 
   test("animation interpolation", () => {
     const chart = new Chart({ type: "line", data: structuredClone(lineData) })
-    chart.update({ labels: lineData.labels, datasets: [{ label: "Revenue", data: [20, 40, 30, 60] }, { label: "Costs", data: [10, 16, 24, 18] }] })
+    chart.update({
+      labels: lineData.labels,
+      datasets: [
+        { label: "Revenue", data: [20, 40, 30, 60] },
+        { label: "Costs", data: [10, 16, 24, 18] },
+      ],
+    })
     expect(chart.animationProgress).toBe(0)
     chart.setProgress(0.5)
     expect(chart.valueAt(0, 0)).toBeCloseTo(15, 6)
     chart.setProgress(1)
     expect(chart.valueAt(0, 0)).toBe(20)
-    const blended = interpolateData({ labels: ["a"], datasets: [{ data: [0] }] }, { labels: ["a"], datasets: [{ data: [10] }] }, 0.25)
+    const blended = interpolateData(
+      { labels: ["a"], datasets: [{ data: [0] }] },
+      { labels: ["a"], datasets: [{ data: [10] }] },
+      0.25,
+    )
     expect(blended.datasets[0]!.data[0]).toBe(2.5)
     expect(interpolateData(null, lineData, 0.5)).toBe(lineData)
     expect(easeOutCubic(0.5)).toBeCloseTo(0.875, 6)
@@ -175,7 +213,19 @@ describe("chart model", () => {
   })
 
   test("resize, clone and scatter", () => {
-    const chart = createChart({ type: "scatter", data: { datasets: [{ data: [{ x: 1, y: 2 }, { x: 2, y: 4 }] }] } })
+    const chart = createChart({
+      type: "scatter",
+      data: {
+        datasets: [
+          {
+            data: [
+              { x: 1, y: 2 },
+              { x: 2, y: 4 },
+            ],
+          },
+        ],
+      },
+    })
     expect(chart.getElements().length).toBe(2)
     chart.resize(320, 200)
     expect(chart.width).toBe(320)
@@ -183,7 +233,19 @@ describe("chart model", () => {
     clone.resize(500, 500)
     expect(chart.width).toBe(320)
     expect(clone.width).toBe(500)
-    const bubble = new Chart({ type: "bubble", data: { datasets: [{ data: [{ x: 1, y: 1, r: 10 }, { x: 2, y: 2, r: 40 }] }] } })
+    const bubble = new Chart({
+      type: "bubble",
+      data: {
+        datasets: [
+          {
+            data: [
+              { x: 1, y: 1, r: 10 },
+              { x: 2, y: 2, r: 40 },
+            ],
+          },
+        ],
+      },
+    })
     const elements = bubble.getElements()
     expect(elements[1]!.width!).toBeGreaterThan(elements[0]!.width!)
   })

@@ -3,16 +3,9 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@zyraxon-ai/own-scale": [
-        "../own-scale/src/index.ts"
-      ],
-      "@zyraxon-ai/own-scale/*": [
-        "../own-scale/src/*"
-      ]
+      "@zyraxon-ai/own-scale": ["../own-scale/src/index.ts"],
+      "@zyraxon-ai/own-scale/*": ["../own-scale/src/*"]
     }
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "test"]
 }

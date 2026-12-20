@@ -59,7 +59,11 @@ export type Containers<T> = Record<string, readonly T[]>
  * the same container and moves forward, the destination index shifts by one because
  * the item is removed before insertion.
  */
-export function moveBetweenContainers<T>(containers: Containers<T>, from: ContainerLocation, to: ContainerLocation): Record<string, T[]> {
+export function moveBetweenContainers<T>(
+  containers: Containers<T>,
+  from: ContainerLocation,
+  to: ContainerLocation,
+): Record<string, T[]> {
   const source = containers[from.container]
   const target = containers[to.container]
   if (!source || !target) throw new Error(`Unknown container in move: ${!source ? from.container : to.container}`)
@@ -107,11 +111,20 @@ export function toRows<T>(items: readonly T[], columns: number): T[][] {
 }
 
 /** Reorders a nested structure described by parent ids. */
-export function moveInHierarchy<T extends { id: string; parentId?: string | null }>(items: readonly T[], id: string, parentId: string | null, index?: number): T[] {
+export function moveInHierarchy<T extends { id: string; parentId?: string | null }>(
+  items: readonly T[],
+  id: string,
+  parentId: string | null,
+  index?: number,
+): T[] {
   const moved = items.map((item) => (item.id === id ? { ...item, parentId } : item))
   if (index === undefined) return moved
   const siblings = moved.filter((item) => (item.parentId ?? null) === parentId && item.id !== id)
-  const reordered = insertAt(siblings, index, moved.find((item) => item.id === id)!).map((item) => item.id)
+  const reordered = insertAt(
+    siblings,
+    index,
+    moved.find((item) => item.id === id)!,
+  ).map((item) => item.id)
   const order = new Map(reordered.map((itemId, position) => [itemId, position]))
   return moved
     .map((item) => (order.has(item.id) ? item : item))

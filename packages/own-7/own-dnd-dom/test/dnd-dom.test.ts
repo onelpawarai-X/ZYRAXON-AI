@@ -20,7 +20,12 @@ const rect = (left: number, top: number, width = 100, height = 40) => ({ left, t
 
 describe("attributes", () => {
   test("draggable attributes carry aria state", () => {
-    const attributes = draggableAttributes({ id: "card-1", active: true, descriptionId: "instructions", label: "Card 1" })
+    const attributes = draggableAttributes({
+      id: "card-1",
+      active: true,
+      descriptionId: "instructions",
+      label: "Card 1",
+    })
     expect(attributes.role).toBe("button")
     expect(attributes.tabindex).toBe("0")
     expect(attributes["aria-roledescription"]).toBe("draggable")
@@ -44,7 +49,9 @@ describe("attributes", () => {
 describe("transforms", () => {
   test("buildTransform serialises translate and scale", () => {
     expect(buildTransform({ x: 10.0004, y: -5, scaleX: 1, scaleY: 1 })).toBe("translate3d(10px, -5px, 0)")
-    expect(buildTransform({ x: 0, y: 0, scaleX: 1.5, scaleY: 0.5 })).toBe("translate3d(0px, 0px, 0) scaleX(1.5) scaleY(0.5)")
+    expect(buildTransform({ x: 0, y: 0, scaleX: 1.5, scaleY: 0.5 })).toBe(
+      "translate3d(0px, 0px, 0) scaleX(1.5) scaleY(0.5)",
+    )
   })
 
   test("sortableTransform shifts items in both directions", () => {
@@ -52,7 +59,10 @@ describe("transforms", () => {
     expect(sortableTransform({ ...base, index: 2, activeIndex: 0, overIndex: 2 })).toMatchObject({ y: -40 })
     expect(sortableTransform({ ...base, index: 0, activeIndex: 2, overIndex: 0 })).toMatchObject({ y: 40 })
     expect(sortableTransform({ ...base, index: 1, activeIndex: 1, overIndex: 2 })).toMatchObject({ y: 0 })
-    expect(sortableTransform({ ...base, index: 1, activeIndex: 0, overIndex: 2, axis: "horizontal" })).toMatchObject({ x: -100, y: 0 })
+    expect(sortableTransform({ ...base, index: 1, activeIndex: 0, overIndex: 2, axis: "horizontal" })).toMatchObject({
+      x: -100,
+      y: 0,
+    })
   })
 
   test("computeSortableTransforms works from measured rects", () => {
@@ -92,7 +102,10 @@ describe("event bindings", () => {
       },
       removeEventListener(type, listener) {
         const list = listeners.get(type) ?? []
-        listeners.set(type, list.filter((entry) => entry !== listener))
+        listeners.set(
+          type,
+          list.filter((entry) => entry !== listener),
+        )
       },
       setPointerCapture() {},
       releasePointerCapture() {},
@@ -185,10 +198,16 @@ describe("scroll helpers", () => {
     const outer = { parentElement: null }
     const inner = { parentElement: outer }
     const leaf = { parentElement: inner }
-    const ancestors = findScrollableAncestors(leaf, { getComputedStyle: (element) => styles[(element as { id?: string }).id ?? ""] ?? { overflowY: "visible", overflowX: "visible" } })
+    const ancestors = findScrollableAncestors(leaf, {
+      getComputedStyle: (element) =>
+        styles[(element as { id?: string }).id ?? ""] ?? { overflowY: "visible", overflowX: "visible" },
+    })
     expect(ancestors.length).toBe(0)
     const named = { id: "inner", parentElement: { id: "outer", parentElement: null } }
-    const found = findScrollableAncestors(named, { getComputedStyle: (element) => styles[(element as { id?: string }).id ?? ""] ?? { overflowY: "visible", overflowX: "visible" } })
+    const found = findScrollableAncestors(named, {
+      getComputedStyle: (element) =>
+        styles[(element as { id?: string }).id ?? ""] ?? { overflowY: "visible", overflowX: "visible" },
+    })
     expect(found.length).toBe(1)
   })
 

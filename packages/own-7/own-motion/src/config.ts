@@ -57,7 +57,9 @@ export class MotionConfig {
   }
 
   /** Merges caller options with the config defaults and strips animation when reduced motion is on. */
-  resolve(options: Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> = {}): Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> {
+  resolve(
+    options: Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> = {},
+  ): Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> {
     const merged = { ...this.transition, ...options }
     if (this.shouldReduceMotion()) return { ...merged, ...ZERO_TRANSITION, type: "tween" }
     return merged
@@ -83,7 +85,9 @@ export interface TransitionResolverInput {
 }
 
 /** Picks spring when a gesture carries velocity, tween otherwise. */
-export function resolveTransition(input: TransitionResolverInput = {}): Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> {
+export function resolveTransition(
+  input: TransitionResolverInput = {},
+): Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> {
   const config = input.config ?? {}
   if (config.type) return config
   if (input.velocity !== undefined && Math.abs(input.velocity) > 400) {

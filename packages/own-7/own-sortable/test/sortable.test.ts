@@ -26,21 +26,45 @@ describe("layout strategies", () => {
   const items = ["item-0", "item-1", "item-2", "item-3"]
 
   test("vertical strategy shifts the affected range", () => {
-    const transforms = verticalListSortingStrategy({ items, activeIndex: 0, overIndex: 2, rects: makeRects(4), axis: "vertical", gap: 0, columns: 1 })
+    const transforms = verticalListSortingStrategy({
+      items,
+      activeIndex: 0,
+      overIndex: 2,
+      rects: makeRects(4),
+      axis: "vertical",
+      gap: 0,
+      columns: 1,
+    })
     expect(transforms.get("item-1")).toMatchObject({ y: -40 })
     expect(transforms.get("item-2")).toMatchObject({ y: -40 })
     expect(transforms.get("item-3")).toMatchObject({ y: 0 })
   })
 
   test("horizontal strategy shifts on the x axis", () => {
-    const transforms = horizontalListSortingStrategy({ items, activeIndex: 3, overIndex: 1, rects: makeRects(4, "horizontal"), axis: "horizontal", gap: 0, columns: 1 })
+    const transforms = horizontalListSortingStrategy({
+      items,
+      activeIndex: 3,
+      overIndex: 1,
+      rects: makeRects(4, "horizontal"),
+      axis: "horizontal",
+      gap: 0,
+      columns: 1,
+    })
     expect(transforms.get("item-1")).toMatchObject({ x: 100 })
     expect(transforms.get("item-2")).toMatchObject({ x: 100 })
     expect(transforms.get("item-0")).toMatchObject({ x: 0 })
   })
 
   test("gap is included in the step", () => {
-    const transforms = verticalListSortingStrategy({ items, activeIndex: 0, overIndex: 1, rects: makeRects(4), axis: "vertical", gap: 10, columns: 1 })
+    const transforms = verticalListSortingStrategy({
+      items,
+      activeIndex: 0,
+      overIndex: 1,
+      rects: makeRects(4),
+      axis: "vertical",
+      gap: 10,
+      columns: 1,
+    })
     expect(transforms.get("item-1")).toMatchObject({ y: -50 })
   })
 
@@ -51,7 +75,15 @@ describe("layout strategies", () => {
       ["item-2", rect(0, 40)],
       ["item-3", rect(100, 40)],
     ])
-    const transforms = gridSortingStrategy({ items, activeIndex: 0, overIndex: 3, rects, axis: "vertical", gap: 0, columns: 2 })
+    const transforms = gridSortingStrategy({
+      items,
+      activeIndex: 0,
+      overIndex: 3,
+      rects,
+      axis: "vertical",
+      gap: 0,
+      columns: 2,
+    })
     expect(transforms.get("item-1")).toMatchObject({ x: -100, y: -40 })
     expect(transforms.get("item-2")).toMatchObject({ x: -100, y: -40 })
   })
@@ -60,8 +92,12 @@ describe("layout strategies", () => {
     const rects = makeRects(4)
     const activeRect = rect(0, 0)
     const args = { items, activeIndex: 0, overIndex: 0, rects, axis: "vertical" as const, gap: 0, columns: 1 }
-    expect(closestCenterStrategy()({ ...args, rects: new Map([...rects, ["item-0", activeRect]]) }).get("item-1")).toMatchObject({ y: -40 })
-    expect(closestCornersStrategy()({ ...args, rects: new Map([...rects, ["item-0", activeRect]]) }).get("item-1")).toMatchObject({ y: -40 })
+    expect(
+      closestCenterStrategy()({ ...args, rects: new Map([...rects, ["item-0", activeRect]]) }).get("item-1"),
+    ).toMatchObject({ y: -40 })
+    expect(
+      closestCornersStrategy()({ ...args, rects: new Map([...rects, ["item-0", activeRect]]) }).get("item-1"),
+    ).toMatchObject({ y: -40 })
     const overlapping = new Map([...rects, ["item-0", rect(0, 30)]])
     expect(rectIntersectionStrategy()({ ...args, rects: overlapping }).get("item-1")).toMatchObject({ y: -40 })
     expect(closestCenterStrategy()({ ...args, rects: new Map() })).toEqual(new Map())
@@ -78,12 +114,14 @@ describe("layout strategies", () => {
 describe("SortableEngine", () => {
   const setup = () => {
     const engine = createSortableEngine({ items: ["a", "b", "c", "d"], strategy: "vertical" })
-    engine.setRects(new Map([
-      ["a", rect(0, 0)],
-      ["b", rect(0, 40)],
-      ["c", rect(0, 80)],
-      ["d", rect(0, 120)],
-    ]))
+    engine.setRects(
+      new Map([
+        ["a", rect(0, 0)],
+        ["b", rect(0, 40)],
+        ["c", rect(0, 80)],
+        ["d", rect(0, 120)],
+      ]),
+    )
     return engine
   }
 
@@ -156,10 +194,12 @@ describe("SortableEngine", () => {
     engine.setItems(["x", "y"])
     expect(engine.itemIds).toEqual(["x", "y"])
     engine.setStrategy("grid")
-    engine.setRects(new Map([
-      ["x", rect(0, 0)],
-      ["y", rect(0, 40)],
-    ]))
+    engine.setRects(
+      new Map([
+        ["x", rect(0, 0)],
+        ["y", rect(0, 40)],
+      ]),
+    )
     engine.start("x")
     engine.over("y")
     expect(engine.snapshot.transforms.get("y")).toMatchObject({ y: -40 })
@@ -167,11 +207,13 @@ describe("SortableEngine", () => {
 
   test("horizontal engine uses x offsets", () => {
     const engine = new SortableEngine({ items: ["a", "b", "c"], axis: "horizontal" })
-    engine.setRects(new Map([
-      ["a", rect(0, 0)],
-      ["b", rect(100, 0)],
-      ["c", rect(200, 0)],
-    ]))
+    engine.setRects(
+      new Map([
+        ["a", rect(0, 0)],
+        ["b", rect(100, 0)],
+        ["c", rect(200, 0)],
+      ]),
+    )
     engine.start("a")
     engine.over("c")
     expect(engine.snapshot.transforms.get("b")).toMatchObject({ x: -100 })

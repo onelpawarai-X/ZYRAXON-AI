@@ -13,14 +13,14 @@ Replaces `@dnd-kit/abstract`. Headless drag-and-drop engine: sensors, collision 
 
 ## API
 
-| Area | Exports |
-|---|---|
-| Engine | `createDragEngine`, `DragEngine`, `DragSnapshot`, `DroppableRegistry`, `DroppableEntry` |
-| Sensors | `PointerSensor`, `KeyboardSensor`, `KeyboardCoordinates`, `SensorRegistry` |
-| Collision | `closestCenter`, `closestCorners`, `closestEdge`, `rectIntersection`, `pointerWithin` |
-| Modifiers | `restrictToRect`, `restrictToWindowEdges`, `snapToGrid`, `applyModifiers` |
-| Auto-scroll | `AutoScrollController`, `AutoScrollLoop`, `AutoScrollOptions` |
-| A11y | `DragAnnouncer`, `defaultAnnouncements`, `createMemoryLiveRegion`, `announcementContext` |
+| Area        | Exports                                                                                  |
+| ----------- | ---------------------------------------------------------------------------------------- |
+| Engine      | `createDragEngine`, `DragEngine`, `DragSnapshot`, `DroppableRegistry`, `DroppableEntry`  |
+| Sensors     | `PointerSensor`, `KeyboardSensor`, `KeyboardCoordinates`, `SensorRegistry`               |
+| Collision   | `closestCenter`, `closestCorners`, `closestEdge`, `rectIntersection`, `pointerWithin`    |
+| Modifiers   | `restrictToRect`, `restrictToWindowEdges`, `snapToGrid`, `applyModifiers`                |
+| Auto-scroll | `AutoScrollController`, `AutoScrollLoop`, `AutoScrollOptions`                            |
+| A11y        | `DragAnnouncer`, `defaultAnnouncements`, `createMemoryLiveRegion`, `announcementContext` |
 
 ## Usage
 

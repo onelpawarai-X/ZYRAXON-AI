@@ -96,8 +96,12 @@ export function createMutation<TData = unknown, TVariables = void, TError = unkn
 
 export interface QueryClientProvider {
   readonly client: QueryClient
-  useQuery<TData = unknown, TKey extends QueryKey = QueryKey>(options: QueryOptions<TData, TKey>): QueryResource<TData, TKey>
-  useMutation<TData = unknown, TVariables = void, TError = unknown>(options: MutationOptions<TData, TVariables, TError>): MutationResource<TData, TVariables>
+  useQuery<TData = unknown, TKey extends QueryKey = QueryKey>(
+    options: QueryOptions<TData, TKey>,
+  ): QueryResource<TData, TKey>
+  useMutation<TData = unknown, TVariables = void, TError = unknown>(
+    options: MutationOptions<TData, TVariables, TError>,
+  ): MutationResource<TData, TVariables>
 }
 
 /** Small factory so adapters can share one client without a framework context. */

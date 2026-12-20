@@ -94,10 +94,21 @@ function parseFunctional(input: string): RGBA | null {
     .split(/[\s,]+/)
     .filter(Boolean)
   if (parts.length < 3) return null
-  const alpha = parts[3] === undefined ? 1 : parts[3].endsWith("%") ? Number.parseFloat(parts[3]) / 100 : Number.parseFloat(parts[3])
+  const alpha =
+    parts[3] === undefined
+      ? 1
+      : parts[3].endsWith("%")
+        ? Number.parseFloat(parts[3]) / 100
+        : Number.parseFloat(parts[3])
   if (kind.startsWith("rgb")) {
-    const channel = (part: string): number => (part.endsWith("%") ? (Number.parseFloat(part) / 100) * 255 : Number.parseFloat(part))
-    return { r: clampByte(channel(parts[0]!)), g: clampByte(channel(parts[1]!)), b: clampByte(channel(parts[2]!)), a: clampAlpha(alpha) }
+    const channel = (part: string): number =>
+      part.endsWith("%") ? (Number.parseFloat(part) / 100) * 255 : Number.parseFloat(part)
+    return {
+      r: clampByte(channel(parts[0]!)),
+      g: clampByte(channel(parts[1]!)),
+      b: clampByte(channel(parts[2]!)),
+      a: clampAlpha(alpha),
+    }
   }
   const hue = Number.parseFloat(parts[0]!) % 360
   const sat = Number.parseFloat(parts[1]!) / 100
@@ -123,7 +134,8 @@ export function toHex(color: RGBA, includeAlpha = false): string {
 }
 
 export function toRgbString(color: RGBA): string {
-  if (color.a < 1) return `rgba(${clampByte(color.r)}, ${clampByte(color.g)}, ${clampByte(color.b)}, ${roundAlpha(color.a)})`
+  if (color.a < 1)
+    return `rgba(${clampByte(color.r)}, ${clampByte(color.g)}, ${clampByte(color.b)}, ${roundAlpha(color.a)})`
   return `rgb(${clampByte(color.r)}, ${clampByte(color.g)}, ${clampByte(color.b)})`
 }
 

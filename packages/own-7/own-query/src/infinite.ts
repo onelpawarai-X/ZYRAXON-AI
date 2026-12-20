@@ -1,4 +1,11 @@
-import { QueryObserver, type QueryClient, type QueryContext, type QueryFunction, type QueryKey, type QueryOptions } from "./core.ts"
+import {
+  QueryObserver,
+  type QueryClient,
+  type QueryContext,
+  type QueryFunction,
+  type QueryKey,
+  type QueryOptions,
+} from "./core.ts"
 
 export interface InfiniteData<TData, TPageParam = unknown> {
   pages: TData[]
@@ -14,8 +21,10 @@ export type GetNextPageParam<TData, TPageParam> = (
 
 export type GetPreviousPageParam<TData, TPageParam> = GetNextPageParam<TData, TPageParam>
 
-export interface InfiniteQueryOptions<TData, TPageParam = unknown, TKey extends QueryKey = QueryKey>
-  extends Omit<QueryOptions<InfiniteData<TData, TPageParam>, TKey>, "queryFn" | "initialData"> {
+export interface InfiniteQueryOptions<TData, TPageParam = unknown, TKey extends QueryKey = QueryKey> extends Omit<
+  QueryOptions<InfiniteData<TData, TPageParam>, TKey>,
+  "queryFn" | "initialData"
+> {
   queryFn: (context: QueryContext<TKey> & { pageParam: TPageParam; direction: InfiniteDirection }) => Promise<TData>
   initialPageParam: TPageParam
   getNextPageParam: GetNextPageParam<TData, TPageParam>
@@ -60,10 +69,12 @@ export function getPageInfo<TData, TPageParam>(
   const lastPage = data.pages[lastIndex]!
   const firstPage = data.pages[0]!
   const nextPageParam = options.getNextPageParam
-    ? options.getNextPageParam(lastPage, data.pages, data.pageParams[lastIndex] as TPageParam, data.pageParams) ?? undefined
+    ? (options.getNextPageParam(lastPage, data.pages, data.pageParams[lastIndex] as TPageParam, data.pageParams) ??
+      undefined)
     : undefined
   const previousPageParam = options.getPreviousPageParam
-    ? options.getPreviousPageParam(firstPage, data.pages, data.pageParams[0] as TPageParam, data.pageParams) ?? undefined
+    ? (options.getPreviousPageParam(firstPage, data.pages, data.pageParams[0] as TPageParam, data.pageParams) ??
+      undefined)
     : undefined
   return {
     hasNextPage: nextPageParam !== undefined,
@@ -78,7 +89,11 @@ export function getPageInfo<TData, TPageParam>(
 }
 
 /** Applies `maxPages` by dropping from the opposite end of the direction of travel. */
-export function trimPages<TData, TPageParam>(data: InfiniteData<TData, TPageParam>, maxPages: number | undefined, direction: InfiniteDirection): InfiniteData<TData, TPageParam> {
+export function trimPages<TData, TPageParam>(
+  data: InfiniteData<TData, TPageParam>,
+  maxPages: number | undefined,
+  direction: InfiniteDirection,
+): InfiniteData<TData, TPageParam> {
   if (!maxPages || data.pages.length <= maxPages) return data
   if (direction === "backward") {
     return {
@@ -141,9 +156,16 @@ export function createInfiniteQuery<TData, TPageParam, TKey extends QueryKey>(
   options: InfiniteQueryOptions<TData, TPageParam, TKey>,
 ): InfiniteQueryHandle<TData, TPageParam> {
   let direction: InfiniteDirection = "initial"
-  const observer: QueryObserver<InfiniteData<TData, TPageParam>, TKey> = client.query<InfiniteData<TData, TPageParam>, TKey>({
+  const observer: QueryObserver<InfiniteData<TData, TPageParam>, TKey> = client.query<
+    InfiniteData<TData, TPageParam>,
+    TKey
+  >({
     ...(options as unknown as QueryOptions<InfiniteData<TData, TPageParam>, TKey>),
-    queryFn: createInfiniteQueryFn(options, () => direction, () => observer.getCurrentResult().data),
+    queryFn: createInfiniteQueryFn(
+      options,
+      () => direction,
+      () => observer.getCurrentResult().data,
+    ),
   })
 
   const run = async (nextDirection: InfiniteDirection): Promise<InfiniteData<TData, TPageParam> | undefined> => {

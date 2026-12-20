@@ -1,4 +1,10 @@
-import { clamp, interpolate, resolveEasing, type EasingDefinition, type Interpolator } from "@zyraxon-ai/own-motion-utils"
+import {
+  clamp,
+  interpolate,
+  resolveEasing,
+  type EasingDefinition,
+  type Interpolator,
+} from "@zyraxon-ai/own-motion-utils"
 
 export type RepeatType = "loop" | "reverse" | "mirror"
 
@@ -45,12 +51,14 @@ export interface InertiaOptions {
   maxDuration?: number
 }
 
-export type Transition = ({ type?: "tween" } & TweenOptions) | ({ type: "spring" } & SpringOptions) | ({ type: "inertia" } & InertiaOptions)
+export type Transition =
+  ({ type?: "tween" } & TweenOptions) | ({ type: "spring" } & SpringOptions) | ({ type: "inertia" } & InertiaOptions)
 
 function buildInterpolator<T>(keyframes: readonly T[], times?: readonly number[]): Interpolator[] {
   const stops = times ?? keyframes.map((_, index) => (keyframes.length === 1 ? 0 : index / (keyframes.length - 1)))
   const segments: Interpolator[] = []
-  for (let i = 0; i < keyframes.length - 1; i++) segments.push(interpolate(keyframes[i] as number | string, keyframes[i + 1] as number | string))
+  for (let i = 0; i < keyframes.length - 1; i++)
+    segments.push(interpolate(keyframes[i] as number | string, keyframes[i + 1] as number | string))
   return segments.map((segment, index) => {
     const span = (stops[index + 1] ?? 1) - (stops[index] ?? 0)
     return (t: number) => segment(span === 0 ? 1 : clamp((t - (stops[index] ?? 0)) / span, 0, 1))
@@ -85,7 +93,8 @@ export class TweenTrack<T = number> implements Track<T> {
     this.repeatType = options.repeatType ?? "loop"
     this.repeatDelay = Math.max(0, options.repeatDelay ?? 0)
     this.direction = options.direction ?? "normal"
-    this.stops = options.times ?? keyframes.map((_, index) => (keyframes.length === 1 ? 0 : index / (keyframes.length - 1)))
+    this.stops =
+      options.times ?? keyframes.map((_, index) => (keyframes.length === 1 ? 0 : index / (keyframes.length - 1)))
     this.interpolators = buildInterpolator(keyframes, this.stops)
     this.current = this.direction === "reverse" || this.direction === "alternate-reverse" ? this.to : this.from
   }

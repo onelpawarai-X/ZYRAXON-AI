@@ -135,7 +135,9 @@ describe("variants", () => {
   test("resolves labels, arrays, functions and inline variants", () => {
     expect(resolveVariant({ label: "visible", variants })).toBe(variants.visible)
     expect(resolveVariant({ label: ["missing", "hidden"], variants })).toBe(variants.hidden)
-    expect(resolveVariant({ label: (custom: unknown) => (custom ? "visible" : "hidden"), variants, custom: true })).toBe(variants.visible)
+    expect(
+      resolveVariant({ label: (custom: unknown) => (custom ? "visible" : "hidden"), variants, custom: true }),
+    ).toBe(variants.visible)
     expect(resolveVariant({ label: { opacity: 0.5 } })).toEqual({ opacity: 0.5 })
     expect(resolveVariant({ label: "nope", variants })).toBeUndefined()
   })
@@ -151,7 +153,12 @@ describe("variants", () => {
 
   test("orchestration schedules children with stagger and direction", () => {
     const orchestration = resolveOrchestration(variants.visible)
-    expect(orchestration).toEqual({ when: "beforeChildren", delayChildren: 20, staggerChildren: 50, staggerDirection: 1 })
+    expect(orchestration).toEqual({
+      when: "beforeChildren",
+      delayChildren: 20,
+      staggerChildren: 50,
+      staggerDirection: 1,
+    })
     const schedule = scheduleChildren(orchestration, 3)
     expect(schedule.map((entry) => entry.delay)).toEqual([20, 70, 120])
     const reversed = scheduleChildren({ ...orchestration, staggerDirection: -1 }, 3)
@@ -162,13 +169,18 @@ describe("variants", () => {
     const plan = planVariantAnimation(variants.visible, [variants.hidden, variants.hidden])
     expect(plan.parentStep.delay).toBe(0)
     expect(plan.childSteps.map((step) => step.delay)).toEqual([20, 70])
-    const after = planVariantAnimation({ when: "afterChildren", staggerChildren: 10, delayChildren: 5 }, [variants.hidden])
+    const after = planVariantAnimation({ when: "afterChildren", staggerChildren: 10, delayChildren: 5 }, [
+      variants.hidden,
+    ])
     expect(after.parentStep.delay).toBe(15)
     expect(after.childSteps[0]!.delay).toBe(0)
   })
 
   test("mergeTransitions prefers later values", () => {
-    expect(mergeTransitions({ duration: 100 }, { duration: 200, easing: "linear" })).toEqual({ duration: 200, easing: "linear" })
+    expect(mergeTransitions({ duration: 100 }, { duration: 200, easing: "linear" })).toEqual({
+      duration: 200,
+      easing: "linear",
+    })
   })
 })
 
@@ -184,9 +196,20 @@ describe("layout FLIP", () => {
   })
 
   test("flipStyle serialises transforms", () => {
-    const style = flipStyle({ x: 10, y: 0, scaleX: 1, scaleY: 1, originX: 0, originY: 0, widthDelta: 0, heightDelta: 0 })
+    const style = flipStyle({
+      x: 10,
+      y: 0,
+      scaleX: 1,
+      scaleY: 1,
+      originX: 0,
+      originY: 0,
+      widthDelta: 0,
+      heightDelta: 0,
+    })
     expect(style.transform).toBe("translate(10px, 0px)")
-    expect(flipStyle({ x: 0, y: 0, scaleX: 1, scaleY: 1, originX: 0, originY: 0, widthDelta: 0, heightDelta: 0 }).transform).toBe("none")
+    expect(
+      flipStyle({ x: 0, y: 0, scaleX: 1, scaleY: 1, originX: 0, originY: 0, widthDelta: 0, heightDelta: 0 }).transform,
+    ).toBe("none")
   })
 
   test("hasLayoutChanged respects the threshold", () => {
@@ -269,7 +292,11 @@ describe("gestures", () => {
   test("hover/press state machine", () => {
     const clock = createManualClock()
     const states: string[] = []
-    const recognizer = new HoverPressRecognizer({ clock, activationDistance: 4, onChange: (state) => states.push(state) })
+    const recognizer = new HoverPressRecognizer({
+      clock,
+      activationDistance: 4,
+      onChange: (state) => states.push(state),
+    })
     recognizer.enter()
     recognizer.down()
     expect(recognizer.isLongPress()).toBe(false)

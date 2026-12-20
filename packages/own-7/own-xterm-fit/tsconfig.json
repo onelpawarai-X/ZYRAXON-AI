@@ -3,16 +3,9 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@zyraxon-ai/own-xterm": [
-        "../own-xterm/src/index.ts"
-      ],
-      "@zyraxon-ai/own-xterm/*": [
-        "../own-xterm/src/*"
-      ]
+      "@zyraxon-ai/own-xterm": ["../own-xterm/src/index.ts"],
+      "@zyraxon-ai/own-xterm/*": ["../own-xterm/src/*"]
     }
   },
-  "include": [
-    "src",
-    "test"
-  ]
+  "include": ["src", "test"]
 }

@@ -62,7 +62,10 @@ const dispatchInto = (state: EditorState) => {
 describe("ChangeSet", () => {
   test("applies, maps and inverts", () => {
     const doc = "hello world"
-    const changes = ChangeSet.of([{ from: 0, to: 5, insert: "HI" }, { from: 6, insert: "there " }])
+    const changes = ChangeSet.of([
+      { from: 0, to: 5, insert: "HI" },
+      { from: 6, insert: "there " },
+    ])
     expect(changes.apply(doc)).toBe("HI there world")
     expect(changes.mapPos(0, -1)).toBe(0)
     expect(changes.mapPos(0, 1)).toBe(2)
@@ -84,7 +87,10 @@ describe("ChangeSet", () => {
   })
 
   test("merges overlapping specs and rejects invalid ranges", () => {
-    const merged = ChangeSet.of([{ from: 0, to: 2, insert: "a" }, { from: 1, to: 3, insert: "b" }])
+    const merged = ChangeSet.of([
+      { from: 0, to: 2, insert: "a" },
+      { from: 1, to: 3, insert: "b" },
+    ])
     expect(merged.changes.length).toBe(1)
     expect(merged.apply("xxxx")).toBe("abx")
     expect(() => ChangeSet.of({ from: 3, to: 1 })).toThrow()
@@ -93,7 +99,9 @@ describe("ChangeSet", () => {
 
   test("iterChanges reports coordinates in both docs", () => {
     const seen: string[] = []
-    ChangeSet.of([{ from: 2, to: 4, insert: "zz" }]).iterChanges((fromA, toA, fromB, toB, inserted) => seen.push(`${fromA}-${toA}:${fromB}-${toB}:${inserted}`))
+    ChangeSet.of([{ from: 2, to: 4, insert: "zz" }]).iterChanges((fromA, toA, fromB, toB, inserted) =>
+      seen.push(`${fromA}-${toA}:${fromB}-${toB}:${inserted}`),
+    )
     expect(seen).toEqual(["2-4:2-4:zz"])
   })
 })
@@ -119,7 +127,10 @@ describe("Text and selections", () => {
 })
 
 describe("EditorState transactions", () => {
-  const docField = StateField.define<number>({ create: (state) => state.doc.length, update: (value, tr) => (tr.docChanged ? tr.newDoc.length : value) })
+  const docField = StateField.define<number>({
+    create: (state) => state.doc.length,
+    update: (value, tr) => (tr.docChanged ? tr.newDoc.length : value),
+  })
 
   test("applies changes and maps selection", () => {
     const state = EditorState.create({ doc: "abc", selection: EditorSelection.cursor(3) })
@@ -155,7 +166,9 @@ describe("EditorState transactions", () => {
     expect(state.update({ changes: { from: 3, insert: "defgh" } }).state.doc.length).toBe(3)
     expect(state.update({ changes: { from: 3, insert: "d" } }).state.doc.length).toBe(4)
     const extender = { extender: (tr: Transaction) => (tr.docChanged ? { scrollIntoView: true } : null) }
-    const extended = EditorState.create({ doc: "a", extensions: [extender] }).update({ changes: { from: 1, insert: "b" } })
+    const extended = EditorState.create({ doc: "a", extensions: [extender] }).update({
+      changes: { from: 1, insert: "b" },
+    })
     expect(extended.scrollIntoView).toBe(true)
   })
 
@@ -202,7 +215,10 @@ describe("history", () => {
 
   test("changes marked not to be recorded are skipped", () => {
     const state = createState()
-    const next = state.update({ changes: { from: 0, insert: "x" }, annotations: Transaction.addToHistory.of(false) }).state
+    const next = state.update({
+      changes: { from: 0, insert: "x" },
+      annotations: Transaction.addToHistory.of(false),
+    }).state
     expect(next.field(historyField)!.undo.length).toBe(0)
   })
 })
@@ -215,7 +231,14 @@ describe("commands and keymap", () => {
       const handled = command({ state: current, dispatch: target.dispatch })
       return { handled, state: target.transactions[0]?.state ?? current }
     }
-    let result = run(insertNewline, EditorState.create({ doc: "abc", selection: EditorSelection.cursor(3), extensions: [history(), keymap(defaultKeymap())] }))
+    let result = run(
+      insertNewline,
+      EditorState.create({
+        doc: "abc",
+        selection: EditorSelection.cursor(3),
+        extensions: [history(), keymap(defaultKeymap())],
+      }),
+    )
     expect(result.handled).toBe(true)
     expect(result.state.doc.toString()).toBe("abc\n")
     result = run(deleteCharBackward, result.state)
@@ -245,7 +268,11 @@ describe("commands and keymap", () => {
   })
 
   test("keymap lookup and execution", () => {
-    const state = EditorState.create({ doc: "abc", selection: EditorSelection.cursor(3), extensions: [keymap(defaultKeymap())] })
+    const state = EditorState.create({
+      doc: "abc",
+      selection: EditorSelection.cursor(3),
+      extensions: [keymap(defaultKeymap())],
+    })
     expect(runKeymap(state, "Enter")?.key).toBe("Enter")
     expect(runKeymap(state, "F9")).toBeUndefined()
     const target = dispatchInto(state)
@@ -272,7 +299,10 @@ describe("search, highlight and brackets", () => {
     const replaceTarget = dispatchInto(state)
     expect(replaceAllCommand("qux")({ state, dispatch: replaceTarget.dispatch })).toBe(true)
     expect(replaceTarget.transactions[0]!.state.doc.toString()).toBe("qux bar qux")
-    expect(computeSearchMatches("aAa", { query: "a", caseSensitive: true })).toEqual([{ from: 0, to: 1 }, { from: 2, to: 3 }])
+    expect(computeSearchMatches("aAa", { query: "a", caseSensitive: true })).toEqual([
+      { from: 0, to: 1 },
+      { from: 2, to: 3 },
+    ])
   })
 
   test("highlighting produces tokens", () => {
@@ -281,12 +311,21 @@ describe("search, highlight and brackets", () => {
     expect(tokens.find((token) => token.type === "keyword")!.text).toBe("const")
     expect(tokens.find((token) => token.type === "comment")!.text).toBe("// note")
     const updated = state.update({ changes: { from: 0, to: 5, insert: "let" } }).state
-    expect(updated.field(highlightField)!.get(1)!.some((token) => token.text === "let")).toBe(true)
+    expect(
+      updated
+        .field(highlightField)!
+        .get(1)!
+        .some((token) => token.text === "let"),
+    ).toBe(true)
     expect(tokenizeLineText('"hi"', 0)[0]).toMatchObject({ type: "string" })
   })
 
   test("bracket matching", () => {
-    const state = EditorState.create({ doc: "f(a[1])", selection: EditorSelection.cursor(1), extensions: [bracketMatching()] })
+    const state = EditorState.create({
+      doc: "f(a[1])",
+      selection: EditorSelection.cursor(1),
+      extensions: [bracketMatching()],
+    })
     const moved = state.update({ selection: EditorSelection.cursor(2) }).state
     expect(moved.field(bracketField)).toEqual({ open: 1, close: 6 })
     const inner = state.update({ selection: EditorSelection.cursor(4) }).state
