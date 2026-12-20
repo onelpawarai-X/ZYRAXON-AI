@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "@tsconfig/bun/tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "exactOptionalPropertyTypes": false,
+    "paths": {
+      "@zyraxon-ai/own-provider": ["./own-provider/src/index.ts"],
+      "@zyraxon-ai/own-provider/*": ["./own-provider/src/*"],
+      "@zyraxon-ai/own-provider-utils": ["./own-provider-utils/src/index.ts"],
+      "@zyraxon-ai/own-provider-utils/*": ["./own-provider-utils/src/*"],
+      "@zyraxon-ai/own-openai-compatible": ["./own-openai-compatible/src/index.ts"],
+      "@zyraxon-ai/own-openai-compatible/*": ["./own-openai-compatible/src/*"],
+      "@zyraxon-ai/own-openai": ["./own-openai/src/index.ts"],
+      "@zyraxon-ai/own-openai/*": ["./own-openai/src/*"],
+      "@zyraxon-ai/own-anthropic": ["./own-anthropic/src/index.ts"],
+      "@zyraxon-ai/own-anthropic/*": ["./own-anthropic/src/*"],
+      "@zyraxon-ai/own-google": ["./own-google/src/index.ts"],
+      "@zyraxon-ai/own-google/*": ["./own-google/src/*"],
+      "@zyraxon-ai/own-google-vertex": ["./own-google-vertex/src/index.ts"],
+      "@zyraxon-ai/own-google-vertex/*": ["./own-google-vertex/src/*"],
+      "@zyraxon-ai/own-azure": ["./own-azure/src/index.ts"],
+      "@zyraxon-ai/own-azure/*": ["./own-azure/src/*"],
+      "@zyraxon-ai/own-amazon-bedrock": ["./own-amazon-bedrock/src/index.ts"],
+      "@zyraxon-ai/own-amazon-bedrock/*": ["./own-amazon-bedrock/src/*"],
+      "@zyraxon-ai/own-alibaba": ["./own-alibaba/src/index.ts"],
+      "@zyraxon-ai/own-cerebras": ["./own-cerebras/src/index.ts"],
+      "@zyraxon-ai/own-cohere": ["./own-cohere/src/index.ts"],
+      "@zyraxon-ai/own-deepinfra": ["./own-deepinfra/src/index.ts"],
+      "@zyraxon-ai/own-gateway": ["./own-gateway/src/index.ts"],
+      "@zyraxon-ai/own-groq": ["./own-groq/src/index.ts"],
+      "@zyraxon-ai/own-mistral": ["./own-mistral/src/index.ts"],
+      "@zyraxon-ai/own-perplexity": ["./own-perplexity/src/index.ts"],
+      "@zyraxon-ai/own-togetherai": ["./own-togetherai/src/index.ts"],
+      "@zyraxon-ai/own-vercel": ["./own-vercel/src/index.ts"],
+      "@zyraxon-ai/own-xai": ["./own-xai/src/index.ts"]
+    }
+  }
+}
