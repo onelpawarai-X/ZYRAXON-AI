@@ -9,6 +9,7 @@ import {
   parseDocument,
   parseWithInfo,
   stringify,
+  type YamlValue,
 } from "../src/index";
 
 const sample = `# application config
@@ -143,7 +144,7 @@ describe("parse", () => {
   });
 
   test("aliases load/dump", () => {
-    expect(load("a: 1")).toEqual({ a: 1 });
+    expect(load<YamlValue>("a: 1")).toEqual({ a: 1 });
     expect(dump({ a: 1 })).toBe("a: 1\n");
   });
 });
@@ -160,7 +161,7 @@ describe("stringify", () => {
       multiline: "line one\nline two",
     };
     const text = stringify(value);
-    expect(parse(text)).toEqual(value);
+    expect(parse<YamlValue>(text)).toEqual(value);
     expect(text).toContain("name: app");
     expect(text).toContain("c: true");
     expect(text).toContain("emptyObject: {}");
@@ -183,9 +184,9 @@ describe("stringify", () => {
   });
 
   test("namespace exposes the public API", () => {
-    expect(YAML.parse("a: 1")).toEqual({ a: 1 });
+    expect(YAML.parse<YamlValue>("a: 1")).toEqual({ a: 1 });
     expect(YAML.stringify({ a: 1 })).toBe("a: 1\n");
-    expect(YAML.load("a: 1")).toEqual({ a: 1 });
+    expect(YAML.load<YamlValue>("a: 1")).toEqual({ a: 1 });
     expect(YAML.dump({ a: 1 })).toBe("a: 1\n");
   });
 });
