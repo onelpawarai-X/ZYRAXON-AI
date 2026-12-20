@@ -13,6 +13,38 @@ The three are independent. npm packages never go into a GitHub Release, and the
 VSIX is never attached to a GitHub Release. `release-all.yml` owns release
 assets; `release-npm-vscode.yml` owns the two package registries.
 
+## The two release systems
+
+**System A — Package release** (`release-npm-vscode.yml`)
+
+- Publishes the 39 npm packages to npmjs.com.
+- Publishes the 8-target VSIX to Open VSX (and Marketplace when `VSCE_PAT` is set).
+- Creates the GitHub Release page with generated notes and **no files**.
+- Safe to run on its own; it never builds desktop or CLI binaries.
+
+**System B — Asset release** (`release-all.yml`)
+
+- Manual only: Actions → Release (All platforms) → Run workflow → `tag=v20.7.0`.
+- Resets the assets on that release, then builds and uploads fresh ones.
+- Desktop installers: Linux x64, Windows x64, Windows arm64, macOS arm64 + x64.
+- CLI archives: Linux, macOS, Windows targets.
+- Never triggered by `release: published`; never publishes npm or VSIX.
+
+```text
+Test (release-npm-vscode-test.yml)
+  └─ Package release (release-npm-vscode.yml)
+       ├─ npm 39 ──────────────► npmjs.com
+       ├─ VSIX 8 ──────────────► Open VSX / Marketplace
+       └─ GitHub Release page (notes only)
+            └─ Asset release (release-all.yml, manual)
+                 ├─ Desktop installers ─► GitHub Release assets
+                 └─ CLI archives ───────► GitHub Release assets
+```
+
+Recommended order: **Test → Package release → Asset release** (the last one only
+when downloadable binaries are wanted). The reset in System B is intentional:
+it guarantees the release contains exactly the assets from that one run.
+
 ## 1. GitHub Release assets — manual only
 
 `release-all.yml` is deliberately **manual**. Publishing a release must not
