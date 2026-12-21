@@ -226,7 +226,7 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
           const consume = (event: { directory?: string; payload: Event }) => {
             resetHeartbeat()
             streamErrorLogged = false
-            if (event.payload.type !== "sync") {
+            if ((event.payload as { type?: string }).type !== "sync") {
               const directory = event.directory ?? "global"
               const payload = event.payload as Event
               if (enqueueServerEvent(queue, { directory, payload })) schedule()
@@ -242,8 +242,9 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
               await wait(0)
             }
           }
-          const socketAuth = server.http.password
-            ? `?auth_token=${encodeURIComponent(authTokenFromCredentials(server.http))}`
+          const password = server.http.password
+          const socketAuth = password
+            ? `?auth_token=${encodeURIComponent(authTokenFromCredentials({ username: server.http.username, password }))}`
             : ""
           const socketURL =
             server.http.url.replace(/^http:/, "ws:").replace(/^https:/, "wss:").replace(/\/$/, "") +
