@@ -39,6 +39,9 @@ import { Icon } from "@zyraxon-ai/ui/icon"
 import { usePlatform } from "@/context/platform"
 import { DateTime } from "luxon"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
+import { SessionKindDialog } from "@/components/session-kind-dialog"
+import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
+import { useCloudConversations } from "@/context/cloud-conversations"
 import { useDirectoryPicker } from "@/components/directory-picker"
 import { useSettingsCommand } from "@/components/settings-dialog"
 import { useAppShortcuts } from "@/hooks/use-app-shortcuts"
@@ -47,9 +50,6 @@ import { DialogServerV2 } from "@/components/settings-v2/dialog-server-v2"
 import { ServerConnection, serverName, useServer } from "@/context/server"
 import { sessionHasOpenTab, useTabs } from "@/context/tabs"
 import { useServerSync } from "@/context/server-sync"
-import { useCloudConversations } from "@/context/cloud-conversations"
-import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
-import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { useLanguage } from "@/context/language"
 import { useNotification } from "@/context/notification"
 import {
@@ -644,18 +644,20 @@ export function NewHome() {
   }
 
   function openNewSession() {
-    dialog.show(() => <SessionKindDialog onSession={beginSession} onConversation={openConversation} />)
+    dialog.show(() => (
+      <SessionKindDialog onSession={startSession} onConversation={startConversation} />
+    ))
   }
 
-  function openConversation() {
+  function startConversation() {
     if (cloud.connected()) {
-      navigate("/conversations/new")
+      navigate("/cloud/new")
       return
     }
-    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
+    dialog.show(() => <DialogCloudConnect />)
   }
 
-  function beginSession() {
+  function startSession() {
     const conn = focusedServer()
     const project = newSessionProject()
     if (conn && project) {

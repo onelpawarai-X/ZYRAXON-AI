@@ -29,9 +29,16 @@ export interface CloudEvent {
   readonly type: string
   readonly role?: string
   readonly text: string
+  /** The agent's reasoning for this event, when the cloud sends one. */
+  readonly reasoning?: string
   readonly tool?: string
+  readonly args?: Record<string, unknown>
+  readonly callId?: string
+  /** A tool's result, on the observation event that follows the call. */
+  readonly output?: string
   readonly status?: string
   readonly code?: string
+  readonly detail?: string
 }
 
 /** A cloud refusal with the HTTP status kept, so the UI can translate it. */
@@ -101,16 +108,67 @@ const conversationFrom = (row: Record<string, unknown>): CloudConversation => ({
   updatedAt: text(row, "updated_at"),
 })
 
-const eventFrom = (row: Record<string, unknown>): CloudEvent => ({
-  id: text(row, "id"),
-  timestamp: text(row, "timestamp"),
-  type: text(row, "type"),
-  role: text(row, "role") || undefined,
-  text: text(row, "text"),
-  tool: text(row, "tool") || undefined,
-  status: text(row, "status") || undefined,
-  code: text(row, "code") || undefined,
-})
+const record = (value: unknown): Record<string, unknown> =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+
+/** A `content` field, whether it is a string or a list of typed parts. */
+const contentText = (value: unknown): string => {
+  if (typeof value === "string") return value
+  if (Array.isArray(value)) {
+    return value
+      .map((part) => {
+        if (typeof part === "string") return part
+        return text(record(part), "text")
+      })
+      .join("")
+  }
+  return text(record(value), "text")
+}
+
+const argsFrom = (value: unknown): Record<string, unknown> => {
+  const direct = record(value)
+  if (Object.keys(direct).length) return direct
+  if (typeof value !== "string" || !value.trim()) return {}
+  try {
+    return record(JSON.parse(value) as unknown)
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * The gateway answers either the agent server's own event shapes or the
+ * simplified rows the conversation list uses. Both are read here so a
+ * conversation renders the same whichever surface produced it.
+ */
+const eventFrom = (row: Record<string, unknown>): CloudEvent => {
+  const message = record(row.llm_message)
+  const call = record(row.tool_call)
+  const kind = text(row, "kind")
+  const args = argsFrom(call.arguments)
+  const output = contentText(row.observation) || text(record(row.observation), "output")
+  return {
+    id: text(row, "id"),
+    timestamp: text(row, "timestamp") || text(row, "created_at") || text(row, "time"),
+    type: kind || text(row, "type"),
+    role: text(row, "role") || text(message, "role") || undefined,
+    text: text(row, "text") || contentText(row.content) || contentText(message.content) || contentText(row.thought),
+    reasoning:
+      text(row, "reasoning_content") ||
+      text(row, "reasoning") ||
+      text(row, "thinking") ||
+      text(message, "reasoning_content") ||
+      text(message, "reasoning") ||
+      undefined,
+    tool: text(row, "tool") || text(row, "tool_name") || text(call, "name") || undefined,
+    args: Object.keys(args).length ? args : undefined,
+    callId: text(call, "id") || undefined,
+    output: output || undefined,
+    status: text(row, "status") || text(row, "value") || undefined,
+    code: text(row, "code") || undefined,
+    detail: text(row, "detail") || undefined,
+  }
+}
 
 export const readToken = () => {
   try {

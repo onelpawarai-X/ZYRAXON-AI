@@ -13,7 +13,6 @@ import { SettingsModelsV2 } from "./models"
 import { SettingsLocalV2 } from "./local"
 import "./settings-v2.css"
 import { SettingsServersV2 } from "./servers"
-import { SettingsCloudV2 } from "./cloud"
 import { SettingsSubscription } from "./settings-subscription"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { useLayout } from "@/context/layout"
@@ -44,7 +43,6 @@ type Section =
   | "agents"
   | "sessions"
   | "servers"
-  | "cloud"
   | "providers"
   | "models"
   | "local"
@@ -76,7 +74,6 @@ const GROUPS: readonly { title: string; items: readonly { section: Section; icon
     title: "settings.section.server",
     items: [
       { section: "servers", icon: "zy-servers" },
-      { section: "cloud", icon: "cloud-upload" },
       { section: "providers", icon: "zy-providers" },
       { section: "models", icon: "zy-models" },
       { section: "local", icon: "zy-models" },
@@ -218,9 +215,6 @@ export const DialogSettings: Component<{
         </TabsV2.Content>
         <TabsV2.Content value="servers" class="settings-v2-panel">
           <SettingsServersV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="cloud" class="settings-v2-panel">
-          <SettingsCloudV2 />
         </TabsV2.Content>
         <TabsV2.Content value="providers" class="settings-v2-panel">
           <SettingsProvidersV2 directory={directory} onBack={showProviders} />

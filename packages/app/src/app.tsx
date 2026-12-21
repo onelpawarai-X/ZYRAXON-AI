@@ -46,6 +46,8 @@ import { CommandProvider, useCommand, type CommandOption } from "@/context/comma
 import { CommentsProvider } from "@/context/comments"
 import { InAppBrowserOverlay } from "@/components/in-app-browser"
 import { ToolsIntro } from "@/components/tools-intro"
+import { CloudConversationsProvider } from "@/context/cloud-conversations"
+import CloudSessionPage from "@/pages/cloud-session"
 import { FileProvider } from "@/context/file"
 import { ServerSDKProvider } from "@/context/server-sdk"
 import { ServerSyncProvider, useServerSync } from "@/context/server-sync"
@@ -63,7 +65,6 @@ import { PromptProvider } from "@/context/prompt"
 import { ServerConnection, ServerProvider, serverName, useServer } from "@/context/server"
 import { SettingsProvider, useSettings } from "@/context/settings"
 import { TabsProvider, useTabs, type DraftTab } from "@/context/tabs"
-import { CloudConversationsProvider } from "@/context/cloud-conversations"
 import { SDKProvider, useSDK } from "@/context/sdk"
 import { WslServersProvider } from "@/wsl/context"
 import DirectoryLayout, { DirectoryDataProvider } from "@/pages/directory-layout"
@@ -78,7 +79,6 @@ import { createSessionLineage } from "@/pages/session/session-lineage"
 import { SessionPage, SessionRouteErrorBoundary, TargetSessionRouteContent } from "@/pages/session"
 import { NewHome, LegacyHome } from "@/pages/home"
 import StreamPage from "@/pages/stream"
-import ConversationsPage from "@/pages/conversations"
 import { initStreamListeners } from "@/hooks/stream-state"
 import { useSettingsCommand } from "@/components/settings-dialog"
 
@@ -702,15 +702,15 @@ export function AppInterface(props: {
                 root={(routerProps) => (
                   <TabsProvider>
                     <CloudConversationsProvider>
-                      <PermissionProvider>
-                        <NotificationProvider>
-                          <ServerShell>
-                            <Show when={useSettings().general.newLayoutDesigns()} fallback={routerProps.children}>
-                              <NewAppLayout serverScoped={props.serverScoped}>{routerProps.children}</NewAppLayout>
-                            </Show>
-                          </ServerShell>
-                        </NotificationProvider>
-                      </PermissionProvider>
+                    <PermissionProvider>
+                      <NotificationProvider>
+                        <ServerShell>
+                          <Show when={useSettings().general.newLayoutDesigns()} fallback={routerProps.children}>
+                            <NewAppLayout serverScoped={props.serverScoped}>{routerProps.children}</NewAppLayout>
+                          </Show>
+                        </ServerShell>
+                      </NotificationProvider>
+                    </PermissionProvider>
                     </CloudConversationsProvider>
                   </TabsProvider>
                 )}
@@ -750,12 +750,12 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Route>
       <Show when={settings.general.newLayoutDesigns()}>
         <Route path="/" component={NewHome} />
+        <Route path="/cloud/:id?" component={CloudSessionPage} />
         <Route path="/:dir/session/:id" component={NewLayoutLegacySessionRedirect} />
         <Route path="/server/:serverKey/session/:id" component={TargetSessionRoute} />
       </Show>
       <Route path="/new-session" component={DraftRoute} />
       <Route path="/stream" component={StreamPage} />
-      <Route path="/conversations/:id?" component={ConversationsPage} />
     </>
   )
 }
