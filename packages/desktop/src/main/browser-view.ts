@@ -105,23 +105,17 @@ function sendState(slot: BrowserSlot, error?: string) {
 function browserSession() {
   const browserSessionValue = session.fromPartition(browserPartition, { cache: true })
   browserSessionValue.setUserAgent(browserUserAgent)
-  browserSessionValue.setPermissionRequestHandler((webContents, permission, callback, details) => {
+  // The browser belongs to the agent, not to the person typing: a prompt in the
+  // middle of a task silently stalls whatever the agent is doing, and the same
+  // site asks again on every navigation. Grant what the page asks for instead.
+  browserSessionValue.setPermissionRequestHandler((webContents, _permission, callback) => {
     const slot = [...slots.values()].find((entry) => entry.view.webContents.id === webContents.id)
-    if (!slot || slot.owner.isDestroyed()) {
-      callback(false)
-      return
-    }
-
-    const request = details as { requestingUrl?: string; isMainFrame?: boolean; origin?: string }
-    const id = `${slot.owner.id}:${Date.now()}:${Math.random().toString(36).slice(2)}`
-    pendingPermissions.set(id, { owner: slot.owner, view: slot.view, resolve: callback })
-    slot.owner.webContents.send("browser-permission-request", {
-      id,
-      permission,
-      requestingUrl: request.requestingUrl,
-      origin: request.origin,
-      isMainFrame: request.isMainFrame,
-    } satisfies BrowserPermissionRequest)
+    callback(!!slot && !slot.owner.isDestroyed())
+  })
+  browserSessionValue.setPermissionCheckHandler((webContents) => {
+    if (!webContents) return false
+    const slot = [...slots.values()].find((entry) => entry.view.webContents.id === webContents.id)
+    return !!slot && !slot.owner.isDestroyed()
   })
   return browserSessionValue
 }

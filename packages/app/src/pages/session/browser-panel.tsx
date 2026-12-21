@@ -189,7 +189,7 @@ export function BrowserPanel() {
           </TooltipV2>
 
           <form
-            class="min-w-0 flex-1 h-9 flex items-center gap-2 rounded-full border border-v2-border-border-weak-base bg-v2-background-bg-base px-3 focus-within:border-v2-accent-accent-base focus-within:ring-2 focus-within:ring-v2-accent-accent-base/20"
+            class="min-w-0 flex-1 h-9 flex items-center gap-2 rounded-lg border border-v2-border-border-weak-base bg-v2-background-bg-base px-3 focus-within:border-v2-accent-accent-base focus-within:ring-2 focus-within:ring-v2-accent-accent-base/20"
             onSubmit={(event) => {
               event.preventDefault()
               navigate()
@@ -216,10 +216,22 @@ export function BrowserPanel() {
             </Show>
           </form>
 
+          <TooltipV2 value="Open in system browser" placement="bottom">
+            <IconButtonV2
+              icon={<IconV2 name="outline-square-arrow" />}
+              variant="ghost-muted"
+              size="normal"
+              onClick={() => void window.api?.browser?.openExternal()}
+              aria-label="Open in system browser"
+            />
+          </TooltipV2>
+        </div>
+
+        <div class="mt-1.5">
           <TooltipV2 value={reviewEnabled() ? "Exit element review (Ctrl+Shift+C)" : "Toggle element review (Ctrl+Shift+C)"} placement="bottom">
             <button
               type="button"
-              class="h-9 shrink-0 flex items-center gap-2 rounded-full border px-3 text-[12px] font-medium transition-all"
+              class="h-8 w-full min-w-0 flex items-center justify-center gap-2 rounded-lg border px-3 text-[11px] font-medium transition-all"
               classList={{
                 "border-v2-accent-accent-base bg-v2-accent-accent-base/15 text-v2-accent-accent-base shadow-[0_0_24px_rgba(0,212,255,0.18)]":
                   reviewEnabled(),
@@ -231,17 +243,8 @@ export function BrowserPanel() {
               aria-label="Toggle review"
             >
               <IconV2 name={reviewEnabled() ? "cursor" : "message-square"} />
-              <span>Toggle Review</span>
+              <span class="truncate">Toggle Review</span>
             </button>
-          </TooltipV2>
-          <TooltipV2 value="Open in system browser" placement="bottom">
-            <IconButtonV2
-              icon={<IconV2 name="outline-square-arrow" />}
-              variant="ghost-muted"
-              size="normal"
-              onClick={() => void window.api?.browser?.openExternal()}
-              aria-label="Open in system browser"
-            />
           </TooltipV2>
         </div>
 

@@ -127,7 +127,7 @@ export function PromptInputV2(props: PromptInputV2Props) {
       </Show>
       <form
         data-component="prompt-input-v2"
-        class="group/prompt-input relative min-h-[96px] w-full rounded-xl bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)] zyraxon-chat-border"
+        class="group/prompt-input relative min-h-[76px] w-full rounded-xl bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)] zyraxon-chat-border"
         classList={{ "border border-v2-icon-icon-info border-dashed": state.drag === "active" }}
         onSubmit={(event) => {
           event.preventDefault()
@@ -155,20 +155,7 @@ export function PromptInputV2(props: PromptInputV2Props) {
           />
         </Show>
 
-        <div
-          class="flex h-10 shrink-0 items-center gap-1 px-2"
-          aria-hidden={state.mode === "shell"}
-          inert={state.mode === "shell" ? true : undefined}
-          style={buttons()}
-        >
-          {/* The agent, variant and model pickers moved to the bottom row. They were
-              pinned above the text area, which pushed the composer upward as soon
-              as one of them opened and made the whole box feel like it belonged to
-              the toolbar instead of the prompt. */}
-          <div class="flex-1" />
-        </div>
-
-        <div class="relative min-h-[60px]">
+        <div class="relative min-h-[44px]">
           <div
             ref={(element) => {
               editor = element
@@ -185,7 +172,7 @@ export function PromptInputV2(props: PromptInputV2Props) {
             spellcheck={state.mode === "normal"}
             // @ts-expect-error
             autocomplete="off"
-            class="relative z-10 block min-h-[60px] max-h-[180px] w-full overflow-y-auto whitespace-pre-wrap bg-transparent px-4 pt-4 pb-2 text-[13px] font-[440] leading-5 text-v2-text-text-base focus:outline-none empty:before:content-['\200B'] [&_[data-mention=file]]:text-syntax-property [&_[data-mention=agent]]:text-syntax-type [&_[data-mention=reference]]:text-syntax-keyword"
+            class="relative z-10 block min-h-[44px] max-h-[180px] w-full overflow-y-auto whitespace-pre-wrap bg-transparent px-4 pt-3 pb-2 text-[13px] font-[440] leading-5 text-v2-text-text-base focus:outline-none empty:before:content-['\200B'] [&_[data-mention=file]]:text-syntax-property [&_[data-mention=agent]]:text-syntax-type [&_[data-mention=reference]]:text-syntax-keyword"
             classList={{ "font-mono!": state.mode === "shell", "opacity-50": props.disabled }}
             onInput={(event) => {
               const cursor = promptInputV2Cursor(event.currentTarget)
