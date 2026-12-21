@@ -3,6 +3,8 @@
 name: typecheck-app
 
 on:
+  push:
+    branches: [cloud-session-ui]
   workflow_dispatch:
 
 jobs:
