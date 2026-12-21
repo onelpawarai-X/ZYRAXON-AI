@@ -810,6 +810,9 @@ export const dict = {
 
   // ── Session: tabs, errors and review ──────────────────────────────────────
   "session.tab.session": "সেশন",
+  "session.target.label": "শুরু হবে",
+  "session.target.session": "সেশন",
+  "session.target.conversation": "কনভারসেশন",
   "session.tab.review": "রিভিউ",
   "session.tab.context": "কনটেক্সট",
   "session.tab.unknown": "অজানা সেশন",

@@ -72,7 +72,7 @@ export function NewSidebarRail(): JSX.Element {
       <div data-component="sidebar-rail" class="w-0 shrink-0" aria-hidden="true" />
       <div
         classList={{
-          "flex flex-col h-full min-h-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]":
+          "flex flex-col h-full min-h-0 shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]":
             true,
           "w-72 border-r border-v2-border-border-weak bg-v2-background-bg-base": expanded(),
           "w-0 border-r-0 pointer-events-none": !expanded(),
