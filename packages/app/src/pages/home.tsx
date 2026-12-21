@@ -49,6 +49,7 @@ import { sessionHasOpenTab, useTabs } from "@/context/tabs"
 import { useServerSync } from "@/context/server-sync"
 import { useCloudConversations } from "@/context/cloud-conversations"
 import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
+import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { useLanguage } from "@/context/language"
 import { useNotification } from "@/context/notification"
 import {
@@ -643,7 +644,7 @@ export function NewHome() {
   }
 
   function openNewSession() {
-    command.trigger("tab.new")
+    dialog.show(() => <SessionKindDialog onSession={beginSession} onConversation={openConversation} />)
   }
 
   function openConversation() {
@@ -652,6 +653,26 @@ export function NewHome() {
       return
     }
     dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
+  }
+
+  function beginSession() {
+    const conn = focusedServer()
+    const project = newSessionProject()
+    if (conn && project) {
+      openProjectNewSession(conn, project.worktree)
+      return
+    }
+    // Fallback: use the home directory from server sync when no projects exist
+    if (conn) {
+      const ctx = global.ensureServerCtx(conn)
+      const homeDir = ctx?.sync?.data?.path?.home
+      if (homeDir) {
+        openProjectNewSession(conn, homeDir)
+        return
+      }
+      // Last resort: server cwd — never a dangling Linux path on Windows
+      openProjectNewSession(conn, homedir() || "/")
+    }
   }
 
   function openProjectNewSession(conn: ServerConnection.Any, directory: string) {

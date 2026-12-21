@@ -195,19 +195,6 @@ function LegacyServerLayout(props: ParentProps<{ serverScoped?: JSX.Element }>) 
   )
 }
 
-function ConversationsRoute() {
-  const sync = useServerSync()
-  return (
-    <SDKProvider directory={() => sync().data.path?.directory ?? "/"}>
-      <DirectoryDataProvider directory={() => sync().data.path?.directory ?? "/"}>
-        <DraftProviders>
-          <ConversationsPage />
-        </DraftProviders>
-      </DirectoryDataProvider>
-    </SDKProvider>
-  )
-}
-
 function DraftRoute() {
   const [search] = useSearchParams<{ draftId?: string }>()
   const settings = useSettings()
@@ -768,7 +755,7 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Show>
       <Route path="/new-session" component={DraftRoute} />
       <Route path="/stream" component={StreamPage} />
-      <Route path="/conversations/:id?" component={ConversationsRoute} />
+      <Route path="/conversations/:id?" component={ConversationsPage} />
     </>
   )
 }
