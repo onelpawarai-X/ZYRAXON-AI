@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Разговоры",
   "cloud.noConversation": "Выберите разговор на боковой панели.",
   "cloud.empty": "В этом разговоре пока нет сообщений. Напишите один ниже.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Этот разговор спит. Первое сообщение его будит, потом здесь появляется ответ.",
   "cloud.placeholder": "Написать сообщение…",
   "cloud.send": "Отправить",

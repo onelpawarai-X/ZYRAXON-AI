@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Vestlused",
   "cloud.noConversation": "Valige külgribalt vestlus.",
   "cloud.empty": "Selles vestluses pole veel sõnumeid. Kirjutage üks alla.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "See vestlus magab. Esimene teade äratab selle üles, seejärel kuvatakse vastus siia.",
   "cloud.placeholder": "Kirjutage sõnum…",
   "cloud.send": "Saada",

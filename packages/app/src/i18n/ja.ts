@@ -1043,6 +1043,7 @@ export const dict = {
   "cloud.title": "会話",
   "cloud.noConversation": "サイドバーから会話を選択します。",
   "cloud.empty": "この会話にはまだメッセージがありません。以下に 1 つ書きます。",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "この会話は眠っています。最初のメッセージで起動し、回答がここに表示されます。",
   "cloud.placeholder": "メッセージを書いて…",
   "cloud.send": "送信",

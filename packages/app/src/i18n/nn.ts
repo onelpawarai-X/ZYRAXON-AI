@@ -1370,6 +1370,7 @@ export const dict = {
   "cloud.title": "Samtaler",
   "cloud.noConversation": "Velg en samtale fra sidefeltet.",
   "cloud.empty": "Ingen meldinger i denne samtalen ennå. Skriv en nedenfor.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Denne samtalen sover. Den første meldingen vekker den, deretter vises svaret her.",
   "cloud.placeholder": "Skriv en melding...",
   "cloud.send": "Send",

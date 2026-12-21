@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Rozhovory",
   "cloud.noConversation": "Vyberte konverzáciu z bočného panela.",
   "cloud.empty": "V tejto konverzácii zatiaľ nie sú žiadne správy. Napíšte jeden nižšie.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Tento rozhovor spí. Prvá správa ho prebudí, potom sa tu zobrazí odpoveď.",
   "cloud.placeholder": "Napíšte správu…",
   "cloud.send": "Odoslať",

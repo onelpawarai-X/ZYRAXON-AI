@@ -1372,6 +1372,7 @@ export const dict = {
   "cloud.title": "Convèrsas",
   "cloud.noConversation": "Causissètz una convèrsa dins la barra laterala.",
   "cloud.empty": "Cap de messatge dins aquesta convèrsa encara. Escrivètz un çai-jos.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Aquesta convèrsa es endormida. Lo primièr messatge lo desrevelha, puèi la responsa apareis aicí.",
   "cloud.placeholder": "Escrivètz un messatge...",
   "cloud.send": "Mandar",

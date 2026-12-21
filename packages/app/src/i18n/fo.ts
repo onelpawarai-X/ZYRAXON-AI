@@ -1350,6 +1350,7 @@ export const dict = {
   "cloud.title": "Samrøður",
   "cloud.noConversation": "Vel eina samrøðu á síðulinjuni.",
   "cloud.empty": "Eingi boð í hesi samrøðuni enn. Skriva eina niðanfyri.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Henda samrøðan er sovnað. Fyrstu boðini vekja tað, so kemur svarið fram her.",
   "cloud.placeholder": "Skriva eini boð...",
   "cloud.send": "Send",

@@ -988,6 +988,7 @@ export const dict = {
   "cloud.title": "συνομιλίες",
   "cloud.noConversation": "Επιλέξτε μια συνομιλία από την πλαϊνή γραμμή.",
   "cloud.empty": "Δεν υπάρχουν ακόμη μηνύματα σε αυτήν τη συνομιλία. Γράψε ένα παρακάτω.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Αυτή η συνομιλία κοιμάται. Το πρώτο μήνυμα το ξυπνά και μετά η απάντηση εμφανίζεται εδώ.",
   "cloud.placeholder": "Γράψτε ένα μήνυμα…",
   "cloud.send": "Αποστολή",

@@ -1114,6 +1114,7 @@ export const dict = {
   "cloud.title": "บทสนทนา",
   "cloud.noConversation": "เลือกการสนทนาจากแถบด้านข้าง",
   "cloud.empty": "ยังไม่มีข้อความในการสนทนานี้ เขียนหนึ่งอันด้านล่าง",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "บทสนทนานี้กำลังหลับอยู่ ข้อความแรกปลุกขึ้นมา จากนั้นคำตอบก็ปรากฏที่นี่",
   "cloud.placeholder": "เขียนข้อความ...",
   "cloud.send": "ส่ง",

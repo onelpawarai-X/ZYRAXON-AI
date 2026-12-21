@@ -1355,6 +1355,7 @@ export const dict = {
   "cloud.title": "שמועסן",
   "cloud.noConversation": "קלייַבן אַ שמועס פון די סיידבאַר.",
   "cloud.empty": "נאָך קיין אַרטיקלען אין דעם שמועס. שרייב איינער אונטן.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "דער שמועס איז שלאָפנדיק. דער ערשטער אָנזאָג ווייקס עס אַרויף, און דער ענטפער איז ארויס דאָ.",
   "cloud.placeholder": "שרייב אַ אָנזאָג ...",
   "cloud.send": "שיקן",

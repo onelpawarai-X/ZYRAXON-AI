@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Elkarrizketak",
   "cloud.noConversation": "Aukeratu elkarrizketa bat alboko barratik.",
   "cloud.empty": "Ez dago mezurik elkarrizketa honetan oraindik. Idatzi bat behean.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Elkarrizketa hau lotan dago. Lehenengo mezuak esnatzen du, gero erantzuna hemen agertzen da.",
   "cloud.placeholder": "Idatzi mezu bat…",
   "cloud.send": "Bidali",

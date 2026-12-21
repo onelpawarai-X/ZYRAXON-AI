@@ -1051,6 +1051,7 @@ export const dict = {
   "cloud.title": "Kaozeadennoù",
   "cloud.noConversation": "Dibabit ur gaozeadenn diwar ar varrenn gostez.",
   "cloud.empty": "Kemennadenn ebet er gaozeadenn-mañ c'hoazh. Skrivit unan amañ dindan.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Kousket eo ar gaozeadenn-mañ. Ar gemennadenn gentañ a zihun anezhañ, ha goude-se e teu ar respont war wel amañ.",
   "cloud.placeholder": "Skrivit ur gemennadenn...",
   "cloud.send": "Kas",

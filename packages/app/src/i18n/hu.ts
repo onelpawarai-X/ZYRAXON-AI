@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Beszélgetések",
   "cloud.noConversation": "Válasszon egy beszélgetést az oldalsávról.",
   "cloud.empty": "Ebben a beszélgetésben még nincsenek üzenetek. Írj egyet alább.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Ez a beszélgetés alszik. Az első üzenet felébreszti, majd itt jelenik meg a válasz.",
   "cloud.placeholder": "Írj üzenetet…",
   "cloud.send": "Küldés",

@@ -1042,6 +1042,7 @@ export const dict = {
   "cloud.title": "대화",
   "cloud.noConversation": "사이드바에서 대화를 선택하세요.",
   "cloud.empty": "이 대화에는 아직 메시지가 없습니다. 아래에 하나 쓰세요.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "이 대화는 잠들어 있습니다. 첫 번째 메시지가 깨어나면 여기에 답변이 나타납니다.",
   "cloud.placeholder": "메시지를 작성하세요…",
   "cloud.send": "보내기",

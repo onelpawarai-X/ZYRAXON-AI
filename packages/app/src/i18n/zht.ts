@@ -1101,6 +1101,7 @@ export const dict = {
   "cloud.title": "對話",
   "cloud.noConversation": "從側邊欄中選擇對話。",
   "cloud.empty": "此對話中還沒有消息。下面寫一個。",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "這次談話是睡著了。第一條訊息將其喚醒，然後答案出現在此。",
   "cloud.placeholder": "寫留言...",
   "cloud.send": "傳送",

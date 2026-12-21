@@ -1234,6 +1234,7 @@ export const dict = {
   "cloud.title": "بات چیت",
   "cloud.noConversation": "سائڈبار سے گفتگو کا انتخاب کریں۔",
   "cloud.empty": "اس گفتگو میں ابھی تک کوئی پیغامات نہیں ہیں۔ نیچے ایک لکھیں۔",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "یہ گفتگو سو رہی ہے۔ پہلا پیغام اسے جگاتا ہے، پھر جواب یہاں ظاہر ہوتا ہے۔",
   "cloud.placeholder": "ایک پیغام لکھیں…",
   "cloud.send": "بھیجیں۔",

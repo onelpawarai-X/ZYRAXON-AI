@@ -989,6 +989,7 @@ export const dict = {
   "cloud.title": "Konversacioj",
   "cloud.noConversation": "Elektu konversacion el la flanka kolumno.",
   "cloud.empty": "Ankoraŭ neniuj mesaĝoj en ĉi tiu konversacio. Skribu unu sube.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Ĉi tiu konversacio dormas. La unua mesaĝo vekas ĝin, tiam la respondo aperas ĉi tie.",
   "cloud.placeholder": "Skribu mesaĝon...",
   "cloud.send": "Sendu",

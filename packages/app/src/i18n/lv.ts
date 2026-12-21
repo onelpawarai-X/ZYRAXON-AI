@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Sarunas",
   "cloud.noConversation": "Sānjoslā izvēlieties sarunu.",
   "cloud.empty": "Šajā sarunā vēl nav ziņojumu. Uzrakstiet vienu zemāk.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Šī saruna ir aizmigusi. Pirmais ziņojums to pamodina, pēc tam šeit parādās atbilde.",
   "cloud.placeholder": "Raksti ziņu…",
   "cloud.send": "Sūtīt",

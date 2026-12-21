@@ -1234,6 +1234,7 @@ export const dict = {
   "cloud.title": "گفتگوها",
   "cloud.noConversation": "یک مکالمه را از نوار کناری انتخاب کنید.",
   "cloud.empty": "هنوز هیچ پیامی در این مکالمه وجود ندارد. یکی زیر بنویس",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "این گفتگو خواب است. اولین پیام آن را بیدار می کند، سپس پاسخ در اینجا ظاهر می شود.",
   "cloud.placeholder": "پیام بنویس…",
   "cloud.send": "ارسال کنید",

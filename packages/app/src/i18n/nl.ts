@@ -990,6 +990,7 @@ export const dict = {
   "cloud.title": "Gesprekken",
   "cloud.noConversation": "Kies een gesprek in de zijbalk.",
   "cloud.empty": "Nog geen berichten in dit gesprek. Schrijf er hieronder één.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Dit gesprek slaapt. Het eerste bericht maakt hem wakker, waarna het antwoord hier verschijnt.",
   "cloud.placeholder": "Schrijf een bericht…",
   "cloud.send": "Verzenden",

@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "बातचीत",
   "cloud.noConversation": "साइडबार से वार्तालाप चुनें.",
   "cloud.empty": "इस वार्तालाप में अभी तक कोई संदेश नहीं है. नीचे एक लिखें.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "यह बातचीत सोई हुई है. पहला संदेश इसे जगाता है, फिर उत्तर यहां दिखाई देता है।",
   "cloud.placeholder": "एक संदेश लिखें...",
   "cloud.send": "भेजें",

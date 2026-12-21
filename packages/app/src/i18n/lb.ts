@@ -1361,6 +1361,7 @@ export const dict = {
   "cloud.title": "Gespréicher",
   "cloud.noConversation": "Wielt e Gespréich aus der Sidebar.",
   "cloud.empty": "Kee Messagen an dësem Gespréich nach. Schreift een hei drënner.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Dëst Gespréich ass geschlof. Den éischte Message erwächt et, da erschéngt d'Äntwert hei.",
   "cloud.placeholder": "Schreift e Message ...",
   "cloud.send": "Schécken",

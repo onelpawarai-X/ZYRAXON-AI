@@ -1361,6 +1361,7 @@ export const dict = {
   "cloud.title": "Gespräche",
   "cloud.noConversation": "Wählen Sie in der Seitenleiste eine Konversation aus.",
   "cloud.empty": "Noch keine Nachrichten in dieser Konversation. Schreiben Sie unten eines.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Dieses Gespräch schläft. Die erste Nachricht weckt es, dann erscheint hier die Antwort.",
   "cloud.placeholder": "Schreiben Sie eine Nachricht…",
   "cloud.send": "Senden",

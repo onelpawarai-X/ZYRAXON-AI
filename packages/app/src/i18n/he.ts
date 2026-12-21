@@ -1234,6 +1234,7 @@ export const dict = {
   "cloud.title": "שיחות",
   "cloud.noConversation": "בחר שיחה מהסרגל הצדדי.",
   "cloud.empty": "אין עדיין הודעות בשיחה הזו. כתוב אחד למטה.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "השיחה הזו ישנה. ההודעה הראשונה מעירה אותו, ואז התשובה מופיעה כאן.",
   "cloud.placeholder": "כתוב הודעה…",
   "cloud.send": "שלח",

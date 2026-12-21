@@ -1349,6 +1349,7 @@ export const dict = {
   "cloud.title": "Gesprekke",
   "cloud.noConversation": "Kies 'n gesprek uit die kantbalk.",
   "cloud.empty": "Nog geen boodskappe in hierdie gesprek nie. Skryf een hieronder.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Hierdie gesprek is aan die slaap. Die eerste boodskap maak dit wakker, dan verskyn die antwoord hier.",
   "cloud.placeholder": "Skryf 'n boodskap...",
   "cloud.send": "Stuur",

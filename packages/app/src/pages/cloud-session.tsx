@@ -1,8 +1,13 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js"
+import { createStore } from "solid-js/store"
 import { useNavigate, useParams } from "@solidjs/router"
 import { Message } from "@zyraxon-ai/session-ui/message-part"
+import { PromptInputV2 } from "@zyraxon-ai/session-ui/v2/prompt-input"
+import { createPromptInputV2Controller } from "@zyraxon-ai/session-ui/v2/prompt-input/interaction"
+import { createPromptInputV2Store } from "@zyraxon-ai/session-ui/v2/prompt-input/store"
+import type { PromptInputV2PersistedState } from "@zyraxon-ai/session-ui/v2/prompt-input/types"
 import { DataProvider } from "@zyraxon-ai/session-ui/context/data"
 import type { AssistantMessage, Part, ToolPart, UserMessage } from "@zyraxon-ai/sdk/v2"
 import { useLanguage } from "@/context/language"
@@ -152,6 +157,44 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
   return turns.filter((turn) => turn.assistant.parts.length > 0 || turn.user)
 }
 
+
+const CACHE_PREFIX = "zyraxon.cloud.events."
+const PAGE_SIZE = 50
+const IDLE_STATUS = new Set(["finished", "idle", "waiting_for_user_input", "stuck", "error"])
+
+/** The last page of a conversation lives on disk so opening it paints at once. */
+function readCache(id: string): CloudEvent[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(CACHE_PREFIX + id) ?? "[]") as unknown
+    if (!Array.isArray(value)) return []
+    return value.filter(
+      (item): item is CloudEvent => !!item && typeof item === "object" && typeof (item as CloudEvent).id === "string",
+    )
+  } catch {
+    return []
+  }
+}
+
+function writeCache(id: string, events: readonly CloudEvent[]) {
+  try {
+    localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(events.slice(-120)))
+  } catch {
+    return
+  }
+}
+
+function mergeEvents(current: readonly CloudEvent[], incoming: readonly CloudEvent[]) {
+  const seen = new Set(current.map((event) => event.id))
+  const next = incoming.filter((event) => !seen.has(event.id))
+  if (!next.length) return
+  const cleaned = current.filter(
+    (event) =>
+      !event.id.startsWith("local-") ||
+      !next.some((candidate) => candidate.role === "user" && candidate.text === event.text),
+  )
+  return [...cleaned, ...next]
+}
+
 export default function CloudSessionPage() {
   const params = useParams<{ id?: string }>()
   const navigate = useNavigate()
@@ -160,13 +203,27 @@ export default function CloudSessionPage() {
   const dialog = useDialog()
 
   const [events, setEvents] = createSignal<CloudEvent[]>([])
-  const [draft, setDraft] = createSignal("")
   const [mode, setMode] = createSignal("general")
   const [error, setError] = createSignal("")
   const [status, setStatus] = createSignal("")
   const [loaded, setLoaded] = createSignal(false)
   const [asleep, setAsleep] = createSignal(false)
-  const [sending, setSending] = createSignal(false)
+  const [running, setRunning] = createSignal(false)
+  const [olderPage, setOlderPage] = createSignal("")
+  const [pulling, setPulling] = createSignal(false)
+
+  const prompt = createStore<PromptInputV2PersistedState>({
+    prompt: [{ type: "text", content: "", start: 0, end: 0 }],
+    cursor: 0,
+    context: { items: [] },
+  })
+  const draft = createPromptInputV2Store(prompt)
+  const draftText = () =>
+    prompt[0].prompt
+      .filter((part) => part.type === "text")
+      .map((part) => part.content)
+      .join("")
+      .trim()
 
   let cursor = ""
   let generation = 0
@@ -201,33 +258,42 @@ export default function CloudSessionPage() {
     return cause instanceof Error ? cause.message : language.t("cloud.failed")
   }
 
+  const noteStatus = (incoming: readonly CloudEvent[]) => {
+    for (const event of incoming) {
+      if (event.type !== "status" || !event.status) continue
+      setRunning(!IDLE_STATUS.has(event.status))
+    }
+  }
+
   const append = (incoming: readonly CloudEvent[]) => {
     if (!incoming.length) return
-    setEvents((current) => {
-      const seen = new Set(current.map((event) => event.id))
-      const next = incoming.filter((event) => !seen.has(event.id))
-      if (!next.length) return current
-      const cleaned = current.filter(
-        (event) =>
-          !event.id.startsWith("local-") ||
-          !next.some((candidate) => candidate.role === "user" && candidate.text === event.text),
-      )
-      return [...cleaned, ...next]
-    })
+    const merged = mergeEvents(events(), incoming)
+    noteStatus(incoming)
+    if (!merged) return
+    setEvents(merged)
+    const id = conversationID()
+    if (id) writeCache(id, merged)
   }
 
   const load = async (id: string) => {
     const key = cloud.token()
     if (!key) return
     const run = ++generation
-    setLoaded(false)
-    setEvents([])
-    cursor = ""
+    const cached = readCache(id)
+    // A cached page paints immediately; the network call then replaces it, so a
+    // reopened conversation never shows a blank screen while it is fetched.
+    setLoaded(cached.length > 0)
+    setEvents(cached)
+    cursor = cached.at(-1)?.timestamp ?? ""
+    setOlderPage("")
     try {
-      const page = await readEvents(key, id, { limit: 100 })
+      const page = await readEvents(key, id, { limit: PAGE_SIZE })
       if (run !== generation) return
       setEvents(page.events)
       setAsleep(page.asleep)
+      setOlderPage(page.nextPageId)
+      noteStatus(page.events)
+      writeCache(id, page.events)
       cursor = page.events.at(-1)?.timestamp ?? ""
       setError("")
       fails = 0
@@ -240,12 +306,34 @@ export default function CloudSessionPage() {
     }
   }
 
+  const loadOlder = async () => {
+    const id = conversationID()
+    const key = cloud.token()
+    const page = olderPage()
+    if (!id || !key || !page || pulling()) return
+    setPulling(true)
+    const run = generation
+    try {
+      const older = await readEvents(key, id, { pageId: page, limit: PAGE_SIZE })
+      if (run !== generation) return
+      setOlderPage(older.nextPageId)
+      const known = new Set(events().map((event) => event.id))
+      const merged = [...older.events.filter((event) => !known.has(event.id)), ...events()]
+      setEvents(merged)
+      writeCache(id, merged)
+    } catch {
+      setOlderPage("")
+    } finally {
+      setPulling(false)
+    }
+  }
+
   const refresh = async () => {
     const id = conversationID()
     const key = cloud.token()
     if (!id || !key) return
     try {
-      const page = await readEvents(key, id, { after: cursor || undefined, limit: 100 })
+      const page = await readEvents(key, id, { after: cursor || undefined, limit: PAGE_SIZE })
       setAsleep(page.asleep)
       append(page.events)
       cursor = page.events.at(-1)?.timestamp ?? cursor
@@ -282,14 +370,13 @@ export default function CloudSessionPage() {
 
   const submit = async () => {
     const key = cloud.token()
-    const content = draft().trim()
-    if (!key || !content || sending()) return
-    setDraft("")
+    const content = draftText()
+    if (!key || !content || running()) return
+    draft.reset()
     setError("")
     setStatus(language.t("cloud.sending"))
-    setSending(true)
-    setEvents((current) => [
-      ...current,
+    setRunning(true)
+    append([
       {
         id: `local-${Date.now()}`,
         timestamp: new Date().toISOString(),
@@ -311,10 +398,30 @@ export default function CloudSessionPage() {
     } catch (cause) {
       setError(reason(cause))
       setStatus("")
-    } finally {
-      setSending(false)
+      setRunning(false)
     }
   }
+
+  const composer = createPromptInputV2Controller({
+    store: prompt,
+    commands: () => [],
+    context: () => [],
+    searchContextFiles: () => [],
+    view: {
+      placeholder: () => language.t("cloud.placeholder"),
+      agent: {
+        options: () => MODES.map((item) => ({ id: item.id, label: item.name })),
+        current: () => mode(),
+        onSelect: (id) => setMode(id),
+      },
+      submit: {
+        stopping: () => false,
+        working: running,
+        onSubmit: () => void submit(),
+        onStop: () => setRunning(false),
+      },
+    },
+  })
 
   createEffect(
     on(
@@ -351,6 +458,11 @@ export default function CloudSessionPage() {
     })
   })
 
+  const onScroll = (event: Event & { currentTarget: HTMLDivElement }) => {
+    if (event.currentTarget.scrollTop > 40) return
+    void loadOlder()
+  }
+
   const title = () => active()?.title || language.t("cloud.title.new")
 
   return (
@@ -370,6 +482,12 @@ export default function CloudSessionPage() {
             </Show>
           </div>
         </div>
+        <Show when={running() || status()}>
+          <span class="flex shrink-0 items-center gap-1.5 rounded-md border border-v2-border-border-weak px-2 py-1 text-[11px] text-v2-text-text-muted">
+            <span class="size-1.5 rounded-full bg-v2-icon-icon-info-base animate-pulse" />
+            {status() || language.t("cloud.sending")}
+          </span>
+        </Show>
         <Show when={cloud.connected()}>
           <button
             type="button"
@@ -404,8 +522,11 @@ export default function CloudSessionPage() {
           </div>
         }
       >
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4" onScroll={onScroll}>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
+            <Show when={pulling()}>
+              <p class="text-center text-[11px] text-v2-text-text-faint">{language.t("cloud.loading.older")}</p>
+            </Show>
             <Show when={loaded() && turns().length === 0}>
               <p class="rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
                 {asleep() ? language.t("cloud.asleep") : language.t("cloud.empty")}
@@ -430,41 +551,9 @@ export default function CloudSessionPage() {
 
         <div class="shrink-0 px-3 pb-3">
           <div class="mx-auto w-full max-w-3xl">
-            <div class="rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-2 focus-within:border-v2-border-border-strong">
-              <textarea
-                class="w-full resize-none bg-transparent px-2 py-1 text-sm outline-none"
-                rows={3}
-                placeholder={language.t("cloud.placeholder")}
-                value={draft()}
-                onInput={(event) => setDraft(event.currentTarget.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault()
-                    void submit()
-                  }
-                }}
-              />
-              <div class="mt-1 flex items-center justify-between gap-2">
-                <select
-                  class="rounded-md border border-v2-border-border-weak bg-transparent px-2 py-1 text-xs outline-none"
-                  value={mode()}
-                  onChange={(event) => setMode(event.currentTarget.value)}
-                >
-                  <For each={MODES}>{(item) => <option value={item.id}>{item.name}</option>}</For>
-                </select>
-                <div class="flex items-center gap-2">
-                  <span class="truncate text-xs text-v2-text-text-faint">{status() || error()}</span>
-                  <button
-                    type="button"
-                    class="flex items-center gap-1 rounded-md bg-v2-background-bg-inverse px-3 py-1.5 text-xs text-v2-text-text-inverse disabled:opacity-40"
-                    disabled={!draft().trim() || sending()}
-                    onClick={() => void submit()}
-                  >
-                    {sending() ? language.t("cloud.sending") : language.t("cloud.send")}
-                  </button>
-                </div>
-              </div>
-            </div>
+            <DataProvider data={emptyData} directory="">
+              <PromptInputV2 controller={composer} />
+            </DataProvider>
             <Show when={error()}>
               <p class="mt-1 text-xs text-red-500">{error()}</p>
             </Show>

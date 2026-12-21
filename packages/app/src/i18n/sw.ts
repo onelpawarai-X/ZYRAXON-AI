@@ -989,6 +989,7 @@ export const dict = {
   "cloud.title": "Mazungumzo",
   "cloud.noConversation": "Chagua mazungumzo kutoka kwa utepe.",
   "cloud.empty": "Bado hakuna ujumbe katika mazungumzo haya. Andika moja hapa chini.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Mazungumzo haya yamelala. Ujumbe wa kwanza unaiamsha, kisha jibu linaonekana hapa.",
   "cloud.placeholder": "Andika ujumbe...",
   "cloud.send": "Tuma",

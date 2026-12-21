@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Söhbətlər",
   "cloud.noConversation": "Yan paneldən söhbət seçin.",
   "cloud.empty": "Bu söhbətdə hələ heç bir mesaj yoxdur. Aşağıda birini yazın.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Bu söhbət yuxudadır. İlk mesaj onu oyadır, sonra cavab burada görünür.",
   "cloud.placeholder": "Mesaj yazın...",
   "cloud.send": "Göndər",

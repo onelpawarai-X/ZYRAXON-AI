@@ -1352,6 +1352,7 @@ export const dict = {
   "cloud.title": "Samtöl",
   "cloud.noConversation": "Veldu samtal í hliðarstikunni.",
   "cloud.empty": "Engin skilaboð í þessu samtali ennþá. Skrifaðu eina hér að neðan.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Þetta samtal er sofandi. Fyrstu skilaboðin vekja það, síðan birtist svarið hér.",
   "cloud.placeholder": "Skrifaðu skilaboð…",
   "cloud.send": "Senda",

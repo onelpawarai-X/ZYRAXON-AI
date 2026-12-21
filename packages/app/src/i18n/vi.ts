@@ -990,6 +990,7 @@ export const dict = {
   "cloud.title": "Cuộc trò chuyện",
   "cloud.noConversation": "Chọn một cuộc trò chuyện từ thanh bên.",
   "cloud.empty": "Chưa có tin nhắn nào trong cuộc trò chuyện này. Viết một cái dưới đây.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Cuộc trò chuyện này đang ngủ. Tin nhắn đầu tiên đánh thức nó, sau đó câu trả lời sẽ xuất hiện ở đây.",
   "cloud.placeholder": "Viết tin nhắn…",
   "cloud.send": "Gửi",

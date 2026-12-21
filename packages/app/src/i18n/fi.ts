@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Keskustelut",
   "cloud.noConversation": "Valitse keskustelu sivupalkista.",
   "cloud.empty": "Tässä keskustelussa ei ole vielä viestejä. Kirjoita yksi alle.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Tämä keskustelu on unessa. Ensimmäinen viesti herättää sen, ja sitten vastaus näkyy tässä.",
   "cloud.placeholder": "Kirjoita viesti…",
   "cloud.send": "Lähetä",

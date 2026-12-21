@@ -989,6 +989,7 @@ export const dict = {
   "cloud.title": "Mga pag-uusap",
   "cloud.noConversation": "Pumili ng pag-uusap mula sa sidebar.",
   "cloud.empty": "Wala pang mensahe sa pag-uusap na ito. Sumulat ng isa sa ibaba.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Tulog ang usapang ito. Ang unang mensahe ay gumising dito, pagkatapos ay lalabas ang sagot dito.",
   "cloud.placeholder": "Sumulat ng mensahe…",
   "cloud.send": "Ipadala",

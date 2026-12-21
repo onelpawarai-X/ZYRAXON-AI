@@ -1127,6 +1127,7 @@ export const dict = {
   "cloud.title": "Razgovori",
   "cloud.noConversation": "Odaberite razgovor sa bočne trake.",
   "cloud.empty": "Još nema poruka u ovom razgovoru. Napišite jednu ispod.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Ovaj razgovor je zaspao. Prva poruka ga budi, a onda se ovdje pojavljuje odgovor.",
   "cloud.placeholder": "Napišite poruku…",
   "cloud.send": "Pošalji",

@@ -989,6 +989,7 @@ export const dict = {
   "cloud.title": "Perbualan",
   "cloud.noConversation": "Pilih perbualan daripada bar sisi.",
   "cloud.empty": "Tiada mesej dalam perbualan ini lagi. Tulis satu di bawah.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Perbualan ini sedang tidur. Mesej pertama membangunkannya, kemudian jawapannya muncul di sini.",
   "cloud.placeholder": "Tulis mesej…",
   "cloud.send": "Hantar",

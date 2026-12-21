@@ -913,6 +913,7 @@ export const dict = {
   "cloud.refresh": "Refresh",
   "cloud.noConversation": "Choose a conversation from the sidebar.",
   "cloud.empty": "No messages in this conversation yet. Write one below.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "This conversation is asleep. The first message wakes it up, then the answer appears here.",
   "cloud.placeholder": "Write a message…",
   "cloud.send": "Send",

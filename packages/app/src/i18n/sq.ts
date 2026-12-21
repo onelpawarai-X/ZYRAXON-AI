@@ -989,6 +989,7 @@ export const dict = {
   "cloud.title": "Bisedat",
   "cloud.noConversation": "Zgjidhni një bisedë nga shiriti anësor.",
   "cloud.empty": "Nuk ka ende mesazhe në këtë bisedë. Shkruani një më poshtë.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Kjo bisedë është në gjumë. Mesazhi i parë e zgjon atë, më pas përgjigja shfaqet këtu.",
   "cloud.placeholder": "Shkruani një mesazh…",
   "cloud.send": "Dërgo",

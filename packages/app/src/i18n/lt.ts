@@ -1228,6 +1228,7 @@ export const dict = {
   "cloud.title": "Pokalbiai",
   "cloud.noConversation": "Šoninėje juostoje pasirinkite pokalbį.",
   "cloud.empty": "Šiame pokalbyje dar nėra pranešimų. Parašykite vieną žemiau.",
+  "cloud.loading.older": "Loading older messages…",
   "cloud.asleep": "Šis pokalbis miega. Pirmas pranešimas jį pažadina, tada čia pasirodo atsakymas.",
   "cloud.placeholder": "Rašyti žinutę…",
   "cloud.send": "Siųsti",
