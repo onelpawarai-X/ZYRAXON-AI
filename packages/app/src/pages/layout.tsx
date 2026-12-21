@@ -553,11 +553,6 @@ export default function LegacyLayout(props: ParentProps) {
   const [autoselecting] = createResource(async () => {
     await ready.promise
     await layout.ready.promise
-    // The legacy layout used to reopen the last project and its newest session
-    // on launch, which dropped the user straight into a conversation instead of
-    // the home screen. A normal launch lands on "/" and must stay there; only a
-    // real deep link (a path with a directory) may auto-open anything.
-    if (typeof window !== "undefined" && window.location.pathname === "/") return
     if (!untrack(() => state.autoselect)) return
 
     const list = layout.projects.list()
