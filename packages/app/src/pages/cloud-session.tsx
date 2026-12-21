@@ -261,6 +261,7 @@ export default function CloudSessionPage() {
     controller?.abort()
     const next = new AbortController()
     controller = next
+    let wait = 1000
     while (!next.signal.aborted && conversationID() === id) {
       const ok = await streamEvents(
         key,
@@ -273,7 +274,9 @@ export default function CloudSessionPage() {
         next.signal,
       )
       if (!ok) return
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      if (wait >= 15_000) return
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      wait *= 2
     }
   }
 
