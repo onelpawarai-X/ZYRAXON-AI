@@ -33,11 +33,19 @@ export function SidebarConversations() {
     dialog.show(() => <DialogCloudConnect />)
   }
 
+  const newConversation = () => {
+    if (cloud.connected()) {
+      navigate("/conversations/new")
+      return
+    }
+    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
+  }
+
   return (
     <div class="conversation-dock" data-component="conversation-dock">
       <div class="conversation-dock-header">
         <Icon name="bubble-5" size="small" class="conversation-dock-icon" />
-        <span class="conversation-dock-title">{language.t("sidebar.conversations")}</span>
+        <span class="conversation-dock-title">Conversations</span>
         <span class="conversation-dock-count" aria-hidden="true">
           {cloud.conversations().length}
         </span>
@@ -55,6 +63,11 @@ export function SidebarConversations() {
           </TooltipV2>
         </Show>
       </div>
+
+      <button type="button" class="conversation-dock-new" onClick={newConversation}>
+        <IconV2 name="plus" size="small" />
+        <span>New conversation</span>
+      </button>
 
       <Show
         when={cloud.connected()}

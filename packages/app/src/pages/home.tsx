@@ -47,6 +47,8 @@ import { DialogServerV2 } from "@/components/settings-v2/dialog-server-v2"
 import { ServerConnection, serverName, useServer } from "@/context/server"
 import { sessionHasOpenTab, useTabs } from "@/context/tabs"
 import { useServerSync } from "@/context/server-sync"
+import { useCloudConversations } from "@/context/cloud-conversations"
+import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
 import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { useLanguage } from "@/context/language"
 import { useNotification } from "@/context/notification"
@@ -305,6 +307,7 @@ export function NewHome() {
   const pickDirectory = useDirectoryPicker()
   const dialog = useDialog()
   const navigate = useNavigate()
+  const cloud = useCloudConversations()
   const server = useServer()
   zlog("HOME", "server loaded", { key: server.key, hasCurrent: !!server.current, serverType: server.current?.type })
   const language = useLanguage()
@@ -641,19 +644,15 @@ export function NewHome() {
   }
 
   function openNewSession() {
-    dialog.show(() => (
-      <SessionKindDialog
-        onSession={() => {
-          dialog.close()
-          beginSession()
-        }}
-        onConversation={() => {
-          dialog.close()
-          navigate("/conversations")
-        }}
-        onClose={() => dialog.close()}
-      />
-    ))
+    dialog.show(() => <SessionKindDialog onSession={beginSession} onConversation={openConversation} />)
+  }
+
+  function openConversation() {
+    if (cloud.connected()) {
+      navigate("/conversations/new")
+      return
+    }
+    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
   }
 
   function beginSession() {

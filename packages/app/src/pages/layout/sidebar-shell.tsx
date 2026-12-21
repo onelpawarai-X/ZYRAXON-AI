@@ -10,16 +10,22 @@ import {
   type DragEvent,
 } from "@thisbeyond/solid-dnd"
 import { ConstrainDragXAxis } from "@/utils/solid-dnd"
+import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { IconButton } from "@zyraxon-ai/ui/icon-button"
 import { Tooltip, TooltipKeybind } from "@zyraxon-ai/ui/tooltip"
 import { SidebarStatus, toggleSidebarStatus } from "@/components/sidebar/sidebar-status"
+import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
+import { SessionKindDialog } from "@/components/session-kind-dialog"
+import { useCloudConversations } from "@/context/cloud-conversations"
 import { type LocalProject } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { useLayout } from "@/context/layout"
 import { useCommand } from "@/context/command"
 import { useLanguage } from "@/context/language"
+import { useNavigate } from "@solidjs/router"
 import { EditorModeToggle } from "./editor-mode-toggle"
+import { SidebarConversations } from "./sidebar-conversations"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
 
 export const SidebarContent = (props: {
@@ -54,9 +60,27 @@ export const SidebarContent = (props: {
   const layout = useLayout()
   const command = useCommand()
   const language = useLanguage()
+  const dialog = useDialog()
+  const cloud = useCloudConversations()
+  const navigate = useNavigate()
   const homeActive = () => layout.route().type === "home"
   const homeKeybind = () => command.keybind("home.toggle")
   const toggleHome = () => tabs.toggleHome({ home: homeActive() })
+  const newSession = () => {
+    dialog.show(() => (
+      <SessionKindDialog onSession={startSession} onConversation={startConversation} />
+    ))
+  }
+  const startSession = () => {
+    command.trigger("tab.new")
+  }
+  const startConversation = () => {
+    if (cloud.connected()) {
+      navigate("/conversations/new")
+      return
+    }
+    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
+  }
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let panel: HTMLDivElement | undefined
 
@@ -162,7 +186,13 @@ export const SidebarContent = (props: {
         onMouseLeave={() => { closeTimer = setTimeout(() => props.onCloseSidebar(), 400) }}
       >
         <div class="flex h-full w-full min-w-0 flex-col">
-          <div class="shrink-0 px-3 pt-3 pb-1">
+          <div class="shrink-0 px-2.5 pt-2.5">
+            <button type="button" class="sidebar-new-session" onClick={newSession}>
+              <Icon name="plus" size="small" />
+              <span class="sidebar-new-session-label">{language.t("command.session.new")}</span>
+            </button>
+          </div>
+          <div class="shrink-0 px-3 pt-1 pb-1">
             <button
               type="button"
               class="sidebar-home-row"
@@ -179,6 +209,9 @@ export const SidebarContent = (props: {
           </div>
           <div class="shrink-0 px-2.5 pt-2">
             <SidebarSessionTabs />
+          </div>
+          <div class="shrink-0 px-2.5 pt-2">
+            <SidebarConversations />
           </div>
           <div class="shrink-0 px-3 pt-2 pb-1">
             <EditorModeToggle directory={props.editorDirectory} />

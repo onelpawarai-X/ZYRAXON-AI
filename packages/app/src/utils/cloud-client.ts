@@ -144,6 +144,22 @@ export async function getConversation(key: string, id: string): Promise<CloudCon
   return conversation.id ? conversation : undefined
 }
 
+export async function createConversation(
+  key: string,
+  input?: { title?: string; model?: string; repository?: string; branch?: string; wait_seconds?: number },
+): Promise<CloudConversation> {
+  const body = await request("/conversations", key, {
+    method: "POST",
+    body: JSON.stringify(input ?? {}),
+  })
+  const row = (body as { conversation?: unknown } | undefined)?.conversation
+  const data = row && typeof row === "object" ? row : body
+  if (!data || typeof data !== "object") throw new CloudError("The cloud did not return a conversation.", 500)
+  const conversation = conversationFrom(data as Record<string, unknown>)
+  if (!conversation.id) throw new CloudError("The cloud did not return a conversation id.", 500)
+  return conversation
+}
+
 export async function readEvents(
   key: string,
   id: string,
@@ -163,6 +179,59 @@ export async function readEvents(
     nextPageId: typeof (body as { next_page_id?: unknown })?.next_page_id === "string" ? String((body as { next_page_id: string }).next_page_id) : "",
     asleep: (body as { asleep?: unknown })?.asleep === true,
   }
+}
+
+export async function streamEvents(
+  key: string,
+  id: string,
+  options: { after?: string; limit?: number } | undefined,
+  onEvent: (event: CloudEvent) => void,
+  signal?: AbortSignal,
+): Promise<boolean> {
+  const params = new URLSearchParams({ limit: String(options?.limit ?? 100), stream: "1" })
+  if (options?.after) params.set("after", options.after)
+  const response = await fetch(`${CLOUD_BASE}/conversations/${encodeURIComponent(id)}/events?${params}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "text/event-stream" },
+    cache: "no-store",
+    signal,
+  }).catch(() => undefined)
+  if (!response?.ok || !response.body) return false
+  if (!(response.headers.get("content-type") ?? "").includes("text/event-stream")) return false
+  const reader = response.body.getReader()
+  const decoder = new TextDecoder()
+  let buffer = ""
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      buffer += decoder.decode(value, { stream: true })
+      const frames = buffer.split("\n\n")
+      buffer = frames.pop() ?? ""
+      for (const frame of frames) {
+        const data = frame
+          .split("\n")
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trim())
+          .join("\n")
+        if (!data || data === "[DONE]") continue
+        try {
+          const row = JSON.parse(data) as unknown
+          if (!row || typeof row !== "object") continue
+          const event = eventFrom(
+            (row as { event?: Record<string, unknown> }).event ?? (row as Record<string, unknown>),
+          )
+          if (event.id) onEvent(event)
+        } catch {
+          // A malformed frame must not tear down the live feed.
+        }
+      }
+    }
+  } catch {
+    return false
+  } finally {
+    reader.releaseLock()
+  }
+  return true
 }
 
 export async function sendMessage(

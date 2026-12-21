@@ -1,14 +1,17 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { createMemo, createSignal, onCleanup, onMount, Show, type JSX } from "solid-js"
+import { createMemo, onCleanup, onMount, Show, type JSX } from "solid-js"
 import { useNavigate } from "@solidjs/router"
+import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { useCommand } from "@/context/command"
+import { useCloudConversations } from "@/context/cloud-conversations"
 import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
+import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
 import { SessionKindDialog } from "@/components/session-kind-dialog"
 import { SidebarConversations } from "./sidebar-conversations"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
@@ -20,7 +23,8 @@ export function NewSidebarRail(): JSX.Element {
   const language = useLanguage()
   const tabs = useTabs()
   const navigate = useNavigate()
-  const [kindOpen, setKindOpen] = createSignal(false)
+  const dialog = useDialog()
+  const cloud = useCloudConversations()
 
   const expanded = createMemo(() => layout.sidebar.opened())
   const pinned = sidebarPinned
@@ -62,17 +66,23 @@ export function NewSidebarRail(): JSX.Element {
     if (closeTimer) clearTimeout(closeTimer)
   })
 
-  const newSession = () => setKindOpen(true)
+  const newSession = () => {
+    dialog.show(() => (
+      <SessionKindDialog onSession={startSession} onConversation={startConversation} />
+    ))
+  }
 
   const startSession = () => {
-    setKindOpen(false)
     command.trigger("tab.new")
     setSidebarPinned(true)
   }
 
   const startConversation = () => {
-    setKindOpen(false)
-    navigate("/conversations")
+    if (cloud.connected()) {
+      navigate("/conversations/new")
+      return
+    }
+    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
   }
 
   const toggleLock = () => {
@@ -80,19 +90,6 @@ export function NewSidebarRail(): JSX.Element {
   }
 
   return (
-    <>
-    <Show when={kindOpen()}>
-      <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/40"
-        onClick={() => setKindOpen(false)}
-      >
-        <SessionKindDialog
-          onSession={startSession}
-          onConversation={startConversation}
-          onClose={() => setKindOpen(false)}
-        />
-      </div>
-    </Show>
     <div class="flex h-full min-w-0 shrink-0 overflow-hidden">
       <div data-component="sidebar-rail" class="w-0 shrink-0" aria-hidden="true" />
       <div
@@ -151,7 +148,6 @@ export function NewSidebarRail(): JSX.Element {
         <div class="min-h-0 min-w-0 flex-1" />
       </div>
     </div>
-    </>
   )
 }
 
