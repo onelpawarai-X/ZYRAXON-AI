@@ -2209,3 +2209,19 @@
   gap: 8px;
   margin-top: auto;
 }
+
+.settings-v2-panel-error {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.settings-v2-panel-error pre {
+  max-width: 640px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  opacity: 0.75;
+}

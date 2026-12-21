@@ -73,7 +73,14 @@ export function SidebarCloudConversations() {
                 fallback={
                   <div class="session-empty">
                     <IconV2 name="message-square" size="large" class="session-empty-icon" />
-                    <p>{language.t("cloud.new.hint")}</p>
+                    <p>{cloud.error() || language.t("cloud.new.hint")}</p>
+                    <button
+                      type="button"
+                      class="mt-2 rounded-md border border-v2-border-border-weak px-2 py-1 text-xs"
+                      onClick={() => void cloud.refresh()}
+                    >
+                      {language.t("cloud.refresh")}
+                    </button>
                   </div>
                 }
               >

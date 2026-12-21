@@ -1,6 +1,6 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { Component, For, createMemo, createSignal } from "solid-js"
+import { Component, ErrorBoundary, For, createMemo, createSignal } from "solid-js"
 import { Dialog } from "@zyraxon-ai/ui/v2/dialog-v2"
 import { TabsV2 } from "@zyraxon-ai/ui/v2/tabs-v2"
 import { Icon } from "@zyraxon-ai/ui/icon"
@@ -145,108 +145,116 @@ export const DialogSettings: Component<{
           <path d="M12.4446 3.55469L3.55566 12.4436M3.55566 3.55469L12.4446 12.4436" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
         </svg>
       </button>
-      <TabsV2
-        orientation="vertical"
-        variant="settings"
-        value={tab()}
-        onChange={(value) => setTab(value as Section)}
-        class="settings-v2"
+      <ErrorBoundary
+        fallback={(error) => (
+          <div class="settings-v2-panel-error" role="alert">
+            <pre>{error instanceof Error ? `${error.name}: ${error.message}` : String(error)}</pre>
+          </div>
+        )}
       >
-        <TabsV2.List>
-          <div class="settings-v2-rail">
-            <div class="settings-v2-rail-groups">
-              <For each={GROUPS}>
-                {(group) => (
-                  <div class="settings-v2-rail-group">
-                    <TabsV2.SectionTitle>{language.t(group.title)}</TabsV2.SectionTitle>
-                    <div class="settings-v2-rail-items">
-                      <For each={group.items}>
-                        {(item) => (
-                          <TabsV2.Trigger value={item.section} data-action={`settings-nav-${item.section}`}>
-                            <Icon name={item.icon} />
-                            {language.t(`settings.tab.${item.section}`)}
-                          </TabsV2.Trigger>
-                        )}
-                      </For>
+        <TabsV2
+          orientation="vertical"
+          variant="settings"
+          value={tab()}
+          onChange={(value) => setTab(value as Section)}
+          class="settings-v2"
+        >
+          <TabsV2.List>
+            <div class="settings-v2-rail">
+              <div class="settings-v2-rail-groups">
+                <For each={GROUPS}>
+                  {(group) => (
+                    <div class="settings-v2-rail-group">
+                      <TabsV2.SectionTitle>{language.t(group.title)}</TabsV2.SectionTitle>
+                      <div class="settings-v2-rail-items">
+                        <For each={group.items}>
+                          {(item) => (
+                            <TabsV2.Trigger value={item.section} data-action={`settings-nav-${item.section}`}>
+                              <Icon name={item.icon} />
+                              {language.t(`settings.tab.${item.section}`)}
+                            </TabsV2.Trigger>
+                          )}
+                        </For>
+                      </div>
                     </div>
+                  )}
+                </For>
+                <div class="settings-v2-rail-group">
+                  <div class="settings-v2-rail-items">
+                    <TabsV2.Trigger value="subscription">
+                      <Icon name="zy-subscription" />
+                      {language.t("settings.tab.subscription")}
+                    </TabsV2.Trigger>
+                    <TabsV2.Trigger value="about">
+                      <Icon name="zy-about" />
+                      {language.t("settings.tab.about")}
+                    </TabsV2.Trigger>
                   </div>
-                )}
-              </For>
-              <div class="settings-v2-rail-group">
-                <div class="settings-v2-rail-items">
-                  <TabsV2.Trigger value="subscription">
-                    <Icon name="zy-subscription" />
-                    {language.t("settings.tab.subscription")}
-                  </TabsV2.Trigger>
-                  <TabsV2.Trigger value="about">
-                    <Icon name="zy-about" />
-                    {language.t("settings.tab.about")}
-                  </TabsV2.Trigger>
                 </div>
               </div>
+              <div class="settings-v2-nav-footer">
+                <span>{language.t("app.name.desktop")}</span>
+                <span>v{platform.version}</span>
+              </div>
             </div>
-            <div class="settings-v2-nav-footer">
-              <span>{language.t("app.name.desktop")}</span>
-              <span>v{platform.version}</span>
-            </div>
-          </div>
-        </TabsV2.List>
+          </TabsV2.List>
 
-        <TabsV2.Content value="general" class="settings-v2-panel">
-          <SettingsGeneralV2 sessionID={props.sessionID} />
-        </TabsV2.Content>
-        <TabsV2.Content value="language" class="settings-v2-panel">
-          <SettingsLanguageV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="appearance" class="settings-v2-panel">
-          <SettingsAppearanceV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="notifications" class="settings-v2-panel">
-          <SettingsNotificationsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="shortcuts" class="settings-v2-panel">
-          <SettingsKeybinds v2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="agents" class="settings-v2-panel">
-          <SettingsAgentsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="sessions" class="settings-v2-panel">
-          <SettingsSessionsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="servers" class="settings-v2-panel">
-          <SettingsServersV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="providers" class="settings-v2-panel">
-          <SettingsProvidersV2 directory={directory} onBack={showProviders} />
-        </TabsV2.Content>
-        <TabsV2.Content value="models" class="settings-v2-panel">
-          <SettingsModelsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="local" class="settings-v2-panel">
-          <SettingsLocalV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="extensions" class="settings-v2-panel">
-          <SettingsExtensionsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="storage" class="settings-v2-panel">
-          <SettingsStorageV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="tools" class="settings-v2-panel">
-          <SettingsToolsV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="security" class="settings-v2-panel">
-          <SettingsSecurityV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="advanced" class="settings-v2-panel">
-          <SettingsAdvancedV2 />
-        </TabsV2.Content>
-        <TabsV2.Content value="subscription" class="settings-v2-panel">
-          <SettingsSubscription />
-        </TabsV2.Content>
-        <TabsV2.Content value="about" class="settings-v2-panel">
-          <SettingsAboutV2 />
-        </TabsV2.Content>
-      </TabsV2>
+          <TabsV2.Content value="general" class="settings-v2-panel">
+            <SettingsGeneralV2 sessionID={props.sessionID} />
+          </TabsV2.Content>
+          <TabsV2.Content value="language" class="settings-v2-panel">
+            <SettingsLanguageV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="appearance" class="settings-v2-panel">
+            <SettingsAppearanceV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="notifications" class="settings-v2-panel">
+            <SettingsNotificationsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="shortcuts" class="settings-v2-panel">
+            <SettingsKeybinds v2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="agents" class="settings-v2-panel">
+            <SettingsAgentsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="sessions" class="settings-v2-panel">
+            <SettingsSessionsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="servers" class="settings-v2-panel">
+            <SettingsServersV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="providers" class="settings-v2-panel">
+            <SettingsProvidersV2 directory={directory} onBack={showProviders} />
+          </TabsV2.Content>
+          <TabsV2.Content value="models" class="settings-v2-panel">
+            <SettingsModelsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="local" class="settings-v2-panel">
+            <SettingsLocalV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="extensions" class="settings-v2-panel">
+            <SettingsExtensionsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="storage" class="settings-v2-panel">
+            <SettingsStorageV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="tools" class="settings-v2-panel">
+            <SettingsToolsV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="security" class="settings-v2-panel">
+            <SettingsSecurityV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="advanced" class="settings-v2-panel">
+            <SettingsAdvancedV2 />
+          </TabsV2.Content>
+          <TabsV2.Content value="subscription" class="settings-v2-panel">
+            <SettingsSubscription />
+          </TabsV2.Content>
+          <TabsV2.Content value="about" class="settings-v2-panel">
+            <SettingsAboutV2 />
+          </TabsV2.Content>
+        </TabsV2>
+      </ErrorBoundary>
     </Dialog>
   )
 }
