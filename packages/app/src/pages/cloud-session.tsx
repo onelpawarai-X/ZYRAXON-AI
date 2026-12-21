@@ -171,6 +171,7 @@ export default function CloudSessionPage() {
   let cursor = ""
   let generation = 0
   let controller: AbortController | undefined
+  let fails = 0
 
   const conversationID = () => (params.id && params.id !== "new" ? params.id : "")
 
@@ -229,8 +230,11 @@ export default function CloudSessionPage() {
       setAsleep(page.asleep)
       cursor = page.events.at(-1)?.timestamp ?? ""
       setError("")
+      fails = 0
     } catch (cause) {
-      if (run === generation) setError(reason(cause))
+      if (run !== generation) return
+      fails += 1
+      setError(reason(cause))
     } finally {
       if (run === generation) setLoaded(true)
     }
@@ -245,8 +249,9 @@ export default function CloudSessionPage() {
       setAsleep(page.asleep)
       append(page.events)
       cursor = page.events.at(-1)?.timestamp ?? cursor
+      fails = 0
     } catch {
-      // Keep the last good view; the next poll recovers.
+      fails += 1
     }
   }
 
@@ -256,6 +261,7 @@ export default function CloudSessionPage() {
     controller?.abort()
     const next = new AbortController()
     controller = next
+    let wait = 1000
     while (!next.signal.aborted && conversationID() === id) {
       const ok = await streamEvents(
         key,
@@ -268,7 +274,9 @@ export default function CloudSessionPage() {
         next.signal,
       )
       if (!ok) return
-      await new Promise((resolve) => setTimeout(resolve, 400))
+      if (wait >= 15_000) return
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      wait *= 2
     }
   }
 
@@ -329,10 +337,14 @@ export default function CloudSessionPage() {
 
   onMount(() => {
     if (cloud.connected()) void cloud.refresh()
+    // The page follows the conversation over its event stream, so the timer is
+    // only a safety net: it runs slowly and gives up after repeated failures
+    // instead of hammering an unreachable gateway.
     const timer = setInterval(() => {
       if (typeof document === "object" && document.visibilityState !== "visible") return
+      if (fails >= 3) return
       void refresh()
-    }, 1000)
+    }, 5000)
     onCleanup(() => {
       clearInterval(timer)
       controller?.abort()
@@ -362,7 +374,12 @@ export default function CloudSessionPage() {
           <button
             type="button"
             class="rounded-md px-2 py-1 text-xs text-v2-text-text-faint hover:bg-v2-background-bg-layer-02"
-            onClick={() => void cloud.refresh()}
+            onClick={() => {
+              fails = 0
+              void cloud.refresh()
+              const id = conversationID()
+              if (id) void load(id)
+            }}
           >
             {language.t("cloud.refresh")}
           </button>
