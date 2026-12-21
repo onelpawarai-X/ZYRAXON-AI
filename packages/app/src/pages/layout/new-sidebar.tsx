@@ -10,11 +10,6 @@ import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
 import { SidebarCloudConversations } from "./sidebar-cloud"
-import { SessionKindDialog } from "@/components/session-kind-dialog"
-import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
-import { useCloudConversations } from "@/context/cloud-conversations"
-import { useDialog } from "@zyraxon-ai/ui/context/dialog"
-import { useNavigate } from "@solidjs/router"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
 export function NewSidebarRail(): JSX.Element {
@@ -22,9 +17,6 @@ export function NewSidebarRail(): JSX.Element {
   const command = useCommand()
   const language = useLanguage()
   const tabs = useTabs()
-  const dialog = useDialog()
-  const navigate = useNavigate()
-  const cloud = useCloudConversations()
 
   const expanded = createMemo(() => layout.sidebar.opened())
   const pinned = sidebarPinned
@@ -68,17 +60,7 @@ export function NewSidebarRail(): JSX.Element {
 
   const newSession = () => {
     setSidebarPinned(true)
-    dialog.show(() => (
-      <SessionKindDialog onSession={() => command.trigger("tab.new")} onConversation={startConversation} />
-    ))
-  }
-
-  const startConversation = () => {
-    if (cloud.connected()) {
-      navigate("/cloud/new")
-      return
-    }
-    dialog.show(() => <DialogCloudConnect />)
+    command.trigger("tab.new")
   }
 
   const toggleLock = () => {
