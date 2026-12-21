@@ -723,7 +723,7 @@ const main = Effect.gen(function* () {
           }
         } catch {}
       }
-      const previewTimer = setInterval(checkPreview, 2000)
+      const previewTimer = setInterval(checkPreview, 3000)
       previewTimer.unref()
       app.once("will-quit", () => clearInterval(previewTimer))
       checkPreview()

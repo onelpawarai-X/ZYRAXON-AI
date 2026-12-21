@@ -386,14 +386,12 @@ export function Titlebar(props: { update?: TitlebarUpdate }) {
               }
 
               // Last resort: use the home directory from server sync as default project
-              const conn = server.current
+              const conn = server.current ?? global.servers.list()[0]
               if (conn) {
                 const ctx = global.ensureServerCtx(conn)
-                const homeDir = ctx.sync.data.path.home
-                if (homeDir) {
-                  ctx.projects.open(homeDir)
-                  tabs.newDraft({ server: ServerConnection.key(conn), directory: homeDir }, "")
-                }
+                const homeDir = ctx.sync.data.path.home ?? "/"
+                ctx.projects.open(homeDir)
+                tabs.newDraft({ server: ServerConnection.key(conn), directory: homeDir }, "")
               }
             }
             const toggleHome = () => tabs.toggleHome({ home: layout.route().type === "home", current: currentTab() })

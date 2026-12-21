@@ -8,64 +8,70 @@ import {
   parseWithInfo,
 } from "../src/index";
 
+// bun's matcher types cannot narrow an `unknown` subject, so the parsed
+// document is asserted through an explicit JSON-shaped alias.
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+const parseJson = (text: string) => parse<Json>(text);
+
 describe("parse partial documents", () => {
   test("returns complete values unchanged", () => {
-    expect(parse('{"a":1,"b":[true,null,"x"]}')).toEqual({ a: 1, b: [true, null, "x"] });
+    expect(parseJson('{"a":1,"b":[true,null,"x"]}')).toEqual({ a: 1, b: [true, null, "x"] });
   });
 
   test("repairs truncated objects and arrays", () => {
-    expect(parse('{"a":1,"b":')).toEqual({ a: 1 });
-    expect(parse('{"a":1,"b":2')).toEqual({ a: 1, b: 2 });
-    expect(parse("[1,2,3")).toEqual([1, 2, 3]);
-    expect(parse('{"a":{"b":[1,2')).toEqual({ a: { b: [1, 2] } });
+    expect(parseJson('{"a":1,"b":')).toEqual({ a: 1 });
+    expect(parseJson('{"a":1,"b":2')).toEqual({ a: 1, b: 2 });
+    expect(parseJson("[1,2,3")).toEqual([1, 2, 3]);
+    expect(parseJson('{"a":{"b":[1,2')).toEqual({ a: { b: [1, 2] } });
   });
 
   test("returns truncated strings", () => {
-    expect(parse('{"text":"hello wor')).toEqual({ text: "hello wor" });
-    expect(parse('"abc\\u00')).toBe("abc");
-    expect(parse('{"a":"line\\n')).toEqual({ a: "line\n" });
+    expect(parseJson('{"text":"hello wor')).toEqual({ text: "hello wor" });
+    expect(parseJson('"abc\\u00')).toBe("abc");
+    expect(parseJson('{"a":"line\\n')).toEqual({ a: "line\n" });
   });
 
   test("handles trailing commas and comments", () => {
-    expect(parse('{"a":1,}')).toEqual({ a: 1 });
-    expect(parse("[1,2,]")).toEqual([1, 2]);
-    expect(parse('{/* c */"a":1,// x\n"b":2}', { allowComments: true })).toEqual({ a: 1, b: 2 });
-    expect(parse("{a:1}", { allowUnquotedKeys: true })).toEqual({ a: 1 });
+    expect(parseJson('{"a":1,}')).toEqual({ a: 1 });
+    expect(parseJson("[1,2,]")).toEqual([1, 2]);
+    expect(parseJson('{/* c */"a":1,// x\n"b":2}', { allowComments: true })).toEqual({ a: 1, b: 2 });
+    expect(parseJson("{a:1}", { allowUnquotedKeys: true })).toEqual({ a: 1 });
   });
 
   test("does not treat truncated literals as values", () => {
-    expect(parse('{"a":tru')).toEqual({});
-    expect(parse('{"a":true')).toEqual({ a: true });
-    expect(parse('{"a":false,"b":nul')).toEqual({ a: false });
+    expect(parseJson('{"a":tru')).toEqual({});
+    expect(parseJson('{"a":true')).toEqual({ a: true });
+    expect(parseJson('{"a":false,"b":nul')).toEqual({ a: false });
   });
 
   test("reports diagnostics", () => {
-    const info = parseWithInfo('{"a":[1,2');
+    const info = parseWithInfo<Json>('{"a":[1,2');
     expect(info.complete).toBe(false);
     expect(info.value).toEqual({ a: [1, 2] });
     expect(info.nodes).toBeGreaterThan(2);
     expect(info.depth).toBe(3);
     expect(info.consumed).toBeGreaterThan(0);
-    const broken = parseWithInfo("{oops}");
+    const broken = parseWithInfo<Json>("{oops}");
     expect(broken.complete).toBe(false);
     expect(broken.error?.message).toContain("quoted object key");
     expect(broken.error?.line).toBe(1);
   });
 
   test("strict mode throws on incomplete input", () => {
-    expect(() => parse('{"a":1', { allowPartial: false })).toThrow(PartialJSONSyntaxError);
-    expect(parse('{"a":1}', { allowPartial: false })).toEqual({ a: 1 });
+    expect(() => parseJson('{"a":1', { allowPartial: false })).toThrow(PartialJSONSyntaxError);
+    expect(parseJson('{"a":1}', { allowPartial: false })).toEqual({ a: 1 });
   });
 
   test("enforces depth and length limits", () => {
-    expect(parse("[[[[1", { maxDepth: 2 })).toEqual([[]]);
-    expect(() => parse("x".repeat(10), { maxLength: 5 })).toThrow(PartialJSONSyntaxError);
+    expect(parseJson("[[[[1", { maxDepth: 2 })).toEqual([[]]);
+    expect(() => parseJson("x".repeat(10), { maxLength: 5 })).toThrow(PartialJSONSyntaxError);
   });
 });
 
 describe("completion", () => {
   test("turns partial input into valid JSON", () => {
-    expect(JSON.parse(completePartialJson('{"a":[1,2'))).toEqual({ a: [1, 2] });
+    expect(JSON.parseJson(completePartialJson('{"a":[1,2'))).toEqual({ a: [1, 2] });
     expect(completePartialJson("")).toBe("null");
   });
 });

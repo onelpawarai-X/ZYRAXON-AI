@@ -39,8 +39,6 @@ import { Icon } from "@zyraxon-ai/ui/icon"
 import { usePlatform } from "@/context/platform"
 import { DateTime } from "luxon"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
-import { SessionKindDialog } from "@/components/session-kind-dialog"
-import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
 import { useCloudConversations } from "@/context/cloud-conversations"
 import { useDirectoryPicker } from "@/components/directory-picker"
 import { useSettingsCommand } from "@/components/settings-dialog"
@@ -644,37 +642,18 @@ export function NewHome() {
   }
 
   function openNewSession() {
-    dialog.show(() => (
-      <SessionKindDialog onSession={startSession} onConversation={startConversation} />
-    ))
-  }
-
-  function startConversation() {
-    if (cloud.connected()) {
-      navigate("/cloud/new")
-      return
-    }
-    dialog.show(() => <DialogCloudConnect />)
+    startSession()
   }
 
   function startSession() {
-    const conn = focusedServer()
+    const conn = focusedServer() ?? global.servers.list()[0]
+    if (!conn) return
+    const ctx = global.ensureServerCtx(conn)
     const project = newSessionProject()
-    if (conn && project) {
-      openProjectNewSession(conn, project.worktree)
-      return
-    }
-    // Fallback: use the home directory from server sync when no projects exist
-    if (conn) {
-      const ctx = global.ensureServerCtx(conn)
-      const homeDir = ctx?.sync?.data?.path?.home
-      if (homeDir) {
-        openProjectNewSession(conn, homeDir)
-        return
-      }
-      // Last resort: server cwd — never a dangling Linux path on Windows
-      openProjectNewSession(conn, homedir() || "/")
-    }
+    const directory = project?.worktree ?? ctx.sync.data?.path?.home ?? homedir() ?? "/"
+    ctx.projects.open(directory)
+    ctx.projects.touch(directory)
+    tabs.newDraft({ server: ServerConnection.key(conn), directory })
   }
 
   function openProjectNewSession(conn: ServerConnection.Any, directory: string) {

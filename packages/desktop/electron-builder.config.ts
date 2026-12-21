@@ -115,7 +115,16 @@ const getBase = (appId: string): Configuration =>
     repository: { type: "git", url: "https://github.com/onelpawarai-X/ZYRAXON-AI.git" },
     bugs: { url: "https://github.com/onelpawarai-X/ZYRAXON-AI/issues" },
   },
-  files: ["out/**/*", "resources/icons/**", "resources/entitlements.plist"],
+  files: [
+    "out/**/*",
+    "resources/icons/**",
+    "resources/entitlements.plist",
+    // Source maps and the debug builds of sql.js are never loaded at runtime;
+    // shipping them only inflates the installer and slows cold reads.
+    "!**/*.map",
+    "!**/node_modules/sql.js/dist/sql-asm-debug.js",
+    "!**/node_modules/sql.js/dist/worker.sql-asm-debug.js",
+  ],
   // Playwright stays unpacked because the launcher spawns it from disk; the
   // heavy servers it drives arrive as tool packs, not as app files.
   asarUnpack: [
