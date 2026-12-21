@@ -93,7 +93,7 @@ export interface Settings {
 export const monoDefault = "System Mono"
 export const sansDefault = "System Sans"
 export const terminalDefault = "JetBrainsMono Nerd Font Mono"
-export const newLayoutDesignsDefault = false
+export const newLayoutDesignsDefault = true
 // The session-first interface is the product. The conversation-first shell is
 // retired and must never take over the app again, so there is no sunset date.
 export const oldInterfaceSunset = new Date(2099, 0, 1)
@@ -231,6 +231,7 @@ const defaultSettings: Settings = {
     editToolPartsExpanded: false,
     showCustomAgents: false,
     mobileTitlebarPosition: "top",
+    newLayoutDesigns: newLayoutDesignsDefault,
     voiceAutoSpeak: true,
     voiceRealtime: false,
     voiceRealtimeModel: "",
@@ -308,9 +309,9 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
     const layoutTransition = createMemo(() =>
       layoutTransitionState(!!sunset, layoutTransitionEligible(), oldInterfaceRetired(), newInterfaceNoticeDismissed()),
     )
-    // The conversation-first shell is retired. Keep this accessor so every
-    // existing caller keeps compiling, but always render the session interface.
-    const newLayoutDesigns = createMemo(() => false)
+    // The session-first interface is the new layout. It is on by default and
+    // the General settings switch can turn it off.
+    const newLayoutDesigns = withFallback(() => store.general?.newLayoutDesigns, newLayoutDesignsDefault)
     const visible = (preference: () => boolean) => createMemo(() => !newLayoutDesigns() || preference())
 
     if (sunset && !oldInterfaceRetired()) {

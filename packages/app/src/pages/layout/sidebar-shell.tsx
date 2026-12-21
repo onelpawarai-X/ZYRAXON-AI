@@ -10,20 +10,15 @@ import {
   type DragEvent,
 } from "@thisbeyond/solid-dnd"
 import { ConstrainDragXAxis } from "@/utils/solid-dnd"
-import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { IconButton } from "@zyraxon-ai/ui/icon-button"
 import { Tooltip, TooltipKeybind } from "@zyraxon-ai/ui/tooltip"
 import { SidebarStatus, toggleSidebarStatus } from "@/components/sidebar/sidebar-status"
-import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
-import { SessionKindDialog } from "@/components/session-kind-dialog"
-import { useCloudConversations } from "@/context/cloud-conversations"
 import { type LocalProject } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { useLayout } from "@/context/layout"
 import { useCommand } from "@/context/command"
 import { useLanguage } from "@/context/language"
-import { useNavigate } from "@solidjs/router"
 import { EditorModeToggle } from "./editor-mode-toggle"
 import { SidebarConversations } from "./sidebar-conversations"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
@@ -60,26 +55,11 @@ export const SidebarContent = (props: {
   const layout = useLayout()
   const command = useCommand()
   const language = useLanguage()
-  const dialog = useDialog()
-  const cloud = useCloudConversations()
-  const navigate = useNavigate()
   const homeActive = () => layout.route().type === "home"
   const homeKeybind = () => command.keybind("home.toggle")
   const toggleHome = () => tabs.toggleHome({ home: homeActive() })
   const newSession = () => {
-    dialog.show(() => (
-      <SessionKindDialog onSession={startSession} onConversation={startConversation} />
-    ))
-  }
-  const startSession = () => {
     command.trigger("tab.new")
-  }
-  const startConversation = () => {
-    if (cloud.connected()) {
-      navigate("/conversations/new")
-      return
-    }
-    dialog.show(() => <DialogCloudConnect onConnected={() => navigate("/conversations/new")} />)
   }
   let closeTimer: ReturnType<typeof setTimeout> | undefined
   let panel: HTMLDivElement | undefined

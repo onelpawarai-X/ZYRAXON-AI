@@ -2,15 +2,22 @@
 
 import { For, Show, createEffect, createMemo, createSignal, on, onCleanup, onMount } from "solid-js"
 import { useNavigate, useParams } from "@solidjs/router"
-import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"
-import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import { useLanguage } from "@/context/language"
 import { useCloudConversations } from "@/context/cloud-conversations"
+import { useLocal } from "@/context/local"
+import { usePrompt } from "@/context/prompt"
+import { useServerSync } from "@/context/server-sync"
 import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
+import { NewSessionDesignView } from "@/components/session"
+import { PromptInputV2Composer, usePromptInputV2Controller } from "@/components/prompt-input-v2"
+import { createPromptInputController } from "@/pages/session/composer"
+import { createPromptModelSelection } from "@/pages/session/composer/prompt-model-selection"
+import { NEW_SESSION_CONTENT_WIDTH } from "@/pages/session/new-session-layout"
+import { useSessionKey } from "@/pages/session/session-layout"
+import { useComposerCommands } from "@/pages/session/use-composer-commands"
 import {
   CloudError,
-  type CloudConversation,
   type CloudEvent,
   createConversation,
   readEvents,
@@ -19,23 +26,10 @@ import {
   stripTurnContext,
 } from "@/utils/cloud-client"
 
-const MODES = [
-  { id: "general", name: "General" },
-  { id: "build", name: "Build" },
-  { id: "plan", name: "Plan" },
-  { id: "explore", name: "Explore" },
-  { id: "vision", name: "Vision" },
-  { id: "pro", name: "Pro" },
-  { id: "pro-builder", name: "Pro Builder" },
-  { id: "beast", name: "Beast" },
-  { id: "auto", name: "Auto" },
-  { id: "apex", name: "Apex" },
-  { id: "dark-emperor", name: "Dark Emperor" },
-] as const
-
 /**
- * Cloud conversations use the same session shell and chat surface as local
- * sessions. The only difference is where the turn is stored.
+ * Cloud conversations are the same session surface as a local session. The
+ * composer, the empty state and the panel are the ones used by `/new-session`;
+ * only the turn storage changes.
  */
 export default function ConversationsPage() {
   const params = useParams<{ id?: string }>()
@@ -43,11 +37,13 @@ export default function ConversationsPage() {
   const language = useLanguage()
   const cloud = useCloudConversations()
   const dialog = useDialog()
+  const prompt = usePrompt()
+  const local = useLocal()
+  const route = useSessionKey()
+  const serverSync = useServerSync()
 
   const [error, setError] = createSignal("")
   const [events, setEvents] = createSignal<CloudEvent[]>([])
-  const [draft, setDraft] = createSignal("")
-  const [mode, setMode] = createSignal("general")
   const [status, setStatus] = createSignal("")
   const [loaded, setLoaded] = createSignal(false)
   const [asleep, setAsleep] = createSignal(false)
@@ -60,19 +56,13 @@ export default function ConversationsPage() {
 
   const conversationID = () => (params.id && params.id !== "new" ? params.id : "")
 
-  const active = createMemo<CloudConversation | undefined>(() => {
-    const id = conversationID()
-    if (!id) return undefined
-    return (
-      cloud.conversations().find((conversation) => conversation.id === id) ?? {
-        id,
-        title: "",
-        status: "",
-        model: "",
-        createdAt: "",
-        updatedAt: "",
-      }
-    )
+  const model = createPromptModelSelection({ agent: local.agent.current })
+  useComposerCommands({ model })
+  const inputController = createPromptInputController({
+    sessionKey: route.sessionKey,
+    sessionID: () => undefined,
+    queryOptions: serverSync().queryOptions,
+    model,
   })
 
   const reason = (cause: unknown) => {
@@ -82,6 +72,10 @@ export default function ConversationsPage() {
       if (cause.status === 0) return language.t("cloud.token.network")
     }
     return cause instanceof Error ? cause.message : language.t("cloud.failed")
+  }
+
+  const openConnect = () => {
+    dialog.show(() => <DialogCloudConnect />)
   }
 
   const load = async (id: string) => {
@@ -160,13 +154,20 @@ export default function ConversationsPage() {
     }
   }
 
-  const submit = async () => {
+  async function submit() {
     const key = cloud.token()
-    const content = draft().trim()
-    if (!key || !content || sending()) return
-    setDraft("")
+    if (!key) {
+      openConnect()
+      return
+    }
+    const content = prompt
+      .current()
+      .map((part) => ("content" in part ? part.content : ""))
+      .join("")
+      .trim()
+    if (!content || sending()) return
     setError("")
-    setStatus("Sending…")
+    setStatus(language.t("cloud.sending"))
     setSending(true)
     setEvents((current) => [
       ...current,
@@ -184,9 +185,11 @@ export default function ConversationsPage() {
         const created = await createConversation(key, { title: content.slice(0, 60), wait_seconds: 180 })
         id = created.id
         navigate(`/conversations/${encodeURIComponent(id)}`, { replace: true })
+        void cloud.refresh()
       }
-      await sendMessage(key, id, content, false, mode())
-      setStatus("Streaming…")
+      await sendMessage(key, id, content, false, local.agent.current()?.name ?? "general")
+      prompt.reset()
+      setStatus(language.t("cloud.streaming"))
       void refresh()
     } catch (cause) {
       setError(reason(cause))
@@ -195,6 +198,16 @@ export default function ConversationsPage() {
       setSending(false)
     }
   }
+
+  const promptInputController = usePromptInputV2Controller({
+    get controls() {
+      return inputController()
+    },
+    submission: {
+      handleSubmit: () => void submit(),
+      abort: () => {},
+    },
+  })
 
   createEffect(
     on(
@@ -218,6 +231,7 @@ export default function ConversationsPage() {
 
   onMount(() => {
     if (cloud.connected()) void cloud.refresh()
+    else openConnect()
     const timer = setInterval(() => {
       if (typeof document === "object" && document.visibilityState !== "visible") return
       if (live()) return
@@ -235,128 +249,109 @@ export default function ConversationsPage() {
       .filter((event) => event.text || event.tool),
   )
 
+  const composer = () => <PromptInputV2Composer controller={promptInputController} />
+
   return (
-    <div class="relative size-full overflow-hidden flex flex-col p-2">
-      <div class="flex-1 min-h-0 flex flex-col overflow-hidden rounded-[10px] bg-v2-background-bg-base text-v2-text-text-base shadow-[var(--v2-elevation-raised)]">
-      <div class="flex shrink-0 items-center gap-3 border-b border-v2-border-border-weak px-4 py-3">
-        <div class="min-w-0 flex-1">
-          <div class="truncate text-sm font-medium">
-            {active()?.title || (conversationID() ? "Conversation" : "New conversation")}
-          </div>
-          <div class="mt-0.5 flex min-w-0 gap-2 truncate text-[11px] opacity-60">
-            <Show when={active()?.model}>
-              <span>Model: {active()?.model}</span>
-            </Show>
-            <Show when={active()?.status}>
-              <span>Status: {active()?.status}</span>
-            </Show>
-            <Show when={!cloud.connected()}>
-              <span>Cloud not connected</span>
-            </Show>
+    <Show
+      when={cloud.connected()}
+      fallback={
+        <div class="relative size-full overflow-hidden flex flex-col">
+          <div class="flex-1 min-h-0 flex flex-col gap-2 p-2">
+            <div class="@container relative flex flex-col min-h-0 h-full flex-1">
+              <div class="flex-1 min-h-0 overflow-hidden rounded-[10px]">
+                <NewSessionDesignView>
+                  <div class={NEW_SESSION_CONTENT_WIDTH}>
+                    <div class="rounded-xl border border-v2-border-border-weak p-5 text-center">
+                      <h2 class="text-[15px] font-medium">{language.t("cloud.connect.title")}</h2>
+                      <p class="mt-1 text-xs opacity-70">{language.t("cloud.connect.description")}</p>
+                      <button
+                        type="button"
+                        class="mt-4 rounded-md bg-v2-background-bg-inverse px-3 py-2 text-sm text-v2-text-text-inverse"
+                        onClick={openConnect}
+                      >
+                        {language.t("cloud.connect.action")}
+                      </button>
+                    </div>
+                  </div>
+                </NewSessionDesignView>
+              </div>
+            </div>
           </div>
         </div>
-        <IconButtonV2
-          type="button"
-          variant="ghost-muted"
-          size="small"
-          icon={<IconV2 name="close" size="small" />}
-          aria-label="Close conversation"
-          onClick={() => navigate("/")}
-        />
-      </div>
-
+      }
+    >
       <Show
-        when={cloud.connected()}
+        when={conversationID()}
         fallback={
-          <div class="flex min-h-0 flex-1 items-center justify-center p-6">
-            <div class="w-full max-w-md rounded-xl border border-v2-border-border-weak p-5 text-center">
-              <h2 class="text-[15px] font-medium">{language.t("cloud.connect.title")}</h2>
-              <p class="mt-1 text-xs opacity-70">{language.t("cloud.connect.description")}</p>
-              <button
-                type="button"
-                class="mt-4 rounded-md bg-v2-background-bg-inverse px-3 py-2 text-sm text-v2-text-text-inverse"
-                onClick={() => dialog.show(() => <DialogCloudConnect />)}
-              >
-                {language.t("cloud.connect.action")}
-              </button>
+          <div class="relative size-full overflow-hidden flex flex-col">
+            <div class="flex-1 min-h-0 flex flex-col gap-2 p-2">
+              <div class="@container relative flex flex-col min-h-0 h-full flex-1">
+                <div class="flex-1 min-h-0 overflow-hidden rounded-[10px]">
+                  <NewSessionDesignView>
+                    <div class={NEW_SESSION_CONTENT_WIDTH}>
+                      <div class="flex flex-col gap-3">
+                        {composer()}
+                        <Show when={error()}>
+                          <p class="text-xs text-red-500">{error()}</p>
+                        </Show>
+                        <Show when={status()}>
+                          <p class="text-xs opacity-60">{status()}</p>
+                        </Show>
+                      </div>
+                    </div>
+                  </NewSessionDesignView>
+                </div>
+              </div>
             </div>
           </div>
         }
       >
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <div class="mx-auto flex w-full max-w-3xl flex-col gap-4">
-            <Show when={loaded() && visibleEvents().length === 0}>
-              <p class="rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
-                {asleep() ? language.t("cloud.asleep") : language.t("cloud.empty")}
-              </p>
-            </Show>
-            <For each={visibleEvents()}>
-              {(event) => (
-                <div class="flex" classList={{ "justify-end": event.role === "user" }}>
-                  <div
-                    classList={{
-                      "max-w-[85%] rounded-2xl px-3 py-2 text-sm": true,
-                      "bg-v2-background-bg-layer-02": event.role === "user",
-                      "text-v2-text-text-base": true,
-                    }}
-                  >
-                    <Show when={event.role !== "user"}>
-                      <div class="mb-1 text-[10px] uppercase tracking-wide opacity-50">
-                        {event.role || event.type}
+        <div class="relative size-full overflow-hidden flex flex-col p-2">
+          <div class="flex-1 min-h-0 flex flex-col overflow-hidden rounded-[10px] bg-v2-background-bg-base text-v2-text-text-base shadow-[var(--v2-elevation-raised)]">
+            <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+              <div class="mx-auto flex w-full max-w-[720px] flex-col gap-4">
+                <Show when={loaded() && visibleEvents().length === 0}>
+                  <p class="rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
+                    {asleep() ? language.t("cloud.asleep") : language.t("cloud.empty")}
+                  </p>
+                </Show>
+                <For each={visibleEvents()}>
+                  {(event) => (
+                    <div class="flex" classList={{ "justify-end": event.role === "user" }}>
+                      <div
+                        classList={{
+                          "max-w-[85%] rounded-2xl px-3 py-2 text-sm": true,
+                          "bg-v2-background-bg-layer-02": event.role === "user",
+                          "text-v2-text-text-base": true,
+                        }}
+                      >
+                        <Show when={event.role !== "user"}>
+                          <div class="mb-1 text-[10px] uppercase tracking-wide opacity-50">
+                            {event.role || event.type}
+                          </div>
+                        </Show>
+                        <div class="whitespace-pre-wrap break-words">{event.text || event.tool}</div>
                       </div>
-                    </Show>
-                    <div class="whitespace-pre-wrap break-words">{event.text || event.tool}</div>
-                  </div>
-                </div>
-              )}
-            </For>
-          </div>
-        </div>
-
-        <div class="shrink-0 border-t border-v2-border-border-weak px-4 py-3">
-          <div class="mx-auto flex w-full max-w-3xl flex-col gap-2">
-            <div class="flex items-center gap-2">
-              <select
-                class="rounded-md border border-v2-border-border-weak bg-transparent px-2 py-1 text-xs outline-none"
-                value={mode()}
-                onChange={(event) => setMode(event.currentTarget.value)}
-              >
-                <For each={MODES}>{(item) => <option value={item.id}>{item.name}</option>}</For>
-              </select>
-              <span class="min-w-0 flex-1 truncate text-xs opacity-60">{status() || error()}</span>
-            </div>
-            <div class="rounded-xl border border-v2-border-border-weak bg-v2-background-bg-base p-2 focus-within:border-v2-border-border-strong">
-              <textarea
-                class="w-full resize-none bg-transparent px-2 py-1 text-sm outline-none"
-                rows={3}
-                placeholder={language.t("cloud.placeholder")}
-                value={draft()}
-                onInput={(event) => setDraft(event.currentTarget.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault()
-                    void submit()
-                  }
-                }}
-              />
-              <div class="mt-1 flex items-center justify-end">
-                <button
-                  type="button"
-                  class="rounded-md bg-v2-background-bg-inverse px-3 py-1.5 text-xs text-v2-text-text-inverse disabled:opacity-40"
-                  disabled={!draft().trim() || sending()}
-                  onClick={() => void submit()}
-                >
-                  {sending() ? "Sending…" : language.t("cloud.send")}
-                </button>
+                    </div>
+                  )}
+                </For>
               </div>
             </div>
-            <Show when={error()}>
-              <p class="text-xs text-red-500">{error()}</p>
-            </Show>
+
+            <div class="shrink-0 px-4 pb-4">
+              <div class="mx-auto w-full max-w-[720px]">
+                {composer()}
+                <Show when={error()}>
+                  <p class="mt-2 text-xs text-red-500">{error()}</p>
+                </Show>
+                <Show when={status()}>
+                  <p class="mt-2 text-xs opacity-60">{status()}</p>
+                </Show>
+              </div>
+            </div>
           </div>
         </div>
       </Show>
-      </div>
-    </div>
+    </Show>
   )
 }
