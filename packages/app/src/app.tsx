@@ -755,7 +755,14 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Show>
       <Route path="/new-session" component={DraftRoute} />
       <Route path="/stream" component={StreamPage} />
-      <Route path="/conversations/:id?" component={ConversationsPage} />
+      <Route
+        path="/conversations/:id?"
+        component={() => (
+          <DraftProviders>
+            <ConversationsPage />
+          </DraftProviders>
+        )}
+      />
     </>
   )
 }
