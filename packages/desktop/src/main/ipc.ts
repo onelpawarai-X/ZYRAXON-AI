@@ -4,12 +4,12 @@ import { execFile } from "node:child_process"
 import { stat } from "node:fs/promises"
 import { readFileSync, existsSync } from "node:fs"
 import { basename, join } from "node:path"
-import { app, BrowserWindow, Notification, clipboard, desktopCapturer, dialog, ipcMain, nativeImage, shell } from "electron"
+import { app, BrowserWindow, Notification, clipboard, desktopCapturer, dialog, ipcMain, nativeImage, shell, systemPreferences } from "electron"
 import type { IpcMainEvent, IpcMainInvokeEvent } from "electron"
 import type { DesktopMenuAction } from "@zyraxon-ai/app/desktop-menu"
 
 
-import type { CaptureSource, FatalRendererError, PreviewState, ServerReadyData, TitlebarTheme } from "../preload/types"
+import type { CaptureSource, FatalRendererError, PreviewPermission, PreviewState, ServerReadyData, TitlebarTheme } from "../preload/types"
 import { runDesktopMenuAction } from "./desktop-menu-actions"
 import { setForceFocus } from "./debug"
 import { assertAttachmentBudget, createPickedFileAuthorizations } from "./attachment-picker"
@@ -24,6 +24,35 @@ import { registerBrowserIpcHandlers } from "./browser-view"
 
 // Backend Manager — lazy-loaded
 let backendManager: typeof import("./backend-manager") | null = null
+/**
+ * Screen access is a macOS gate: without it another app's window cannot be read, and
+ * the request only appears when a capture is actually attempted. Windows and Linux
+ * have no such switch, so they always report granted.
+ */
+async function ensureScreenAccess(): Promise<boolean> {
+  if (process.platform !== "darwin") return true
+  try {
+    if (systemPreferences.getMediaAccessStatus("screen") === "granted") return true
+    await desktopCapturer.getSources({ types: ["window"], thumbnailSize: { width: 1, height: 1 } }).catch(() => [])
+    return systemPreferences.getMediaAccessStatus("screen") === "granted"
+  } catch {
+    return false
+  }
+}
+
+function previewPermission(): PreviewPermission {
+  if (process.platform !== "darwin") return { screen: true, accessibility: true, platform: process.platform }
+  try {
+    return {
+      screen: systemPreferences.getMediaAccessStatus("screen") === "granted",
+      accessibility: systemPreferences.isTrustedAccessibilityClient(false),
+      platform: process.platform,
+    }
+  } catch {
+    return { screen: true, accessibility: true, platform: process.platform }
+  }
+}
+
 function getBackendManager() {
   if (!backendManager) {
     try { backendManager = require("./backend-manager") } catch { return null }
@@ -303,6 +332,9 @@ export function registerIpcHandlers(deps: Deps) {
   // so the preview surface does not need a per-OS path.
   ipcMain.handle("preview-list-sources", async (): Promise<CaptureSource[]> => {
     try {
+      // macOS only lists another app's window after Screen Recording is granted, and
+      // the prompt appears on the first capture attempt rather than on a request.
+      await ensureScreenAccess()
       const sources = await desktopCapturer.getSources({
         types: ["window"],
         thumbnailSize: { width: 320, height: 200 },
@@ -319,6 +351,34 @@ export function registerIpcHandlers(deps: Deps) {
     } catch (error) {
       console.error("[preview] failed to enumerate window sources", error)
       return []
+    }
+  })
+
+  ipcMain.handle("preview-permission", async (): Promise<PreviewPermission> => previewPermission())
+  ipcMain.handle("preview-request-permission", async (): Promise<PreviewPermission> => {
+    await ensureScreenAccess()
+    // `true` asks macOS to show its Accessibility prompt when the app is not trusted.
+    if (process.platform === "darwin") systemPreferences.isTrustedAccessibilityClient(true)
+    return previewPermission()
+  })
+
+  // A frame of a window on demand. This is the path that works without a media
+  // stream: every platform can read a window thumbnail through desktopCapturer, so
+  // when getUserMedia is refused the panel still shows the app instead of nothing.
+  ipcMain.handle("preview-capture-frame", async (_event: IpcMainInvokeEvent, sourceId: string, width?: number) => {
+    try {
+      const wide = Math.min(1920, Math.max(320, width ?? 1200))
+      const sources = await desktopCapturer.getSources({
+        types: ["window"],
+        thumbnailSize: { width: wide, height: Math.round(wide * 0.625) },
+        fetchWindowIcons: false,
+      })
+      const source = sources.find((item) => item.id === sourceId)
+      if (!source || source.thumbnail.isEmpty()) return null
+      return source.thumbnail.toDataURL()
+    } catch (error) {
+      console.error("[preview] failed to capture a frame", error)
+      return null
     }
   })
 

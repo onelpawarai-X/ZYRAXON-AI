@@ -12,10 +12,23 @@ import {
 } from "@/utils/subscription-store"
 
 const TIER_COLORS: Record<SubscriptionTier, string> = {
-  free: "#64748b",
-  pro: "#00ff88",
-  max: "#a78bfa",
-  ultra: "#fb923c",
+  free: "#8b93a7",
+  pro: "#12b886",
+  max: "#8b5cf6",
+  ultra: "#f97316",
+}
+
+/** A tier reads the same on a white sheet and on the dark shell: the hue drives a
+ *  wash, a border and an ink mixed towards the theme's own text colour. */
+function tierStyle(tier: SubscriptionTier) {
+  const color = TIER_COLORS[tier]
+  return {
+    "--tier": color,
+    "--tier-solid": color,
+    "--tier-ink": `color-mix(in srgb, ${color} 72%, var(--v2-text-text-base))`,
+    "--tier-border": `color-mix(in srgb, ${color} 30%, transparent)`,
+    "--tier-wash": `color-mix(in srgb, ${color} 12%, transparent)`,
+  }
 }
 
 const TIER_DURATION: Record<string, { labelKey: string; price: number }> = {
@@ -84,220 +97,232 @@ export function SettingsSubscription() {
   }
 
   return (
-    <div class="mt-4 space-y-5">
-      {/* Header */}
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="text-lg font-bold text-[var(--text-strong)]">{t("subscription.plans")}</h2>
-          <p class="text-xs text-[var(--text-weak)] mt-1">{t("subscription.plans.description")}</p>
-        </div>
+    <>
+      <div class="settings-v2-tab-header">
+        <h2 class="settings-v2-tab-title">{t("subscription.plans")}</h2>
       </div>
 
-      <Show when={subscription.restoreProblem()}>
-        {(problem) => (
-          <div class="rounded-xl p-3 text-xs border border-red-500/20 bg-red-500/10 text-red-300">
-            {t("subscription.restore.problem", { reason: problem() })}
-          </div>
-        )}
-      </Show>
+      <div class="settings-v2-tab-body">
+        <div class="settings-sub">
+          <Show when={subscription.restoreProblem()}>
+            {(problem) => (
+              <div class="settings-sub-message" data-tone="error">
+                {t("subscription.restore.problem", { reason: problem() })}
+              </div>
+            )}
+          </Show>
 
-      {/* Current Plan Badge */}
-      <div class="rounded-xl p-4 border border-white/5"
-        style={{
-          "background": `linear-gradient(135deg, ${TIER_COLORS[currentTier()]}08, transparent)`,
-        }}>
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold"
-            style={{
-              "background": `${TIER_COLORS[currentTier()]}15`,
-              "color": TIER_COLORS[currentTier()],
-              "border": `1px solid ${TIER_COLORS[currentTier()]}25`,
-            }}>
-            {currentPlan().name[0]}
-          </div>
-          <div class="flex-1">
-            <div class="text-sm font-bold text-[var(--text-strong)]">
-              {t("subscription.currentPlan", { plan: currentPlan().name })}
-              <Show when={daysRemaining() !== null}>
-                <span class="text-[11px] text-[var(--text-weak)] ml-2 font-normal">{t("subscription.daysRemaining", { days: daysRemaining() ?? 0 })}</span>
-              </Show>
-              <Show when={subscription.isPermanentUnlock()}>
-                <span class="text-[11px] text-emerald-400 ml-2 font-normal">{t("subscription.admin.permanentUnlock")}</span>
-              </Show>
-            </div>
-            <div class="text-xs text-[var(--text-weak)] mt-0.5">
-              {t("subscription.plan.summary", {
-                tools: currentPlan().toolCount,
-                agents: currentPlan().maxAgents === -1 ? t("subscription.unlimited") : currentPlan().maxAgents,
-                memory: currentPlan().memoryOptimization,
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Pricing Cards */}
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <For each={TIER_ORDER}>
-          {(tierId) => {
-            const plan = SUBSCRIPTION_PLANS[tierId]
-            const color = TIER_COLORS[tierId]
-            const isCurrent = currentTier() === tierId
-            return (
-              <div
-                class="relative rounded-2xl p-4 transition-all duration-300 flex flex-col"
-                style={{
-                  "background": isCurrent ? `${color}08` : "rgba(255,255,255,0.02)",
-                  "border": `1px solid ${isCurrent ? `${color}30` : "rgba(255,255,255,0.05)"}`,
-                }}
-              >
-                <Show when={isCurrent}>
-                  <div class="absolute -top-2.5 left-4 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider text-black"
-                    style={{ background: color }}>
-                    {t("subscription.badge.current")}
-                  </div>
-                </Show>
-
-                <div class="text-base font-bold mb-1" style={{ color: color }}>{plan.name}</div>
-                <div class="text-xl font-extrabold text-[var(--text-strong)] mb-1">
-                  ${plan.price}
-                  <span class="text-[11px] font-normal text-[var(--text-weak)] ml-1">
-                    {tierId === "free" ? t("subscription.duration.forever") : t(`subscription.duration.${tierId}`)}
+          <div class="settings-sub-hero" style={tierStyle(currentTier())}>
+            <div class="settings-sub-hero-mark">{currentPlan().name[0]}</div>
+            <div class="settings-sub-hero-body">
+              <div class="settings-sub-hero-title">
+                {t("subscription.currentPlan", { plan: currentPlan().name })}
+                <Show when={daysRemaining() !== null}>
+                  <span class="settings-sub-hero-note">
+                    {t("subscription.daysRemaining", { days: daysRemaining() ?? 0 })}
                   </span>
-                </div>
-                <div class="text-[11px] text-[var(--text-weak)] mb-2">{plan.description}</div>
-                <div class="text-[11px] text-[var(--text-weak)] mb-2">
-                  {t("subscription.plan.summary", {
-                    tools: plan.toolCount,
-                    agents: plan.maxAgents === -1 ? t("subscription.unlimited") : plan.maxAgents,
-                    memory: plan.memoryOptimization,
-                  })}
-                </div>
-
-                <div class="flex-1">
-                  <For each={plan.features.slice(0, 5)}>
-                    {(f) => (
-                      <div class="text-[11px] text-[var(--text-weak)] py-0.5 flex items-center gap-1.5">
-                        <span style={{ color: color }}>{">"}</span> {f}
-                      </div>
-                    )}
-                  </For>
-                  <Show when={plan.features.length > 5}>
-                    <div class="text-[10px] text-[var(--text-weak)] mt-1 opacity-60">
-                      {t("subscription.features.more", { count: plan.features.length - 5 })}
-                    </div>
-                  </Show>
-                </div>
-
-                <Show when={!isCurrent && tierId !== "free"}>
-                  <div class="mt-3">
-                    <button
-                      onClick={() => handleStripePay(tierId)}
-                      class="w-full py-2.5 rounded-lg text-[12px] font-bold transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                      style={{
-                        "background": color,
-                        "color": "#000",
-                      }}
-                    >
-                      {t("subscription.cta.buy", {
-                        plan: plan.name,
-                        price: TIER_DURATION[tierId]?.price ?? plan.price,
-                        label: TIER_DURATION[tierId] ? t(TIER_DURATION[tierId]!.labelKey) : t("subscription.duration.months2"),
-                      })}
-                    </button>
-                  </div>
                 </Show>
-
-                <Show when={isCurrent && tierId === "free"}>
-                  <button
-                    disabled
-                    class="w-full mt-3 py-2 rounded-lg text-xs font-semibold border border-white/10 text-white/30 cursor-default"
-                  >
-                    {t("subscription.badge.active")}
-                  </button>
+                <Show when={subscription.isPermanentUnlock()}>
+                  <span class="settings-sub-hero-note">{t("subscription.admin.permanentUnlock")}</span>
                 </Show>
               </div>
-            )
-          }}
-        </For>
-      </div>
+              <div class="settings-sub-hero-detail">{currentPlan().description}</div>
+              <div class="settings-sub-hero-stats">
+                <span class="settings-sub-stat">
+                  <strong>{currentPlan().toolCount}</strong>
+                  {t("subscription.details.tools")}
+                </span>
+                <span class="settings-sub-stat">
+                  <strong>
+                    {currentPlan().maxAgents === -1
+                      ? t("subscription.unlimited")
+                      : currentPlan().maxAgents}
+                  </strong>
+                  {t("subscription.plan.agents")}
+                </span>
+                <span class="settings-sub-stat">
+                  <strong>{currentPlan().memoryOptimization}</strong>
+                  {t("subscription.memory")}
+                </span>
+              </div>
+            </div>
+          </div>
 
-      {/* Secret Code Activation with Server Handshake */}
-      <div class="rounded-xl p-4"
-        style={{
-          "background": "rgba(255,255,255,0.02)",
-          "border": "1px solid rgba(255,255,255,0.05)",
-        }}>
-        <h3 class="text-sm font-bold text-[var(--text-strong)] mb-1">{t("subscription.license.title")}</h3>
-        <p class="text-[11px] text-[var(--text-weak)] mb-3">{t("subscription.license.description")}</p>
-        <p class="text-[11px] text-[var(--text-weak)] mb-3">
-          {t("subscription.license.need.before")}{" "}
-          <a href="https://zyraxon-group-x.lovable.app/payment" target="_blank" rel="noopener noreferrer" class="text-[#00D4FF] underline hover:opacity-80">
-            {t("subscription.license.need.link")}
-          </a>{" "}
-          {t("subscription.license.need.after")}
-        </p>
-        <div class="flex gap-2">
-          <input
-            type="text"
-            value={code()}
-            onInput={(e) => setCode(e.currentTarget.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") handleActivateCode() }}
-            placeholder={t("subscription.license.placeholder")}
-            disabled={isVerifying()}
-            class="flex-1 px-3 py-2 rounded-lg text-xs font-mono bg-black/30 text-[var(--text-strong)] border border-white/10 focus:outline-none focus:border-white/30 placeholder:text-white/20 disabled:opacity-50"
-          />
-          <button
-            onClick={handleActivateCode}
-            disabled={isVerifying()}
-            class="px-4 py-2 rounded-lg text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition-colors disabled:opacity-50"
-          >
-            {isVerifying() ? t("subscription.license.verifying") : t("subscription.license.button")}
+          <div class="settings-sub-grid">
+            <For each={TIER_ORDER}>
+              {(tierId) => {
+                const plan = SUBSCRIPTION_PLANS[tierId]
+                const isCurrent = currentTier() === tierId
+                const priced = TIER_DURATION[tierId]
+                return (
+                  <div class="settings-sub-plan" data-current={isCurrent} style={tierStyle(tierId)}>
+                    <div class="settings-sub-plan-name">
+                      {plan.name}
+                      <Show when={isCurrent}>
+                        <span class="settings-sub-plan-badge">{t("subscription.badge.current")}</span>
+                      </Show>
+                    </div>
+
+                    <div class="settings-sub-price">
+                      ${priced?.price ?? plan.price}
+                      <span>
+                        {tierId === "free"
+                          ? t("subscription.duration.forever")
+                          : priced
+                            ? t(priced.labelKey)
+                            : t(`subscription.duration.${tierId}`)}
+                      </span>
+                    </div>
+
+                    <div class="settings-sub-plan-summary">
+                      {t("subscription.plan.summary", {
+                        tools: plan.toolCount,
+                        agents:
+                          plan.maxAgents === -1 ? t("subscription.unlimited") : plan.maxAgents,
+                        memory: plan.memoryOptimization,
+                      })}
+                    </div>
+
+                    <div class="settings-sub-features">
+                      <For each={plan.features.slice(0, 5)}>
+                        {(feature) => (
+                          <div class="settings-sub-feature">
+                            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                              <path
+                                d="M3 8.5L6.2 11.5L13 4.5"
+                                stroke="currentColor"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                              />
+                            </svg>
+                            <span>{feature}</span>
+                          </div>
+                        )}
+                      </For>
+                      <Show when={plan.features.length > 5}>
+                        <div class="settings-sub-more">
+                          {t("subscription.features.more", { count: plan.features.length - 5 })}
+                        </div>
+                      </Show>
+                    </div>
+
+                    <Show when={!isCurrent && tierId !== "free"}>
+                      <button
+                        type="button"
+                        class="settings-sub-cta"
+                        data-variant="solid"
+                        onClick={() => handleStripePay(tierId)}
+                      >
+                        {t("subscription.cta.buy", {
+                          plan: plan.name,
+                          price: priced?.price ?? plan.price,
+                          label: priced ? t(priced.labelKey) : t("subscription.duration.months2"),
+                        })}
+                      </button>
+                    </Show>
+
+                    <Show when={isCurrent || tierId === "free"}>
+                      <button type="button" class="settings-sub-cta" disabled>
+                        {t("subscription.badge.active")}
+                      </button>
+                    </Show>
+                  </div>
+                )
+              }}
+            </For>
+          </div>
+
+          <div class="settings-sub-card">
+            <div class="settings-sub-card-title">{t("subscription.license.title")}</div>
+            <p class="settings-sub-card-text">{t("subscription.license.description")}</p>
+            <p class="settings-sub-card-text">
+              {t("subscription.license.need.before")}{" "}
+              <a
+                href="https://zyraxon-group-x.lovable.app/payment"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t("subscription.license.need.link")}
+              </a>{" "}
+              {t("subscription.license.need.after")}
+            </p>
+            <div class="settings-sub-form">
+              <input
+                type="text"
+                value={code()}
+                onInput={(event) => setCode(event.currentTarget.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") handleActivateCode()
+                }}
+                placeholder={t("subscription.license.placeholder")}
+                disabled={isVerifying()}
+                class="settings-sub-input"
+              />
+              <button
+                type="button"
+                onClick={handleActivateCode}
+                disabled={isVerifying()}
+                class="settings-sub-submit"
+              >
+                {isVerifying() ? t("subscription.license.verifying") : t("subscription.license.button")}
+              </button>
+            </div>
+            <Show when={codeMessage()}>
+              <div class="settings-sub-message" data-tone={codeTone()}>
+                {codeMessage()}
+              </div>
+            </Show>
+            <Show when={showSuccess()}>
+              <div class="settings-sub-message" data-tone="success">
+                {t("subscription.license.toast", { tools: currentPlan().toolCount })}
+              </div>
+            </Show>
+          </div>
+
+          <Show when={currentTier() !== "free"}>
+            <div class="settings-sub-card">
+              <div class="settings-sub-card-title">{t("subscription.details")}</div>
+              <div class="settings-sub-details">
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.plan")}</div>
+                  <div class="settings-sub-detail-value">{currentPlan().name}</div>
+                </div>
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.price")}</div>
+                  <div class="settings-sub-detail-value">${currentPlan().price}</div>
+                </div>
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.tools")}</div>
+                  <div class="settings-sub-detail-value">{currentPlan().toolCount}</div>
+                </div>
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.memory")}</div>
+                  <div class="settings-sub-detail-value">{currentPlan().memoryOptimization}</div>
+                </div>
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.expiry")}</div>
+                  <div class="settings-sub-detail-value">
+                    {daysRemaining() !== null
+                      ? t("subscription.daysRemaining", { days: daysRemaining() ?? 0 })
+                      : t("subscription.details.never")}
+                  </div>
+                </div>
+                <div>
+                  <div class="settings-sub-detail-label">{t("subscription.details.type")}</div>
+                  <div class="settings-sub-detail-value">
+                    {subscription.secretCode() ? t("subscription.type.cloud") : t("subscription.type.free")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Show>
+
+          <button type="button" onClick={handleReset} class="settings-sub-reset">
+            {t("subscription.reset")}
           </button>
         </div>
-        <Show when={codeMessage()}>
-          <div class="mt-2 px-3 py-1.5 rounded-lg text-xs"
-            classList={{
-              "bg-red-500/15 text-red-400": codeTone() === "error",
-              "bg-emerald-500/15 text-emerald-300": codeTone() === "success",
-              "bg-white/10 text-white/70": codeTone() === "info",
-            }}>
-            {codeMessage()}
-          </div>
-        </Show>
-        <Show when={showSuccess()}>
-          <div class="mt-2 px-3 py-1.5 rounded-lg text-xs bg-emerald-500/20 text-emerald-400 font-semibold">
-            {t("subscription.license.toast", { tools: currentPlan().toolCount })}
-          </div>
-        </Show>
       </div>
-
-      {/* Subscription Details */}
-      <Show when={currentTier() !== "free"}>
-        <div class="rounded-xl p-4"
-          style={{
-            "background": "rgba(255,255,255,0.02)",
-            "border": "1px solid rgba(255,255,255,0.05)",
-          }}>
-          <div class="text-xs text-[var(--text-weak)] mb-2">{t("subscription.details")}</div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.plan")}</span><span class="text-[var(--text-strong)] font-semibold">{currentPlan().name}</span></div>
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.price")}</span><span class="text-[var(--text-strong)]">${currentPlan().price}</span></div>
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.tools")}</span><span class="text-[var(--text-strong)]">{currentPlan().toolCount}</span></div>
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.memory")}</span><span class="text-[var(--text-strong)]">{currentPlan().memoryOptimization}</span></div>
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.expiry")}</span><span class="text-[var(--text-strong)]">{daysRemaining() !== null ? t("subscription.daysRemaining", { days: daysRemaining() ?? 0 }) : t("subscription.details.never")}</span></div>
-            <div><span class="text-[var(--text-weak)]">{t("subscription.details.type")}</span><span class="text-[var(--text-strong)]">{subscription.secretCode() ? t("subscription.type.cloud") : t("subscription.type.free")}</span></div>
-          </div>
-        </div>
-      </Show>
-
-      {/* Reset */}
-      <button
-        onClick={handleReset}
-        class="w-full py-2 rounded-lg text-[11px] text-white/30 border border-white/5 hover:bg-white/5 hover:text-white/50 transition-all"
-      >
-        {t("subscription.reset")}
-      </button>
-    </div>
+    </>
   )
 }

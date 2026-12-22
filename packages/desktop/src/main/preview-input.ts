@@ -23,8 +23,29 @@
  */
 
 import { execFile } from "node:child_process"
+import { systemPreferences } from "electron"
 
 export type PreviewInputResult = { ok: boolean; error?: string }
+
+/**
+ * macOS sends a synthetic click or keystroke through System Events, which only answers
+ * when the app is trusted for Accessibility. Without this check the platform layer
+ * fails with a bare "permission denied" and the panel looks broken; here it says what
+ * to switch on and asks macOS for the prompt.
+ */
+function macGuard(): PreviewInputResult | null {
+  if (process.platform !== "darwin") return null
+  try {
+    if (systemPreferences.isTrustedAccessibilityClient(true)) return null
+  } catch {
+    return null
+  }
+  return {
+    ok: false,
+    error:
+      "macOS needs Accessibility access before the panel can click or type in a mirrored window. Switch ZYRAXON on in System Settings › Privacy & Security › Accessibility, then try again.",
+  }
+}
 
 const IS_WIN = process.platform === "win32"
 const IS_MAC = process.platform === "darwin"
@@ -252,6 +273,8 @@ export async function previewClick(
   button: "left" | "right" | "middle" = "left",
   double = false,
 ): Promise<PreviewInputResult> {
+  const blocked = macGuard()
+  if (blocked) return blocked
   const px = Math.round(x)
   const py = Math.round(y)
   if (!Number.isFinite(px) || !Number.isFinite(py)) return { ok: false, error: "x and y must be numbers" }
@@ -294,6 +317,8 @@ tell application "System Events" to click at {${px}, ${py}}`
 }
 
 export async function previewScroll(x: number, y: number, dy: number, dx = 0): Promise<PreviewInputResult> {
+  const blocked = macGuard()
+  if (blocked) return blocked
   const px = Math.round(x)
   const py = Math.round(y)
   const vSteps = Math.max(-20, Math.min(20, Math.round(dy / 60)))
@@ -322,6 +347,8 @@ Start-Sleep -Milliseconds 40
 }
 
 export async function previewKey(keys: string[]): Promise<PreviewInputResult> {
+  const blocked = macGuard()
+  if (blocked) return blocked
   try {
     if (IS_WIN) {
       const codes = keys.map(winVk).filter((v): v is number => v !== null)
@@ -366,6 +393,8 @@ export async function previewKey(keys: string[]): Promise<PreviewInputResult> {
 }
 
 export async function previewType(text: string): Promise<PreviewInputResult> {
+  const blocked = macGuard()
+  if (blocked) return blocked
   if (!text) return { ok: true }
   try {
     if (IS_WIN) {
@@ -388,6 +417,8 @@ $ws.SendKeys('${text.replace(/[+^%~()[\]{}]/g, "{$&}")}')`)
 }
 
 export async function previewMove(x: number, y: number): Promise<PreviewInputResult> {
+  const blocked = macGuard()
+  if (blocked) return blocked
   const px = Math.round(x)
   const py = Math.round(y)
   try {

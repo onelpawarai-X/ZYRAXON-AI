@@ -127,6 +127,8 @@ export type BrowserState = {
   canGoBack: boolean
   canGoForward: boolean
   secure: boolean
+  /** 1 is 100%; the panel shows this and the shortcuts move it. */
+  zoom: number
   error?: string
 }
 
@@ -162,6 +164,7 @@ export type BrowserAPI = {
   forward: () => Promise<boolean>
   reload: () => Promise<boolean>
   stop: () => Promise<boolean>
+  zoom: (direction: "in" | "out" | "reset") => Promise<boolean>
   setBounds: (bounds: BrowserBounds) => Promise<boolean>
   getState: () => Promise<BrowserState>
   openExternal: () => Promise<boolean>
@@ -184,6 +187,17 @@ export type CaptureSource = {
   name: string
   appIcon: string | null
   thumbnail: string | null
+}
+
+/**
+ * What this host allows for capturing another application's window. `screen` is the
+ * macOS Screen Recording switch; `accessibility` is the one that lets a click or a
+ * keystroke reach the mirrored app. Both are always true on Windows and Linux.
+ */
+export type PreviewPermission = {
+  screen: boolean
+  accessibility: boolean
+  platform: string
 }
 
 /**
@@ -305,6 +319,15 @@ export type ElectronAPI = {
   getPreviewState: () => Promise<PreviewState>
   setPreviewState: (state: PreviewState) => Promise<void>
   listPreviewSources: () => Promise<CaptureSource[]>
+  /** Whether this host can capture and drive a window, and on which platform. */
+  previewPermission: () => Promise<PreviewPermission>
+  /** Asks the host for the missing switch and reports what it now allows. */
+  requestPreviewPermission: () => Promise<PreviewPermission>
+  /**
+   * One frame of a window. The fallback for when a live media stream is refused, so
+   * the panel still shows the app instead of an error.
+   */
+  capturePreviewFrame: (sourceId: string, width?: number) => Promise<string | null>
   openPreviewTarget: (target: string) => Promise<boolean>
   browser: BrowserAPI
   onSitePreviewUpdate: (cb: (state: PreviewState) => void) => () => void

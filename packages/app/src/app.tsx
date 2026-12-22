@@ -260,6 +260,12 @@ declare global {
         Array<{ id: string; name: string; appIcon: string | null; thumbnail: string | null }>
       >
       openPreviewTarget?: (target: string) => Promise<boolean>
+      /** What this host allows for capturing and driving a window (macOS gates both). */
+      previewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
+      /** Asks the host for the missing switch and reports what it now allows. */
+      requestPreviewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
+      /** One frame of a window, used when a live media stream is refused. */
+      capturePreviewFrame?: (sourceId: string, width?: number) => Promise<string | null>
       openPath?: (path: string, app?: string) => Promise<void>
       /** Forward a click, key or scroll into the mirrored window (absolute screen coords). */
       previewInput?: (action: {
@@ -293,13 +299,14 @@ declare global {
         forward: () => Promise<boolean>
         reload: () => Promise<boolean>
         stop: () => Promise<boolean>
+        zoom: (direction: "in" | "out" | "reset") => Promise<boolean>
         setBounds: (bounds: { x: number; y: number; width: number; height: number; visible: boolean }) => Promise<boolean>
-        getState: () => Promise<{ url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; error?: string }>
+        getState: () => Promise<{ url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }>
         openExternal: () => Promise<boolean>
         respondPermission: (response: { id: string; allowed: boolean }) => Promise<boolean>
         setReviewMode: (enabled: boolean) => Promise<boolean>
         getReviewMode: () => Promise<boolean>
-        onState: (cb: (state: { url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; error?: string }) => void) => () => void
+        onState: (cb: (state: { url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }) => void) => () => void
         onPermissionRequest: (cb: (request: { id: string; permission: string; requestingUrl?: string; origin?: string; isMainFrame?: boolean }) => void) => () => void
         onReviewSelection: (cb: (selection: { url: string; title: string; selector: string; text: string; rect: { x: number; y: number; width: number; height: number }; html: string }) => void) => () => void
         onReviewModeChanged: (cb: (enabled: boolean) => void) => () => void

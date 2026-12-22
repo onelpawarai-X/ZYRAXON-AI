@@ -21,6 +21,20 @@ import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { setPreviewActiveState, getAttachedWindow, setAttachedWindowState } from "./preview-state"
 
+/**
+ * The slice of the desktop bridge this panel needs for window capture. Declared
+ * locally so the panel still compiles and runs against an older preload that does
+ * not carry the permission and frame calls yet.
+ */
+type PreviewBridge = {
+  listPreviewSources?: () => Promise<CaptureSource[]>
+  previewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
+  requestPreviewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
+  capturePreviewFrame?: (sourceId: string, width?: number) => Promise<string | null>
+}
+
+const bridge = () => (window.api ?? {}) as unknown as PreviewBridge
+
 type DeviceMode = "desktop" | "tablet" | "mobile"
 
 type PreviewFileKind = "image" | "video" | "audio" | "pdf" | "html" | "text"
@@ -87,6 +101,11 @@ export function SitePreview() {
   const [sources, setSources] = createSignal<CaptureSource[]>([])
   const [attached, setAttached] = createSignal<CaptureSource | null>(null)
   const [streamError, setStreamError] = createSignal<string | null>(null)
+  // A live media stream is the comfortable path, but it can be refused by the host.
+  // These two carry the fallback: a still frame of the window, refreshed on a timer.
+  const [frame, setFrame] = createSignal<string | null>(null)
+  const [frames, setFrames] = createSignal(false)
+  const [needsScreen, setNeedsScreen] = createSignal(false)
   const [picking, setPicking] = createSignal(false)
   // Control mode: when on, a click or a key inside the mirrored frame is forwarded
   // to the real application instead of being swallowed by the panel. Off by default
@@ -103,10 +122,42 @@ export function SitePreview() {
   let stream: MediaStream | null = null
   let lastMove = 0
 
+  let frameTimer: ReturnType<typeof setInterval> | undefined
+
   const stopStream = () => {
     stream?.getTracks().forEach((track) => track.stop())
     stream = null
     if (videoRef) videoRef.srcObject = null
+  }
+
+  const stopFrames = () => {
+    if (frameTimer) clearInterval(frameTimer)
+    frameTimer = undefined
+    setFrames(false)
+    setFrame(null)
+  }
+
+  /**
+   * Show the window as a refreshed still frame. Every platform can read a window
+   * thumbnail, so this is what keeps the panel working when a media stream is not
+   * allowed; clicks still go through the same input forwarding.
+   */
+  const startFrames = (source: CaptureSource, mirror = true) => {
+    stopStream()
+    stopFrames()
+    setStreamError(null)
+    setNeedsScreen(false)
+    setFrames(true)
+    setAttached(source)
+    setMode("window")
+    setPicking(false)
+    if (mirror) setAttachedWindowState({ id: source.id, name: source.name })
+    const paint = async () => {
+      const shot = await bridge().capturePreviewFrame?.(source.id, 1200).catch(() => null)
+      if (shot) setFrame(shot)
+    }
+    void paint()
+    frameTimer = setInterval(() => void paint(), 400)
   }
 
   const loadSources = async () => {
@@ -132,6 +183,8 @@ export function SitePreview() {
         } as unknown as MediaTrackConstraints,
       })) as unknown as MediaStream
       stream = next
+      stopFrames()
+      setNeedsScreen(false)
       setAttached(source)
       setMode("window")
       setPicking(false)
@@ -144,13 +197,26 @@ export function SitePreview() {
           void videoRef.play().catch(() => undefined)
         }
       })
-    } catch (error) {
-      setStreamError(error instanceof Error ? error.message : String(error))
+    } catch {
+      const permission = await bridge().previewPermission?.().catch(() => null)
+      if (permission && !permission.screen) {
+        setNeedsScreen(true)
+        setStreamError(
+          "macOS is blocking screen capture. Allow Screen Recording for ZYRAXON, then attach the window again.",
+        )
+        setAttached(source)
+        setMode("window")
+        setPicking(false)
+        return
+      }
+      startFrames(source, mirror)
     }
   }
 
   const detach = () => {
     stopStream()
+    stopFrames()
+    setNeedsScreen(false)
     setAttached(null)
     setMode("url")
     // Control belongs to the window that was attached; dropping the window must drop it
@@ -291,7 +357,10 @@ export function SitePreview() {
     })()
   })
 
-  onCleanup(stopStream)
+  onCleanup(() => {
+    stopStream()
+    stopFrames()
+  })
 
   // ─── Input forwarding ──────────────────────────────────────────────────────
   // The frame shows the window scaled to fit, so a point inside the frame is not a
@@ -545,8 +614,24 @@ export function SitePreview() {
         <div class="flex-1 min-h-0 overflow-hidden flex items-start justify-center bg-black">
           <Show when={streamError()}>
             {(err) => (
-              <div class="h-full w-full flex items-center justify-center px-6 text-center">
+              <div class="h-full w-full flex flex-col items-center justify-center gap-3 px-6 text-center">
                 <div class="text-12-regular text-text-weak">{err()}</div>
+                <Show when={needsScreen()}>
+                  <button
+                    type="button"
+                    class="rounded-lg border border-border-weak-base px-3 py-1.5 text-12-medium"
+                    onClick={async () => {
+                      const permission = await bridge().requestPreviewPermission?.().catch(() => null)
+                      if (!permission?.screen) return
+                      const current = attached()
+                      setNeedsScreen(false)
+                      setStreamError(null)
+                      if (current) await attach(current, false)
+                    }}
+                  >
+                    Allow screen access
+                  </button>
+                </Show>
               </div>
             )}
           </Show>
@@ -565,13 +650,24 @@ export function SitePreview() {
               }}
               style={{ cursor: control() ? "crosshair" : "default" }}
             >
-              <video
-                ref={videoRef}
-                class="w-full h-full object-contain pointer-events-none"
-                autoplay
-                muted
-                playsinline
-              />
+              <Show
+                when={frames()}
+                fallback={
+                  <video
+                    ref={videoRef}
+                    class="w-full h-full object-contain pointer-events-none"
+                    autoplay
+                    muted
+                    playsinline
+                  />
+                }
+              >
+                <img
+                  src={frame() ?? ""}
+                  alt={attached()?.name ?? "preview"}
+                  class="w-full h-full object-contain pointer-events-none"
+                />
+              </Show>
             </div>
           </Show>
 
