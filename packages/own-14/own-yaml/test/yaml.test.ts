@@ -151,7 +151,7 @@ describe("parse", () => {
 
 describe("stringify", () => {
   test("round-trips nested structures", () => {
-    const value = {
+    const value: YamlValue = {
       name: "app",
       list: [1, 2, "three"],
       nested: { a: 1, b: { c: true } },
