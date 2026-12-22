@@ -373,6 +373,34 @@ export function registerBrowserIpcHandlers() {
   if (!app.isReady()) app.once("ready", browserSession)
   else browserSession()
 
+  // A searched page opens in its own window, but on the browser's partition so the
+  // login made in one window is the login the other window sees.
+  ipcMain.handle("browser-open-window", (_event, url?: unknown) => {
+    const target = typeof url === "string" ? normalizeUrl(url) : "https://www.google.com/"
+    const window = new BrowserWindow({
+      width: 1100,
+      height: 800,
+      autoHideMenuBar: true,
+      backgroundColor: "#000000",
+      webPreferences: {
+        partition: browserPartition,
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    })
+    window.webContents.setUserAgent(browserUserAgent)
+    window.webContents.setWindowOpenHandler(({ url: next }) => {
+      if (!/^https?:/i.test(next)) {
+        void shell.openExternal(next)
+        return { action: "deny" }
+      }
+      return { action: "allow" }
+    })
+    void window.loadURL(target)
+    return true
+  })
+
   ipcMain.handle("browser-create", (event, url?: unknown) => {
     const owner = ownerFromEvent(event)
     const slot = ensureSlot(owner)

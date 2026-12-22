@@ -6,7 +6,6 @@ import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { usePrompt } from "@/context/prompt"
-import { takePendingBrowserUrl } from "@/pages/session/browser-state"
 
 type BrowserState = {
   url: string
@@ -104,7 +103,7 @@ export function BrowserPanel() {
 
   onMount(() => {
     if (!window.api?.browser) return
-    void window.api.browser.create(takePendingBrowserUrl() ?? "https://www.google.com/")
+    void window.api.browser.create("https://www.google.com/")
 
     const unsubscribeState = window.api.browser.onState((next) => {
       setDismissedError(false)

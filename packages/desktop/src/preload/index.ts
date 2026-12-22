@@ -193,6 +193,7 @@ const api: ElectronAPI = {
   openPreviewTarget: (target) => ipcRenderer.invoke("preview-open-external", target),
   browser: {
     create: (url) => ipcRenderer.invoke("browser-create", url),
+    openWindow: (url) => ipcRenderer.invoke("browser-open-window", url),
     navigate: (url) => ipcRenderer.invoke("browser-navigate", url),
     back: () => ipcRenderer.invoke("browser-back"),
     forward: () => ipcRenderer.invoke("browser-forward"),

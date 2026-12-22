@@ -1,6 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { onMount, type ComponentProps, splitProps } from "solid-js"
+import { LEGACY_ICONS } from "../../components/icon"
 
 const icons = {
   edit: {
@@ -259,10 +260,44 @@ const icons = {
     viewBox: "0 0 20 20",
     body: `<rect x="2.25" y="3.25" width="15.5" height="13.5" rx="2.25" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8.25L7.75 10.5L5.5 12.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 12.75H14.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>`,
   },
+  cut: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M4.6 2.6 10 10M11.4 2.6 6 10" stroke="currentColor" stroke-linecap="round"/><circle cx="4.2" cy="12.2" r="1.8" stroke="currentColor"/><circle cx="11.8" cy="12.2" r="1.8" stroke="currentColor"/>`,
+  },
+  inspect: {
+    viewBox: "0 0 16 16",
+    body: `<circle cx="7" cy="7" r="4.2" stroke="currentColor"/><path d="M10.2 10.2 13.8 13.8" stroke="currentColor" stroke-linecap="round"/><path d="M5.2 7h3.6M7 5.2v3.6" stroke="currentColor" stroke-linecap="round"/>`,
+  },
+  paste: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M6 2.6H4.6a1 1 0 0 0-1 1V13a1 1 0 0 0 1 1h6.8a1 1 0 0 0 1-1V3.6a1 1 0 0 0-1-1H10" stroke="currentColor"/><rect x="6" y="1.6" width="4" height="2" rx=".6" stroke="currentColor"/>`,
+  },
+  print: {
+    viewBox: "0 0 16 16",
+    body: `<rect x="4.4" y="6.4" width="7.2" height="4.2" rx=".8" stroke="currentColor"/><path d="M5.6 6.4V2.6h4.8v3.8M5.6 10.6v2.8h4.8v-2.8" stroke="currentColor"/>`,
+  },
+  save: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M2.6 2.6h9l1.8 1.8V13a.6.6 0 0 1-.6.6H3.2a.6.6 0 0 1-.6-.6V2.6Z" stroke="currentColor"/><path d="M5.6 2.6v3.6h4.8V2.6M5.6 13.6V9.2h4.8v4.4" stroke="currentColor"/>`,
+  },
+  settings: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M2.4 4.6h11.2M2.4 8h11.2M2.4 11.4h11.2" stroke="currentColor" stroke-linecap="round"/><circle cx="6" cy="4.6" r="1.4" stroke="currentColor"/><circle cx="10" cy="8" r="1.4" stroke="currentColor"/><circle cx="5.2" cy="11.4" r="1.4" stroke="currentColor"/>`,
+  },}
+
+type IconShape = { viewBox: string; body: string }
+
+// The 20x20 glyph set the app already uses; v2 draws its own 16px versions of the same names.
+const legacyShapes: Record<string, IconShape> = Object.fromEntries(
+  Object.entries(LEGACY_ICONS).map(([name, body]) => [name, { viewBox: "0 0 20 20", body }]),
+)
+
+function shape(name: string): IconShape | undefined {
+  return (icons as Record<string, IconShape>)[name] ?? legacyShapes[name]
 }
 
 const spriteID = "zyraxon-v2-icon-sprite"
-const symbol = (name: keyof typeof icons) => `zyraxon-v2-icon-${name}`
+const symbol = (name: string) => `zyraxon-v2-icon-${name}`
 let spriteInserted = false
 
 function ensureSprite() {
@@ -280,11 +315,8 @@ function ensureSprite() {
   svg.setAttribute("height", "0")
   svg.style.position = "absolute"
   svg.style.overflow = "hidden"
-  svg.innerHTML = Object.entries(icons)
-    .map(
-      ([name, icon]) =>
-        `<symbol id="${symbol(name as keyof typeof icons)}" viewBox="${icon.viewBox}">${icon.body}</symbol>`,
-    )
+  svg.innerHTML = Object.entries({ ...legacyShapes, ...icons })
+    .map(([name, icon]) => `<symbol id="${symbol(name)}" viewBox="${icon.viewBox}">${icon.body}</symbol>`)
     .join("")
   document.body.insertBefore(svg, document.body.firstChild)
   spriteInserted = true
@@ -297,8 +329,8 @@ export interface IconProps extends ComponentProps<"svg"> {
 
 export function Icon(props: IconProps) {
   const [split, rest] = splitProps(props, ["name", "size"])
-  const iconName = () => (icons[split.name as keyof typeof icons] ? (split.name as keyof typeof icons) : "plus")
-  const icon = () => icons[iconName()]
+  const iconName = () => (shape(split.name) ? split.name : "plus")
+  const icon = () => shape(iconName()) ?? icons.plus
   const pixelSize = split.size === "small" ? 14 : split.size === "large" ? 20 : 16
   onMount(ensureSprite)
 

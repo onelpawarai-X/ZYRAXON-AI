@@ -294,6 +294,7 @@ declare global {
       writeFile?: (path: string, content: string) => Promise<boolean>
       browser?: {
         create: (url?: string) => Promise<boolean>
+        openWindow: (url: string) => Promise<boolean>
         navigate: (url: string) => Promise<boolean>
         back: () => Promise<boolean>
         forward: () => Promise<boolean>

@@ -18,7 +18,6 @@ import { createSignal, onCleanup, onMount, Show, type Accessor } from "solid-js"
 import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
-import { openBrowserAt } from "@/pages/session/browser-state"
 
 const [open, setOpen] = createSignal(false)
 const [url, setUrl] = createSignal("")
@@ -31,11 +30,11 @@ export function getInAppBrowserOpen(): Accessor<boolean> {
 
 export function openInAppBrowser(target: string): void {
   const normalized = /^https?:\/\//i.test(target) ? target : `https://${target}`
-  // Inside a session the real embedded browser owns the cookies, so a searched page
-  // opens there: the login made in search is the same login the session browser sees.
-  // The frame overlay is only the web-build fallback, where no Chromium view exists.
-  if (window.api?.browser && document.querySelector('[aria-controls="browser-panel"]')) {
-    openBrowserAt(normalized)
+  // A searched page gets its own window so it never hides the session, but the window
+  // shares the browser's cookie store: one login serves both. The frame overlay is the
+  // web-build fallback, where no Chromium window exists.
+  if (window.api?.browser?.openWindow) {
+    void window.api.browser.openWindow(normalized)
     return
   }
   setAddress(normalized)

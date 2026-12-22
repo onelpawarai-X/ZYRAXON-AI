@@ -159,6 +159,7 @@ export type BrowserReviewSelection = {
 
 export type BrowserAPI = {
   create: (url?: string) => Promise<boolean>
+  openWindow: (url: string) => Promise<boolean>
   navigate: (url: string) => Promise<boolean>
   back: () => Promise<boolean>
   forward: () => Promise<boolean>

@@ -180,3 +180,6 @@ export function Icon(props: IconProps) {
     </div>
   )
 }
+
+/** The 20x20 glyph set, shared with the v2 icon component so both read the same names. */
+export { icons as LEGACY_ICONS }
