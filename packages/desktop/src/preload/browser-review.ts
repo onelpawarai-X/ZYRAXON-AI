@@ -106,6 +106,9 @@ document.addEventListener(
   "click",
   (event) => {
     if (!enabled) return
+    // Only a plain left click selects. Holding Alt (or using another button) keeps the
+    // page usable while review stays on, and a right click must reach the context menu.
+    if (event.altKey || event.button !== 0) return
     const target = event.target instanceof Element ? event.target : undefined
     if (!target) return
     event.preventDefault()

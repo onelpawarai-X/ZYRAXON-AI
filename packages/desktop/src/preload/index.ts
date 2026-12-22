@@ -187,6 +187,9 @@ const api: ElectronAPI = {
   getPreviewState: () => ipcRenderer.invoke("get-preview-state"),
   setPreviewState: (state) => ipcRenderer.invoke("set-preview-state", state),
   listPreviewSources: () => ipcRenderer.invoke("preview-list-sources"),
+  previewPermission: () => ipcRenderer.invoke("preview-permission"),
+  requestPreviewPermission: () => ipcRenderer.invoke("preview-request-permission"),
+  capturePreviewFrame: (sourceId, width) => ipcRenderer.invoke("preview-capture-frame", sourceId, width),
   openPreviewTarget: (target) => ipcRenderer.invoke("preview-open-external", target),
   browser: {
     create: (url) => ipcRenderer.invoke("browser-create", url),
@@ -195,6 +198,7 @@ const api: ElectronAPI = {
     forward: () => ipcRenderer.invoke("browser-forward"),
     reload: () => ipcRenderer.invoke("browser-reload"),
     stop: () => ipcRenderer.invoke("browser-stop"),
+    zoom: (direction) => ipcRenderer.invoke("browser-zoom", direction),
     setBounds: (bounds) => ipcRenderer.invoke("browser-set-bounds", bounds),
     getState: () => ipcRenderer.invoke("browser-get-state"),
     openExternal: () => ipcRenderer.invoke("browser-open-external"),

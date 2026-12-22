@@ -134,17 +134,6 @@ export const DialogSettings: Component<{
 
   return (
     <Dialog size="full" variant="settings" class="settings-v2-dialog">
-      <button
-        type="button"
-        class="settings-v2-close"
-        aria-label={language.t("common.close") || "Close"}
-        data-action="settings-close"
-        onClick={() => dialog.close()}
-      >
-        <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-          <path d="M12.4446 3.55469L3.55566 12.4436M3.55566 3.55469L12.4446 12.4436" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-        </svg>
-      </button>
       <TabsV2
         orientation="vertical"
         variant="settings"
@@ -154,6 +143,27 @@ export const DialogSettings: Component<{
       >
         <TabsV2.List>
           <div class="settings-v2-rail">
+            <div class="settings-v2-rail-head">
+              <button
+                type="button"
+                class="settings-v2-back"
+                aria-label={language.t("common.close") || "Close"}
+                data-action="settings-close"
+                onClick={() => dialog.close()}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M9.75 3.75L5.5 8L9.75 12.25"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </button>
+              <span class="settings-v2-rail-head-title">{language.t("settings.title")}</span>
+            </div>
+
             <div class="settings-v2-rail-groups">
               <For each={GROUPS}>
                 {(group) => (

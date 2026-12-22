@@ -107,6 +107,14 @@ const icons = {
     viewBox: "0 0 16 16",
     body: `<path d="M2.75 3.25h10.5v8H8l-3 3v-3h-2.25v-8Z" stroke="currentColor" stroke-linejoin="round"/><path d="M5.5 6.25h5M5.5 8.75h3" stroke="currentColor" stroke-linecap="round"/>`,
   },
+  reload: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M13.25 8A5.25 5.25 0 1 1 11.54 4.1" stroke="currentColor" stroke-linecap="round"/><path d="M13.5 2.1v3.8h-3.8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  minus: {
+    viewBox: "0 0 16 16",
+    body: `<path d="M2.88867 8H13.1109" stroke="currentColor" stroke-linejoin="round"/>`,
+  },
   refresh: {
     viewBox: "0 0 16 16",
     body: `<path d="M13.5 8C13.5 11.0376 11.0376 13.5 8 13.5C4.96243 13.5 2.5 11.0376 2.5 8C2.5 4.96243 4.96243 2.5 8 2.5" stroke="currentColor" stroke-linecap="round"/><path d="M8 2.5L6 0.5M8 2.5L10 0.5" stroke="currentColor" stroke-linecap="round"/><path d="M8 2.5V6" stroke="currentColor" stroke-linecap="round"/>`,

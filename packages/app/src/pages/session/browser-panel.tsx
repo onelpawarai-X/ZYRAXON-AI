@@ -6,6 +6,7 @@ import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { usePrompt } from "@/context/prompt"
+import { takePendingBrowserUrl } from "@/pages/session/browser-state"
 
 type BrowserState = {
   url: string
@@ -14,6 +15,7 @@ type BrowserState = {
   canGoBack: boolean
   canGoForward: boolean
   secure: boolean
+  zoom: number
   error?: string
 }
 
@@ -41,6 +43,7 @@ const blankState: BrowserState = {
   canGoBack: false,
   canGoForward: false,
   secure: true,
+  zoom: 1,
 }
 
 function readablePermission(permission: string) {
@@ -99,22 +102,9 @@ export function BrowserPanel() {
     void window.api?.browser?.setReviewMode(next)
   }
 
-  const addSelectionToPrompt = () => {
-    const value = selection()
-    if (!value) return
-    prompt.context.add({
-      type: "file",
-      path: value.url,
-      comment: `Selected element in ${value.title}\nSelector: ${value.selector}\n${value.text}`,
-      commentOrigin: "review",
-      preview: value.html,
-    })
-    setSelection(null)
-  }
-
   onMount(() => {
     if (!window.api?.browser) return
-    void window.api.browser.create("https://www.google.com/")
+    void window.api.browser.create(takePendingBrowserUrl() ?? "https://www.google.com/")
 
     const unsubscribeState = window.api.browser.onState((next) => {
       setDismissedError(false)
@@ -126,6 +116,15 @@ export function BrowserPanel() {
       queueMicrotask(updateBounds)
     })
     const unsubscribeSelection = window.api.browser.onReviewSelection((next) => {
+      // A review click already says "use this element", so it goes straight into the
+      // chat box. The card below is only the confirmation of what was attached.
+      prompt.context.add({
+        type: "file",
+        path: next.url,
+        comment: `Selected element in ${next.title}\nSelector: ${next.selector}\n${next.text}`,
+        commentOrigin: "review",
+        preview: next.html,
+      })
       setSelection(next)
       queueMicrotask(updateBounds)
     })
@@ -180,7 +179,7 @@ export function BrowserPanel() {
           </TooltipV2>
           <TooltipV2 value={state().loading ? "Stop loading" : "Reload"} placement="bottom">
             <IconButtonV2
-              icon={<IconV2 name={state().loading ? "stop" : "refresh"} />}
+              icon={<IconV2 name={state().loading ? "stop" : "reload"} />}
               variant="ghost-muted"
               size="normal"
               onClick={() => void (state().loading ? window.api?.browser?.stop() : window.api?.browser?.reload())}
@@ -216,6 +215,36 @@ export function BrowserPanel() {
             </Show>
           </form>
 
+          <div class="flex shrink-0 items-center gap-0.5">
+            <TooltipV2 value="Zoom out (Ctrl+-)" placement="bottom">
+              <IconButtonV2
+                icon={<IconV2 name="minus" />}
+                variant="ghost-muted"
+                size="normal"
+                onClick={() => void window.api?.browser?.zoom("out")}
+                aria-label="Zoom out"
+              />
+            </TooltipV2>
+            <TooltipV2 value="Reset zoom (Ctrl+0)" placement="bottom">
+              <button
+                type="button"
+                class="h-7 min-w-11 rounded-md px-1 text-[11px] text-v2-text-text-muted hover:bg-v2-background-bg-layer-02 hover:text-v2-text-text-base"
+                onClick={() => void window.api?.browser?.zoom("reset")}
+              >
+                {Math.round(state().zoom * 100)}%
+              </button>
+            </TooltipV2>
+            <TooltipV2 value="Zoom in (Ctrl++)" placement="bottom">
+              <IconButtonV2
+                icon={<IconV2 name="plus" />}
+                variant="ghost-muted"
+                size="normal"
+                onClick={() => void window.api?.browser?.zoom("in")}
+                aria-label="Zoom in"
+              />
+            </TooltipV2>
+          </div>
+
           <TooltipV2 value="Open in system browser" placement="bottom">
             <IconButtonV2
               icon={<IconV2 name="outline-square-arrow" />}
@@ -225,33 +254,37 @@ export function BrowserPanel() {
               aria-label="Open in system browser"
             />
           </TooltipV2>
-        </div>
 
-        <div class="mt-1.5">
-          <TooltipV2 value={reviewEnabled() ? "Exit element review (Ctrl+Shift+C)" : "Toggle element review (Ctrl+Shift+C)"} placement="bottom">
+          <TooltipV2
+            value={
+              reviewEnabled()
+                ? "Element review is on — click an element to add it to the chat (Ctrl+Shift+C)"
+                : "Element review — click an element to add it to the chat (Ctrl+Shift+C)"
+            }
+            placement="bottom"
+          >
             <button
               type="button"
-              class="h-8 w-full min-w-0 flex items-center justify-center gap-2 rounded-lg border px-3 text-[11px] font-medium transition-all"
+              class="h-7 shrink-0 flex items-center gap-1.5 rounded-full border px-2 text-[11px] font-medium transition-colors"
               classList={{
-                "border-v2-accent-accent-base bg-v2-accent-accent-base/15 text-v2-accent-accent-base shadow-[0_0_24px_rgba(0,212,255,0.18)]":
-                  reviewEnabled(),
-                "border-v2-border-border-weak-base bg-v2-surface-surface-base text-v2-text-text-muted hover:text-v2-text-text-base hover:border-v2-accent-accent-base/50":
+                "border-v2-accent-accent-base bg-v2-accent-accent-base/15 text-v2-accent-accent-base": reviewEnabled(),
+                "border-v2-border-border-weak-base text-v2-text-text-muted hover:border-v2-accent-accent-base/50 hover:text-v2-text-text-base":
                   !reviewEnabled(),
               }}
               onClick={toggleReview}
               aria-pressed={reviewEnabled()}
-              aria-label="Toggle review"
+              aria-label="Element review"
             >
-              <IconV2 name={reviewEnabled() ? "cursor" : "message-square"} />
-              <span class="truncate">Toggle Review</span>
+              <IconV2 name="cursor" class="size-3.5 shrink-0" />
+              <span class="truncate">Review</span>
             </button>
           </TooltipV2>
         </div>
 
         <Show when={reviewEnabled()}>
-          <div class="mt-2 flex items-center gap-2 rounded-lg border border-v2-accent-accent-base/30 bg-v2-accent-accent-base/10 px-3 py-2 text-[12px] text-v2-accent-accent-base">
-            <IconV2 name="cursor" />
-            <span class="min-w-0 flex-1">Review is on — click any element on the page. Press Escape or Ctrl+Shift+C to exit.</span>
+          <div class="mt-1.5 flex items-center gap-1.5 rounded-md border border-v2-accent-accent-base/25 bg-v2-accent-accent-base/10 px-2 py-1 text-[11px] text-v2-accent-accent-base">
+            <IconV2 name="cursor" class="size-3.5 shrink-0" />
+            <span class="min-w-0 flex-1 truncate">Click an element to put it in the chat · Esc to exit</span>
           </div>
         </Show>
       </div>
@@ -332,7 +365,7 @@ export function BrowserPanel() {
               <IconV2 name="message-square" class="mt-0.5 shrink-0 text-v2-accent-accent-base" />
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-2">
-                  <div class="text-[12px] font-medium text-v2-text-text-base">Element selected</div>
+                  <div class="text-[12px] font-medium text-v2-text-text-base">Added to chat</div>
                   <code class="max-w-[55%] truncate rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-v2-text-text-faint">{selected().selector}</code>
                 </div>
                 <div class="mt-0.5 line-clamp-2 text-[12px] leading-5 text-v2-text-text-muted">{selected().text || "(No visible text)"}</div>
@@ -344,13 +377,7 @@ export function BrowserPanel() {
               >
                 Close
               </button>
-              <button
-                type="button"
-                class="h-8 shrink-0 rounded-lg bg-v2-accent-accent-base px-3 text-[12px] font-medium text-black hover:brightness-110"
-                onClick={addSelectionToPrompt}
-              >
-                Add to chat
-              </button>
+              <IconV2 name="check" class="mt-1 shrink-0 text-v2-icon-icon-success-base" />
             </div>
           </div>
         )}

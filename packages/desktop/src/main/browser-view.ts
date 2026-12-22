@@ -2,7 +2,7 @@
 
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { BrowserWindow, WebContentsView, app, ipcMain, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron"
+import { BrowserWindow, Menu, WebContentsView, app, clipboard, ipcMain, session, shell, type IpcMainEvent, type IpcMainInvokeEvent } from "electron"
 
 export type BrowserBounds = {
   x: number
@@ -35,6 +35,7 @@ type BrowserState = {
   canGoBack: boolean
   canGoForward: boolean
   secure: boolean
+  zoom: number
   error?: string
 }
 
@@ -93,8 +94,23 @@ function readState(slot: BrowserSlot, error?: string): BrowserState {
     canGoBack: contents.isDestroyed() ? false : contents.navigationHistory.canGoBack(),
     canGoForward: contents.isDestroyed() ? false : contents.navigationHistory.canGoForward(),
     secure: /^https:/i.test(url),
+    zoom: contents.isDestroyed() ? 1 : contents.getZoomFactor(),
     ...(error ? { error } : {}),
   }
+}
+
+const ZOOM_MIN = 0.25
+const ZOOM_MAX = 3
+const ZOOM_STEP = 0.1
+
+function zoomTo(slot: BrowserSlot, factor: number) {
+  const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(factor * 100) / 100))
+  slot.view.webContents.setZoomFactor(next)
+  sendState(slot)
+}
+
+function zoomBy(slot: BrowserSlot, delta: number) {
+  zoomTo(slot, slot.view.webContents.getZoomFactor() + delta)
 }
 
 function sendState(slot: BrowserSlot, error?: string) {
@@ -193,6 +209,79 @@ function ensureSlot(owner: BrowserWindow) {
   view.webContents.on("did-navigate", onState)
   view.webContents.on("did-navigate-in-page", onState)
   view.webContents.on("did-fail-load", onFailLoad)
+
+  // Zoom and the right-click menu are the two things a browser view does not get
+  // for free: Chromium reports the shortcut but nothing acts on it, and no context
+  // menu is attached to a view at all.
+  const onBeforeInput = (event: Electron.Event, input: Electron.Input) => {
+    if (input.type !== "keyDown") return
+    if (!(input.control || input.meta)) return
+    const slot = slots.get(key)
+    if (!slot) return
+    const pressed = input.key.toLowerCase()
+    if (pressed === "+" || pressed === "=") {
+      event.preventDefault()
+      zoomBy(slot, ZOOM_STEP)
+      return
+    }
+    if (pressed === "-" || pressed === "_") {
+      event.preventDefault()
+      zoomBy(slot, -ZOOM_STEP)
+      return
+    }
+    if (pressed === "0") {
+      event.preventDefault()
+      zoomTo(slot, 1)
+    }
+  }
+  view.webContents.on("before-input-event", onBeforeInput)
+
+  const onContextMenu = (_event: Electron.Event, params: Electron.ContextMenuParams) => {
+    const slot = slots.get(key)
+    if (!slot || slot.owner.isDestroyed()) return
+    const contents = view.webContents
+    const template: Electron.MenuItemConstructorOptions[] = [
+      {
+        label: "Back",
+        enabled: contents.navigationHistory.canGoBack(),
+        click: () => contents.navigationHistory.goBack(),
+      },
+      {
+        label: "Forward",
+        enabled: contents.navigationHistory.canGoForward(),
+        click: () => contents.navigationHistory.goForward(),
+      },
+      { label: "Reload", click: () => contents.reload() },
+      { type: "separator" },
+      ...(params.isEditable
+        ? [
+            { label: "Cut", role: "cut" as const },
+            { label: "Copy", role: "copy" as const },
+            { label: "Paste", role: "paste" as const },
+          ]
+        : [{ label: "Copy", role: "copy" as const }]),
+      { label: "Select all", role: "selectAll" as const },
+      { type: "separator" },
+      { label: "Zoom in", click: () => zoomBy(slot, ZOOM_STEP) },
+      { label: "Zoom out", click: () => zoomBy(slot, -ZOOM_STEP) },
+      { label: "Reset zoom", click: () => zoomTo(slot, 1) },
+      { type: "separator" },
+      ...(params.linkURL
+        ? [{ label: "Copy link address", click: () => clipboard.writeText(params.linkURL) }]
+        : []),
+      {
+        label: "Open in system browser",
+        click: () => void shell.openExternal(params.linkURL || contents.getURL()),
+      },
+      { type: "separator" },
+      {
+        label: "Inspect element",
+        click: () => contents.inspectElement(params.x, params.y),
+      },
+    ]
+    Menu.buildFromTemplate(template).popup({ window: slot.owner })
+  }
+  view.webContents.on("context-menu", onContextMenu)
   const onDomReady = () => {
     const slot = slots.get(key)
     if (slot) view.webContents.send("browser-review-mode", slot.reviewMode)
@@ -225,14 +314,51 @@ function ensureSlot(owner: BrowserWindow) {
     view.webContents.off("did-navigate", onState)
     view.webContents.off("did-navigate-in-page", onState)
     view.webContents.off("did-fail-load", onFailLoad)
+    view.webContents.off("before-input-event", onBeforeInput)
+    view.webContents.off("context-menu", onContextMenu)
+    view.webContents.off("did-create-window", onDidCreateWindow)
     view.webContents.off("dom-ready", onDomReady)
     view.webContents.off("ipc-message", onIpcMessage)
   })
 
+  // Sign-in flows open a popup — Google, GitHub, Microsoft and every OAuth provider
+  // do. Denying the popup and handing the URL to the system browser sent the login
+  // cookie to the wrong place, so the page in the panel never became signed in.
+  // A real child window on the same partition keeps the cookie where the page can
+  // see it and keeps `window.opener` intact for the post-login handshake.
   view.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url)
-    return { action: "deny" }
+    if (!/^https?:/i.test(url)) {
+      void shell.openExternal(url)
+      return { action: "deny" }
+    }
+    return {
+      action: "allow",
+      overrideBrowserWindowOptions: {
+        width: 1024,
+        height: 768,
+        autoHideMenuBar: true,
+        backgroundColor: "#000000",
+        webPreferences: {
+          partition: browserPartition,
+          sandbox: true,
+          contextIsolation: true,
+          nodeIntegration: false,
+        },
+      },
+    }
   })
+
+  const onDidCreateWindow = ({ webContents }: { webContents: Electron.WebContents }) => {
+    webContents.setUserAgent(browserUserAgent)
+    webContents.setWindowOpenHandler(({ url }) => {
+      if (!/^https?:/i.test(url)) {
+        void shell.openExternal(url)
+        return { action: "deny" }
+      }
+      return { action: "allow" }
+    })
+  }
+  view.webContents.on("did-create-window", onDidCreateWindow)
 
   const cleanup = () => {
     for (const dispose of cleanupHandlers) dispose()
@@ -282,6 +408,16 @@ export function registerBrowserIpcHandlers() {
   ipcMain.handle("browser-reload", (event) => {
     const slot = ensureSlot(ownerFromEvent(event))
     slot.view.webContents.reload()
+    return true
+  })
+
+  ipcMain.handle("browser-zoom", (event, direction: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event))
+    const value = String(direction ?? "")
+    if (value === "in") zoomBy(slot, ZOOM_STEP)
+    else if (value === "out") zoomBy(slot, -ZOOM_STEP)
+    else if (value === "reset") zoomTo(slot, 1)
+    else return false
     return true
   })
 
