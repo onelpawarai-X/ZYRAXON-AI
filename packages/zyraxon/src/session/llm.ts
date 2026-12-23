@@ -116,8 +116,23 @@ const live: Layer.Layer<
       // above language/provider resolution keeps the cloud path free of AI-SDK
       // transport while leaving every local provider untouched.
       if (input.model.providerID === CloudAccess.CLOUD_PROVIDER) {
-        const key = process.env[CloudAccess.CLOUD_KEY_ENV]?.trim()
-        if (!key) throw new Error(`Cloud model selected but ${CloudAccess.CLOUD_KEY_ENV} is not set.`)
+        // The token comes from Settings (the provider's own credential) or from the
+        // environment; without one the turn fails with a message that says where to
+        // put it, because a cloud model without an account is not a usable session.
+        const stored = yield* auth.get(CloudAccess.CLOUD_PROVIDER)
+        const key =
+          (stored && stored.type !== "oauth" ? stored.key.trim() : "") ||
+          process.env[CloudAccess.CLOUD_KEY_ENV]?.trim() ||
+          ""
+        if (!key) {
+          const error = new Error(
+            `ZYRAXON Cloud is not connected. Add your zyx_live_ token in Settings → Providers → ZYRAXON Cloud, or set ${CloudAccess.CLOUD_KEY_ENV}.`,
+          )
+          return {
+            type: "native" as const,
+            stream: Stream.fail(error),
+          }
+        }
         const tools = LLMNativeRuntime.nativeTools(input.tools, {
           messages: input.messages,
           abort: input.abort,
@@ -135,7 +150,10 @@ const live: Layer.Layer<
               sessionID: input.sessionID,
               agent: input.agent.mode ?? input.agent.name,
               mode: input.agent.mode,
-              model: { providerID: input.model.providerID, id: input.model.id },
+              model: {
+                providerID: input.model.providerID,
+                id: input.model.id === "auto" ? "" : input.model.id,
+              },
               userText: CloudEngine.lastUserText(input.messages),
               definitions: toDefinitions(tools),
               settle: (call) =>

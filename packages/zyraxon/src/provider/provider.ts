@@ -1,5 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
+import { CloudAccess } from "@zyraxon-ai/core/cloud/access"
+import { CloudClient } from "@zyraxon-ai/core/cloud/client"
 import { LayerNode } from "@zyraxon-ai/core/effect/layer-node"
 import os from "os"
 import { ConfigV1 } from "@zyraxon-ai/core/v1/config/config"
@@ -1730,6 +1732,41 @@ const entries = yield* providerCatalog.get()
             delete providers[providerID]
             continue
           }
+        }
+
+        // The cloud account is a provider like any other: one model, keyed by the
+        // account token. It is injected here because it has no models.dev entry —
+        // the cloud endpoint, not the catalogue, decides what it answers.
+        const cloudID = CloudAccess.CLOUD_PROVIDER as ProviderV2.ID
+        providers[cloudID] = {
+          id: cloudID,
+          name: "ZYRAXON Cloud",
+          source: "api",
+          env: [CloudAccess.CLOUD_KEY_ENV],
+          options: {},
+          models: {
+            auto: {
+              id: ModelV2.ID.make("auto"),
+              providerID: cloudID,
+              api: { id: "cloud", url: CloudClient.CLOUD_BASE, npm: "@ai-sdk/openai-compatible" },
+              name: "ZYRAXON Cloud",
+              capabilities: {
+                temperature: true,
+                reasoning: true,
+                attachment: false,
+                toolcall: true,
+                input: { text: true, audio: false, image: false, video: false, pdf: false },
+                output: { text: true, audio: false, image: false, video: false, pdf: false },
+                interleaved: false,
+              },
+              cost: { input: 0, output: 0, cache: { read: 0, write: 0 } },
+              limit: { context: 200_000, output: 32_000 },
+              status: "active",
+              options: {},
+              headers: {},
+              release_date: "",
+            },
+          },
         }
 
         return {
