@@ -40,7 +40,6 @@ export interface Settings {
     showCustomAgents: boolean
     mobileTitlebarPosition: "top" | "bottom"
     newLayoutDesigns?: boolean
-    newLayoutRestored?: boolean
     layoutTransitionEligible?: boolean
     newInterfaceNoticeDismissed?: boolean
     shouldDisplayTabsToast?: boolean
@@ -94,7 +93,7 @@ export interface Settings {
 export const monoDefault = "System Mono"
 export const sansDefault = "System Sans"
 export const terminalDefault = "JetBrainsMono Nerd Font Mono"
-export const newLayoutDesignsDefault = false
+export const newLayoutDesignsDefault = true
 
 function compareVersions(a: string, b: string) {
   const parse = (version: string) => {
@@ -275,11 +274,17 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
       setLaunch("version", platform.version)
     })
 
+    // An earlier build switched the new design off on first launch, which put every
+    // panel back into the legacy sidebar. Switch it back on once; a later toggle wins.
     createEffect(() => {
       if (!ready()) return
-      if (store.general?.newLayoutRestored) return
-      setStore("general", "newLayoutRestored", true)
-      if (store.general?.newLayoutDesigns === true) setStore("general", "newLayoutDesigns", false)
+      try {
+        if (localStorage.getItem("zyraxon.new-layout.v3")) return
+        localStorage.setItem("zyraxon.new-layout.v3", "1")
+      } catch {
+        return
+      }
+      if (store.general?.newLayoutDesigns !== true) setStore("general", "newLayoutDesigns", true)
     })
 
     // One-time speech migration. Earlier builds defaulted the engine to the local
