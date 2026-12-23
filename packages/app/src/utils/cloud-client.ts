@@ -152,7 +152,11 @@ const eventFrom = (row: Record<string, unknown>): CloudEvent => {
     timestamp: text(row, "timestamp") || text(row, "created_at") || text(row, "time"),
     type: kind || text(row, "type"),
     role: text(row, "role") || text(message, "role") || undefined,
-    text: text(row, "text") || contentText(row.content) || contentText(message.content) || contentText(row.thought),
+    text:
+      text(row, "text") ||
+      contentText(row.content) ||
+      contentText(message.content) ||
+      contentText(row.thought),
     reasoning:
       text(row, "reasoning_content") ||
       text(row, "reasoning") ||
@@ -163,10 +167,45 @@ const eventFrom = (row: Record<string, unknown>): CloudEvent => {
     tool: text(row, "tool") || text(row, "tool_name") || text(call, "name") || undefined,
     args: Object.keys(args).length ? args : undefined,
     callId: text(call, "id") || undefined,
-    output: output || undefined,
+    output: text(row, "output") || output || undefined,
     status: text(row, "status") || text(row, "value") || undefined,
     code: text(row, "code") || undefined,
     detail: text(row, "detail") || undefined,
+  }
+}
+
+const OWNED_KEY = "zyraxon.cloud.owned"
+
+/**
+ * Only conversations this install created are shown. An account can hold older
+ * cloud conversations, and those were not started from here, so the app keeps
+ * its own list of what it owns instead of presenting the whole account.
+ */
+export function ownedConversations(): string[] {
+  try {
+    const value = JSON.parse(localStorage.getItem(OWNED_KEY) ?? "[]") as unknown
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : []
+  } catch {
+    return []
+  }
+}
+
+export function rememberConversation(id: string) {
+  if (!id) return
+  try {
+    const known = ownedConversations()
+    if (known.includes(id)) return
+    localStorage.setItem(OWNED_KEY, JSON.stringify([...known, id]))
+  } catch {
+    return
+  }
+}
+
+export function forgetConversation(id: string) {
+  try {
+    localStorage.setItem(OWNED_KEY, JSON.stringify(ownedConversations().filter((item) => item !== id)))
+  } catch {
+    return
   }
 }
 

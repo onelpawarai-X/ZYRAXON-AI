@@ -122,6 +122,26 @@ export async function warm(refs: readonly string[]): Promise<void> {
 
 /** Drop everything. Used by tests and by a licence change, where a different
  *  code must not keep reading prompts it no longer unlocks. */
+/** Which prompts a launch keeps warm, so the first turn never waits on a fetch. */
+const LAUNCH_PROMPTS = [
+  ...["general", "build", "plan", "explore", "vision", "pro", "pro-builder", "beast", "auto", "apex", "dark-emperor"].map(
+    (mode) => ["mode", mode] as const,
+  ),
+  ...["plan", "build-switch", "plan-mode", "local-runtime"].map((key) => ["reminder", key] as const),
+]
+
+/**
+ * Start from the server's current text every time the app opens.
+ *
+ * The prompt files live on the website, not in this binary, so a launch that
+ * reused an older copy would keep answering with yesterday's rules. Clearing the
+ * cache first means every fetch below is a real download.
+ */
+export async function refresh(): Promise<void> {
+  cache.clear()
+  await Promise.all(LAUNCH_PROMPTS.map(([group, key]) => get(group, key)))
+}
+
 export function clear(): void {
   cache.clear()
   inflight.clear()

@@ -57,8 +57,23 @@ async function takeScreenshot(): Promise<string> {
   }
 }
 
-async function ocrScreenshot(_filepath: string): Promise<string> {
-  return "Screenshot captured. File saved locally for analysis."
+/**
+ * The text on the screenshot, so a model that cannot receive images can still
+ * read the screen. The file itself stays on disk for a vision-capable model —
+ * both paths run from this one capture.
+ */
+async function ocrScreenshot(filepath: string): Promise<string> {
+  try {
+    const engine = process.platform === "win32" ? "tesseract.exe" : "tesseract"
+    const { stdout } = await execFileAsync(engine, [filepath, "stdout", "-l", "eng", "--psm", "6"], {
+      maxBuffer: 8 * 1024 * 1024,
+      timeout: 30_000,
+    })
+    const text = stdout.trim()
+    return text ? `OCR text:\n${text}` : "OCR found no readable text on this screen."
+  } catch {
+    return "OCR text unavailable on this machine (the tesseract engine is not installed). The screenshot is saved, so a vision model can still read it."
+  }
 }
 
 const Parameters = Schema.Struct({

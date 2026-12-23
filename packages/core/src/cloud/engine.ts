@@ -16,6 +16,7 @@ import type { Settlement } from "../tool/registry"
 import * as CloudClient from "./client.js"
 import * as CloudContract from "./contract.js"
 import * as CloudConversation from "./conversation.js"
+import * as CloudScreen from "./screen.js"
 import { isSettledStatus, type CloudEvent } from "./events.js"
 import * as CloudTools from "./tools.js"
 
@@ -183,7 +184,9 @@ async function* turn(
   if (!userText.trim()) return
 
   yield LLMEvent.stepStart({ index: 0 })
-  await CloudClient.sendMessage(input.key, conversation, turnText(input, userText), input.agent)
+  // The cloud model cannot see the screen, so what is on it travels with the turn.
+  const screen = await CloudScreen.context()
+  await CloudClient.sendMessage(input.key, conversation, screen + turnText(input, userText), input.agent)
 
   let textOpen = false
   let reasoningOpen = false

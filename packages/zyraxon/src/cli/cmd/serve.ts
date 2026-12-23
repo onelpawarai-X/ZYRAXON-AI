@@ -4,6 +4,7 @@ import { Effect } from "effect"
 import { effectCmd } from "../effect-cmd"
 import { withNetworkOptions, resolveNetworkOptions } from "../network"
 import { Flag } from "@zyraxon-ai/core/flag/flag"
+import { PromptVault } from "../../subscription/prompt-vault"
 
 export const ServeCommand = effectCmd({
   command: "serve",
@@ -13,6 +14,9 @@ export const ServeCommand = effectCmd({
   // need for an ambient project InstanceContext at startup.
   instance: false,
   handler: Effect.fn("Cli.serve")(function* (args) {
+    // Every launch re-reads the prompts the website serves, so a change there
+    // reaches this app on the next open without a new build.
+    void PromptVault.refresh()
     const { Server } = yield* Effect.promise(() => import("../../server/server"))
     if (!Flag.ZYRAXON_SERVER_PASSWORD) {
       console.log("Warning: ZYRAXON_SERVER_PASSWORD is not set; server is unsecured.")

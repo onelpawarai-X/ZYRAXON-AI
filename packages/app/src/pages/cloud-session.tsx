@@ -17,6 +17,7 @@ import { useDialog } from "@zyraxon-ai/ui/context/dialog"
 import {
   CloudError,
   createConversation,
+  rememberConversation,
   readEvents,
   sendMessage,
   streamEvents,
@@ -133,6 +134,45 @@ function settleTool(parts: Part[], event: CloudEvent, at: number) {
   parts.push(toolPart(`p-${event.id}`, parts.at(-1)?.messageID ?? "", event, at))
 }
 
+/** The kind a cloud event carries, whether the gateway simplified it or not. */
+function kindOf(event: CloudEvent) {
+  if (event.type === "StreamingDeltaEvent") return "delta"
+  if (event.type === "ActionEvent") return "action"
+  if (event.type === "ObservationEvent") return "observation"
+  if (event.type === "MessageEvent") return "message"
+  return event.type
+}
+
+/**
+ * Streamed text grows the part it already opened, so a turn reads as one
+ * thought box and one answer, not as a stack of one-token boxes.
+ */
+function appendText(
+  parts: Part[],
+  messageID: string,
+  kind: "text" | "reasoning",
+  value: string,
+  at: number,
+  id: string,
+) {
+  const last = parts.at(-1)
+  if (kind === "text" && last?.type === "text" && last.messageID === messageID) {
+    parts[parts.length - 1] = { ...last, text: last.text + value }
+    return
+  }
+  if (kind === "reasoning" && last?.type === "reasoning" && last.messageID === messageID) {
+    parts[parts.length - 1] = { ...last, text: last.text + value }
+    return
+  }
+  parts.push(kind === "text" ? textPart(id, messageID, value, at) : reasoningPart(id, messageID, value, at))
+}
+
+/** A settled message repeats what its deltas already wrote. */
+function alreadySpoken(parts: Part[], text: string) {
+  const last = parts.at(-1)
+  return !!last && last.type === "text" && (last.text === text || last.text.endsWith(text))
+}
+
 function buildTurns(events: readonly CloudEvent[]): Turn[] {
   const turns: Turn[] = []
   for (const event of events) {
@@ -149,14 +189,31 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
     const current = turns.at(-1)
     if (!current) continue
     const messageID = current.assistant.message.id
-    if (event.reasoning) current.assistant.parts.push(reasoningPart(`r-${event.id}`, messageID, event.reasoning, at))
-    if (event.output !== undefined) settleTool(current.assistant.parts, event, at)
-    else if (event.tool) current.assistant.parts.push(toolPart(`p-${event.id}`, messageID, event, at))
-    if (body) current.assistant.parts.push(textPart(`t-${event.id}`, messageID, body, at))
+    const kind = kindOf(event)
+    if (kind === "delta") {
+      if (event.reasoning)
+        appendText(current.assistant.parts, messageID, "reasoning", event.reasoning, at, `r-${event.id}`)
+      if (body) appendText(current.assistant.parts, messageID, "text", body, at, `t-${event.id}`)
+      continue
+    }
+    if (kind === "action" || kind === "tool") {
+      const thinking = event.reasoning ?? event.text
+      if (thinking)
+        appendText(current.assistant.parts, messageID, "reasoning", thinking, at, `r-${event.id}`)
+      current.assistant.parts.push(toolPart(`p-${event.id}`, messageID, event, at))
+      continue
+    }
+    if (event.output !== undefined || kind === "observation") {
+      settleTool(current.assistant.parts, event, at)
+      continue
+    }
+    if (event.reasoning)
+      appendText(current.assistant.parts, messageID, "reasoning", event.reasoning, at, `r-${event.id}`)
+    if (body && !alreadySpoken(current.assistant.parts, body))
+      appendText(current.assistant.parts, messageID, "text", body, at, `t-${event.id}`)
   }
   return turns.filter((turn) => turn.assistant.parts.length > 0 || turn.user)
 }
-
 
 const CACHE_PREFIX = "zyraxon.cloud.events."
 const PAGE_SIZE = 50
@@ -389,6 +446,7 @@ export default function CloudSessionPage() {
       let id = conversationID()
       if (!id) {
         const created = await createConversation(key, { title: content.slice(0, 60), wait_seconds: 180 })
+        rememberConversation(created.id)
         id = created.id
         navigate(`/cloud/${encodeURIComponent(id)}`, { replace: true })
       }

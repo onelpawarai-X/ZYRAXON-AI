@@ -425,9 +425,17 @@ jobs:
           gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
   desktop-macos:
-    name: Desktop · macOS (arm64 + x64)
+    name: Desktop · macOS (arm64 + x64, ${{ matrix.runner }})
     needs: reset-assets
-    runs-on: macos-latest
+    # GitHub's arm64 macOS pool runs dry often enough that a single runner label
+    # left this release without its macOS assets three times, cancelled with
+    # "not acquired by Runner of type hosted". Two pools now race: the first to
+    # finish attaches the assets and the other clobbers them with the same build.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     # The build step alone has taken 47-55 minutes on a cold cache, and the
     # installer packaging adds ~6 more, so 60 minutes cut the job off mid
     # packaging and left the release without its macOS assets. Match the other
