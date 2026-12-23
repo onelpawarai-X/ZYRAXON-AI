@@ -207,7 +207,9 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
       settleTool(current.assistant.parts, event, at)
       continue
     }
-    if (event.reasoning)
+    // A settled message repeats the thinking its deltas already wrote; adding it
+    // again would push the thought box below the answer.
+    if (event.reasoning && !current.assistant.parts.some((part) => part.type === "reasoning"))
       appendText(current.assistant.parts, messageID, "reasoning", event.reasoning, at, `r-${event.id}`)
     if (body && !alreadySpoken(current.assistant.parts, body))
       appendText(current.assistant.parts, messageID, "text", body, at, `t-${event.id}`)
