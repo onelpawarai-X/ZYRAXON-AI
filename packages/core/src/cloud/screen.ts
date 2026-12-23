@@ -8,6 +8,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { promisify } from "node:util"
 import * as Contract from "./contract.js"
+import * as Ui from "./ui.js"
 
 const run = promisify(execFile)
 
@@ -21,11 +22,18 @@ const run = promisify(execFile)
  */
 export async function context(): Promise<string> {
   const window = await activeWindow()
+  // The accessibility tree first: its labels come from the app itself, so they
+  // are exact, already in the person's language, and each one carries the point
+  // that presses it. OCR is layered on top only for words inside a picture,
+  // which the tree cannot see, and it is marked apart because those words have
+  // no press point behind them.
+  const found = await Ui.elements()
+  const tree = Ui.format(found)
   const file = await capture()
-  if (!file) return Contract.screenContext({ app: window.app, window: window.title })
-  const text = await recognize(file)
-  await fs.unlink(file).catch(() => undefined)
-  return Contract.screenContext({ app: window.app, window: window.title, text })
+  const ocr = file ? await recognize(file) : ""
+  if (file) await fs.unlink(file).catch(() => undefined)
+  const body = [tree, ocr ? `text inside pictures (OCR, no press point):\n${ocr}` : ""].filter(Boolean).join("\n")
+  return Contract.screenContext({ app: window.app, window: window.title || found.window, text: body })
 }
 
 async function activeWindow(): Promise<{ app?: string; title?: string }> {

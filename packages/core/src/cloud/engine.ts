@@ -124,7 +124,12 @@ function pause(ms: number) {
  * Only events this device has not delivered are yielded, so a re-read page never
  * repeats a delta or runs a tool twice.
  */
-async function* followTurn(key: string, conversation: CloudClient.CloudConversation): AsyncGenerator<CloudEvent> {
+async function* followTurn(
+  key: string,
+  conversation: CloudClient.CloudConversation,
+  /** True while a device tool's result is on its way back to the cloud. */
+  pendingTool: { value: boolean },
+): AsyncGenerator<CloudEvent> {
   const seen = new Set<string>()
   let cursor = ""
   let lastActivity = Date.now()
@@ -136,7 +141,10 @@ async function* followTurn(key: string, conversation: CloudClient.CloudConversat
       if (event.id) seen.add(event.id)
       lastActivity = Date.now()
       yield event
-      if (settles(event)) return
+      // A run also ends when the cloud hands a tool to this device. That is not
+      // the turn ending, so the settle is ignored until the result has been sent
+      // and the cloud has started the next run.
+      if (settles(event) && !pendingTool.value) return
     }
     if (Date.now() - lastActivity > IDLE_TIMEOUT_MS)
       throw failure("The cloud stopped answering in the middle of the turn. Send again to continue.")
@@ -203,7 +211,8 @@ async function* turn(
     yield LLMEvent.reasoningStart({ id: REASONING_ID })
   }
 
-  for await (const event of followTurn(input.key, conversation)) {
+  const pendingTool = { value: false }
+  for await (const event of followTurn(input.key, conversation, pendingTool)) {
     switch (event.kind) {
       case "delta": {
         if (event.reasoning) {
@@ -251,6 +260,7 @@ async function* turn(
         if (!CloudTools.isPublishedTool(event.name)) continue
         const call = CloudTools.localCall(event.name, event.args)
         const callID = event.callId || event.id || event.name
+        pendingTool.value = true
         yield LLMEvent.toolCall({ ...call, id: callID, providerExecuted: true })
         const settlement = await settleTool(input, call)
         yield LLMEvent.toolResult({
@@ -269,6 +279,7 @@ async function* turn(
           CloudClient.markToolResult(CloudTools.localName(event.name), CloudTools.resultText(settlement.result)) +
             (await CloudScreen.context()),
         )
+        pendingTool.value = false
         continue
       }
       case "error": {

@@ -32,6 +32,7 @@ import { LspTool } from "./lsp"
 import { MemoryTool } from "./memory"
 import { SelfEvolveTool } from "./self_evolve"
 import { ScreenVisionTool } from "./screen_vision"
+import { ComputerTool } from "./computer"
 import { ApiTesterTool } from "./api_tester"
 import { CodeAnalyzerTool } from "./code_analyzer"
 import { SystemInfoTool } from "./system_info"
@@ -195,6 +196,7 @@ const layer = Layer.effect(
     const memoryToolDef = yield* MemoryTool
     const selfEvolveToolDef = yield* SelfEvolveTool
     const screenVisionToolDef = yield* ScreenVisionTool
+    const computerToolDef = yield* ComputerTool
     const apiTesterToolDef = yield* ApiTesterTool
     const codeAnalyzerToolDef = yield* CodeAnalyzerTool
     const systemInfoToolDef = yield* SystemInfoTool
@@ -476,6 +478,7 @@ const layer = Layer.effect(
           memory: Tool.init(memoryToolDef),
           self_evolve: Tool.init(selfEvolveToolDef),
           screen_vision: Tool.init(screenVisionToolDef),
+          computer: Tool.init(computerToolDef),
           api_tester: Tool.init(apiTesterToolDef),
           code_analyzer: Tool.init(codeAnalyzerToolDef),
           system_info: Tool.init(systemInfoToolDef),
