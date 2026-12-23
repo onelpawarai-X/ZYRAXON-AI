@@ -232,22 +232,6 @@ export const SettingsGeneralV2: Component<{
     },
   })
 
-  const InterfaceSection = () => (
-    <LayoutTransitionToggle
-      title={language.t("settings.general.row.newInterface.title")}
-      badge={language.t("settings.general.row.newInterface.badge")}
-      description={language.t("settings.general.row.newInterface.description")}
-      checked={settings.general.newLayoutDesigns()}
-      onChange={(checked) => {
-        settings.general.setNewLayoutDesigns(checked)
-        if (checked) return
-        void import("@/components/dialog-settings").then((module) => {
-          void dialog.show(() => <module.DialogSettings />, undefined, { docked: true })
-        })
-      }}
-    />
-  )
-
   const InterfaceNoticeSection = () => (
     <LayoutRetirementNotice
       title={language.t("settings.general.row.newInterfaceNotice.title")}
@@ -562,10 +546,6 @@ const UpdatesSection = () => (
       </div>
 
       <div class="settings-v2-tab-body">
-        <Show when={settings.general.layoutTransitionAvailable()}>
-          <InterfaceSection />
-        </Show>
-
         <Show when={settings.general.newInterfaceNoticeVisible()}>
           <InterfaceNoticeSection />
         </Show>

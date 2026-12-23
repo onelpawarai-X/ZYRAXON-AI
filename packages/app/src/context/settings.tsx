@@ -261,7 +261,9 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
     const layoutTransitionClassified = createMemo(() => typeof store.general?.layoutTransitionEligible === "boolean")
     const layoutTransitionEligible = withFallback(() => store.general?.layoutTransitionEligible, false)
     const layoutTransition = createMemo(() => ({ available: true, notice: false }))
-    const newLayoutDesigns = createMemo(() => store.general?.newLayoutDesigns ?? newLayoutDesignsDefault)
+    // The new design is the interface now; a stored or default flag may never bring
+    // the legacy layout back.
+    const newLayoutDesigns = createMemo((): boolean => true)
     const visible = (preference: () => boolean) => createMemo(() => !newLayoutDesigns() || preference())
 
     createEffect(() => {
@@ -274,17 +276,10 @@ export const { use: useSettings, provider: SettingsProvider } = createSimpleCont
       setLaunch("version", platform.version)
     })
 
-    // An earlier build switched the new design off on first launch, which put every
-    // panel back into the legacy sidebar. Switch it back on once; a later toggle wins.
+    // Keep the stored value truthful for anyone the old reset switched off.
     createEffect(() => {
       if (!ready()) return
-      try {
-        if (localStorage.getItem("zyraxon.new-layout.v3")) return
-        localStorage.setItem("zyraxon.new-layout.v3", "1")
-      } catch {
-        return
-      }
-      if (store.general?.newLayoutDesigns !== true) setStore("general", "newLayoutDesigns", true)
+      if (store.general?.newLayoutDesigns === false) setStore("general", "newLayoutDesigns", true)
     })
 
     // One-time speech migration. Earlier builds defaulted the engine to the local
