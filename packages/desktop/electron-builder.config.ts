@@ -177,30 +177,6 @@ const getBase = (appId: string): Configuration =>
       from: "assets/videos",
       to: "videos",
     },
-    // The bundled MCP servers and the media binaries are what the app's tools
-    // actually spawn. Leaving them out of extraResources produced installers whose
-    // terminal-adjacent tools and screen capture had nothing to run: the launcher
-    // was inside the package, the servers it launches were not.
-    {
-      from: "resources/bin",
-      to: "bin",
-    },
-    {
-      from: "resources/desktop-commander",
-      to: "desktop-commander",
-    },
-    {
-      from: "resources/jarvis-browser",
-      to: "jarvis-browser",
-    },
-    {
-      from: "resources/touchpoint-mcp",
-      to: "touchpoint-mcp",
-    },
-    {
-      from: "resources/nuphus-mcp",
-      to: "nuphus-mcp",
-    },
   ],
   mac: {
     category: "public.app-category.developer-tools",

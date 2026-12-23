@@ -78,13 +78,6 @@ jobs:
       - name: Build the engine, node bundle, app and desktop
         run: bun run zyraxon:build
 
-      # ffmpeg/ffprobe ship inside the app, so they must be the ones this runner
-      # can execute. The committed copies are Linux builds; on macOS and Windows
-      # the provisioner replaces them with the matching static build and verifies
-      # it runs before the installer is assembled.
-      - name: Provision the bundled media toolchain
-        run: bun run --cwd packages/desktop provision:tools
-
       - name: Package the installer
         working-directory: packages/desktop
         # --publish never: the build config names a GitHub publisher, so
@@ -111,18 +104,14 @@ jobs:
           # directory. electron-builder always writes an unpacked tree next to the
           # installer (linux-unpacked / win-unpacked / mac), which is the
           # deterministic place to read it back from.
-          # A Windows binary keeps its .exe suffix, so the name is part of the check.
-          suffix=""
-          [ "$RUNNER_OS" = "Windows" ] && suffix=".exe"
+          # The installer carries the app and the MCP launcher; the servers and the
+          # media binaries arrive as tool packs after install, so asserting them
+          # here would demand bytes this package is deliberately not shipping.
           required=(
             app.asar
-            "bin/ffmpeg${suffix}"
-            "bin/ffprobe${suffix}"
+            mcp-launcher.cjs
+            tools-manifest.json
             default-mcp-config.json
-            desktop-commander
-            jarvis-browser
-            touchpoint-mcp
-            nuphus-mcp
           )
 
           echo "== dist =="
