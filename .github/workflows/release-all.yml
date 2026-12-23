@@ -594,7 +594,10 @@ jobs:
   cli-darwin:
     name: CLI · macOS
     needs: reset-assets
-    runs-on: macos-latest
+    # macos-latest never got a runner for this job: it queued for 15 minutes and
+    # was cancelled with no step ever starting, while the desktop jobs on the
+    # macos-15 labels ran fine. Pin the label the account actually serves.
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
