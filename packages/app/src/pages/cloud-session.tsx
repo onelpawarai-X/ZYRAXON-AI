@@ -25,6 +25,9 @@ import {
   type CloudConversation,
   type CloudEvent,
 } from "@/utils/cloud-client"
+import { CloudContract } from "@zyraxon-ai/core/cloud/contract"
+import { Dialog, DialogBody, DialogHeader, DialogTitle } from "@zyraxon-ai/ui/v2/dialog-v2"
+import { useModels } from "@/context/models"
 
 /**
  * A cloud conversation, drawn with the session UI's own parts.
@@ -254,6 +257,41 @@ function mergeEvents(current: readonly CloudEvent[], incoming: readonly CloudEve
   return [...cleaned, ...next]
 }
 
+/**
+ * Pick the model for a new cloud conversation.
+ *
+ * The cloud fixes a conversation's model when it is created, so this list only
+ * appears while the conversation does not exist yet. Afterwards the chip shows the
+ * model the cloud reports, which is the truthful one.
+ */
+function DialogCloudModel(props: { current: string; onSelect: (value: string) => void }) {
+  const language = useLanguage()
+  const models = useModels()
+  return (
+    <Dialog>
+      <DialogHeader>
+        <DialogTitle>{language.t("cloud.model.choose")}</DialogTitle>
+      </DialogHeader>
+      <DialogBody class="max-h-[60vh] overflow-y-auto px-2 pb-3">
+        <For each={models.list()}>
+          {(item) => (
+            <button
+              type="button"
+              class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-v2-background-bg-layer-02"
+              onClick={() => props.onSelect(item.id)}
+            >
+              <span class="truncate">{item.name}</span>
+              <Show when={props.current === item.id}>
+                <span class="text-[11px] opacity-70">✓</span>
+              </Show>
+            </button>
+          )}
+        </For>
+      </DialogBody>
+    </Dialog>
+  )
+}
+
 export default function CloudSessionPage() {
   const params = useParams<{ id?: string }>()
   const navigate = useNavigate()
@@ -263,6 +301,8 @@ export default function CloudSessionPage() {
 
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [mode, setMode] = createSignal("general")
+  const models = useModels()
+  const [model, setModel] = createSignal("")
   const [error, setError] = createSignal("")
   const [status, setStatus] = createSignal("")
   const [loaded, setLoaded] = createSignal(false)
@@ -346,7 +386,12 @@ export default function CloudSessionPage() {
     cursor = cached.at(-1)?.timestamp ?? ""
     setOlderPage("")
     try {
-      const page = await readEvents(key, id, { limit: PAGE_SIZE })
+      // A conversation that was already running when it was opened has more history
+      // than one page, and the newest-first first page can arrive without the turns
+      // that came before it. Asking again with a wider page is what fills the view
+      // instead of leaving an empty screen on a conversation that clearly has history.
+      const head = await readEvents(key, id, { limit: PAGE_SIZE })
+      const page = head.events.length === 0 ? await readEvents(key, id, { limit: 500 }) : head
       if (run !== generation) return
       setEvents(page.events)
       setAsleep(page.asleep)
@@ -408,9 +453,9 @@ export default function CloudSessionPage() {
     controller?.abort()
     const next = new AbortController()
     controller = next
-    let wait = 1000
+    let wait = 800
     while (!next.signal.aborted && conversationID() === id) {
-      const ok = await streamEvents(
+      const streamed = await streamEvents(
         key,
         id,
         { after: cursor || undefined, limit: 100 },
@@ -420,10 +465,19 @@ export default function CloudSessionPage() {
         },
         next.signal,
       )
-      if (!ok) return
-      if (wait >= 15_000) return
+      if (next.signal.aborted || conversationID() !== id) return
+      // A gateway that does not answer with `text/event-stream`, or a stream that
+      // dropped, is read the same way every other path reads it: the events
+      // endpoint from the cursor. This loop used to leave on the first `false`, so a
+      // gateway without server-sent events left the page frozen on whatever it had
+      // and the reply only appeared after a reload.
+      if (!streamed) {
+        await refresh()
+        wait = Math.min(wait * 2, 5000)
+      } else {
+        wait = 800
+      }
       await new Promise((resolve) => setTimeout(resolve, wait))
-      wait *= 2
     }
   }
 
@@ -433,7 +487,7 @@ export default function CloudSessionPage() {
     if (!key || !content || running()) return
     draft.reset()
     setError("")
-    setStatus(language.t("cloud.sending"))
+    setStatus("")
     setRunning(true)
     append([
       {
@@ -447,14 +501,29 @@ export default function CloudSessionPage() {
     try {
       let id = conversationID()
       if (!id) {
-        const created = await createConversation(key, { title: content.slice(0, 60), wait_seconds: 180 })
+        const created = await createConversation(key, {
+          title: content.slice(0, 60),
+          wait_seconds: 180,
+          ...(model() ? { model: model() } : {}),
+        })
         rememberConversation(created.id)
         id = created.id
         navigate(`/cloud/${encodeURIComponent(id)}`, { replace: true })
       }
-      await sendMessage(key, id, content, false, mode())
+      // The cloud fixes its system prompt at creation, so the identity and the
+      // per-turn facts ride the message as hidden lines. Without them the agent
+      // answered as whatever name its upstream prompt carried.
+      const hidden =
+        CloudContract.identityLine() +
+        CloudContract.turnContextPrefix({
+          now: Date.now(),
+          mode: mode(),
+          agent: mode(),
+          model: active()?.model || undefined,
+        })
+      await sendMessage(key, id, hidden + content, false, mode())
       setStatus("")
-      void refresh()
+      void follow(id)
     } catch (cause) {
       setError(reason(cause))
       setStatus("")
@@ -475,10 +544,13 @@ export default function CloudSessionPage() {
         onSelect: (id) => setMode(id),
       },
       submit: {
-        stopping: () => false,
+        stopping: () => running(),
         working: running,
         onSubmit: () => void submit(),
-        onStop: () => setRunning(false),
+        onStop: () => {
+          controller?.abort()
+          setRunning(false)
+        },
       },
     },
   })
@@ -530,9 +602,34 @@ export default function CloudSessionPage() {
       <div class="flex shrink-0 items-center gap-3 border-b border-v2-border-border-weak px-4 py-2.5">
         <div class="min-w-0 flex-1">
           <div class="truncate text-sm font-medium">{title()}</div>
-          <div class="mt-0.5 flex min-w-0 gap-2 truncate text-[11px] text-v2-text-text-faint">
-            <Show when={active()?.model}>
-              <span>{active()?.model}</span>
+          <div class="mt-0.5 flex min-w-0 items-center gap-2 truncate text-[11px] text-v2-text-text-faint">
+            <Show when={active()?.model || model()}>
+              <button
+                type="button"
+                class="max-w-[220px] truncate rounded-md border border-v2-border-border-weak px-1.5 py-0.5 text-[11px] hover:bg-v2-background-bg-layer-02 disabled:opacity-70"
+                // A conversation's model is fixed by the cloud once it exists, so the
+                // picker belongs to a new conversation, exactly like a session's model
+                // selector before the first turn.
+                disabled={!!conversationID()}
+                title={
+                  conversationID()
+                    ? language.t("cloud.model.fixed")
+                    : language.t("cloud.model.choose")
+                }
+                onClick={() =>
+                  dialog.show(() => (
+                    <DialogCloudModel
+                      current={model()}
+                      onSelect={(value) => {
+                        setModel(value)
+                        dialog.close()
+                      }}
+                    />
+                  ))
+                }
+              >
+                {active()?.model || model()}
+              </button>
             </Show>
             <Show when={asleep()}>
               <span>{language.t("cloud.asleep")}</span>
@@ -545,7 +642,7 @@ export default function CloudSessionPage() {
         <Show when={running() || status()}>
           <span class="flex shrink-0 items-center gap-1.5 rounded-md border border-v2-border-border-weak px-2 py-1 text-[11px] text-v2-text-text-muted">
             <span class="size-1.5 rounded-full bg-v2-icon-icon-info-base animate-pulse" />
-            {status() || language.t("cloud.sending")}
+            {running() ? language.t("cloud.running") : status() || language.t("cloud.sending")}
           </span>
         </Show>
         <Show when={cloud.connected()}>

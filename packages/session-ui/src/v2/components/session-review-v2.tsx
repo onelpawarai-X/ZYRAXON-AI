@@ -18,7 +18,7 @@ import { SessionFilePanelV2, SessionFilePanelV2Empty } from "./session-file-pane
 
 export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_DEFAULT = 240
 export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_MIN = 200
-export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_MAX = 480
+export const SESSION_REVIEW_V2_SIDEBAR_WIDTH_MAX = 900
 
 export type SessionReviewExpandMode = "expand" | "collapse"
 

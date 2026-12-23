@@ -9,7 +9,10 @@ import { serviceUse } from "@zyraxon-ai/core/effect/service-use"
 import { Context, Effect, Layer } from "effect"
 import * as Stream from "effect/Stream"
 import { streamText, wrapLanguageModel, type ModelMessage, type Tool } from "ai"
-import type { LLMEvent } from "@zyraxon-ai/llm"
+import { toDefinitions, ToolRuntime, type LLMEvent } from "@zyraxon-ai/llm"
+import { CloudAccess } from "@zyraxon-ai/core/cloud/access"
+import { CloudEngine } from "@zyraxon-ai/core/cloud/engine"
+import type { KV } from "@zyraxon-ai/core/kv"
 import { LLMClient } from "@zyraxon-ai/llm/route"
 import type { LLMClientService } from "@zyraxon-ai/llm/route"
 import { GitLabWorkflowLanguageModel } from "gitlab-ai-provider"
@@ -36,6 +39,15 @@ import { ZyraxonFailover } from "@/provider/zyraxon-failover"
 import { errorMessage } from "@/util/error"
 
 export const OUTPUT_TOKEN_MAX = ProviderTransform.OUTPUT_TOKEN_MAX
+
+const cloudBindings = new Map<string, unknown>()
+const cloudKV: KV.Interface = {
+  get: (key) => Effect.sync(() => cloudBindings.get(key)),
+  set: (key, value) =>
+    Effect.sync(() => {
+      cloudBindings.set(key, value)
+    }),
+}
 
 export type StreamInput = {
   user: SessionV1.User
@@ -97,6 +109,46 @@ const live: Layer.Layer<
         agent: input.agent.name,
         mode: input.agent.mode,
       })
+
+      // A cloud conversation is a normal session provider: the cloud owns the model
+      // and its loop, this device owns the tools, and every tool it runs is settled
+      // here and reported back before the cloud decides again. Placing the branch
+      // above language/provider resolution keeps the cloud path free of AI-SDK
+      // transport while leaving every local provider untouched.
+      if (input.model.providerID === CloudAccess.CLOUD_PROVIDER) {
+        const key = process.env[CloudAccess.CLOUD_KEY_ENV]?.trim()
+        if (!key) throw new Error(`Cloud model selected but ${CloudAccess.CLOUD_KEY_ENV} is not set.`)
+        const tools = LLMNativeRuntime.nativeTools(input.tools, {
+          messages: input.messages,
+          abort: input.abort,
+        })
+        yield* Effect.logInfo("llm runtime selected", {
+          "llm.runtime": "cloud",
+          "llm.provider": input.model.providerID,
+          "llm.model": input.model.id,
+          "session.id": input.sessionID,
+        })
+        return {
+          type: "native" as const,
+          stream: CloudEngine.stream(
+            {
+              sessionID: input.sessionID,
+              agent: input.agent.mode ?? input.agent.name,
+              mode: input.agent.mode,
+              model: { providerID: input.model.providerID, id: input.model.id },
+              userText: CloudEngine.lastUserText(input.messages),
+              definitions: toDefinitions(tools),
+              settle: (call) =>
+                ToolRuntime.dispatch(tools, call).pipe(
+                  Effect.map((settled) => ({ result: settled.result, output: settled.output })),
+                ),
+              baseline: input.system.join("\n\n"),
+              key,
+            },
+            cloudKV,
+          ),
+        }
+      }
 
       const _tLang = Date.now()
       const [language, cfg, item, info] = yield* Effect.all(

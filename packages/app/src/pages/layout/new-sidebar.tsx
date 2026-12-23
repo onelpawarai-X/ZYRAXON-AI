@@ -4,6 +4,7 @@ import { createMemo, onCleanup, onMount, Show, type JSX } from "solid-js"
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
+import { ResizeHandle } from "@zyraxon-ai/ui/resize-handle"
 import { useCommand } from "@/context/command"
 import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
@@ -12,6 +13,9 @@ import { SidebarSessionTabs } from "./sidebar-session-tabs"
 import { SidebarCloudConversations } from "./sidebar-cloud"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
+const SIDEBAR_MIN = 240
+const SIDEBAR_MAX = 960
+
 export function NewSidebarRail(): JSX.Element {
   const layout = useLayout()
   const command = useCommand()
@@ -19,6 +23,12 @@ export function NewSidebarRail(): JSX.Element {
   const tabs = useTabs()
 
   const expanded = createMemo(() => layout.sidebar.opened())
+  const width = createMemo(() => Math.max(SIDEBAR_MIN, layout.sidebar.width()))
+  // The rail used to be a fixed 18rem box, so the review and preview toggles lived in
+  // a space too narrow to read. Dragging the edge now widens it up to most of the
+  // window, and the width is kept in the layout store across restarts.
+  const maxWidth = () =>
+    typeof window === "undefined" ? SIDEBAR_MAX : Math.max(SIDEBAR_MIN, Math.min(SIDEBAR_MAX, window.innerWidth - 520))
   const pinned = sidebarPinned
   const locked = sidebarLocked
   const homeActive = () => layout.route().type === "home"
@@ -72,11 +82,12 @@ export function NewSidebarRail(): JSX.Element {
       <div data-component="sidebar-rail" class="w-0 shrink-0" aria-hidden="true" />
       <div
         classList={{
-          "flex flex-col h-full min-h-0 shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]":
+          "relative flex flex-col h-full min-h-0 shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]":
             true,
-          "w-72 border-r border-v2-border-border-weak bg-v2-background-bg-base": expanded(),
-          "w-0 border-r-0 pointer-events-none": !expanded(),
+          "border-r border-v2-border-border-weak bg-v2-background-bg-base": expanded(),
+          "border-r-0 pointer-events-none": !expanded(),
         }}
+        style={{ width: expanded() ? `${width()}px` : "0px" }}
         aria-hidden={!expanded()}
         onMouseEnter={open}
         onMouseLeave={scheduleClose}
@@ -102,6 +113,17 @@ export function NewSidebarRail(): JSX.Element {
             </button>
           </TooltipV2>
         </div>
+        <Show when={expanded()}>
+          <div class="absolute inset-y-0 -right-px z-30 w-1.5 cursor-col-resize">
+            <ResizeHandle
+              direction="horizontal"
+              size={width()}
+              min={SIDEBAR_MIN}
+              max={maxWidth()}
+              onResize={(value) => layout.sidebar.resize(value)}
+            />
+          </div>
+        </Show>
         <div class="shrink-0 px-2.5 pt-2">
           <button
             type="button"

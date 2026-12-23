@@ -7,7 +7,7 @@ import { resolveThemeVariantV2 } from "@zyraxon-ai/ui/theme/v2/resolve"
 import type { HexColor, ResolvedV2Theme } from "@zyraxon-ai/ui/theme/types"
 import { showToast } from "@/utils/toast"
 import type { FitAddon, Ghostty, Terminal as Term } from "ghostty-web"
-import { type ComponentProps, createEffect, createMemo, onCleanup, onMount, splitProps } from "solid-js"
+import { type ComponentProps, createEffect, createMemo, createSignal, onCleanup, onMount, Show, splitProps } from "solid-js"
 import { SerializeAddon } from "@/addons/serialize"
 import { matchKeybind, parseKeybind } from "@/context/command"
 import { useLanguage } from "@/context/language"
@@ -188,6 +188,11 @@ export const Terminal = (props: TerminalProps) => {
   const authToken = connection.type === "http" ? connection.authToken : false
   const sameOrigin = new URL(url, location.href).origin === location.origin
   let container!: HTMLDivElement
+  // A terminal that never finishes booting used to be a silent black box. These two
+  // signals put what is happening on screen, so a failed renderer or a refused socket
+  // names itself instead of leaving the person guessing.
+  const [booting, setBooting] = createSignal(true)
+  const [fault, setFault] = createSignal("")
   const [local, others] = splitProps(props, [
     "pty",
     "class",
@@ -288,6 +293,7 @@ export const Terminal = (props: TerminalProps) => {
     fitFrame = requestAnimationFrame(() => {
       fitFrame = undefined
       if (disposed) return
+      if (!container.clientWidth || !container.clientHeight) return
       fitAddon.fit()
     })
   }
@@ -421,6 +427,10 @@ export const Terminal = (props: TerminalProps) => {
 
       const fit = new mod.FitAddon()
       const serializer = new SerializeAddon()
+      const fitNow = () => {
+        if (!container.clientWidth || !container.clientHeight) return
+        fit.fit()
+      }
       cleanups.push(() => disposeIfDisposable(fit))
       t.loadAddon(serializer)
       t.loadAddon(fit)
@@ -429,6 +439,16 @@ export const Terminal = (props: TerminalProps) => {
 
       const active = document.activeElement
       t.open(container)
+      setBooting(false)
+      // A hidden or zero-sized panel makes the renderer fit to nothing, and nothing
+      // ever asks it to fit again — that is the blank black terminal. Watching the
+      // element means the first real size immediately produces a prompt.
+      const observer = new ResizeObserver(() => {
+        if (!container.clientWidth || !container.clientHeight) return
+        scheduleFit()
+      })
+      observer.observe(container)
+      cleanups.push(() => observer.disconnect())
       useTerminalUiBindings({
         container,
         term: t,
@@ -492,12 +512,12 @@ export const Terminal = (props: TerminalProps) => {
 
       if (restore && restoreSize) {
         await write(restore)
-        fit.fit()
+        fitNow()
         scheduleSize(t.cols, t.rows)
         if (scrollY !== undefined) t.scrollToLine(scrollY)
         startResize()
       } else {
-        fit.fit()
+        fitNow()
         scheduleSize(t.cols, t.rows)
         if (restore) {
           await write(restore)
@@ -664,6 +684,8 @@ export const Terminal = (props: TerminalProps) => {
 
     void run().catch((err) => {
       if (disposed) return
+      setBooting(false)
+      setFault(err instanceof Error ? err.message : String(err))
       showToast({
         variant: "error",
         title: language.t("terminal.connectionLost.title"),
@@ -708,6 +730,24 @@ export const Terminal = (props: TerminalProps) => {
         [local.class ?? ""]: !!local.class,
       }}
       {...others}
-    />
+    >
+      <Show when={booting() || fault()}>
+        <div class="pointer-events-auto absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 px-6 text-center text-xs text-v2-text-text-muted">
+          <Show
+            when={fault()}
+            fallback={<span>{language.t("terminal.loading")}</span>}
+          >
+            <span class="max-w-md break-words">{fault()}</span>
+            <button
+              type="button"
+              class="rounded-md border border-v2-border-border-weak px-2 py-1 text-[11px] hover:bg-v2-background-bg-layer-02"
+              onClick={() => location.reload()}
+            >
+              {language.t("settings.tools.action.retry")}
+            </button>
+          </Show>
+        </div>
+      </Show>
+    </div>
   )
 }

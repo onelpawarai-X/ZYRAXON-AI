@@ -6,7 +6,6 @@ import {
   LLMError,
   LLMEvent,
   UnknownProviderReason,
-  type LLMRequest,
   type ToolCall,
   type ToolDefinition,
 } from "@zyraxon-ai/llm"
@@ -42,7 +41,8 @@ export interface CloudEngineInput {
   readonly sessionID: string
   readonly agent: string
   readonly model: { readonly providerID: string; readonly id: string }
-  readonly request: LLMRequest
+  /** Exactly what the person typed, already stripped of every harness prefix. */
+  readonly userText: string
   readonly definitions: ReadonlyArray<ToolDefinition>
   readonly settle: (call: ToolCall) => Effect.Effect<Settlement, unknown>
   readonly baseline: string
@@ -71,9 +71,9 @@ function textOf(value: unknown): string {
 }
 
 /** The words the person just typed: the last user message in the request. */
-export function lastUserText(request: LLMRequest): string {
-  for (let index = request.messages.length - 1; index >= 0; index--) {
-    const message = request.messages[index]
+export function lastUserText(messages: ReadonlyArray<{ readonly role: string; readonly content: unknown }>): string {
+  for (let index = messages.length - 1; index >= 0; index--) {
+    const message = messages[index]
     if (!message || message.role !== "user") continue
     return textOf(message.content)
   }
@@ -155,6 +155,7 @@ async function* followTurn(
 /** The hidden per-turn line, then exactly what the person typed. */
 function turnText(input: CloudEngineInput, userText: string) {
   return (
+    CloudContract.identityLine() +
     CloudContract.turnContextPrefix({
       now: Date.now(),
       mode: input.agent,
@@ -188,7 +189,7 @@ async function* turn(
   input: CloudEngineInput,
   conversation: CloudClient.CloudConversation,
 ): AsyncGenerator<LLMEvent> {
-  const userText = lastUserText(input.request)
+  const userText = input.userText
   if (!userText.trim()) return
 
   yield LLMEvent.stepStart({ index: 0 })

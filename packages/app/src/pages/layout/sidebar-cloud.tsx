@@ -18,6 +18,10 @@ import { DialogCloudConnect } from "@/components/cloud-connect-dialog"
  * the same sidebar, not as a second design. Opening a row goes to the session
  * UI's conversation page.
  */
+/** A status the cloud reports while a turn is still running. */
+const IDLE = new Set(["", "finished", "idle", "waiting_for_user_input", "stuck", "error"])
+const busy = (status: string) => !IDLE.has(status)
+
 export function SidebarCloudConversations() {
   const cloud = useCloudConversations()
   const language = useLanguage()
@@ -90,6 +94,12 @@ export function SidebarCloudConversations() {
                         <span class="session-item-rail" aria-hidden="true" />
                         <IconV2 name="message-square" size="small" class="session-item-icon" />
                         <span class="session-item-text">{conversation.title || conversation.id}</span>
+                        <Show when={busy(conversation.status)}>
+                          <span
+                            class="ml-auto size-1.5 shrink-0 rounded-full bg-v2-icon-icon-info-base animate-pulse"
+                            aria-label={language.t("cloud.running")}
+                          />
+                        </Show>
                       </button>
                     </div>
                   )}
