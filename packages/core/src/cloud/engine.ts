@@ -260,10 +260,14 @@ async function* turn(
           output: settlement.output,
           providerExecuted: true,
         })
+        // The screen moved while the tool ran, so the result is followed by a
+        // fresh digest: the agent decides its next step from the screen as it is
+        // now, the same way the phone agent does.
         await CloudClient.sendMessage(
           input.key,
           conversation,
-          CloudClient.markToolResult(CloudTools.localName(event.name), CloudTools.resultText(settlement.result)),
+          CloudClient.markToolResult(CloudTools.localName(event.name), CloudTools.resultText(settlement.result)) +
+            (await CloudScreen.context()),
         )
         continue
       }
