@@ -41,6 +41,17 @@ import { McpBrowser } from "./browser"
 
 // Bundled local servers (Playwright, Python imports, desktop-commander cold start)
 // routinely need >10s for the initialize handshake
+/** A reason a person can read, from an Effect Cause. */
+function describeCause(cause: Cause.Cause<unknown>): string {
+  const error = Cause.squash(cause) as unknown
+  if (error instanceof Error && error.message) return error.message
+  if (error && typeof error === "object" && "message" in error) {
+    const message = (error as { message?: unknown }).message
+    if (typeof message === "string" && message) return message
+  }
+  return typeof error === "string" && error ? error : "The sign-in did not finish."
+}
+
 const DEFAULT_TIMEOUT = 30_000
 
 // Cache resolved node path to avoid repeated blocking `where` calls
@@ -1741,6 +1752,9 @@ const layer = Layer.effect(
       // failure is logged rather than surfaced, because the person is in another browser
       // and has nothing to read a stack trace in.
       if (options?.open && authResult.authorizationUrl) {
+        // The browser page waits on this, so "connected" in Chrome means the exchange
+        // finished and the transport is up — not merely that the code arrived.
+        McpOAuthCallback.trackCompletion(oauthState)
         const callback = McpOAuthCallback.waitForCallback(oauthState, mcpName)
         yield* Effect.gen(function* () {
           const code = yield* Effect.promise(() => callback)
@@ -1752,13 +1766,23 @@ const layer = Layer.effect(
           yield* auth.clearOAuthState(mcpName)
           return yield* finishAuth(mcpName, code)
         }).pipe(
-          Effect.tap((status) => Effect.logInfo("generated-link sign-in finished", { server: mcpName, status })),
-          Effect.catchCause((cause) =>
-            Effect.logWarning("generated-link sign-in did not finish", {
-              server: mcpName,
-              reason: Cause.pretty(cause),
-            }).pipe(Effect.ignore),
+          Effect.tap((status) =>
+            Effect.sync(() =>
+              McpOAuthCallback.settleCompletion(oauthState, status.status === "failed" ? status.error : undefined),
+            ).pipe(Effect.andThen(Effect.logInfo("generated-link sign-in finished", { server: mcpName, status }))),
           ),
+          // A sign-in that fails after the person approved must say so in the app, not only
+          // in a log. The card used to sit on needs_auth with no reason at all, which is
+          // indistinguishable from the link having done nothing.
+          Effect.catchCause((cause) => {
+            const reason = describeCause(cause)
+            return Effect.sync(() => McpOAuthCallback.settleCompletion(oauthState, reason)).pipe(
+              Effect.andThen(currentState()),
+              Effect.tap((state) => Effect.sync(() => (state.status[mcpName] = { status: "failed", error: reason }))),
+              Effect.andThen(Effect.logWarning("generated-link sign-in did not finish", { server: mcpName, reason })),
+              Effect.ignore,
+            )
+          }),
           Effect.forkDetach,
         )
       }
@@ -1779,6 +1803,7 @@ const layer = Layer.effect(
       let callback: Promise<string> | undefined
       const openConsentPage = (authorizationUrl: string, oauthState: string) => {
         callback ??= McpOAuthCallback.waitForCallback(oauthState, mcpName)
+        McpOAuthCallback.trackCompletion(oauthState)
         onAuthorization?.(authorizationUrl)
         // McpBrowser is an already-resolved Layer.succeed, so these effects need no
         // surrounding runtime and can be launched straight from the redirect callback
@@ -1856,8 +1881,18 @@ const layer = Layer.effect(
           throw new Error("OAuth state mismatch - potential CSRF attack")
         }
         yield* auth.clearOAuthState(mcpName)
-        return yield* finishAuth(mcpName, code)
-      }).pipe(Effect.ensuring(Effect.sync(() => liveConsent.delete(mcpName))))
+        const status = yield* finishAuth(mcpName, code)
+        McpOAuthCallback.settleCompletion(result.oauthState, status.status === "failed" ? status.error : undefined)
+        return status
+      }).pipe(
+        // A failure still has to reach the page that is waiting on it, then continue as
+        // the failure it is so the connect path can report it.
+        Effect.catchCause((cause) => {
+          McpOAuthCallback.settleCompletion(result.oauthState, describeCause(cause))
+          return Effect.failCause(cause)
+        }),
+        Effect.ensuring(Effect.sync(() => liveConsent.delete(mcpName))),
+      )
     })
 
     const finishAuth = Effect.fn("MCP.finishAuth")(function* (mcpName: string, authorizationCode: string) {
@@ -1917,6 +1952,14 @@ const layer = Layer.effect(
       pendingOAuthTargets.delete(mcpName)
       pendingOAuthTransports.delete(mcpName)
 
+      const first = yield* createAndStore(mcpName, { ...mcpConfig, enabled: true })
+      if (first.status === "connected" || first.status === "failed") return first
+
+      // A fresh token can take a moment to be accepted — a provider that rotates keys, a
+      // transport that raced its own 401. One retry after a short pause turns "approved but
+      // still needs auth" into a connection instead of leaving the card asking for a
+      // sign-in the person just finished.
+      yield* Effect.sleep("1500 millis")
       return yield* createAndStore(mcpName, { ...mcpConfig, enabled: true })
     })
 

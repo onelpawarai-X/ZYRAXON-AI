@@ -943,6 +943,37 @@ export function McpHubPanel(props: McpHubPanelProps) {
    * found` and the button produced no link at all. Resolving and writing the entry first
    * is what makes Generate work for every app, not only the ones already connected.
    */
+  /**
+   * Watch a generated link until the sign-in actually ends.
+   *
+   * The server owns the exchange that follows the approval, so the only honest answer is
+   * the status it reports. Without this the card kept saying "disconnected" for as long as
+   * the panel was open, even after a browser had approved the app and the token was stored.
+   */
+  const watchConsent = async (id: string) => {
+    const deadline = Date.now() + 5 * 60 * 1000
+    while (Date.now() < deadline) {
+      const live = await props.runtime.statuses().catch(() => undefined)
+      const entry = live?.[id]
+      if (entry?.status === "connected") {
+        setStates((prev) => ({ ...prev, [id]: { status: "connected", toolCount: 0 } }))
+        return
+      }
+      if (entry?.status === "failed") {
+        setStates((prev) => ({
+          ...prev,
+          [id]: { status: "failed", error: entry.error ?? "the sign-in did not finish" },
+        }))
+        return
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+    }
+    setStates((prev) => ({
+      ...prev,
+      [id]: { status: "failed", error: "The sign-in was approved but nothing came back. Generate a new link." },
+    }))
+  }
+
   const generateConsentUrl = async (app: AppEntry) => {
     if (busy()) return
     setGenerating(app.id)
@@ -954,7 +985,13 @@ export function McpHubPanel(props: McpHubPanelProps) {
       let target = app
       if (!app.url && app.kind !== "local") {
         const hit = await props.resolve(app)
-        if (!hit.url) return
+        if (!hit.url) {
+          setStates((prev) => ({
+            ...prev,
+            [app.id]: { status: "failed", error: "This app has no endpoint to sign in to yet." },
+          }))
+          return
+        }
         target = { ...app, url: hit.url, zeroSetup: hit.server ? undefined : app.zeroSetup }
         setResolved((prev) => ({ ...prev, [app.id]: hit.server?.name ?? hit.url! }))
       }
@@ -970,8 +1007,26 @@ export function McpHubPanel(props: McpHubPanelProps) {
 
       const url = await props.runtime.startAuth(app.id, { open: true })
       setConsentUrl(url ? { id: app.id, url } : null)
-    } catch {
+      if (!url)
+        setStates((prev) => ({
+          ...prev,
+          [app.id]: { status: "failed", error: "The server could not build a sign-in link for this app." },
+        }))
+      // The card follows the approval from here: the link is out in another browser and
+      // the only thing that decides the outcome is the status the server reports.
+      if (url) {
+        setStates((prev) => ({ ...prev, [app.id]: { status: "connecting" } }))
+        void watchConsent(app.id)
+      }
+    } catch (error) {
       setConsentUrl(null)
+      setStates((prev) => ({
+        ...prev,
+        [app.id]: {
+          status: "failed",
+          error: error instanceof Error && error.message ? error.message : "The sign-in link could not be built.",
+        },
+      }))
     } finally {
       busyIds.delete(app.id)
       setBusy(null)
@@ -2038,6 +2093,13 @@ export function McpHubPanel(props: McpHubPanelProps) {
                         receives the reply automatically.
                       </div>
                       <div class="select-all break-all font-mono text-[11px]">{link.url}</div>
+                      <div class="mt-1 text-[11px] font-[600]">
+                        {stateFor(app().id).status === "connected"
+                          ? "Connected — the app is ready to use."
+                          : stateFor(app().id).status === "failed"
+                            ? ((stateFor(app().id) as { error?: string }).error ?? "The sign-in did not finish.")
+                            : "Waiting for your approval…"}
+                      </div>
                       <div class="mt-2 flex gap-2">
                         <button
                           type="button"

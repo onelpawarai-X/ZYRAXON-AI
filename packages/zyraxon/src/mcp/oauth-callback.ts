@@ -26,6 +26,44 @@ const pendingAuths = new Map<string, PendingAuth>()
 const mcpNameToState = new Map<string, string>()
 
 const CALLBACK_TIMEOUT_MS = 5 * 60 * 1000 // 5 minutes
+/** Where the approved page asks how the exchange ended. */
+const OAUTH_STATUS_PATH = "/oauth/status"
+
+/**
+ * The exchange that follows an approval, and the page watching it.
+ *
+ * Resolving the code is not the sign-in ending: the token still has to be exchanged
+ * and the transport opened. The page used to say "connected" at the moment the code
+ * landed, so a browser could report success while the app never connected. Each
+ * tracked state here lets the page wait for the real answer instead of guessing at it.
+ */
+const completions = new Map<string, { settled: boolean; error?: string; resolve: (error?: string) => void }>()
+
+export function trackCompletion(oauthState: string): { promise: Promise<string | undefined> } {
+  if (completions.has(oauthState)) return { promise: new Promise(() => undefined) }
+  let resolve!: (error?: string) => void
+  const promise = new Promise<string | undefined>((settle) => (resolve = settle))
+  completions.set(oauthState, { settled: false, resolve })
+  // A handshake that never finishes must not hold an entry for the life of the process.
+  setTimeout(() => settleCompletion(oauthState, "The sign-in did not finish in time."), CALLBACK_TIMEOUT_MS).unref?.()
+  return { promise }
+}
+
+export function settleCompletion(oauthState: string, error?: string): void {
+  const entry = completions.get(oauthState)
+  if (!entry || entry.settled) return
+  entry.settled = true
+  entry.error = error
+  entry.resolve(error)
+  setTimeout(() => completions.delete(oauthState), 60_000).unref?.()
+}
+
+export function completionState(oauthState: string): { status: "pending" | "success" | "failed"; detail?: string } {
+  const entry = completions.get(oauthState)
+  if (!entry) return { status: "pending" }
+  if (!entry.settled) return { status: "pending" }
+  return entry.error ? { status: "failed", detail: entry.error } : { status: "success" }
+}
 /** A human walking through a consent page should not be cut off mid-click. */
 const CLOSING_GRACE_MS = 30_000
 
@@ -79,7 +117,10 @@ function cleanupStateIndex(oauthState: string) {
  * before anybody reconnects.
  */
 function stopIfIdle() {
-  if (pendingAuths.size > 0 || !server) return
+  // The approved page is still asking how the exchange ended, so the listener has to
+  // outlive the handshake it belongs to.
+  const watching = [...completions.values()].some((entry) => !entry.settled)
+  if (pendingAuths.size > 0 || watching || !server) return
 
   const closing = server
   server = undefined
@@ -119,6 +160,13 @@ function handleRequest(req: import("http").IncomingMessage, res: import("http").
    * already on the user's own machine, and the state check still decides whether the code
    * belongs to a handshake we started.
    */
+  if (url.pathname === OAUTH_STATUS_PATH) {
+    const state = url.searchParams.get("state") ?? ""
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
+    res.end(JSON.stringify(completionState(state)))
+    return
+  }
+
   const acceptedPaths = new Set([currentPath, OAUTH_CALLBACK_ALT_PATH])
   if (!acceptedPaths.has(url.pathname)) {
     res.writeHead(404)
@@ -203,8 +251,19 @@ function handleRequest(req: import("http").IncomingMessage, res: import("http").
   cleanupStateIndex(state)
   pending.resolve(code)
 
+  // The page the browser keeps is the one that tells the truth about the exchange that
+  // follows this approval. When nobody is reporting an outcome — an older caller, or a
+  // handshake with no tracked completion — the success page is still honest enough,
+  // because nothing further was promised.
   res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" })
-  res.end(OauthCallbackPage.success({ provider: "MCP" }))
+  res.end(
+    completions.has(state)
+      ? OauthCallbackPage.pending({
+          statusPath: `${OAUTH_STATUS_PATH}?state=${encodeURIComponent(state)}`,
+          provider: "MCP",
+        })
+      : OauthCallbackPage.success({ provider: "MCP" }),
+  )
   stopIfIdle()
 }
 

@@ -74,6 +74,37 @@ export function bootstrap(options: BootstrapOptions) {
   })
 }
 
+export interface PendingOptions {
+  /** Same-origin path the page polls until the host reports how the sign-in ended. */
+  statusPath: string
+  provider?: string
+  /** How long the page keeps asking before it stops. The app keeps watching after that. */
+  timeoutMs?: number
+}
+
+/**
+ * The page a browser lands on after approving, while the exchange is still running.
+ *
+ * It used to say "connected" the instant the code arrived, before the token was
+ * exchanged and the transport was up — so a browser could show a success the app
+ * never saw. This page asks the host how it actually ended and only then says so,
+ * which makes the browser and the app agree on one answer.
+ */
+export function pending(options: PendingOptions) {
+  return renderDocument({
+    title: "Finishing sign-in",
+    body: renderCard({
+      status: "pending",
+      headline: "Finishing sign-in",
+      message: options.provider
+        ? `ZYRAXON received your approval for ${escapeHtml(options.provider)} and is connecting now.`
+        : "ZYRAXON received your approval and is connecting now.",
+      footnote: "You can close this window once sign-in finishes.",
+    }),
+    script: pendingScript(options),
+  })
+}
+
 export * as OauthCallbackPage from "./page"
 
 type Status = "pending" | "success" | "error"
@@ -131,6 +162,31 @@ var TOKEN_URL=new URL(${scriptString(options.tokenPath)},window.location.origin)
       ok();
     }).catch(function(e){fail(String(e&&e.message?e.message:e))});
   }catch(e){fail(String(e&&e.message?e.message:e))}
+})()`
+}
+
+function pendingScript(options: PendingOptions) {
+  return `var PROVIDER=${scriptString(options.provider ?? "")};
+var STATUS_URL=new URL(${scriptString(options.statusPath)},window.location.origin).href;
+var DEADLINE=Date.now()+${Math.round(options.timeoutMs ?? 120_000)};
+(function(){
+  var card=document.getElementById("oc-card"),headline=document.getElementById("oc-headline"),message=document.getElementById("oc-message"),detail=document.getElementById("oc-detail"),footnote=document.getElementById("oc-footnote");
+  function fail(text){card.dataset.status="error";headline.textContent="Authorization failed";message.textContent=PROVIDER?("ZYRAXON couldn't finish connecting to "+PROVIDER+"."):"ZYRAXON couldn't complete authorization.";if(text){detail.textContent=text;detail.hidden=false}footnote.textContent="Close this window and try again from ZYRAXON."}
+  function ok(){card.dataset.status="success";headline.textContent="Authorization successful";message.textContent=PROVIDER?("ZYRAXON is now connected to "+PROVIDER+"."):"ZYRAXON is now authorized.";detail.hidden=true;footnote.textContent="You can close this window.";setTimeout(function(){try{window.close()}catch(e){}},2500)}
+  function still(){card.dataset.status="pending";headline.textContent="Still finishing";message.textContent="ZYRAXON is still connecting. You can close this window — the app will show the result.";}
+  function ask(){
+    fetch(STATUS_URL,{cache:"no-store"}).then(function(res){return res.json()}).then(function(state){
+      var status=state&&state.status?state.status:"pending";
+      if(status==="success"){ok();return}
+      if(status==="failed"){fail(state&&state.detail?state.detail:"");return}
+      if(Date.now()>=DEADLINE){still();return}
+      setTimeout(ask,1000);
+    }).catch(function(){
+      if(Date.now()>=DEADLINE){still();return}
+      setTimeout(ask,1500);
+    })
+  }
+  ask();
 })()`
 }
 

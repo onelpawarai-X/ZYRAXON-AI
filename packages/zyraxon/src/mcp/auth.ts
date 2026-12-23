@@ -199,7 +199,10 @@ function sameServer(a: string, b: string): boolean {
 const getForUrl = Effect.fn("McpAuth.getForUrl")(function* (mcpName: string, serverUrl: string) {
   const entry = yield* get(mcpName)
   if (!entry) return undefined
-  if (!entry.serverUrl) return undefined
+  // The name is the identity. An entry written without a URL — by an older build, or by a
+  // field update that carried no server address — is still that server's credential, and
+  // refusing it made a completed sign-in read as "not connected" forever.
+  if (!entry.serverUrl) return entry
   if (!sameServer(entry.serverUrl, serverUrl)) return undefined
   return entry
 })
