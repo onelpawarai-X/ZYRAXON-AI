@@ -594,10 +594,12 @@ jobs:
   cli-darwin:
     name: CLI · macOS
     needs: reset-assets
-    # macos-latest never got a runner for this job: it queued for 15 minutes and
-    # was cancelled with no step ever starting, while the desktop jobs on the
-    # macos-15 labels ran fine. Pin the label the account actually serves.
-    runs-on: macos-15
+    # The CLI is cross-compiled, so this job never needs a Mac: bun build --compile
+    # emits Mach-O for both darwin targets from Linux. It ran on macOS before and
+    # was cancelled twice with no runner ever assigned, which left the release
+    # without its darwin archives while every macOS runner slot went to the
+    # desktop installers that do require one.
+    runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
