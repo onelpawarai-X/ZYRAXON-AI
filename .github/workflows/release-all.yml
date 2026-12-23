@@ -250,6 +250,10 @@ jobs:
           echo "::error::zyraxon:build failed after 2 attempts"
           exit 1
 
+      - name: Provision the bundled media toolchain
+        shell: bash
+        run: bun run --cwd packages/desktop provision:tools
+
       - name: Package the Linux installer
         working-directory: packages/desktop
         # --publish never: the build config names a GitHub publisher, so
@@ -376,6 +380,10 @@ jobs:
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
 
+      - name: Provision the bundled media toolchain
+        shell: bash
+        run: bun run --cwd packages/desktop provision:tools
+
       - name: Package the Windows installer
         working-directory: packages/desktop
         # signtoolOptions points at script/sign-windows.ps1. It signs with
@@ -496,6 +504,10 @@ jobs:
           done
           echo "::error::zyraxon:build failed after 2 attempts"
           exit 1
+
+      - name: Provision the bundled media toolchain
+        shell: bash
+        run: bun run --cwd packages/desktop provision:tools
 
       - name: Package the macOS installer
         working-directory: packages/desktop
