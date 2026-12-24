@@ -243,7 +243,14 @@ export async function getConversation(key: string, id: string): Promise<CloudCon
 
 export async function createConversation(
   key: string,
-  input?: { title?: string; model?: string; repository?: string; branch?: string; wait_seconds?: number },
+  input?: {
+    title?: string
+    model?: string
+    repository?: string
+    branch?: string
+    wait_seconds?: number
+    system_message_suffix?: string
+  },
 ): Promise<CloudConversation> {
   const body = await request("/conversations", key, {
     method: "POST",

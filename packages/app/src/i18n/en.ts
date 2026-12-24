@@ -921,6 +921,7 @@ export const dict = {
   "cloud.model.choose": "Choose a model",
   "cloud.model.fixed": "The cloud fixes this conversation's model",
   "cloud.running": "Running…",
+  "cloud.thinking": "Thinking…",
   "cloud.sent": "Message sent",
   "cloud.failed": "The message could not be sent",
   "cloud.model": "Model",

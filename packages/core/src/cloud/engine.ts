@@ -107,7 +107,6 @@ function refresh(key: string, stored: CloudConversation.StoredConversation) {
 /** The hidden per-turn line, then exactly what the person typed. */
 function turnText(input: CloudEngineInput, userText: string) {
   return (
-    CloudContract.identityLine() +
     CloudContract.turnContextPrefix({
       now: Date.now(),
       mode: input.agent,
