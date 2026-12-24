@@ -19,6 +19,7 @@ import { Glob } from "@zyraxon-ai/core/util/glob"
 import { Discovery } from "./discovery"
 import { isRecord } from "@/util/record"
 import { escapeHtml } from "@/util/html"
+import { LIBRARY } from "./library.generated"
 
 const CLAUDE_EXTERNAL_DIR = ".claude"
 const AGENTS_EXTERNAL_DIR = ".agents"
@@ -282,6 +283,15 @@ const layer = Layer.effect(
           description: CUSTOMIZE_ZYRAXON_SKILL_DESCRIPTION,
           location: "<built-in>",
           content: CUSTOMIZE_ZYRAXON_SKILL_BODY,
+        }
+        // The universal skill library: every module is a built-in skill the agent can load by name.
+        for (const item of LIBRARY) {
+          s.skills[item.name] = {
+            name: item.name,
+            description: item.description,
+            location: `<built-in:${item.category}>`,
+            content: item.content,
+          }
         }
         yield* loadSkills(s, yield* InstanceState.get(discovered), events)
         return s
