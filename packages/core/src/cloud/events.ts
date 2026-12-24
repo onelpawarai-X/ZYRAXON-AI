@@ -10,7 +10,11 @@ export * as CloudEvents from "./events"
  * typed parts, reasoning arrives both on deltas (`reasoning_content`) and on
  * actions, and an unknown kind must survive as `other` rather than vanish.
  */
-export type CloudEvent =
+export type CloudEvent = CloudEventBody & {
+  /** The log's own timestamp for this event; empty for a frame that carries none. */
+  readonly at: string
+}
+type CloudEventBody =
   | { kind: "delta"; id: string; text: string; reasoning: string }
   | {
       kind: "action"
@@ -88,6 +92,10 @@ function observationText(value: unknown): string {
 
 /** Parse an already-decoded event object. */
 export function eventFrom(o: Record<string, unknown>, raw = ""): CloudEvent {
+  return { ...bodyFrom(o, raw), at: str(o, "timestamp") }
+}
+
+function bodyFrom(o: Record<string, unknown>, raw: string): CloudEventBody {
   const id = str(o, "id")
   switch (str(o, "kind")) {
     case "StreamingDeltaEvent":
