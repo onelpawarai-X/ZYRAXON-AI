@@ -27,7 +27,6 @@ import {
   type CloudEvent,
 } from "@/utils/cloud-client"
 import { CloudContract } from "@zyraxon-ai/core/cloud/contract"
-import { Dialog, DialogBody, DialogHeader, DialogTitle } from "@zyraxon-ai/ui/v2/dialog-v2"
 import { useModels } from "@/context/models"
 
 /**
@@ -53,6 +52,11 @@ const MODES = [
   { id: "apex", name: "Apex" },
   { id: "dark-emperor", name: "Dark Emperor" },
 ] as const
+
+/** "zyraxon/deepseek-v4.1-flash" reads as "deepseek-v4.1-flash". */
+function modelLabel(value: string) {
+  return value.replace(/^zyraxon\//, "")
+}
 
 const emptyData = {
   session: [],
@@ -182,6 +186,9 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
   for (const event of events) {
     const at = Date.parse(event.timestamp) || Date.now()
     const body = stripTurnContext(event.text)
+    // A device tool's result travels as a user message so the cloud can read it. It is
+    // data for the agent, never something the person said, so it has no bubble.
+    if (event.role === "user" && /^\s*\[tool result\b/i.test(body)) continue
     if (event.role === "user" && body) {
       const id = `u-${event.id}`
       turns.push({
@@ -223,7 +230,13 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
 
 const CACHE_PREFIX = "zyraxon.cloud.events."
 const PAGE_SIZE = 50
-const IDLE_STATUS = new Set(["finished", "idle", "waiting_for_user_input", "stuck", "error"])
+const IDLE_STATUS = new Set(["finished", "idle", "waiting_for_user_input", "stuck", "error", "paused", "stopped"])
+/** A status older than this is history, not a turn in progress. */
+const FRESH_MS = 90_000
+/** A turn that has been silent this long is over, whatever its last status said. */
+const SILENT_MS = 180_000
+/** The newest history a conversation opens with: at least this many of the person's messages. */
+const RECENT_USER_TURNS = 5
 
 /** The last page of a conversation lives on disk so opening it paints at once. */
 function readCache(id: string): CloudEvent[] {
@@ -258,41 +271,6 @@ function mergeEvents(current: readonly CloudEvent[], incoming: readonly CloudEve
   return [...cleaned, ...next]
 }
 
-/**
- * Pick the model for a new cloud conversation.
- *
- * The cloud fixes a conversation's model when it is created, so this list only
- * appears while the conversation does not exist yet. Afterwards the chip shows the
- * model the cloud reports, which is the truthful one.
- */
-function DialogCloudModel(props: { current: string; onSelect: (value: string) => void }) {
-  const language = useLanguage()
-  const models = useModels()
-  return (
-    <Dialog>
-      <DialogHeader>
-        <DialogTitle>{language.t("cloud.model.choose")}</DialogTitle>
-      </DialogHeader>
-      <DialogBody class="max-h-[60vh] overflow-y-auto px-2 pb-3">
-        <For each={models.list()}>
-          {(item) => (
-            <button
-              type="button"
-              class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-[13px] hover:bg-v2-background-bg-layer-02"
-              onClick={() => props.onSelect(item.id)}
-            >
-              <span class="truncate">{item.name}</span>
-              <Show when={props.current === item.id}>
-                <span class="text-[11px] opacity-70">✓</span>
-              </Show>
-            </button>
-          )}
-        </For>
-      </DialogBody>
-    </Dialog>
-  )
-}
-
 export default function CloudSessionPage() {
   const params = useParams<{ id?: string }>()
   const navigate = useNavigate()
@@ -324,6 +302,7 @@ export default function CloudSessionPage() {
       .join("")
       .trim()
 
+  let lastActivity = Date.now()
   let cursor = ""
   let generation = 0
   let controller: AbortController | undefined
@@ -347,6 +326,14 @@ export default function CloudSessionPage() {
   })
 
   const turns = createMemo(() => buildTurns(events()))
+  // The same title a session shows at its top: the cloud's own, or what was first asked.
+  const heading = createMemo(() => {
+    const named = active()?.title?.trim()
+    if (named) return named
+    const first = turns().find((turn) => turn.user)?.user?.parts[0]
+    const text = first && first.type === "text" ? first.text.trim() : ""
+    return text.length > 80 ? text.slice(0, 80) + "…" : text
+  })
 
   const reason = (cause: unknown) => {
     if (cause instanceof CloudError) {
@@ -360,12 +347,14 @@ export default function CloudSessionPage() {
   const noteStatus = (incoming: readonly CloudEvent[]) => {
     for (const event of incoming) {
       if (event.type !== "status" || !event.status) continue
-      setRunning(!IDLE_STATUS.has(event.status))
+      const age = Date.now() - (Date.parse(event.timestamp) || 0)
+      setRunning(!IDLE_STATUS.has(event.status) && age < FRESH_MS)
     }
   }
 
   const append = (incoming: readonly CloudEvent[]) => {
     if (!incoming.length) return
+    lastActivity = Date.now()
     const merged = mergeEvents(events(), incoming)
     noteStatus(incoming)
     if (!merged) return
@@ -393,10 +382,22 @@ export default function CloudSessionPage() {
       const head = await readEvents(key, id, { limit: PAGE_SIZE })
       const page = head.events.length === 0 ? await readEvents(key, id, { limit: 500 }) : head
       if (run !== generation) return
-      setEvents(page.events)
-      setOlderPage(page.nextPageId)
+      let all = page.events
+      let next = page.nextPageId
+      // Open on the last few things the person said, with the answers, thinking and tool
+      // work that followed, even when the newest page is mostly tool chatter.
+      for (let i = 0; i < 6 && next; i++) {
+        if (buildTurns(all).filter((turn) => turn.user).length >= RECENT_USER_TURNS) break
+        const older = await readEvents(key, id, { pageId: next, limit: PAGE_SIZE })
+        if (run !== generation) return
+        const known = new Set(all.map((event) => event.id))
+        all = [...older.events.filter((event) => !known.has(event.id)), ...all]
+        next = older.nextPageId
+      }
+      setEvents(all)
+      setOlderPage(next)
       noteStatus(page.events)
-      writeCache(id, page.events)
+      writeCache(id, all)
       cursor = page.events.at(-1)?.timestamp ?? ""
       setError("")
       fails = 0
@@ -487,6 +488,7 @@ export default function CloudSessionPage() {
     setError("")
     setStatus("")
     setRunning(true)
+    lastActivity = Date.now()
     append([
       {
         id: `local-${Date.now()}`,
@@ -544,6 +546,19 @@ export default function CloudSessionPage() {
         current: () => mode(),
         onSelect: (id) => setMode(id),
       },
+      // The model belongs to the conversation: a new one picks from the cloud's models,
+      // and once it exists it shows the one model it was created with and nothing else.
+      model: {
+        options: () => {
+          const fixed = active()?.model
+          if (conversationID() && fixed) return [{ id: fixed, label: modelLabel(fixed), locked: true }]
+          return models.list().map((item) => ({ id: item.id, label: item.name, providerID: item.provider.id }))
+        },
+        current: () => (conversationID() ? (active()?.model ?? "") : model()),
+        onSelect: (id) => {
+          if (!conversationID()) setModel(id)
+        },
+      },
       submit: {
         stopping: () => running(),
         working: running,
@@ -582,6 +597,7 @@ export default function CloudSessionPage() {
     // instead of hammering an unreachable gateway.
     const timer = setInterval(() => {
       if (typeof document === "object" && document.visibilityState !== "visible") return
+      if (running() && Date.now() - lastActivity > SILENT_MS) setRunning(false)
       if (fails >= 3) return
       void refresh()
     }, 5000)
@@ -617,15 +633,17 @@ export default function CloudSessionPage() {
           </div>
         }
       >
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 py-4" onScroll={onScroll}>
+        <Show when={heading()}>
+          <div class="mx-auto flex h-12 w-full max-w-3xl shrink-0 items-center px-2.5">
+            <h1 class="w-fit min-w-0 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
+              {heading()}
+            </h1>
+          </div>
+        </Show>
+        <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4" onScroll={onScroll}>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
             <Show when={pulling()}>
               <p class="text-center text-[11px] text-v2-text-text-faint">{language.t("cloud.loading.older")}</p>
-            </Show>
-            <Show when={loaded() && turns().length === 0}>
-              <p class="rounded-lg border border-dashed border-v2-border-border-weak px-3 py-2 text-xs opacity-70">
-                {language.t("cloud.empty")}
-              </p>
             </Show>
             <DataProvider data={emptyData} directory="">
               <For each={turns()}>
@@ -641,7 +659,7 @@ export default function CloudSessionPage() {
                 )}
               </For>
             </DataProvider>
-            <Show when={running() || status()}>
+            <Show when={running()}>
               <div class="flex items-center gap-2 px-1 text-xs text-v2-text-text-muted" role="status">
                 <span class="size-1.5 rounded-full bg-v2-icon-icon-info-base animate-pulse" />
                 <span class="animate-pulse">{language.t("cloud.thinking")}</span>
@@ -655,28 +673,6 @@ export default function CloudSessionPage() {
             <DataProvider data={emptyData} directory="">
               <PromptInputV2 controller={composer} />
             </DataProvider>
-            <div class="mt-1 flex min-w-0 items-center px-1">
-              <button
-                type="button"
-                class="max-w-[260px] truncate rounded-md px-1.5 py-0.5 text-[11px] text-v2-text-text-faint hover:bg-v2-background-bg-layer-02 disabled:cursor-default disabled:hover:bg-transparent"
-                // A conversation's model is fixed once it exists; a new one picks its own.
-                disabled={!!conversationID()}
-                title={conversationID() ? language.t("cloud.model.fixed") : language.t("cloud.model.choose")}
-                onClick={() =>
-                  dialog.show(() => (
-                    <DialogCloudModel
-                      current={model()}
-                      onSelect={(value) => {
-                        setModel(value)
-                        dialog.close()
-                      }}
-                    />
-                  ))
-                }
-              >
-                {active()?.model || model() || language.t("cloud.model.choose")}
-              </button>
-            </div>
             <Show when={error()}>
               <p class="mt-1 text-xs text-red-500">{error()}</p>
             </Show>
