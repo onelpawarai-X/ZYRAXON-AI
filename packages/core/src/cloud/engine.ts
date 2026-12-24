@@ -104,9 +104,23 @@ function refresh(key: string, stored: CloudConversation.StoredConversation) {
   }).pipe(Effect.catchCause(() => Effect.succeed(asCloudConversation(stored))))
 }
 
+/** The mode contract last sent for each session, so it rides a turn only when it is new or has changed. */
+const sentContract = new Map<string, string>()
+
+function modeContract(input: CloudEngineInput) {
+  const text = input.baseline.trim()
+  if (!text || sentContract.get(input.sessionID) === text) return ""
+  sentContract.set(input.sessionID, text)
+  const mode = (input.agent || input.mode || "general").replace(/[^a-zA-Z0-9_-]+/g, "-")
+  // A conversation created on another surface never saw this app's rules; this block carries them
+  // on the first desktop turn, and again whenever the mode (and so the prompt) changes.
+  return `<<<ZYRAXON-MODE-CONTRACT ${mode}>>>\n${text}\n<<<END-ZYRAXON-MODE-CONTRACT>>>\n`
+}
+
 /** The hidden per-turn line, then exactly what the person typed. */
 function turnText(input: CloudEngineInput, userText: string) {
   return (
+    modeContract(input) +
     CloudContract.turnContextPrefix({
       now: Date.now(),
       mode: input.agent,

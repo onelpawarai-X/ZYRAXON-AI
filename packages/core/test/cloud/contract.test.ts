@@ -18,3 +18,11 @@ test("the desktop suffix, the page suffix and the turn line carry the surfaces",
   expect(line).toContain("surface desktop")
   expect(CloudContract.stripTurnContext(line + "hi")).toBe("hi")
 })
+
+test("a stripped turn hides the mode contract block too", () => {
+  const sent =
+    "<<<ZYRAXON-MODE-CONTRACT build>>>\nrules\n<<<END-ZYRAXON-MODE-CONTRACT>>>\n" +
+    CloudContract.turnContextPrefix({ now: 0 }) +
+    "hello"
+  expect(CloudContract.stripTurnContext(sent)).toBe("hello")
+})
