@@ -16,7 +16,8 @@ import * as CloudClient from "./client.js"
 import * as CloudContract from "./contract.js"
 import * as CloudConversation from "./conversation.js"
 import * as CloudScreen from "./screen.js"
-import { isSettledStatus, type CloudEvent } from "./events.js"
+import type { CloudEvent } from "./events.js"
+import { followTurn, waitOpen, type Inbox } from "./follow.js"
 import * as CloudTools from "./tools.js"
 
 /**
@@ -30,10 +31,6 @@ import * as CloudTools from "./tools.js"
  * does execute them before the runner sees them.
  */
 
-/** How often the conversation's event log is read. Text arrives in these slices. */
-const POLL_MS = 200
-/** A turn with no new event for this long is treated as stalled. */
-const IDLE_TIMEOUT_MS = 15 * 60 * 1000
 const TEXT_ID = "cloud-text"
 const REASONING_ID = "cloud-reasoning"
 
@@ -107,51 +104,6 @@ function refresh(key: string, stored: CloudConversation.StoredConversation) {
   }).pipe(Effect.catchCause(() => Effect.succeed(asCloudConversation(stored))))
 }
 
-/** A settled turn: the cloud finished, failed, or said its piece. */
-function settles(event: CloudEvent) {
-  if (event.kind === "error") return true
-  if (event.kind === "status" && isSettledStatus(event.value)) return true
-  return event.kind === "action" && (event.name === "finish" || event.name === "think")
-}
-
-function pause(ms: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, ms))
-}
-
-/**
- * The conversation's event log, oldest first, as a stream of events.
- *
- * Only events this device has not delivered are yielded, so a re-read page never
- * repeats a delta or runs a tool twice.
- */
-async function* followTurn(
-  key: string,
-  conversation: CloudClient.CloudConversation,
-  /** True while a device tool's result is on its way back to the cloud. */
-  pendingTool: { value: boolean },
-): AsyncGenerator<CloudEvent> {
-  const seen = new Set<string>()
-  let cursor = ""
-  let lastActivity = Date.now()
-  while (true) {
-    const page = await CloudClient.readEvents(key, conversation, { after: cursor })
-    if (page.cursor) cursor = page.cursor
-    for (const event of page.events) {
-      if (event.id && seen.has(event.id)) continue
-      if (event.id) seen.add(event.id)
-      lastActivity = Date.now()
-      yield event
-      // A run also ends when the cloud hands a tool to this device. That is not
-      // the turn ending, so the settle is ignored until the result has been sent
-      // and the cloud has started the next run.
-      if (settles(event) && !pendingTool.value) return
-    }
-    if (Date.now() - lastActivity > IDLE_TIMEOUT_MS)
-      throw failure("The cloud stopped answering in the middle of the turn. Send again to continue.")
-    await pause(POLL_MS)
-  }
-}
-
 /** The hidden per-turn line, then exactly what the person typed. */
 function turnText(input: CloudEngineInput, userText: string) {
   return (
@@ -195,6 +147,41 @@ async function* turn(
   yield LLMEvent.stepStart({ index: 0 })
   // The cloud model cannot see the screen, so what is on it travels with the turn.
   const screen = await CloudScreen.context()
+  // The log as it is now, and the live socket, BEFORE the message goes out: the
+  // cloud answers the moment it lands, and a token written before the socket is
+  // open is a token the person never sees.
+  const base = await CloudClient.baseline(input.key, conversation)
+  const inbox: Inbox = { events: [], socketUp: false }
+  const socket = CloudClient.openSocket(input.key, conversation, {
+    onOpen: () => {
+      inbox.socketUp = true
+    },
+    onEvent: (event) => {
+      inbox.events.push(event)
+      inbox.wake?.()
+    },
+    onClose: () => {
+      inbox.socketUp = false
+    },
+  })
+  if (socket) await waitOpen(inbox, 1200)
+  const sentAt = Date.now()
+  try {
+    yield* sendAndFollow(input, conversation, screen, userText, base, inbox, sentAt)
+  } finally {
+    socket?.close()
+  }
+}
+
+async function* sendAndFollow(
+  input: CloudEngineInput,
+  conversation: CloudClient.CloudConversation,
+  screen: string,
+  userText: string,
+  base: CloudClient.Baseline,
+  inbox: Inbox,
+  sentAt: number,
+): AsyncGenerator<LLMEvent> {
   await CloudClient.sendMessage(input.key, conversation, screen + turnText(input, userText), input.agent)
 
   let textOpen = false
@@ -213,7 +200,7 @@ async function* turn(
   }
 
   const pendingTool = { value: false }
-  for await (const event of followTurn(input.key, conversation, pendingTool)) {
+  for await (const event of followTurn(input.key, conversation, pendingTool, base, inbox, sentAt)) {
     switch (event.kind) {
       case "delta": {
         if (event.reasoning) {

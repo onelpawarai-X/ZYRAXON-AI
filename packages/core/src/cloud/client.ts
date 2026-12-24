@@ -2,7 +2,7 @@
 
 export * as CloudClient from "./client"
 
-import { eventFrom, type CloudEvent } from "./events.js"
+import { eventFrom, parseCloudEvent, type CloudEvent } from "./events.js"
 
 /**
  * Every call the desktop makes to the ZYRAXON cloud, and nothing else.
@@ -285,6 +285,94 @@ export async function readEvents(
     events.push(eventFrom(row))
   }
   return { events, cursor }
+}
+
+/** Where a turn starts: the newest timestamp in the log, and the ids written at it. */
+export interface Baseline {
+  readonly at: string
+  readonly ids: ReadonlySet<string>
+}
+
+/**
+ * The log as it stands before a message is sent.
+ *
+ * A turn follows the log from here. Without it the first read returned the whole
+ * history — including the previous turn's `finish` and an idle status written
+ * when the conversation was created — and the turn ended before the agent had
+ * read the message: the session showed the person's words and then nothing.
+ */
+export async function baseline(
+  key: string,
+  conversation: CloudConversation,
+  signal?: AbortSignal,
+): Promise<Baseline> {
+  if (!conversation.agentBase) return { at: "", ids: new Set() }
+  const params = new URLSearchParams({ limit: "20", sort_order: "TIMESTAMP_DESC" })
+  const response = await fetch(
+    `${conversation.agentBase}/api/conversations/${encodeURIComponent(conversation.id)}/events/search?${params}`,
+    { headers: agentHeaders(conversation, key), signal },
+  ).catch(() => undefined)
+  if (!response?.ok) return { at: "", ids: new Set() }
+  const rows = rowsOf(await readJson(response))
+  let at = ""
+  const ids = new Set<string>()
+  for (const row of rows) {
+    const stamp = text(row, "timestamp")
+    if (stamp > at) at = stamp
+    const id = text(row, "id")
+    if (id) ids.add(id)
+  }
+  return { at, ids }
+}
+
+export interface CloudSocket {
+  close(): void
+}
+
+/**
+ * The conversation's live socket: every token as the model writes it.
+ *
+ * The event log only holds settled events, so a turn read from the log alone
+ * arrives whole, after the model has finished. The agent host streams the
+ * deltas on its socket; this opens it, with the session key in the handshake
+ * headers (and, for a host that ignores headers, in the query), and hands over
+ * each raw frame. A host that cannot open a socket returns undefined and the
+ * caller reads the log instead.
+ */
+export function openSocket(
+  key: string,
+  conversation: CloudConversation,
+  handlers: { onOpen?: () => void; onEvent: (event: CloudEvent) => void; onClose?: () => void },
+): CloudSocket | undefined {
+  if (!conversation.agentBase || !conversation.sessionKey) return undefined
+  const base = conversation.agentBase.replace(/^https:/, "wss:").replace(/^http:/, "ws:")
+  const url = `${base}/sockets/events/${encodeURIComponent(conversation.id)}?session_api_key=${encodeURIComponent(conversation.sessionKey)}&resend_all=false`
+  const Socket = (globalThis as { WebSocket?: new (url: string, options?: unknown) => any }).WebSocket
+  if (!Socket) return undefined
+  let socket: any
+  try {
+    socket = new Socket(url, { headers: { "X-Session-API-Key": conversation.sessionKey, Authorization: `Bearer ${key}` } })
+  } catch {
+    return undefined
+  }
+  socket.onopen = () => handlers.onOpen?.()
+  socket.onmessage = (message: { data?: unknown }) => {
+    const raw = typeof message.data === "string" ? message.data : message.data instanceof ArrayBuffer ? new TextDecoder().decode(message.data) : ""
+    if (!raw) return
+    const event = parseCloudEvent(raw)
+    if (event) handlers.onEvent(event)
+  }
+  socket.onclose = () => handlers.onClose?.()
+  socket.onerror = () => handlers.onClose?.()
+  return {
+    close() {
+      try {
+        socket.close()
+      } catch {
+        /* already closed */
+      }
+    },
+  }
 }
 
 /** The models the account's cloud offers, for the model picker. */
