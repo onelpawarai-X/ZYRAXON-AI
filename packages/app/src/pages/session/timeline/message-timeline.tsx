@@ -137,32 +137,25 @@ function TimelineThinkingRow(props: { reasoningHeading?: string; reasoningText?:
   const language = useLanguage()
   const [expanded, setExpanded] = createSignal(false)
   const detail = () => props.reasoningText?.trim() || props.reasoningHeading?.trim() || ""
-  const isExpanded = () => props.realtimeResponse || expanded()
 
   return (
-    <div data-slot="session-turn-thinking" class="thinking-container overflow-hidden rounded-xl border border-white/[0.06] bg-[var(--v2-background-bg-base)] shadow-[0_18px_50px_rgba(0,0,0,0.18)]">
+    <div data-slot="session-turn-thinking" class="thinking-container">
       <button
         type="button"
-        class="flex h-10 w-full items-center gap-2 px-3 text-left outline-none transition-colors hover:bg-white/[0.025] focus-visible:ring-2 focus-visible:ring-cyan-400/30"
+        class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12px] text-v2-text-text-faint outline-none transition-colors hover:text-v2-text-text-muted focus-visible:ring-2 focus-visible:ring-v2-border-border-focus"
         onClick={() => setExpanded((value) => !value)}
-        aria-expanded={isExpanded()}
-        disabled={props.realtimeResponse && !detail()}
+        aria-expanded={expanded()}
+        disabled={!detail()}
       >
         <span class="thinking-pulse-ring" />
         <TextShimmer text={language.t("ui.sessionTurn.status.thinking")} />
-        <span class="ml-auto flex items-center gap-2 text-[11px] font-medium text-v2-text-text-faint">
-          {props.realtimeResponse ? "live" : expanded() ? "hide" : "show"}
-          <Show when={detail()}>
-            <IconV2 name="outline-chevron-down" class={`size-3 transition-transform duration-300 ${isExpanded() ? "rotate-180" : ""}`} />
-          </Show>
-        </span>
+        <Show when={detail()}>
+          <IconV2 name="outline-chevron-down" class={`size-3 transition-transform duration-200 ${expanded() ? "rotate-180" : ""}`} />
+        </Show>
       </button>
-      <Show when={isExpanded() && detail()}>
-        <div class="border-t border-white/[0.06] px-4 py-3 text-[13px] leading-6 text-v2-text-text-muted">
-          <Show when={props.reasoningHeading?.trim()}>
-            {(heading) => <TextReveal text={heading()} class="mb-2 session-turn-thinking-heading" travel={25} duration={700} />}
-          </Show>
-          <div class="whitespace-pre-wrap opacity-90">{detail()}</div>
+      <Show when={expanded() && detail()}>
+        <div class="ml-2 mt-1 max-h-60 overflow-y-auto border-l border-v2-border-border-weak pl-3 text-[12px] leading-5 text-v2-text-text-muted">
+          <div class="whitespace-pre-wrap">{detail()}</div>
         </div>
       </Show>
     </div>
@@ -199,9 +192,10 @@ function TimelineWorkingRow(props: {
           <span class="size-2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(0,212,255,0.8)]" />
         </span>
         <TextShimmer text={props.label} />
-        <span class="text-[11px] font-medium text-v2-text-text-faint">{props.toolCount > 0 ? `${props.toolCount} step${props.toolCount === 1 ? "" : "s"}` : "preparing"}</span>
+        <Show when={props.toolCount > 0}>
+          <span class="text-[11px] font-medium text-v2-text-text-faint">{`${props.toolCount} step${props.toolCount === 1 ? "" : "s"}`}</span>
+        </Show>
         <span class="ml-auto flex items-center gap-2 text-[11px] font-medium text-v2-text-text-faint">
-          {props.realtimeResponse ? "live" : props.open ? "hide" : "show"}
           <IconV2 name="outline-chevron-down" class={`size-3 transition-transform duration-300 ${isExpanded() ? "rotate-180" : ""}`} />
         </span>
       </button>
@@ -2332,6 +2326,7 @@ export function MessageTimeline(props: {
         return (
           <TimelineRowFrame row={workingRow}>
             <div data-slot="session-turn-message-container" class="w-full px-4 md:px-5">
+              <Show when={ids().length > 0}>
               <TimelineWorkingRow
                 realtimeResponse={settings.general.responseRealtime()}
                 toolCount={ids().length}
@@ -2342,6 +2337,7 @@ export function MessageTimeline(props: {
                 reasoningCount={() => workingReasoningCount(workingRow().userMessageID)}
                 editedFiles={() => workingEditedFiles(workingRow().userMessageID)}
               />
+              </Show>
             </div>
           </TimelineRowFrame>
         )
