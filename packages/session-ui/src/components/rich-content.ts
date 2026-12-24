@@ -381,6 +381,79 @@ function renderNotebookBlocks(root: HTMLElement) {
 // MASTER RENDER
 // ═══════════════════════════════════════════════════════════════
 
+
+// ═══════════════════════════════════════════════════════════════
+// CHAT BLOCKS (charts, maths, graphs, proofs, decisions …)
+// Drawn by the cloud chat's own renderer in a frame, so the desktop shows the
+// same block the same way. Mermaid, HTML and SVG keep their local renderers.
+// ═══════════════════════════════════════════════════════════════
+
+const BLOCK_ORIGIN = "https://zyraxon-pro-x.lovable.app"
+const BLOCK_FENCES = new Set([
+  "chart", "datatable", "tabs", "diff", "patch", "tip", "note", "info", "important", "warning", "danger",
+  "success", "callout", "fold", "details", "cards", "timeline", "compare", "math", "latex", "tex", "preview",
+  "solution", "verify", "evidence", "plot", "geometry", "calc", "proof", "matrix", "exercise", "quiz", "decide",
+  "walkthrough", "decisiontree", "whatif", "flashcards", "codewalk", "beforeafter", "radar", "concept", "chrono",
+  "gantt", "orgchart", "source", "risk",
+])
+let blockSeq = 0
+let blockListening = false
+
+function blockFrames() {
+  if (blockListening) return
+  blockListening = true
+  window.addEventListener("message", (event) => {
+    if (event.origin !== BLOCK_ORIGIN) return
+    const data = event.data as { zyraxon?: string; id?: string; height?: number } | null
+    if (!data || data.zyraxon !== "block-height" || !data.id || typeof data.height !== "number") return
+    const frame = document.querySelector<HTMLIFrameElement>(`iframe[data-block-id="${CSS.escape(data.id)}"]`)
+    if (!frame) return
+    frame.style.height = `${Math.max(40, Math.min(4000, data.height))}px`
+    frame.dataset.blockReady = "true"
+  })
+}
+
+function encodeBlock(payload: object) {
+  const bytes = new TextEncoder().encode(JSON.stringify(payload))
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+}
+
+function renderChatBlocks(root: HTMLElement) {
+  blockFrames()
+  const mode = document.documentElement.dataset.colorScheme === "light" ? "light" : "dark"
+  for (const codeEl of root.querySelectorAll("pre > code")) {
+    const word = Array.from(codeEl.classList)
+      .find((name) => name.startsWith("language-"))
+      ?.slice("language-".length)
+      .toLowerCase()
+    if (!word || !BLOCK_FENCES.has(word)) continue
+    const pre = codeEl.parentElement as HTMLPreElement | null
+    if (!pre || pre.getAttribute("data-rich-rendered") === "block") continue
+    const text = codeEl.textContent || ""
+    if (!text.trim()) continue
+
+    const id = `blk-${Date.now().toString(36)}-${++blockSeq}`
+    const frame = document.createElement("iframe")
+    frame.setAttribute("data-block-id", id)
+    frame.setAttribute("data-component", "chat-block")
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups")
+    frame.setAttribute("loading", "lazy")
+    frame.style.cssText = "width:100%;height:120px;border:0;background:transparent;display:block;margin:12px 0;color-scheme:normal;"
+    frame.src = `${BLOCK_ORIGIN}/embed/block#${encodeBlock({ id, lang: word, text, mode })}`
+    pre.setAttribute("data-rich-rendered", "block")
+    pre.style.display = "none"
+    pre.before(frame)
+    // Offline, or the cloud did not answer: the plain code box comes back instead of an empty gap.
+    setTimeout(() => {
+      if (frame.dataset.blockReady === "true" || !frame.isConnected) return
+      frame.remove()
+      pre.style.display = ""
+    }, 15000)
+  }
+}
+
 export function renderAllRichContent(root: HTMLElement, streaming = false) {
   // A live preview is a whole document loaded into a fresh iframe, and an SVG or
   // Mermaid diagram is a full parse-and-layout. Rebuilding any of them once per
@@ -397,5 +470,6 @@ export function renderAllRichContent(root: HTMLElement, streaming = false) {
     renderVideoBlocks(root)
     renderAudioBlocks(root)
     renderNotebookBlocks(root)
+    renderChatBlocks(root)
   }
 }
