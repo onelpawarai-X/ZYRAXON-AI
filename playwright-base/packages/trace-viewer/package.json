@@ -1,7 +1,7 @@
 {
   "name": "trace-viewer",
   "private": true,
-  "version": "20.7.0",
+  "version": "20.7.1",
   "type": "module",
   "dependencies": {
     "yaml": "^2.8.3"

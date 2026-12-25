@@ -1,7 +1,7 @@
 {
   "name": "jarvis-internal",
   "private": true,
-  "version": "20.7.0",
+  "version": "20.7.1",
   "description": "A high-level API to automate web browsers",
   "repository": {
     "type": "git",
