@@ -35,6 +35,7 @@ import { useSettings } from "@/context/settings"
 import { useLayout } from "@/context/layout"
 import { SessionHeaderV2Actions } from "@/components/session/session-header"
 import { useTitlebarRightMount } from "@/components/titlebar"
+import { AIEyesBackdrop } from "@/components/ai-eyes-overlay"
 import { SitePreview } from "@/pages/session/site-preview"
 import { BrowserPanel } from "@/pages/session/browser-panel"
 import { getPreviewActive } from "@/pages/session/preview-state"
@@ -837,11 +838,26 @@ export default function CloudSessionPage() {
   const previewOn = () => getPreviewActive()()
   const browserOn = () => getBrowserActive()()
   const toggleTerminal = () => view().terminal.toggle()
+  const [changesOpen, setChangesOpen] = createSignal(false)
+  // The files the agent wrote or edited, read from its tool calls.
+  const changes = createMemo(() => {
+    const seen = new Map<string, number>()
+    for (const event of events()) {
+      if (!event.tool || !event.args) continue
+      if (!/edit|write|create|replace|patch|insert/i.test(event.tool)) continue
+      const file = ["path", "file_path", "filePath", "file", "filename"]
+        .map((key) => event.args?.[key])
+        .find((value): value is string => typeof value === "string" && !!value)
+      if (file) seen.set(file, (seen.get(file) ?? 0) + 1)
+    }
+    return [...seen.entries()]
+  })
 
 
   return (
     <div class="relative flex size-full min-h-0 gap-2 overflow-hidden bg-v2-background-bg-base p-2 text-v2-text-text-base">
      <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-v2-background-bg-base">
+      <AIEyesBackdrop active={running()} />
       <Show
         when={cloud.connected()}
         fallback={
@@ -880,11 +896,11 @@ export default function CloudSessionPage() {
                   onOpenSubscription: () => {},
                   statusVisible: true,
                   serverStatus: true,
-                  reviewHidden: true,
+                  reviewHidden: false,
                   terminalOpened: terminalOpen(),
                   onTerminalToggle: toggleTerminal,
-                  reviewOpened: false,
-                  onReviewToggle: () => {},
+                  reviewOpened: changesOpen(),
+                  onReviewToggle: () => setChangesOpen(!changesOpen()),
                 }}
               />
             </Portal>
@@ -929,6 +945,26 @@ export default function CloudSessionPage() {
         </div>
       </Show>
      </div>
+      <Show when={changesOpen()}>
+        <div class="flex h-full min-w-[260px] max-w-[30%] flex-col overflow-hidden rounded-xl bg-v2-background-bg-base" style={{ width: "300px" }}>
+          <h2 class="px-4 py-3 text-[13px] font-medium">{language.t("command.review.toggle")}</h2>
+          <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+            <Show
+              when={changes().length > 0}
+              fallback={<p class="px-2 text-xs text-v2-text-text-faint">{language.t("cloud.changes.empty")}</p>}
+            >
+              <For each={changes()}>
+                {([file, count]) => (
+                  <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-[12px] hover:bg-v2-overlay-simple-overlay-hover">
+                    <span class="min-w-0 flex-1 truncate" title={file}>{file}</span>
+                    <span class="shrink-0 text-v2-text-text-faint">{count}</span>
+                  </div>
+                )}
+              </For>
+            </Show>
+          </div>
+        </div>
+      </Show>
       <Show when={previewOn() || browserOn()}>
         <div class="h-full min-w-[320px] flex-1 overflow-hidden rounded-xl bg-v2-background-bg-base" style={{ "max-width": "46%" }}>
           <Show when={previewOn()}>

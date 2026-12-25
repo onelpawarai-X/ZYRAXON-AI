@@ -922,6 +922,7 @@ export const dict = {
   "cloud.model.fixed": "The cloud fixes this conversation's model",
   "cloud.running": "Running…",
   "cloud.thinking": "Thinking",
+  "cloud.changes.empty": "The agent has not changed any files in this conversation yet.",
   "cloud.sent": "Message sent",
   "cloud.failed": "The message could not be sent",
   "cloud.model": "Model",

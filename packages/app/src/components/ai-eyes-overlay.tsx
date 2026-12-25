@@ -6,18 +6,24 @@ import { useParams } from "@solidjs/router"
 import { useTheme } from "@zyraxon-ai/ui/theme/context"
 import aiEyesVideo from "@/assets/ai-eyes.mp4"
 
+/** The session's overlay: on while the session in the route is working. */
 export function AIEyesOverlay() {
   const sync = useSync()
   const params = useParams()
-  const theme = useTheme()
-
-  const isActive = createMemo(() => {
+  const active = createMemo(() => {
     const id = params.id
     if (!id) return false
     const status = sync().data.session_status[id]
     if (!status) return false
     return status.type !== "idle"
   })
+  return <AIEyesBackdrop active={active()} />
+}
+
+/** The same light-stream wash, driven by any source, so a cloud conversation can show it too. */
+export function AIEyesBackdrop(props: { active: boolean }) {
+  const theme = useTheme()
+  const isActive = () => props.active
 
   // `colorScheme()` is the user setting and can be "system", which is not a
   // resolvable mode; `mode()` is the resolved light/dark value, so an OS in
