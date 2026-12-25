@@ -6,9 +6,9 @@
    panel look darker than the rest of the UI. */
 
 :root {
-  --dock-accent: #22d3ee;
-  --dock-accent-soft: rgba(34, 211, 238, 0.05);
-  --dock-accent-border: rgba(34, 211, 238, 0.2);
+  --dock-accent: var(--v2-text-text-muted, #94a3b8);
+  --dock-accent-soft: transparent;
+  --dock-accent-border: var(--v2-border-border-muted, rgba(148, 163, 184, 0.2));
   --dock-surface-1: var(--v2-background-bg-layer-01, #101a26);
   --dock-surface-2: var(--v2-background-bg-layer-02, #16222f);
   --dock-text: var(--v2-text-text-base, #e2e8f0);
@@ -20,9 +20,9 @@
 }
 
 [data-color-scheme="light"] {
-  --dock-accent: #0891b2;
-  --dock-accent-soft: rgba(8, 145, 178, 0.05);
-  --dock-accent-border: rgba(8, 145, 178, 0.22);
+  --dock-accent: var(--v2-text-text-muted, #6b7280);
+  --dock-accent-soft: transparent;
+  --dock-accent-border: var(--v2-border-border-muted, rgba(107, 114, 128, 0.22));
   --dock-surface-1: var(--v2-background-bg-layer-01, #ffffff);
   --dock-surface-2: var(--v2-background-bg-layer-02, #f6f7f9);
   --dock-text: var(--v2-text-text-base, #1f2937);
@@ -64,8 +64,8 @@
     color-mix(in oklab, var(--dock-accent) 40%, transparent) 344deg,
     transparent 360deg
   );
-  opacity: 0.7;
-  animation: session-dock-orbit 8s linear infinite;
+  opacity: 0;
+  animation: none;
   z-index: -1;
 }
 
@@ -76,7 +76,8 @@
   border-radius: 15px;
   box-shadow: 0 0 18px var(--dock-accent-soft);
   pointer-events: none;
-  animation: session-dock-breathe 3.2s ease-in-out infinite;
+  animation: none;
+  box-shadow: none;
 }
 
 .session-dock-inner {

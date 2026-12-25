@@ -386,7 +386,7 @@
 }
 
 .zyraxon-chat-border {
-  --border-size: 1.5px;
+  --border-size: 1px;
   border: var(--border-size) solid transparent;
   background-clip: padding-box;
   position: relative;
@@ -409,7 +409,8 @@
     #ff69b4
   );
   background-size: 400% 100%;
-  animation: zyraxon-border-cycle 4s linear infinite;
+  opacity: 0.35;
+  animation: zyraxon-border-cycle 14s linear infinite;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;

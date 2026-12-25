@@ -9,6 +9,7 @@ import type { Platform } from "./platform"
 import { useServerSDK } from "./server-sdk"
 import { base64Encode } from "@zyraxon-ai/core/util/encode"
 import { defaultTitle, titleNumber } from "./terminal-title"
+import { showToast } from "@zyraxon-ai/ui/toast"
 import { Persist, persisted, removePersisted } from "@/utils/persist"
 import { ScopedKey, ServerScope, type ServerScope as ServerScopeValue } from "@/utils/server-scope"
 
@@ -334,6 +335,11 @@ function createWorkspaceTerminalSession(
         .catch((error: unknown) => {
           if (focusRequest !== undefined) cancelFocus(focusRequest)
           console.error("Failed to create terminal", error)
+          showToast({
+            variant: "error",
+            title: "Could not open a terminal",
+            description: error instanceof Error ? error.message : String(error),
+          })
         })
     },
     update(pty: Partial<LocalPTY> & { id: string }) {
