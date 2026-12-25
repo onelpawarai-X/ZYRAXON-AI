@@ -2969,3 +2969,51 @@ html[data-color-scheme="light"] {
   justify-content: flex-end;
   gap: 8px;
 }
+
+.zy-about-num {
+  margin-right: 10px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--v2-text-text-faint);
+}
+.zy-about-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 24px 40px;
+}
+.zy-about-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--v2-text-text-base);
+}
+.zy-about-stat-label {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--v2-text-text-muted);
+}
+.zy-about-name {
+  font-size: 44px;
+  letter-spacing: -0.03em;
+}
+.zy-about-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 24px;
+  border-top: 0.5px solid var(--v2-border-border-muted);
+}
+.zy-about-footer-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--v2-text-text-base);
+}
+.zy-about-footer-line {
+  font-size: 12.5px;
+  color: var(--v2-text-text-muted);
+}
+.zy-about-footer-fine {
+  font-size: 11.5px;
+  color: var(--v2-text-text-faint);
+}
