@@ -287,7 +287,7 @@ export function Titlebar(props: { update?: TitlebarUpdate }) {
             )
 
             const matchRoute = (route: LayoutRoute) => {
-              if (route.type === "home") return
+              if (route.type === "home" || route.type === "cloud") return
               if (route.type === "draft") {
                 return tabsStore.find((item) => item.type === "draft" && item.draftID === route.draftID)
               }
@@ -355,7 +355,7 @@ export function Titlebar(props: { update?: TitlebarUpdate }) {
                 return
               }
 
-              if (route.type === "home") {
+              if (route.type === "home" || route.type === "cloud") {
                 const selection = layout.home.selection()
                 const conn = global.servers.list().find((item) => ServerConnection.key(item) === selection.server)
                 const project = conn

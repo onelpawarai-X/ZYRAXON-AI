@@ -510,7 +510,9 @@ export function SessionHeader() {
   )
 }
 
-type SessionHeaderV2ActionsState = {
+export type SessionHeaderV2ActionsState = {
+  serverStatus?: boolean
+  reviewHidden?: boolean
   previewLabel: string
   previewVisible: boolean
   previewOpened: boolean
@@ -525,14 +527,14 @@ type SessionHeaderV2ActionsState = {
   reviewOpened: boolean
   onReviewToggle: () => void
 }
-function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
+export function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
   const language = useLanguage()
 
   return (
     <div class="flex items-center gap-2">
       <Show when={props.state.statusVisible}>
         <TooltipV2 class="shrink-0" placement="bottom" value={language.t("status.popover.trigger")}>
-          <StatusPopoverV2 />
+          <StatusPopoverV2 scope={props.state.serverStatus ? "server" : undefined} />
         </TooltipV2>
       </Show>
       <TooltipV2 class="shrink-0" placement="bottom" value={language.t("command.terminal.toggle")}>
@@ -549,6 +551,7 @@ function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
           icon={<IconV2 name={props.state.terminalOpened ? "terminal-active" : "terminal"} />}
         />
       </TooltipV2>
+      <Show when={!props.state.reviewHidden}>
       <TooltipV2 class="shrink-0" placement="bottom" value={language.t("command.review.toggle")}>
         <IconButtonV2
           type="button"
@@ -563,6 +566,7 @@ function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
           icon={<IconV2 name="message-square" />}
         />
       </TooltipV2>
+      </Show>
       <Show when={props.state.previewVisible}>
         <TooltipV2 class="shrink-0" placement="bottom" value={props.state.previewLabel}>
           <IconButtonV2

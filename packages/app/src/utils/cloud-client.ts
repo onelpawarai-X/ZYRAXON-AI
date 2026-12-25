@@ -145,7 +145,11 @@ const eventFrom = (row: Record<string, unknown>): CloudEvent => {
   const message = record(row.llm_message)
   const call = record(row.tool_call)
   const kind = text(row, "kind")
-  const args = argsFrom(call.arguments)
+  const action = record(row.action)
+  const { kind: _kind, ...actionArgs } = action
+  // The call's own arguments win; the typed `action` block is what an agent-server
+  // event carries when the call text was not kept.
+  const args = Object.keys(argsFrom(call.arguments)).length ? argsFrom(call.arguments) : actionArgs
   const output = contentText(row.observation) || text(record(row.observation), "output")
   return {
     id: text(row, "id"),
@@ -349,6 +353,11 @@ export async function sendMessage(
     method: "POST",
     body: JSON.stringify({ text: content, wait, ...(mode ? { mode } : {}) }),
   })
+}
+
+/** Stops the turn the agent is running. The conversation itself stays open. */
+export async function stopTurn(key: string, id: string): Promise<void> {
+  await request(`/conversations/${encodeURIComponent(id)}/stop`, key, { method: "POST", body: "{}" })
 }
 
 /** Remove the hidden system-context lines and the selected mode's contract block. */

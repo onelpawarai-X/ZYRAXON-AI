@@ -3,6 +3,7 @@
 import { createEffect, createMemo, createSignal, For, on, onCleanup, onMount, Show } from "solid-js"
 import { createStore } from "solid-js/store"
 import { useNavigate, useParams } from "@solidjs/router"
+import { Portal } from "solid-js/web"
 import { Message } from "@zyraxon-ai/session-ui/message-part"
 import { PromptInputV2 } from "@zyraxon-ai/session-ui/v2/prompt-input"
 import { createPromptInputV2Controller } from "@zyraxon-ai/session-ui/v2/prompt-input/interaction"
@@ -23,19 +24,23 @@ import {
   openLive,
   readEvents,
   sendMessage,
+  stopTurn,
   streamEvents,
   stripTurnContext,
   type CloudConversation,
   type CloudEvent,
 } from "@/utils/cloud-client"
 import { CloudContract } from "@zyraxon-ai/core/cloud/contract"
-import { useModels } from "@/context/models"
 import { useSettings } from "@/context/settings"
 import { useLayout } from "@/context/layout"
+import { SessionHeaderV2Actions } from "@/components/session/session-header"
+import { useTitlebarRightMount } from "@/components/titlebar"
+import { SitePreview } from "@/pages/session/site-preview"
+import { BrowserPanel } from "@/pages/session/browser-panel"
+import { getPreviewActive } from "@/pages/session/preview-state"
+import { getBrowserActive } from "@/pages/session/browser-state"
 import { TerminalPanelV2 } from "@/pages/session/terminal-panel-v2"
 import { useSessionLayout } from "@/pages/session/session-layout"
-import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"
-import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { TextShimmer } from "@zyraxon-ai/ui/text-shimmer"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 
@@ -62,6 +67,12 @@ const MODES = [
   { id: "apex", name: "Apex" },
   { id: "dark-emperor", name: "Dark Emperor" },
 ] as const
+
+/**
+ * The one model every conversation runs on. A conversation created without a model
+ * is answered as "auto", which the cloud cannot route, so the id is always sent.
+ */
+const CLOUD_MODEL = "zyraxon/deepseek-v4.1-flash"
 
 /** "zyraxon/deepseek-v4.1-flash" reads as "deepseek-v4.1-flash". */
 function modelLabel(value: string) {
@@ -166,7 +177,10 @@ function settleTool(parts: Part[], event: CloudEvent, at: number) {
   const tool = event.tool
   const last = parts.at(-1)
   if (last && last.type === "tool" && (!tool || last.tool === normalizeTool(tool, undefined).tool)) {
-    parts[parts.length - 1] = toolPart(last.id, last.messageID, event, at)
+    const settled = toolPart(last.id, last.messageID, event, at)
+    // The result carries no arguments of its own; the card keeps the command its call opened.
+    const input = Object.keys(settled.state.input ?? {}).length ? settled.state.input : last.state.input
+    parts[parts.length - 1] = { ...settled, state: { ...settled.state, input } } as ToolPart
     return
   }
   parts.push(toolPart(`p-${event.id}`, parts.at(-1)?.messageID ?? "", event, at))
@@ -401,8 +415,6 @@ export default function CloudSessionPage() {
 
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [mode, setMode] = createSignal("general")
-  const models = useModels()
-  const [model, setModel] = createSignal("")
   const [error, setError] = createSignal("")
   const [status, setStatus] = createSignal("")
   const [loaded, setLoaded] = createSignal(false)
@@ -471,6 +483,8 @@ export default function CloudSessionPage() {
     const newest = incoming.reduce((latest, event) => Math.max(latest, Date.parse(event.timestamp) || 0), 0)
     const age = Date.now() - newest
     for (const event of incoming) {
+      const kind = kindOf(event)
+      if ((kind === "delta" || kind === "action" || kind === "observation") && age < 30_000) setRunning(true)
       if (event.type !== "status" || !event.status) continue
       // The conversation's own state wins over the last status in the log: a stopped
       // or sleeping conversation is not working, whatever its history ended on.
@@ -550,8 +564,13 @@ export default function CloudSessionPage() {
       setOlderPage(older.nextPageId)
       const known = new Set(events().map((event) => event.id))
       const merged = [...older.events.filter((event) => !known.has(event.id)), ...events()]
+      const before = scroller?.scrollHeight ?? 0
+      stick = false
       setEvents(merged)
       writeCache(id, merged)
+      requestAnimationFrame(() => {
+        if (scroller) scroller.scrollTop += scroller.scrollHeight - before
+      })
     } catch {
       setOlderPage("")
     } finally {
@@ -662,7 +681,7 @@ export default function CloudSessionPage() {
             language: language.locale(),
             mode: mode(),
           }),
-          ...(model() ? { model: model() } : {}),
+          model: CLOUD_MODEL,
         })
         rememberConversation(created.id)
         id = created.id
@@ -704,21 +723,25 @@ export default function CloudSessionPage() {
       model: {
         options: () => {
           const fixed = active()?.model
-          if (conversationID() && fixed) return [{ id: fixed, label: modelLabel(fixed), locked: true }]
-          return models.list().map((item) => ({ id: item.id, label: item.name, providerID: item.provider.id }))
+          const id = fixed && fixed !== "auto" ? fixed : CLOUD_MODEL
+          return [{ id, label: modelLabel(id), locked: true }]
         },
-        current: () => (conversationID() ? (active()?.model ?? "") : model()),
-        onSelect: (id) => {
-          if (!conversationID()) setModel(id)
+        current: () => {
+          const fixed = active()?.model
+          return fixed && fixed !== "auto" ? fixed : CLOUD_MODEL
         },
+        onSelect: () => {},
       },
       submit: {
         stopping: () => running(),
         working: running,
         onSubmit: () => void submit(),
         onStop: () => {
-          controller?.abort()
+          const key = cloud.token()
+          const id = conversationID()
           setRunning(false)
+          // The turn runs in the cloud, so closing the local feed would only hide it.
+          if (key && id) void stopTurn(key, id).catch((cause) => setError(reason(cause)))
         },
       },
     },
@@ -743,6 +766,44 @@ export default function CloudSessionPage() {
     ),
   )
 
+  createEffect(
+    on(
+      () => active()?.status ?? "",
+      (value) => {
+        if (!/^(running|working|active)/i.test(value)) return
+        lastActivity = Date.now()
+        setRunning(true)
+      },
+    ),
+  )
+
+  // The page stays on the newest words while the person has not scrolled away, and
+  // older history is added above without moving what is being read.
+  let scroller: HTMLDivElement | undefined
+  let stick = true
+  const toBottom = () =>
+    requestAnimationFrame(() => {
+      if (scroller) scroller.scrollTop = scroller.scrollHeight
+    })
+  createEffect(
+    on(
+      () => [events().length, events().at(-1)?.text.length ?? 0] as const,
+      () => {
+        if (stick) toBottom()
+      },
+    ),
+  )
+  createEffect(
+    on(
+      () => [conversationID(), loaded()] as const,
+      ([, ready]) => {
+        if (!ready) return
+        stick = true
+        toBottom()
+      },
+    ),
+  )
+
   onMount(() => {
     if (cloud.connected()) void cloud.refresh()
     // The page follows the conversation over its event stream, so the timer is
@@ -754,16 +815,28 @@ export default function CloudSessionPage() {
       if (fails >= 3) return
       void refresh()
     }, 5000)
+    const poll = setInterval(() => {
+      if (typeof document === "object" && document.visibilityState !== "visible") return
+      if (cloud.connected()) void cloud.refresh()
+    }, 8000)
     onCleanup(() => {
       clearInterval(timer)
+      clearInterval(poll)
       controller?.abort()
     })
   })
 
   const onScroll = (event: Event & { currentTarget: HTMLDivElement }) => {
-    if (event.currentTarget.scrollTop > 40) return
+    const el = event.currentTarget
+    stick = el.scrollHeight - el.scrollTop - el.clientHeight < 120
+    if (el.scrollTop > 40) return
     void loadOlder()
   }
+
+  const titlebarRight = useTitlebarRightMount()
+  const previewOn = () => getPreviewActive()()
+  const browserOn = () => getBrowserActive()()
+  const toggleTerminal = () => view().terminal.toggle()
 
 
   return (
@@ -791,21 +864,33 @@ export default function CloudSessionPage() {
           <h1 class="min-w-0 flex-1 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
             {heading()}
           </h1>
-          <TooltipV2 placement="bottom" value={language.t("command.terminal.toggle")}>
-            <IconButtonV2
-              type="button"
-              variant="ghost-muted"
-              size="large"
-              class="!w-9 shrink-0"
-              state={terminalOpen() ? "pressed" : undefined}
-              icon={<IconV2 name={terminalOpen() ? "terminal-active" : "terminal"} />}
-              aria-label={language.t("command.terminal.toggle")}
-              aria-expanded={terminalOpen()}
-              onClick={() => view().terminal.toggle()}
-            />
-          </TooltipV2>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4" onScroll={onScroll}>
+        <Show when={titlebarRight()}>
+          {(mount) => (
+            <Portal mount={mount()}>
+              <SessionHeaderV2Actions
+                state={{
+                  previewLabel: language.t("command.preview.toggle"),
+                  previewVisible: true,
+                  previewOpened: previewOn(),
+                  onPreviewToggle: () => view().previewPanel.toggle(),
+                  browserVisible: true,
+                  browserOpened: browserOn(),
+                  onBrowserToggle: () => view().browserPanel.toggle(),
+                  onOpenSubscription: () => {},
+                  statusVisible: true,
+                  serverStatus: true,
+                  reviewHidden: true,
+                  terminalOpened: terminalOpen(),
+                  onTerminalToggle: toggleTerminal,
+                  reviewOpened: false,
+                  onReviewToggle: () => {},
+                }}
+              />
+            </Portal>
+          )}
+        </Show>
+        <div ref={scroller} class="min-h-0 flex-1 overflow-y-auto px-4 pb-32" onScroll={onScroll}>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
             <Show when={pulling()}>
               <p class="text-center text-[11px] text-v2-text-text-faint">{language.t("cloud.loading.older")}</p>
@@ -844,10 +929,20 @@ export default function CloudSessionPage() {
         </div>
       </Show>
      </div>
+      <Show when={previewOn() || browserOn()}>
+        <div class="h-full min-w-[320px] flex-1 overflow-hidden rounded-xl bg-v2-background-bg-base" style={{ "max-width": "46%" }}>
+          <Show when={previewOn()}>
+            <SitePreview />
+          </Show>
+          <Show when={browserOn()}>
+            <BrowserPanel />
+          </Show>
+        </div>
+      </Show>
       <Show when={terminalOpen()}>
         <div
           class="h-full min-w-[280px] flex flex-[0_1_auto]"
-          style={{ width: `${layout.terminal.width()}px`, "max-width": "50%" }}
+          style={{ width: `${layout.terminal.width()}px`, "max-width": previewOn() || browserOn() ? "36%" : "50%" }}
         >
           <TerminalPanelV2 />
         </div>
