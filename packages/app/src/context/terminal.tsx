@@ -317,6 +317,12 @@ function createWorkspaceTerminalSession(
           const id = pty.data?.id
           if (!id) {
             if (focusRequest !== undefined) cancelFocus(focusRequest)
+            const reason = (pty as { error?: unknown }).error
+            showToast({
+              variant: "error",
+              title: "Could not open a terminal",
+              description: reason ? (reason instanceof Error ? reason.message : JSON.stringify(reason)) : "The server did not return a terminal.",
+            })
             return
           }
           const newTerminal = {

@@ -2506,7 +2506,9 @@
 }
 
 .settings-sub-card {
-  max-width: 860px;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
   padding: 18px;
   border-radius: 18px;
   border: 1px solid var(--v2-border-border-muted);
@@ -2792,7 +2794,7 @@ html[data-color-scheme="light"] {
 /* --- About: flush with the page, no boxes --- */
 .zy-about {
   gap: 40px;
-  max-width: 860px;
+  max-width: none;
 }
 .zy-about-hero {
   display: flex;
@@ -2950,4 +2952,13 @@ html[data-color-scheme="light"] {
   min-width: 0;
   overflow-wrap: anywhere;
   font-size: 11px;
+}
+
+/* A section embedded in another (Appearance inside General) must not add its own
+   header or gutter, otherwise its cards sit inset from the rest. */
+.settings-v2-tab-body .settings-v2-tab-header {
+  display: none;
+}
+.settings-v2-tab-body .settings-v2-tab-body {
+  padding: 0;
 }

@@ -72,14 +72,24 @@ export function TerminalPanelV2() {
     if (port) makeEventListener(port, "resize", sync)
   })
 
+  // A panel that opens empty must end up with a terminal. The first attempt can
+  // lose a race with the server finishing its start, so retry a few times, and
+  // the empty state below always offers a button.
   createEffect(() => {
     if (!opened()) {
       setStore("autoCreated", false)
       return
     }
-
-    if (!terminal.ready() || terminal.all().length !== 0 || store.autoCreated) return
-    terminal.new()
+    if (!terminal.ready() || terminal.all().length !== 0) return
+    let tries = 0
+    const attempt = () => {
+      if (terminal.all().length !== 0 || tries >= 3) return
+      tries++
+      terminal.new({ focus: true })
+    }
+    attempt()
+    const timer = setInterval(attempt, 2500)
+    onCleanup(() => clearInterval(timer))
     setStore("autoCreated", true)
   })
 
@@ -338,6 +348,17 @@ export function TerminalPanelV2() {
                 </Tabs.List>
               </Tabs>
               <div class="flex-1 min-h-0 relative">
+                <Show when={opened() && all().length === 0}>
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <button
+                      type="button"
+                      class="rounded-md px-3 py-1.5 text-[13px] text-v2-text-text-muted shadow-[inset_0_0_0_0.5px_var(--v2-border-border-base)] hover:text-v2-text-text-base"
+                      onClick={() => terminal.new({ focus: true })}
+                    >
+                      {language.t("command.terminal.new")}
+                    </button>
+                  </div>
+                </Show>
                 <Show when={opened() && terminal.active()} keyed>
                   {(id) => {
                     const ops = terminal.bind()

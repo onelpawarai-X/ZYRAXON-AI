@@ -2,6 +2,8 @@
 
 export * as Pty from "./pty"
 
+import { existsSync } from "node:fs"
+import { homedir } from "node:os"
 import { makeLocationNode } from "./effect/app-node"
 import type { Disp, Proc } from "#pty"
 import { Context, Effect, Layer, Schema, Types } from "effect"
@@ -166,9 +168,9 @@ const layer = Layer.effect(
 
     const create = Effect.fn("Pty.create")(function* (input: CreateInput) {
       const id = PtyID.ascending()
-      const command = input.command || Shell.preferred(Config.latest(yield* config.entries(), "shell"))
-      const args = Shell.login(command) ? [...(input.args ?? []), "-l"] : [...(input.args ?? [])]
-      const cwd = input.cwd || location.directory
+      const configured = Config.latest(yield* config.entries(), "shell")
+      const commands = input.command ? [input.command] : Shell.candidates(configured)
+      const cwd = existsSync(input.cwd || location.directory) ? input.cwd || location.directory : homedir()
       const env = {
         ...process.env,
         ...input.env,
@@ -180,9 +182,27 @@ const layer = Layer.effect(
         env.LC_CTYPE = "C.UTF-8"
         env.LANG = "C.UTF-8"
       }
-      yield* Effect.logInfo("creating session", { id, cmd: command, args, cwd })
       const { spawn } = yield* Effect.promise(() => pty())
-      const proc = yield* Effect.sync(() => spawn(command, args, { name: "xterm-256color", cwd, env }))
+      // A shell that is configured but missing, or one the platform refuses to
+      // start, must not leave the user without a terminal: try the next one.
+      let command = commands[0]
+      let args: string[] = []
+      let proc: ReturnType<typeof spawn> | undefined
+      let failure: unknown
+      for (const candidate of commands) {
+        const candidateArgs = Shell.login(candidate) ? [...(input.args ?? []), "-l"] : [...(input.args ?? [])]
+        yield* Effect.logInfo("creating session", { id, cmd: candidate, args: candidateArgs, cwd })
+        try {
+          proc = spawn(candidate, candidateArgs, { name: "xterm-256color", cwd, env })
+          command = candidate
+          args = candidateArgs
+          break
+        } catch (error) {
+          failure = error
+          yield* Effect.logWarning("terminal shell failed to start", { cmd: candidate, error: String(error) })
+        }
+      }
+      if (!proc) return yield* Effect.die(failure ?? new Error("No shell could be started"))
       const info: Info = {
         id,
         title: input.title || `Terminal ${id.slice(-4)}`,

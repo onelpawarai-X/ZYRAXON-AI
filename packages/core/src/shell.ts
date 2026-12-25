@@ -227,6 +227,12 @@ preferred.reset = () => {
   defaultPreferred = undefined
 }
 
+/** The preferred shell first, then every other shell that could start a terminal. */
+export function candidates(configShell?: string) {
+  const rest = process.platform === "win32" ? [...win(), "powershell.exe", "cmd.exe"] : [fallback(), "/bin/bash", "/bin/sh"]
+  return Array.from(new Set([preferred(configShell), ...rest].filter((item): item is string => Boolean(item))))
+}
+
 export function acceptable(configShell?: string) {
   if (configShell) return select(configShell, { acceptable: true })
   defaultAcceptable ??= select(process.env.SHELL, { acceptable: true })
