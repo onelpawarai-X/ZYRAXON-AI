@@ -16,7 +16,7 @@ import contextMenu from "electron-context-menu"
 import type { ServerReadyData, PreviewState } from "../preload/types"
 import { checkAppExists, resolveAppPath } from "./apps"
 import { CHANNEL } from "./constants"
-import { readRemoteAccess, registerRemoteAccessIpc } from "./remote-access"
+import { registerRemoteAccessIpc } from "./remote-access"
 import { registerIpcHandlers, sendDeepLinks, sendMenuCommand, broadcastPreviewState, closeCloudAgentWindow } from "./ipc"
 import { forwardInitializationFailure } from "./initialization"
 import { exportDebugLogs, initCrashReporter, initLogging, startNetLog, write as writeLog } from "./logging"
@@ -378,9 +378,6 @@ const main = Effect.gen(function* () {
       if (!Number.isNaN(parsed)) return parsed
     }
 
-    const remote = readRemoteAccess()
-    if (remote.enabled) return remote.port
-
     const res = yield* Deferred.make<number, unknown>()
     const srv = createServer()
     srv.on("error", (e) => Deferred.failSync(res, () => e))
@@ -397,15 +394,10 @@ const main = Effect.gen(function* () {
 
     return yield* Deferred.await(res)
   })
-  const remoteAccess = readRemoteAccess()
-  // The app always talks to its own server over loopback. Remote access only
-  // widens what the server listens on, and pins a stable password so a link made
-  // in Settings keeps working after a restart.
   const hostname = "127.0.0.1"
-  const bindHostname = remoteAccess.enabled ? "0.0.0.0" : hostname
   const url = `http://${hostname}:${port}`
-  const password = remoteAccess.enabled ? remoteAccess.token : randomUUID()
-  registerRemoteAccessIpc({ relaunch: () => relaunch(), runningEnabled: remoteAccess.enabled })
+  const password = randomUUID()
+  registerRemoteAccessIpc({ internal: { url, password }, userDataPath: app.getPath("userData") })
 
   // ─── CRITICAL: Show UI FIRST, fork sidecar in background ──────────────
   // Restore windows immediately,
@@ -448,7 +440,7 @@ const main = Effect.gen(function* () {
         useEnvProxy()
 
         logger.log("spawning sidecar", { url })
-        const { listener, health } = await spawnLocalServer(bindHostname, port, password, {
+        const { listener, health } = await spawnLocalServer(hostname, port, password, {
           userDataPath: app.getPath("userData"),
           onStdout: (message) => {
             console.log("[Main] Server stdout:", message)
