@@ -74,6 +74,11 @@ const api: ElectronAPI = {
     },
   },
   consumeInitialDeepLinks: () => ipcRenderer.invoke("consume-initial-deep-links"),
+  remoteAccess: {
+    get: () => ipcRenderer.invoke("remote-access:get"),
+    set: (patch) => ipcRenderer.invoke("remote-access:set", patch),
+    apply: () => ipcRenderer.invoke("remote-access:apply"),
+  },
   getDefaultServerUrl: () => ipcRenderer.invoke("get-default-server-url"),
   setDefaultServerUrl: (url) => ipcRenderer.invoke("set-default-server-url", url),
   isFirstLaunchOnboardingPending: () => ipcRenderer.invoke("is-first-launch-onboarding-pending"),

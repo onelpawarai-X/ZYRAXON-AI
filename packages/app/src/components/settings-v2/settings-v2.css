@@ -2720,3 +2720,234 @@
 .settings-v2-section-title {
   margin: 0;
 }
+
+/* --- One grain for the whole app (same material as the cloud agent) --- */
+:root {
+  --zy-tex-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23b)'/%3E%3C/svg%3E");
+  --zy-tex-opacity: 0.05;
+}
+html[data-color-scheme="light"] {
+  --zy-tex-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23b)'/%3E%3C/svg%3E");
+  --zy-tex-opacity: 0.07;
+}
+.zy-grain {
+  position: relative;
+  isolation: isolate;
+}
+.zy-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--zy-tex-a);
+  background-size: 200px 200px;
+  opacity: var(--zy-tex-opacity);
+}
+[data-component="dialog-v2"][data-variant="settings"] [data-slot="dialog-container"],
+.settings-v2-rail {
+  position: relative;
+  isolation: isolate;
+}
+[data-component="dialog-v2"][data-variant="settings"] [data-slot="dialog-container"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--zy-tex-a);
+  background-size: 200px 200px;
+  opacity: var(--zy-tex-opacity);
+}
+
+/* --- Sidebar rail: no scroll thumb --- */
+.settings-v2-rail,
+.settings-v2-rail-groups {
+  scrollbar-width: none;
+}
+.settings-v2-rail::-webkit-scrollbar,
+.settings-v2-rail-groups::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- Every settings page: same width, same alignment --- */
+.settings-v2-tab-body,
+.settings-v2-page {
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
+}
+.settings-v2-card {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* A list inside a card is the card's own body, not a second box */
+.settings-v2-card [data-component="settings-v2-list"] {
+  padding-inline: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* --- About: flush with the page, no boxes --- */
+.zy-about {
+  gap: 40px;
+  max-width: 860px;
+}
+.zy-about-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.zy-about-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--v2-text-text-base);
+}
+.zy-about-tagline {
+  margin: 0;
+  font-size: 15px;
+  color: var(--v2-text-text-muted);
+}
+.zy-about-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  font-size: 12.5px;
+  color: var(--v2-text-text-muted);
+}
+.zy-about-facts b {
+  margin-left: 4px;
+  font-weight: 560;
+  color: var(--v2-text-text-base);
+}
+.zy-about-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zy-about-heading {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 640;
+  color: var(--v2-text-text-base);
+}
+.zy-about-text {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: var(--v2-text-text-muted);
+}
+.zy-about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 28px 40px;
+}
+.zy-about-pillar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zy-about-pillar-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--v2-text-text-base);
+}
+.zy-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  font-size: 13.5px;
+}
+.zy-about-linkbtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--v2-text-text-accent);
+  cursor: pointer;
+}
+.zy-about-linkbtn:hover {
+  color: var(--v2-text-text-accent-hover);
+}
+
+/* --- Notices viewer --- */
+.zy-notices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+.zy-notice-row {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--v2-border-border-muted);
+}
+.zy-notice-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.zy-notice-name {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12.5px;
+  color: var(--v2-text-text-base);
+}
+.zy-notice-meta,
+.zy-notice-copy {
+  font-size: 12px;
+  color: var(--v2-text-text-muted);
+}
+.zy-notice-links {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+}
+.zy-notice-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+}
+.zy-notice-group-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--v2-text-text-base);
+}
+.zy-notice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.zy-notice-chip {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 11.5px;
+  color: var(--v2-text-text-muted);
+}
+.zy-notice-chip::after {
+  content: " ·";
+}
+
+.zy-remote-bases {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.zy-remote-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 420px;
+}
+.zy-remote-code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}

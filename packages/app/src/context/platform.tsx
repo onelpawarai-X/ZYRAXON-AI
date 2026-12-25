@@ -83,6 +83,12 @@ type PlatformBase = {
   fetch?: typeof fetch
 
   /** Get the configured default server URL (platform-specific) */
+  /** Desktop only: let other devices open this app through a link */
+  remoteAccess?: {
+    get(): Promise<{ enabled: boolean; port: number; token: string; addresses: string[]; active: boolean }>
+    set(patch: { enabled?: boolean; rotate?: boolean; port?: number }): Promise<{ enabled: boolean; port: number; token: string; addresses: string[]; active: boolean }>
+    apply(): Promise<void>
+  }
   getDefaultServer?(): Promise<ServerConnection.Key | null>
 
   /** Set the default server URL to use on app startup (platform-specific) */

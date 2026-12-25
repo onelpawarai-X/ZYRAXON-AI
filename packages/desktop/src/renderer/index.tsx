@@ -273,6 +273,7 @@ const createPlatform = (windowState: DesktopWindowState): Platform => {
       return fetch(input, init)
     },
 
+    remoteAccess: window.api.remoteAccess,
     getDefaultServer: async () => {
       const url = await window.api.getDefaultServerUrl().catch(() => null)
       if (!url) return null

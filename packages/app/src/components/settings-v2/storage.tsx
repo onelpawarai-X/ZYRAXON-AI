@@ -4,6 +4,8 @@ import { type Component, For, Show, createMemo, createResource, createSignal } f
 import { Icon } from "@zyraxon-ai/ui/icon"
 import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { useLanguage } from "@/context/language"
+import { useLayout } from "@/context/layout"
+import { useServerSync } from "@/context/server-sync"
 import { useServerSDK } from "@/context/server-sdk"
 import { SettingsListV2 } from "./parts/list"
 import { SettingsRowV2 } from "./parts/row"
@@ -51,6 +53,11 @@ const OLDER_WINDOWS = [
  */
 export const SettingsStorageV2: Component<{ directory?: () => string | undefined }> = (props) => {
   const language = useLanguage()
+  const layout = useLayout()
+  const serverSync = useServerSync()
+  const worktree = () =>
+    layout.home.selection().directory ?? layout.projects.list()[0]?.worktree ?? serverSync().data.path.home
+  const instance = () => serverSync().data.path.directory
   const sdk = useServerSDK()
   const [busy, setBusy] = createSignal<"compact" | "purge" | undefined>()
   const [notice, setNotice] = createSignal<string>()
@@ -172,6 +179,22 @@ export const SettingsStorageV2: Component<{ directory?: () => string | undefined
               {language.t("settings.storage.purge.action")}
             </ButtonV2>
           </div>
+        </SettingsRowV2>
+      </SettingsListV2>
+
+      <h3 class="settings-v2-section-title">{language.t("settings.advanced.paths")}</h3>
+      <SettingsListV2>
+        <SettingsRowV2 title={language.t("settings.advanced.project")} description={worktree()}>
+          <div class="settings-v2-mono">{language.t("common.default")}</div>
+        </SettingsRowV2>
+        <SettingsRowV2 title={language.t("settings.advanced.instance")} description={instance()}>
+          <div class="settings-v2-mono">—</div>
+        </SettingsRowV2>
+        <SettingsRowV2
+          title={language.t("settings.advanced.config")}
+          description={language.t("settings.advanced.config.description")}
+        >
+          <div class="settings-v2-mono">zyraxon.jsonc</div>
         </SettingsRowV2>
       </SettingsListV2>
 

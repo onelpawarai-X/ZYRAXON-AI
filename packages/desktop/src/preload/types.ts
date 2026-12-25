@@ -220,6 +220,11 @@ export type ElectronAPI = {
   updater: UpdaterAPI
   tools: ToolsAPI
   consumeInitialDeepLinks: () => Promise<string[]>
+  remoteAccess: {
+    get: () => Promise<RemoteAccessState>
+    set: (patch: { enabled?: boolean; rotate?: boolean; port?: number }) => Promise<RemoteAccessState>
+    apply: () => Promise<void>
+  }
   getDefaultServerUrl: () => Promise<string | null>
   setDefaultServerUrl: (url: string | null) => Promise<void>
   isFirstLaunchOnboardingPending: () => Promise<boolean>
@@ -397,4 +402,12 @@ export type ElectronAPI = {
     clickCaptcha: () => Promise<{ success: boolean; error?: string }>
     destroy: () => Promise<{ success: boolean; error?: string }>
   }
+}
+
+export type RemoteAccessState = {
+  enabled: boolean
+  port: number
+  token: string
+  addresses: string[]
+  active: boolean
 }
