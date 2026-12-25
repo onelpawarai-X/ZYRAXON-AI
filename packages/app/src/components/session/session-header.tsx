@@ -595,21 +595,6 @@ function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsState }) {
           />
         </TooltipV2>
       </Show>
-      <TooltipV2
-        class="shrink-0"
-        placement="bottom"
-        value="Subscription Plans"
-      >
-        <IconButtonV2
-          type="button"
-          variant="ghost-muted"
-          size="large"
-          class="!w-9 shrink-0"
-          onClick={props.state.onOpenSubscription}
-          aria-label="Subscription Plans"
-          icon={<IconV2 name="globe" />}
-        />
-      </TooltipV2>
     </div>
   )
 }

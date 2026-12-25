@@ -2537,8 +2537,8 @@ const queueEnabled = createMemo(() => {
               down or hides it behind the terminal. */}
           <Show when={isDesktop() && terminalOpen()}>
             <div
-              class="min-w-0 h-full flex flex-none"
-              style={{ width: `${layout.terminal.width()}px` }}
+              class="min-w-[280px] h-full flex flex-[0_1_auto]"
+              style={{ width: `${layout.terminal.width()}px`, "max-width": desktopV2ReviewOpen() ? "36%" : "100%" }}
             >
               <TerminalPanelV2 />
             </div>
