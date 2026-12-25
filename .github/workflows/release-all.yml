@@ -158,7 +158,18 @@ jobs:
     timeout-minutes: 15
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    outputs:
+      # The tag carries a `v` prefix; the version string does not. Resolved here
+      # because workflow expressions have no way to strip it, and every build job
+      # needs it: without it the build scripts fall back to the free-tier string,
+      # so the CLI and the desktop server would report a version that is not the
+      # one being released.
+      version: ${{ steps.version.outputs.value }}
     steps:
+      - name: Resolve the release version
+        id: version
+        run: echo "value=${TAG#v}" >> "$GITHUB_OUTPUT"
+
       - name: Delete every existing asset on the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -189,6 +200,7 @@ jobs:
     timeout-minutes: 60
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -257,6 +269,21 @@ jobs:
         # missing token. This workflow owns the upload, below.
         run: bunx electron-builder --linux --x64 --config electron-builder.config.ts --publish never
 
+      - name: The Linux packages carry the release version
+        working-directory: packages/desktop/dist
+        run: |
+          set -euo pipefail
+          for deb in *.deb; do
+            version=$(dpkg-deb -f "$deb" Version)
+            echo "  $deb -> $version"
+            if [ "$version" != "$ZYRAXON_VERSION" ]; then
+              echo "::error::$deb is version $version, expected $ZYRAXON_VERSION"
+              exit 1
+            fi
+          done
+          grep -qx "version: $ZYRAXON_VERSION" latest-linux.yml \
+            || { echo "::error::latest-linux.yml does not name $ZYRAXON_VERSION"; exit 1; }
+
       - name: Attach Linux desktop assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -291,6 +318,7 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
       # Code signing: Windows shows "Unknown Publisher" unless the installer and
       # the app executable carry a trusted Authenticode signature. Prefer Azure
       # Trusted Signing; a base64 PFX in WINDOWS_CERTIFICATE is the fallback.
@@ -407,6 +435,15 @@ jobs:
             Write-Warning $message
           }
 
+      - name: The Windows updater metadata carries the release version
+        shell: bash
+        working-directory: packages/desktop/dist
+        run: |
+          set -euo pipefail
+          head -n 1 latest.yml
+          grep -qx "version: $ZYRAXON_VERSION" latest.yml \
+            || { echo "::error::latest.yml does not name $ZYRAXON_VERSION"; exit 1; }
+
       - name: Attach Windows desktop assets
         shell: bash
         env:
@@ -443,6 +480,7 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -504,6 +542,14 @@ jobs:
         # an Intel app too.
         run: bunx electron-builder --mac --x64 --arm64 --config electron-builder.config.ts --publish never
 
+      - name: The macOS updater metadata carries the release version
+        working-directory: packages/desktop/dist
+        run: |
+          set -euo pipefail
+          head -n 1 latest-mac.yml
+          grep -qx "version: $ZYRAXON_VERSION" latest-mac.yml \
+            || { echo "::error::latest-mac.yml does not name $ZYRAXON_VERSION"; exit 1; }
+
       - name: Attach macOS desktop assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -526,6 +572,7 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -565,6 +612,49 @@ jobs:
         run: bun run --cwd packages/sdk/js build
       - run: bun run --cwd packages/cli script/build.ts --os=linux
       - run: bun run --cwd packages/cli script/package-release.ts
+      - name: Each archive holds one executable at the release version
+        working-directory: packages/cli/release
+        run: |
+          python3 - <<'PY'
+          import glob, os, sys, tarfile, zipfile
+          expected = os.environ["ZYRAXON_VERSION"]
+          print(f"release version {expected}")
+          bad = []
+          for path in sorted(glob.glob("*.tar.gz") + glob.glob("*.zip")):
+              if path.endswith(".tar.gz"):
+                  with tarfile.open(path) as archive:
+                      members = archive.getmembers()
+                      names = [member.name for member in members]
+                      modes = {member.name: member.mode & 0o777 for member in members}
+              else:
+                  with zipfile.ZipFile(path) as archive:
+                      infos = archive.infolist()
+                      names = [info.filename for info in infos]
+                      modes = {info.filename: (info.external_attr >> 16) & 0o777 for info in infos}
+              if names != ["zyraxon"]:
+                  bad.append(f"{path} holds {names}, expected a single zyraxon")
+                  continue
+              mode = modes["zyraxon"]
+              print(f"  {path}: zyraxon {mode:04o}")
+              if mode != 0o755:
+                  bad.append(f"{path} stores zyraxon as {mode:04o}, expected 0755")
+          for problem in bad:
+              print("::error::" + problem)
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: The Linux binary reports the release version
+        working-directory: packages/cli/release
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          tar -xzf zyraxon-linux-x64.tar.gz -C "$tmp"
+          version=$("$tmp/zyraxon" --version)
+          echo "  zyraxon-linux-x64 -> $version"
+          case "$version" in
+            *"$ZYRAXON_VERSION"*) ;;
+            *) echo "::error::--version printed '$version', expected it to name $ZYRAXON_VERSION"; exit 1 ;;
+          esac
       - name: Attach Linux CLI archives
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -591,6 +681,7 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -630,17 +721,36 @@ jobs:
         run: bun run --cwd packages/sdk/js build
       - run: bun run --cwd packages/cli script/build.ts --os=darwin
       - run: bun run --cwd packages/cli script/package-release.ts
-      - name: Each archive holds one flat binary
+      - name: Each archive holds one executable at the release version
+        working-directory: packages/cli/release
         run: |
-          set -euo pipefail
-          cd packages/cli/release
-          for archive in *.zip; do
-            contents=$(unzip -Z1 "$archive")
-            if [ "$contents" != "zyraxon" ]; then
-              echo "::error::$archive should hold a single entry named zyraxon, holds: $contents"; exit 1
-            fi
-            echo "  $archive -> $contents"
-          done
+          python3 - <<'PY'
+          import glob, os, sys, tarfile, zipfile
+          expected = os.environ["ZYRAXON_VERSION"]
+          print(f"release version {expected}")
+          bad = []
+          for path in sorted(glob.glob("*.tar.gz") + glob.glob("*.zip")):
+              if path.endswith(".tar.gz"):
+                  with tarfile.open(path) as archive:
+                      members = archive.getmembers()
+                      names = [member.name for member in members]
+                      modes = {member.name: member.mode & 0o777 for member in members}
+              else:
+                  with zipfile.ZipFile(path) as archive:
+                      infos = archive.infolist()
+                      names = [info.filename for info in infos]
+                      modes = {info.filename: (info.external_attr >> 16) & 0o777 for info in infos}
+              if names != ["zyraxon"]:
+                  bad.append(f"{path} holds {names}, expected a single zyraxon")
+                  continue
+              mode = modes["zyraxon"]
+              print(f"  {path}: zyraxon {mode:04o}")
+              if mode != 0o755:
+                  bad.append(f"{path} stores zyraxon as {mode:04o}, expected 0755")
+          for problem in bad:
+              print("::error::" + problem)
+          sys.exit(1 if bad else 0)
+          PY
       - name: Attach macOS CLI archives
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -664,6 +774,7 @@ jobs:
     timeout-minutes: 90
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      ZYRAXON_VERSION: ${{ needs.reset-assets.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -704,17 +815,36 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends zip
       - run: bun run --cwd packages/cli script/build.ts --os=win32
       - run: bun run --cwd packages/cli script/package-release.ts
-      - name: Each archive holds one flat binary
+      - name: Each archive holds one executable at the release version
+        working-directory: packages/cli/release
         run: |
-          set -euo pipefail
-          cd packages/cli/release
-          for archive in *.zip; do
-            contents=$(unzip -Z1 "$archive")
-            if [ "$contents" != "zyraxon" ]; then
-              echo "::error::$archive should hold a single entry named zyraxon, holds: $contents"; exit 1
-            fi
-            echo "  $archive -> $contents"
-          done
+          python3 - <<'PY'
+          import glob, os, sys, tarfile, zipfile
+          expected = os.environ["ZYRAXON_VERSION"]
+          print(f"release version {expected}")
+          bad = []
+          for path in sorted(glob.glob("*.tar.gz") + glob.glob("*.zip")):
+              if path.endswith(".tar.gz"):
+                  with tarfile.open(path) as archive:
+                      members = archive.getmembers()
+                      names = [member.name for member in members]
+                      modes = {member.name: member.mode & 0o777 for member in members}
+              else:
+                  with zipfile.ZipFile(path) as archive:
+                      infos = archive.infolist()
+                      names = [info.filename for info in infos]
+                      modes = {info.filename: (info.external_attr >> 16) & 0o777 for info in infos}
+              if names != ["zyraxon"]:
+                  bad.append(f"{path} holds {names}, expected a single zyraxon")
+                  continue
+              mode = modes["zyraxon"]
+              print(f"  {path}: zyraxon {mode:04o}")
+              if mode != 0o755:
+                  bad.append(f"{path} stores zyraxon as {mode:04o}, expected 0755")
+          for problem in bad:
+              print("::error::" + problem)
+          sys.exit(1 if bad else 0)
+          PY
       - name: Attach Windows CLI archives
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
