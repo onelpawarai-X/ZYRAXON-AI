@@ -19,6 +19,8 @@ import {
   CloudError,
   createConversation,
   rememberConversation,
+  agentAccess,
+  openLive,
   readEvents,
   sendMessage,
   streamEvents,
@@ -28,6 +30,14 @@ import {
 } from "@/utils/cloud-client"
 import { CloudContract } from "@zyraxon-ai/core/cloud/contract"
 import { useModels } from "@/context/models"
+import { useSettings } from "@/context/settings"
+import { useLayout } from "@/context/layout"
+import { TerminalPanelV2 } from "@/pages/session/terminal-panel-v2"
+import { useSessionLayout } from "@/pages/session/session-layout"
+import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"
+import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
+import { TextShimmer } from "@zyraxon-ai/ui/text-shimmer"
+import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 
 /**
  * A cloud conversation, drawn with the session UI's own parts.
@@ -107,9 +117,29 @@ function reasoningPart(id: string, messageID: string, value: string, at: number)
   return { id, sessionID: SESSION_ID, messageID, type: "reasoning", text: value, time: { start: at } }
 }
 
+const SHELL_TOOLS = new Set(["terminal", "bash", "shell", "execute_bash", "execute_terminal", "run_command", "run_terminal_cmd"])
+
+/**
+ * The cloud and the device name the same tool differently ("terminal", "cloud_bash").
+ * A session draws one card per tool, so the names and arguments are mapped onto the
+ * ones the session's cards read; the command and its output then show as they do there.
+ */
+function normalizeTool(name: string | undefined, args: Record<string, unknown> | undefined) {
+  const local = (name ?? "tool").replace(/^cloud_/, "")
+  const input = args ?? {}
+  if (!SHELL_TOOLS.has(local)) return { tool: local, input }
+  const pick = (...keys: string[]) => {
+    for (const key of keys) {
+      const value = input[key]
+      if (typeof value === "string" && value) return value
+    }
+    return ""
+  }
+  return { tool: "bash", input: { ...input, command: pick("command", "cmd", "code", "input", "script") } }
+}
+
 function toolPart(id: string, messageID: string, event: CloudEvent, at: number): ToolPart {
-  const input = event.args ?? {}
-  const tool = event.tool ?? "tool"
+  const { tool, input } = normalizeTool(event.tool, event.args)
   const base = { id, sessionID: SESSION_ID, messageID, type: "tool" as const, callID: event.callId ?? id, tool }
   if (event.output !== undefined)
     return {
@@ -135,7 +165,7 @@ function toolPart(id: string, messageID: string, event: CloudEvent, at: number):
 function settleTool(parts: Part[], event: CloudEvent, at: number) {
   const tool = event.tool
   const last = parts.at(-1)
-  if (last && last.type === "tool" && (!tool || last.tool === tool)) {
+  if (last && last.type === "tool" && (!tool || last.tool === normalizeTool(tool, undefined).tool)) {
     parts[parts.length - 1] = toolPart(last.id, last.messageID, event, at)
     return
   }
@@ -175,6 +205,16 @@ function appendText(
   parts.push(kind === "text" ? textPart(id, messageID, value, at) : reasoningPart(id, messageID, value, at))
 }
 
+/** A settled event repeats the thinking its deltas already wrote. */
+function alreadyThought(parts: Part[], text: string) {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const part = parts[i]
+    if (part.type === "reasoning") return part.text.includes(text.trim())
+    if (part.type === "tool") return false
+  }
+  return false
+}
+
 /** A settled message repeats what its deltas already wrote. */
 function alreadySpoken(parts: Part[], text: string) {
   const last = parts.at(-1)
@@ -209,7 +249,7 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
     }
     if (kind === "action" || kind === "tool") {
       const thinking = event.reasoning ?? event.text
-      if (thinking)
+      if (thinking && !alreadyThought(current.assistant.parts, thinking))
         appendText(current.assistant.parts, messageID, "reasoning", thinking, at, `r-${event.id}`)
       current.assistant.parts.push(toolPart(`p-${event.id}`, messageID, event, at))
       continue
@@ -220,7 +260,7 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
     }
     // A settled message repeats the thinking its deltas already wrote; adding it
     // again would push the thought box below the answer.
-    if (event.reasoning && !current.assistant.parts.some((part) => part.type === "reasoning"))
+    if (event.reasoning && !alreadyThought(current.assistant.parts, event.reasoning))
       appendText(current.assistant.parts, messageID, "reasoning", event.reasoning, at, `r-${event.id}`)
     if (body && !alreadySpoken(current.assistant.parts, body))
       appendText(current.assistant.parts, messageID, "text", body, at, `t-${event.id}`)
@@ -228,11 +268,85 @@ function buildTurns(events: readonly CloudEvent[]): Turn[] {
   return turns.filter((turn) => turn.assistant.parts.length > 0 || turn.user)
 }
 
+/** One quiet line: "Thinking", and a click opens what the agent thought and did. */
+function ThinkingLine(props: { live?: boolean; count?: number; open?: boolean; onToggle?: () => void }) {
+  const language = useLanguage()
+  const expandable = () => !!props.onToggle
+  return (
+    <button
+      type="button"
+      class="inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12px] text-v2-text-text-faint outline-none transition-colors hover:text-v2-text-text-muted focus-visible:ring-2 focus-visible:ring-v2-border-border-focus disabled:cursor-default"
+      onClick={() => props.onToggle?.()}
+      disabled={!expandable()}
+      aria-expanded={expandable() ? !!props.open : undefined}
+    >
+      <TextShimmer text={language.t("cloud.thinking")} active={props.live} />
+      <Show when={expandable()}>
+        <IconV2
+          name="outline-chevron-down"
+          class={`size-3 transition-transform duration-200 ${props.open ? "rotate-180" : ""}`}
+        />
+      </Show>
+    </button>
+  )
+}
+
+type Segment = { kind: "text" | "work"; parts: Part[] }
+
+/**
+ * A turn the way the session draws it: the agent's words in the open, and
+ * everything it thought and did between them folded behind one "Thinking" line.
+ * With thinking switched off in Settings, only the words and the commands it ran remain.
+ */
+function segmentsOf(parts: Part[], showThinking: boolean): Segment[] {
+  const out: Segment[] = []
+  for (const part of parts) {
+    if (part.type === "text") {
+      out.push({ kind: "text", parts: [part] })
+      continue
+    }
+    if (!showThinking) {
+      if (part.type === "tool" && part.tool === "bash") out.push({ kind: "text", parts: [part] })
+      continue
+    }
+    const last = out.at(-1)
+    if (last?.kind === "work") last.parts.push(part)
+    else out.push({ kind: "work", parts: [part] })
+  }
+  return out
+}
+
+function TurnView(props: { turn: Turn; showThinking: boolean; live: boolean }) {
+  const segments = createMemo(() => segmentsOf(props.turn.assistant.parts, props.showThinking))
+  const [open, setOpen] = createStore<Record<number, boolean>>({})
+  return (
+    <For each={segments()}>
+      {(segment, index) => (
+        <Show
+          when={segment.kind === "work"}
+          fallback={<Message message={props.turn.assistant.message} parts={segment.parts} showReasoningSummaries={false} />}
+        >
+          <div class="flex flex-col gap-2">
+            <ThinkingLine
+              live={props.live && index() === segments().length - 1}
+              open={!!open[index()]}
+              onToggle={() => setOpen(index(), !open[index()])}
+            />
+            <Show when={open[index()]}>
+              <div class="ml-2 border-l border-v2-border-border-weak pl-3">
+                <Message message={props.turn.assistant.message} parts={segment.parts} showReasoningSummaries />
+              </div>
+            </Show>
+          </div>
+        </Show>
+      )}
+    </For>
+  )
+}
+
 const CACHE_PREFIX = "zyraxon.cloud.events."
 const PAGE_SIZE = 50
 const IDLE_STATUS = new Set(["finished", "idle", "waiting_for_user_input", "stuck", "error", "paused", "stopped"])
-/** A status older than this is history, not a turn in progress. */
-const FRESH_MS = 90_000
 /** A turn that has been silent this long is over, whatever its last status said. */
 const SILENT_MS = 180_000
 /** The newest history a conversation opens with: at least this many of the person's messages. */
@@ -253,7 +367,10 @@ function readCache(id: string): CloudEvent[] {
 
 function writeCache(id: string, events: readonly CloudEvent[]) {
   try {
-    localStorage.setItem(CACHE_PREFIX + id, JSON.stringify(events.slice(-120)))
+    localStorage.setItem(
+      CACHE_PREFIX + id,
+      JSON.stringify(events.filter((event) => event.type !== "StreamingDeltaEvent" && event.type !== "delta").slice(-120)),
+    )
   } catch {
     return
   }
@@ -277,6 +394,10 @@ export default function CloudSessionPage() {
   const language = useLanguage()
   const cloud = useCloudConversations()
   const dialog = useDialog()
+  const settings = useSettings()
+  const layout = useLayout()
+  const { view } = useSessionLayout()
+  const terminalOpen = () => view().terminal.opened()
 
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [mode, setMode] = createSignal("general")
@@ -345,10 +466,16 @@ export default function CloudSessionPage() {
   }
 
   const noteStatus = (incoming: readonly CloudEvent[]) => {
+    // How recent the conversation is comes from its newest event of any kind: a long
+    // tool call writes no status for minutes, but its events keep the turn alive.
+    const newest = incoming.reduce((latest, event) => Math.max(latest, Date.parse(event.timestamp) || 0), 0)
+    const age = Date.now() - newest
     for (const event of incoming) {
       if (event.type !== "status" || !event.status) continue
-      const age = Date.now() - (Date.parse(event.timestamp) || 0)
-      setRunning(!IDLE_STATUS.has(event.status) && age < FRESH_MS)
+      // The conversation's own state wins over the last status in the log: a stopped
+      // or sleeping conversation is not working, whatever its history ended on.
+      const parked = /stop|paus|sleep|archiv/i.test(active()?.status ?? "")
+      setRunning(!IDLE_STATUS.has(event.status.toLowerCase()) && !parked && age < SILENT_MS)
     }
   }
 
@@ -446,6 +573,31 @@ export default function CloudSessionPage() {
     }
   }
 
+  // Every token as the model writes it. The log read below carries what settles; this
+  // carries the words in between. It never moves the log's cursor, because its events
+  // are stamped now and the settled ones they precede are not.
+  const live = async (key: string, id: string, signal: AbortSignal) => {
+    let wait = 1500
+    while (!signal.aborted && conversationID() === id) {
+      const access = await agentAccess(key, id)
+      if (signal.aborted) return
+      if (!access) {
+        await new Promise((resolve) => setTimeout(resolve, wait))
+        wait = Math.min(wait * 2, 15000)
+        continue
+      }
+      await new Promise<void>((resolve) => {
+        const socket = openLive(access, id, {
+          onEvent: (event) => append([event]),
+          onClose: () => resolve(),
+        })
+        if (!socket) return resolve()
+        signal.addEventListener("abort", () => (socket.close(), resolve()), { once: true })
+      })
+      await new Promise((resolve) => setTimeout(resolve, wait))
+    }
+  }
+
   const follow = async (id: string) => {
     const key = cloud.token()
     if (!key) return
@@ -453,6 +605,7 @@ export default function CloudSessionPage() {
     const next = new AbortController()
     controller = next
     let wait = 800
+    void live(key, id, next.signal)
     while (!next.signal.aborted && conversationID() === id) {
       const streamed = await streamEvents(
         key,
@@ -614,7 +767,8 @@ export default function CloudSessionPage() {
 
 
   return (
-    <div class="relative flex size-full min-h-0 flex-col overflow-hidden bg-v2-background-bg-base text-v2-text-text-base">
+    <div class="relative flex size-full min-h-0 gap-2 overflow-hidden bg-v2-background-bg-base p-2 text-v2-text-text-base">
+     <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-v2-background-bg-base">
       <Show
         when={cloud.connected()}
         fallback={
@@ -633,13 +787,24 @@ export default function CloudSessionPage() {
           </div>
         }
       >
-        <Show when={heading()}>
-          <div class="mx-auto flex h-12 w-full max-w-3xl shrink-0 items-center px-2.5">
-            <h1 class="w-fit min-w-0 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
-              {heading()}
-            </h1>
-          </div>
-        </Show>
+        <div class="flex h-12 w-full shrink-0 items-center gap-2 px-4">
+          <h1 class="min-w-0 flex-1 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
+            {heading()}
+          </h1>
+          <TooltipV2 placement="bottom" value={language.t("command.terminal.toggle")}>
+            <IconButtonV2
+              type="button"
+              variant="ghost-muted"
+              size="large"
+              class="!w-9 shrink-0"
+              state={terminalOpen() ? "pressed" : undefined}
+              icon={<IconV2 name={terminalOpen() ? "terminal-active" : "terminal"} />}
+              aria-label={language.t("command.terminal.toggle")}
+              aria-expanded={terminalOpen()}
+              onClick={() => view().terminal.toggle()}
+            />
+          </TooltipV2>
+        </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4" onScroll={onScroll}>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
             <Show when={pulling()}>
@@ -647,23 +812,22 @@ export default function CloudSessionPage() {
             </Show>
             <DataProvider data={emptyData} directory="">
               <For each={turns()}>
-                {(turn) => (
+                {(turn, index) => (
                   <>
                     <Show when={turn.user}>
                       {(user) => <Message message={user().message} parts={user().parts} />}
                     </Show>
-                    <Show when={turn.assistant.parts.length > 0}>
-                      <Message message={turn.assistant.message} parts={turn.assistant.parts} />
-                    </Show>
+                    <TurnView
+                      turn={turn}
+                      showThinking={settings.general.showReasoningSummaries()}
+                      live={running() && index() === turns().length - 1}
+                    />
                   </>
                 )}
               </For>
             </DataProvider>
-            <Show when={running()}>
-              <div class="flex items-center gap-2 px-1 text-xs text-v2-text-text-muted" role="status">
-                <span class="size-1.5 rounded-full bg-v2-icon-icon-info-base animate-pulse" />
-                <span class="animate-pulse">{language.t("cloud.thinking")}</span>
-              </div>
+            <Show when={running() && settings.general.showReasoningSummaries() && (turns().at(-1)?.assistant.parts.length ?? 0) === 0}>
+              <ThinkingLine live />
             </Show>
           </div>
         </div>
@@ -677,6 +841,15 @@ export default function CloudSessionPage() {
               <p class="mt-1 text-xs text-red-500">{error()}</p>
             </Show>
           </div>
+        </div>
+      </Show>
+     </div>
+      <Show when={terminalOpen()}>
+        <div
+          class="h-full min-w-[280px] flex flex-[0_1_auto]"
+          style={{ width: `${layout.terminal.width()}px`, "max-width": "50%" }}
+        >
+          <TerminalPanelV2 />
         </div>
       </Show>
     </div>

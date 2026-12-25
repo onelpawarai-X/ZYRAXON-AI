@@ -85,9 +85,8 @@ type PlatformBase = {
   /** Get the configured default server URL (platform-specific) */
   /** Desktop only: let other devices open this app through a link */
   remoteAccess?: {
-    get(): Promise<{ enabled: boolean; port: number; token: string; addresses: string[]; active: boolean }>
-    set(patch: { enabled?: boolean; rotate?: boolean; port?: number }): Promise<{ enabled: boolean; port: number; token: string; addresses: string[]; active: boolean }>
-    apply(): Promise<void>
+    get(): Promise<RemoteAccessInfo>
+    set(patch: { enabled?: boolean; port?: number; username?: string; password?: string; tunnel?: boolean }): Promise<RemoteAccessInfo>
   }
   getDefaultServer?(): Promise<ServerConnection.Key | null>
 
@@ -132,6 +131,18 @@ type PlatformBase = {
 
   /** Record a fatal renderer error in platform logs (desktop only) */
   recordFatalRendererError?(error: FatalRendererErrorLog): Promise<void>
+}
+
+export type RemoteAccessInfo = {
+  enabled: boolean
+  port: number
+  username: string
+  password: string
+  addresses: string[]
+  listening: boolean
+  error: string
+  tunnel: boolean
+  tunnelState: { status: "off" | "starting" | "on" | "error"; url: string; message: string }
 }
 
 export type Platform = PlatformBase &

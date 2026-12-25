@@ -222,8 +222,13 @@ export type ElectronAPI = {
   consumeInitialDeepLinks: () => Promise<string[]>
   remoteAccess: {
     get: () => Promise<RemoteAccessState>
-    set: (patch: { enabled?: boolean; rotate?: boolean; port?: number }) => Promise<RemoteAccessState>
-    apply: () => Promise<void>
+    set: (patch: {
+      enabled?: boolean
+      port?: number
+      username?: string
+      password?: string
+      tunnel?: boolean
+    }) => Promise<RemoteAccessState>
   }
   getDefaultServerUrl: () => Promise<string | null>
   setDefaultServerUrl: (url: string | null) => Promise<void>
@@ -407,7 +412,11 @@ export type ElectronAPI = {
 export type RemoteAccessState = {
   enabled: boolean
   port: number
-  token: string
+  username: string
+  password: string
   addresses: string[]
-  active: boolean
+  listening: boolean
+  error: string
+  tunnel: boolean
+  tunnelState: { status: "off" | "starting" | "on" | "error"; url: string; message: string }
 }

@@ -357,3 +357,72 @@ export function stripTurnContext(text: string): string {
     /(?:\[system context — [^\]]*\]\n?)?<<<ZYRAXON-MODE-CONTRACT[\s\S]*?<<<END-ZYRAXON-MODE-CONTRACT>>>\n?(?:\[system context — [^\]]*\]\n?)*/
   return text.replace(modeBlock, "").replace(/^(?:\[system context — [^\]]*\]\n?)+/, "")
 }
+
+/**
+ * Where a conversation's live socket is, and the key that opens it.
+ *
+ * The event log only holds settled events, so a turn read from it alone arrives
+ * whole. The agent host streams every token on its socket; this reads the host and
+ * session key the account API keeps for the conversation.
+ */
+export async function agentAccess(key: string, id: string): Promise<{ base: string; sessionKey: string } | undefined> {
+  const response = await fetch(`${CLOUD_BASE}/app-conversations?ids=${encodeURIComponent(id)}`, {
+    headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+    cache: "no-store",
+  }).catch(() => undefined)
+  if (!response?.ok) return undefined
+  const body = await readJson(response)
+  const row = Array.isArray(body) ? body[0] : rows(body)[0]
+  if (!row || typeof row !== "object") return undefined
+  const data = row as Record<string, unknown>
+  const url = text(data, "conversation_url")
+  const sessionKey = text(data, "session_api_key")
+  if (!url || !sessionKey) return undefined
+  const base = url.includes("/api/conversations/") ? url.substring(0, url.indexOf("/api/conversations/")) : url
+  return { base, sessionKey }
+}
+
+/** Opens the live socket. `onClose` fires on any end, so the caller can reconnect. */
+export function openLive(
+  access: { base: string; sessionKey: string },
+  id: string,
+  handlers: { onEvent: (event: CloudEvent) => void; onClose: () => void },
+): { close(): void } | undefined {
+  const base = access.base.replace(/^https:/, "wss:").replace(/^http:/, "ws:")
+  const url = `${base}/sockets/events/${encodeURIComponent(id)}?session_api_key=${encodeURIComponent(access.sessionKey)}&resend_all=false`
+  let socket: WebSocket
+  try {
+    socket = new WebSocket(url)
+  } catch {
+    return undefined
+  }
+  socket.onmessage = (message) => {
+    if (typeof message.data !== "string") return
+    try {
+      const row = JSON.parse(message.data) as unknown
+      if (!row || typeof row !== "object") return
+      const data = row as Record<string, unknown>
+      let event = eventFrom(data)
+      if (data.kind === "ConversationStateUpdateEvent") {
+        // Only the execution status matters to the page; the rest is agent bookkeeping.
+        if (data.key !== "execution_status") return
+        event = { ...event, type: "status", status: String(data.value ?? "") }
+      }
+      if (!event.timestamp) event = { ...event, timestamp: new Date().toISOString() }
+      if (event.id) handlers.onEvent(event)
+    } catch {
+      // A malformed frame must not tear down the live feed.
+    }
+  }
+  socket.onclose = () => handlers.onClose()
+  socket.onerror = () => handlers.onClose()
+  return {
+    close() {
+      try {
+        socket.close()
+      } catch {
+        return
+      }
+    },
+  }
+}
