@@ -13,6 +13,7 @@ import { ServerHealthIndicator } from "@/components/server/server-row"
 import { useLanguage } from "@/context/language"
 import { ServerConnection, serverName } from "@/context/server"
 import { useServerManagementController } from "../dialog-select-server"
+import { RemoteAccessV2 } from "./remote-access"
 import { DialogServerV2 } from "./dialog-server-v2"
 import { SettingsListV2 } from "./parts/list"
 import { AddServerMenu, isWslServer, useFilteredWslServers, WslServerSettings } from "@/wsl/settings"
@@ -135,6 +136,7 @@ export const SettingsServersV2: Component = () => {
             </For>
           </SettingsListV2>
         </Show>
+        <RemoteAccessV2 />
       </div>
     </>
   )
