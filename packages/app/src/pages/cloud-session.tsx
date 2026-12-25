@@ -31,6 +31,11 @@ import {
 import { CloudContract } from "@zyraxon-ai/core/cloud/contract"
 import { useModels } from "@/context/models"
 import { useSettings } from "@/context/settings"
+import { useLayout } from "@/context/layout"
+import { TerminalPanelV2 } from "@/pages/session/terminal-panel-v2"
+import { useSessionLayout } from "@/pages/session/session-layout"
+import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"
+import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { TextShimmer } from "@zyraxon-ai/ui/text-shimmer"
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 
@@ -390,6 +395,9 @@ export default function CloudSessionPage() {
   const cloud = useCloudConversations()
   const dialog = useDialog()
   const settings = useSettings()
+  const layout = useLayout()
+  const { view } = useSessionLayout()
+  const terminalOpen = () => view().terminal.opened()
 
   const [events, setEvents] = createSignal<CloudEvent[]>([])
   const [mode, setMode] = createSignal("general")
@@ -759,7 +767,8 @@ export default function CloudSessionPage() {
 
 
   return (
-    <div class="relative flex size-full min-h-0 flex-col overflow-hidden bg-v2-background-bg-base text-v2-text-text-base">
+    <div class="relative flex size-full min-h-0 gap-2 overflow-hidden bg-v2-background-bg-base p-2 text-v2-text-text-base">
+     <div class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-v2-background-bg-base">
       <Show
         when={cloud.connected()}
         fallback={
@@ -778,13 +787,24 @@ export default function CloudSessionPage() {
           </div>
         }
       >
-        <Show when={heading()}>
-          <div class="mx-auto flex h-12 w-full max-w-3xl shrink-0 items-center px-2.5">
-            <h1 class="w-fit min-w-0 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
-              {heading()}
-            </h1>
-          </div>
-        </Show>
+        <div class="flex h-12 w-full shrink-0 items-center gap-2 px-4">
+          <h1 class="min-w-0 flex-1 truncate rounded-[6px] px-2 py-1 text-[13px] font-[530] leading-4 tracking-[-0.04px] text-v2-text-text-base">
+            {heading()}
+          </h1>
+          <TooltipV2 placement="bottom" value={language.t("command.terminal.toggle")}>
+            <IconButtonV2
+              type="button"
+              variant="ghost-muted"
+              size="large"
+              class="!w-9 shrink-0"
+              state={terminalOpen() ? "pressed" : undefined}
+              icon={<IconV2 name={terminalOpen() ? "terminal-active" : "terminal"} />}
+              aria-label={language.t("command.terminal.toggle")}
+              aria-expanded={terminalOpen()}
+              onClick={() => view().terminal.toggle()}
+            />
+          </TooltipV2>
+        </div>
         <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-4" onScroll={onScroll}>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
             <Show when={pulling()}>
@@ -821,6 +841,15 @@ export default function CloudSessionPage() {
               <p class="mt-1 text-xs text-red-500">{error()}</p>
             </Show>
           </div>
+        </div>
+      </Show>
+     </div>
+      <Show when={terminalOpen()}>
+        <div
+          class="h-full min-w-[280px] flex flex-[0_1_auto]"
+          style={{ width: `${layout.terminal.width()}px`, "max-width": "50%" }}
+        >
+          <TerminalPanelV2 />
         </div>
       </Show>
     </div>

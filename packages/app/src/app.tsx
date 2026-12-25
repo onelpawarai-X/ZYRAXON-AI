@@ -55,7 +55,8 @@ import { GlobalProvider, useGlobal } from "@/context/global"
 import { HighlightsProvider } from "@/context/highlights"
 import { SubscriptionProvider } from "@/context/subscription"
 import { LanguageProvider, type Locale, useLanguage } from "@/context/language"
-import { LayoutProvider } from "@/context/layout"
+import { LayoutProvider, useLayout } from "@/context/layout"
+import { TerminalProvider } from "@/context/terminal"
 import { ModelsProvider } from "@/context/models"
 import { CollabProvider } from "@/context/collab"
 import { NotificationProvider } from "@/context/notification"
@@ -758,13 +759,37 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Route>
       <Show when={settings.general.newLayoutDesigns()}>
         <Route path="/" component={NewHome} />
-        <Route path="/cloud/:id?" component={CloudSessionPage} />
+        <Route path="/cloud/:id?" component={CloudRoute} />
         <Route path="/:dir/session/:id" component={NewLayoutLegacySessionRedirect} />
         <Route path="/server/:serverKey/session/:id" component={TargetSessionRoute} />
       </Show>
       <Route path="/new-session" component={DraftRoute} />
       <Route path="/stream" component={StreamPage} />
     </>
+  )
+}
+
+/**
+ * A conversation lives in a workspace like any session: terminals open in a real
+ * folder, so the page runs inside the same providers a session does. The folder is
+ * the project the person last picked, or their home folder.
+ */
+function CloudRoute() {
+  const layout = useLayout()
+  const serverSync = useServerSync()
+  const directory = createMemo(
+    () => layout.home.selection().directory ?? layout.projects.list()[0]?.worktree ?? serverSync().data.path.home,
+  )
+  return (
+    <Show when={directory()} keyed>
+      {(dir) => (
+        <SDKProvider directory={() => dir}>
+          <TerminalProvider>
+            <CloudSessionPage />
+          </TerminalProvider>
+        </SDKProvider>
+      )}
+    </Show>
   )
 }
 
