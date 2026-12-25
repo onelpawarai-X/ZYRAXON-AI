@@ -1383,6 +1383,7 @@ export const dict = {
   "cloud.model.fixed": "এই কথোপকথনের মডেল ক্লাউডে নির্ধারিত",
   "cloud.running": "চলছে…",
   "cloud.thinking": "ভাবছি…",
+  "cloud.changes.empty": "এই কনভারসেশনে এজেন্ট এখনো কোনো ফাইল বদলায়নি।",
   "cloud.sent": "বার্তা পাঠানো হয়েছে",
   "cloud.failed": "বার্তা পাঠানো যায়নি",
   "cloud.model": "মডেল",
