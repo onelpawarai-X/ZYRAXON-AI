@@ -568,8 +568,17 @@
   border: 0;
   color: var(--v2-text-text-faint);
 }
+/* The whole conversations area scrolls under the wheel or a drag, with no bar drawn. */
+.zy-conv-scroll {
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.zy-conv-scroll::-webkit-scrollbar {
+  display: none;
+}
 [data-component="cloud-dock"] .session-scroll {
   max-height: none;
+  overflow: visible;
   padding: 2px 6px 8px;
   gap: 1px;
   scrollbar-width: none;

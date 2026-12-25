@@ -310,6 +310,7 @@ export function usePromptInputV2Controller(props: PromptInputV2ControllerProps):
     shouldQueue: props.shouldQueue,
     onQueue: props.onQueue,
     onAbort: props.onAbort,
+    sessionID: () => props.controls.session.id,
     onSubmit: props.onSubmit,
     model: props.controls.model.selection,
   })

@@ -142,10 +142,9 @@ export function NewSidebarRail(): JSX.Element {
         <div class="shrink-0 px-2.5 pt-2">
           <SidebarSessionTabs />
         </div>
-        <div class="shrink-0 px-2.5 pt-2">
+        <div class="zy-conv-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 pt-2">
           <SidebarCloudConversations />
         </div>
-        <div class="min-h-0 min-w-0 flex-1" />
       </div>
     </div>
   )

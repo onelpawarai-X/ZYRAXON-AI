@@ -18,7 +18,7 @@ import { base64Encode } from "@zyraxon-ai/core/util/encode"
 import "./sidebar-session-tabs.css"
 
 function matchRouteTab(route: LayoutRoute, tabs: Tab[], session: { parentID?: string } | null | void) {
-  if (route.type === "home") return
+  if (route.type === "home" || route.type === "cloud") return
   if (route.type === "draft") {
     return tabs.find((item) => item.type === "draft" && item.draftID === route.draftID)
   }

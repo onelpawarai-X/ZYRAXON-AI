@@ -203,6 +203,8 @@ type PromptSubmitInput = {
   shouldQueue?: Accessor<boolean>
   onQueue?: (draft: FollowupDraft) => void
   onAbort?: () => void
+  /** The session the composer is bound to; the route can lag behind it on a tab switch. */
+  sessionID?: Accessor<string | undefined>
   onSubmit?: () => void
   model?: ModelSelection
 }
@@ -233,7 +235,7 @@ export function createPromptSubmit(input: PromptSubmitInput) {
   }
 
   const abort = async () => {
-    const sessionID = params.id
+    const sessionID = input.sessionID?.() ?? params.id
     if (!sessionID) return Promise.resolve()
 
     serverSync().session.set("todo", sessionID, [])
@@ -248,11 +250,14 @@ export function createPromptSubmit(input: PromptSubmitInput) {
       pending.delete(key)
       return Promise.resolve()
     }
-    return sdk()
-      .client.session.abort({
-        sessionID,
+    // A stop that fails must say so, and is tried once more: a silent failure is a
+    // Stop button that looks dead while the agent keeps working.
+    const stop = () => sdk().client.session.abort({ sessionID })
+    return stop()
+      .catch(() => new Promise((resolve) => setTimeout(resolve, 400)).then(stop))
+      .catch((err: unknown) => {
+        showToast({ variant: "error", title: language.t("common.requestFailed"), description: errorMessage(err) })
       })
-      .catch(() => {})
   }
 
   const restoreCommentItems = (
