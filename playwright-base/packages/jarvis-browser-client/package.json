@@ -1,7 +1,7 @@
 {
   "name": "@jarvis/client",
   "private": true,
-  "version": "20.7.0",
+  "version": "20.7.1",
   "description": "A thin client for Jarvis",
   "repository": {
     "type": "git",
