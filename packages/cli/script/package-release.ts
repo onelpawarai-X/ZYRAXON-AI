@@ -9,6 +9,9 @@
  * its root with no directory around it. The archive name carries the OS,
  * architecture, and any baseline or musl variant, which is how the install
  * script picks which one to download.
+ *
+ * The binary is staged as 0755 before archiving. Bun.Archive.write stores 0644,
+ * which installs a CLI that fails with "Permission denied".
  */
 
 import { $ } from "bun"
@@ -37,18 +40,19 @@ for (const dir of built) {
 
   // A Windows build compiles to zyraxon.exe, but the install script moves a file
   // named zyraxon, so the copy that goes into the archive is renamed.
-  const binary = await Bun.file(compiled).arrayBuffer()
+  const staged = path.join(out, "zyraxon")
   const archive = path.join(out, name + (isLinux ? ".tar.gz" : ".zip"))
 
+  await Bun.write(staged, Bun.file(compiled))
+  await $`chmod 755 ${staged}`
   if (isLinux) {
-    await Bun.Archive.write(archive, { zyraxon: binary }, { compress: "gzip", level: 9 })
+    await $`tar -czf ${archive} -C ${out} zyraxon`
   } else {
     // Bun.Archive only writes tar, and the install script unzips every asset that
     // is not Linux, so those go through the zip binary instead.
-    await Bun.write(path.join(out, "zyraxon"), binary)
-    await $`cd ${out} && zip -q -X -9 ${name}.zip zyraxon`
-    await rm(path.join(out, "zyraxon"))
+    await $`zip -q -X -9 ${name}.zip zyraxon`.cwd(out)
   }
+  await rm(staged)
 
   const { size } = await Bun.file(archive).stat()
   console.log(`${path.basename(archive)}  ${(size / 1024 / 1024).toFixed(1)} MB`)
