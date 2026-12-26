@@ -238,6 +238,8 @@ export const dict = {
   "provider.disconnect.toast.disconnected.title": "{{provider}} সংযোগ ছিন্ন",
   "provider.disconnect.toast.disconnected.description": "{{provider}} মডেল আর ব্যবহারযোগ্য নয়।",
 
+  "model.tag.premium": "প্রিমিয়াম",
+  "model.tag.premiumLocked": "প্রিমিয়াম · কী দিন",
   "model.tag.free": "ফ্রি",
   "model.tag.latest": "নতুন",
   "model.provider.anthropic": "Anthropic",

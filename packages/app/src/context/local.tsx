@@ -196,7 +196,9 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
       const allProviders = Array.from(providers.all().values())
       const zyraxonProvider = allProviders.find((p) => p.id === "zyraxon")
       if (zyraxonProvider) {
-        const first = Object.values(zyraxonProvider.models)[0]
+        // A new session starts on a free model (pulse is the faster one), never on a premium one.
+        const models = Object.values(zyraxonProvider.models)
+        const first = models.find((m) => m.id === "zyraxon-pulse") ?? models.find((m) => m.id === "zyraxon-neural") ?? models[0]
         if (first) {
           const model = { providerID: "zyraxon", modelID: first.id }
           if (validModel(model)) return model

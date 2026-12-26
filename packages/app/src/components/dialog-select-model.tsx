@@ -16,7 +16,7 @@ import {
 import { createStore } from "solid-js/store"
 import { useLocal } from "@/context/local"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
-import { popularProviders } from "@/hooks/use-providers"
+import { popularProviders, useProviders } from "@/hooks/use-providers"
 import { Button } from "@zyraxon-ai/ui/button"
 import { IconButton } from "@zyraxon-ai/ui/icon-button"
 import { ScrollView } from "@zyraxon-ai/ui/scroll-view"
@@ -35,6 +35,7 @@ import { handleDocumentSearchKeydown } from "@/utils/search-keydown"
 import { createEventListener } from "@solid-primitives/event-listener"
 import { matchesModelSearch } from "./dialog-select-model-search"
 import { useModels } from "@/context/models"
+import { isZyraxonFree, zyraxonOrder, zyraxonUnlocked } from "@/utils/zyraxon-tier"
 
 type ModelState = ReturnType<typeof useLocal>["model"]
 type ModelItem = ReturnType<ModelState["list"]>[number]
@@ -86,6 +87,7 @@ const ModelList: Component<{
         const bLocal = b.provider.id === "local"
         if (aLocal && !bLocal) return -1
         if (!aLocal && bLocal) return 1
+        if (a.provider.id === "zyraxon" && b.provider.id === "zyraxon") return zyraxonOrder(a, b)
         return a.name.localeCompare(b.name)
       }}
       groupBy={(x) => x.provider.name}
@@ -283,6 +285,10 @@ export function ModelSelectorPopoverV2(props: {
   let searchRef: HTMLInputElement | undefined
   let contentRef: HTMLDivElement | undefined
   let restoreTrigger = true
+  const providers = useProviders()
+  const zyraxonKey = createMemo(() => zyraxonUnlocked((providers.all().get("zyraxon") as { source?: string } | undefined)?.source))
+  // Premium ZYRAXON models stay listed but need the key made on the website.
+  const locked = (item: ModelItem) => item.provider.id === "zyraxon" && !isZyraxonFree(item.id) && !zyraxonKey()
 
   const allModels = createMemo(() =>
     model
@@ -296,7 +302,9 @@ export function ModelSelectorPopoverV2(props: {
       ? allModels().filter((item) => matchesModelSearch(search, [item.name, item.id, item.provider.name]))
       : allModels()
 
-    return [...filtered].sort((a, b) => a.name.localeCompare(b.name))
+    return [...filtered].sort((a, b) =>
+      a.provider.id === "zyraxon" && b.provider.id === "zyraxon" ? zyraxonOrder(a, b) : a.name.localeCompare(b.name),
+    )
   })
   const groups = createMemo(() => {
     const byProvider = new Map<string, ModelItem[]>()
@@ -342,7 +350,18 @@ export function ModelSelectorPopoverV2(props: {
     }
     setStore({ open: false, search: "", active: "" })
   }
+  const connectZyraxon = () => {
+    void import("./dialog-connect-provider").then((x) => {
+      const controller = x.useProviderConnectController()
+      controller.select("zyraxon")
+      void dialog.show(() => <x.DialogConnectProvider controller={controller} />)
+    })
+  }
   const select = (item: ModelItem) => {
+    if (locked(item)) {
+      connectZyraxon()
+      return
+    }
     model.set({ modelID: item.id, providerID: item.provider.id }, { recent: true })
     props.onClose?.()
   }
@@ -508,7 +527,15 @@ export function ModelSelectorPopoverV2(props: {
                                 onSelect={() => selectModel(item)}
                               >
                                 <span class="min-w-0 truncate leading-5">{item.name}</span>
-                                <Show when={item.latest}>
+                                <Show when={item.provider.id === "zyraxon" && isZyraxonFree(item.id)}>
+                                  <TagV2 class="shrink-0">{language.t("model.tag.free")}</TagV2>
+                                </Show>
+                                <Show when={item.provider.id === "zyraxon" && !isZyraxonFree(item.id)}>
+                                  <TagV2 class="shrink-0">
+                                    {language.t(locked(item) ? "model.tag.premiumLocked" : "model.tag.premium")}
+                                  </TagV2>
+                                </Show>
+                                <Show when={item.latest && item.provider.id !== "zyraxon"}>
                                   <TagV2 class="shrink-0">{language.t("model.tag.latest")}</TagV2>
                                 </Show>
                                 <Show when={item.provider.id === "local"}>

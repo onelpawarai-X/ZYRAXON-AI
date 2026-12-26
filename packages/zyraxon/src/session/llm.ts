@@ -476,7 +476,18 @@ const live: Layer.Layer<
             // ZYRAXON model instead of surfacing an error the user cannot act on.
             // Every other provider keeps exactly one attempt — see the failover
             // module for why swapping a paid provider's model would be a lie.
-            const chain = ZyraxonFailover.zyraxonFailoverChain(input.model.providerID, input.model.id)
+            const info =
+              input.model.providerID === ZyraxonFailover.ZYRAXON_PROVIDER_ID
+                ? yield* provider.getProvider(input.model.providerID)
+                : undefined
+            const unlocked = ZyraxonFailover.zyraxonUnlocked(info)
+            if (info && !unlocked && !ZyraxonFailover.isZyraxonFree(input.model.id))
+              return yield* Effect.fail(
+                new Error(
+                  "This ZYRAXON model is premium. Make an API key at zyraxonai.lovable.app and connect it in Settings → Providers to unlock it, or choose ZYRAXON Neural or ZYRAXON Pulse, which are free.",
+                ),
+              )
+            const chain = ZyraxonFailover.zyraxonFailoverChain(input.model.providerID, input.model.id, unlocked)
             if (chain.length === 1) return yield* runOnce(input.model)
 
             // Abort state is shared by the chain: the first attempt that dies
@@ -486,6 +497,9 @@ const live: Layer.Layer<
             const attempt = (index: number): Stream.Stream<LLMEvent, unknown> => {
               if (index >= chain.length) return Stream.fail(lastError)
               const modelID = chain[index]
+              // Once an attempt has produced output, a retry would glue a second answer onto
+              // the first, so only an attempt that has said nothing may fail over.
+              let spoke = false
               return Stream.unwrap(
                 Effect.gen(function* () {
                   // Resolve through the provider so each retry carries that
@@ -494,8 +508,13 @@ const live: Layer.Layer<
                   return yield* runOnce(model)
                 }),
               ).pipe(
+                Stream.tap(() =>
+                  Effect.sync(() => {
+                    spoke = true
+                  }),
+                ),
                 Stream.catchIf(
-                  (error) => ZyraxonFailover.shouldFailover(error, ctrl.signal.aborted),
+                  (error) => !spoke && ZyraxonFailover.shouldFailover(error, ctrl.signal.aborted),
                   (error) =>
                     Stream.unwrap(
                       Effect.gen(function* () {
