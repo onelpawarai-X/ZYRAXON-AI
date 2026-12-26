@@ -2,12 +2,15 @@
 
 import { describe, expect, test } from "bun:test"
 import {
+  ZYRAXON_FREE_MODELS,
   ZYRAXON_MODEL_PRIORITY,
   ZYRAXON_PROVIDER_ID,
   isFailoverWorthy,
   shouldFailover,
   zyraxonFailoverChain,
   zyraxonModelRank,
+  zyraxonPickerRank,
+  zyraxonUnlocked,
 } from "../src/provider/zyraxon-failover"
 
 describe("ZYRAXON_MODEL_PRIORITY", () => {
@@ -87,5 +90,25 @@ describe("shouldFailover", () => {
 
   test("never retries a context overflow, which the next model hits too", () => {
     expect(shouldFailover(new Error("prompt is too long: context length exceeded"), false)).toBe(false)
+  })
+})
+
+describe("free and premium tiers", () => {
+  test("neural and pulse are the only free models and lead the picker", () => {
+    expect(ZYRAXON_FREE_MODELS).toEqual(["zyraxon-neural", "zyraxon-pulse"])
+    const sorted = [...ZYRAXON_MODEL_PRIORITY].sort((a, b) => zyraxonPickerRank(a) - zyraxonPickerRank(b))
+    expect(sorted.slice(0, 2)).toEqual(["zyraxon-neural", "zyraxon-pulse"])
+  })
+
+  test("a keyless connection never fails over to a premium model", () => {
+    expect(zyraxonFailoverChain(ZYRAXON_PROVIDER_ID, "zyraxon-pulse", false)).toEqual(["zyraxon-pulse", "zyraxon-neural"])
+    expect(zyraxonFailoverChain(ZYRAXON_PROVIDER_ID, "zyraxon-apex", false)).toEqual(["zyraxon-apex"])
+  })
+
+  test("a key from env or a saved login unlocks the premium models", () => {
+    expect(zyraxonUnlocked({ source: "custom" })).toBe(false)
+    expect(zyraxonUnlocked({ source: "api", key: "k" })).toBe(true)
+    expect(zyraxonUnlocked({ source: "env" })).toBe(true)
+    expect(zyraxonUnlocked(undefined)).toBe(false)
   })
 })

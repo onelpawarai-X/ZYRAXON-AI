@@ -50,6 +50,29 @@ export const ZYRAXON_MODEL_PRIORITY: ReadonlyArray<string> = [
   "zyraxon-visionary",
 ]
 
+/**
+ * The two models anyone can use with no key, in the order the picker shows them.
+ * Every other ZYRAXON model is premium and unlocks once an API key made on the
+ * website is connected. The endpoint's own `/models` marks the same two as free.
+ */
+export const ZYRAXON_FREE_MODELS: ReadonlyArray<string> = ["zyraxon-neural", "zyraxon-pulse"]
+
+export function isZyraxonFree(modelID: string): boolean {
+  return ZYRAXON_FREE_MODELS.includes(modelID)
+}
+
+/** Whether the connection to the house provider carries an API key. */
+export function zyraxonUnlocked(info: { source?: string; key?: string } | undefined): boolean {
+  if (!info) return false
+  return Boolean(info.key) || info.source === "env" || info.source === "api"
+}
+
+/** Sort rank for the picker: free models first (neural, pulse), then everything else by speed. */
+export function zyraxonPickerRank(modelID: string): number {
+  const free = ZYRAXON_FREE_MODELS.indexOf(modelID)
+  return free >= 0 ? free : ZYRAXON_FREE_MODELS.length + zyraxonModelRank(modelID)
+}
+
 const RANK = new Map(ZYRAXON_MODEL_PRIORITY.map((id, index) => [id, index]))
 
 /**
@@ -70,8 +93,14 @@ export function zyraxonModelRank(modelID: string): number {
  * chosen one removed. A non-ZYRAXON provider returns just its own model, because
  * failover is a property of the house provider and not a global retry policy.
  */
-export function zyraxonFailoverChain(providerID: string, modelID: string): string[] {
+export function zyraxonFailoverChain(providerID: string, modelID: string, unlocked = true): string[] {
   if (providerID !== ZYRAXON_PROVIDER_ID) return [modelID]
+  // Without a key only the two free models may answer, so a retry never lands on a premium one.
+  if (!unlocked) {
+    if (!isZyraxonFree(modelID)) return [modelID]
+    const free = ZYRAXON_MODEL_PRIORITY.filter((id) => isZyraxonFree(id) && id !== modelID)
+    return [modelID, ...free]
+  }
   // Only a model the ZYRAXON endpoint actually serves may be retried elsewhere.
   // A user override on this provider (a model id outside the zyraxon- family) is
   // their explicit choice and must be left alone, the same as any other provider,
