@@ -784,9 +784,11 @@ function CloudRoute() {
     <Show when={directory()} keyed>
       {(dir) => (
         <SDKProvider directory={() => dir}>
-          <TerminalProvider>
-            <CloudSessionPage />
-          </TerminalProvider>
+          <FileProvider>
+            <TerminalProvider>
+              <CloudSessionPage />
+            </TerminalProvider>
+          </FileProvider>
         </SDKProvider>
       )}
     </Show>

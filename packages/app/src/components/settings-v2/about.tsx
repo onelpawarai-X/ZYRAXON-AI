@@ -135,6 +135,7 @@ export const SettingsAboutV2: Component = () => {
           <div class="zy-about-footer-name">ZYRAXON AI</div>
           <div class="zy-about-footer-line">{language.t("settings.about.footer.company")}</div>
           <div class="zy-about-footer-line">{language.t("settings.about.footer.copyright")}</div>
+          <div class="zy-about-footer-line zy-about-footer-fine">{language.t("settings.about.footer.group")}</div>
           <div class="zy-about-footer-line zy-about-footer-fine">{language.t("settings.about.footer.marks")}</div>
         </footer>
       </div>
