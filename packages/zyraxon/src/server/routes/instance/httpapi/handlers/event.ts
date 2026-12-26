@@ -33,12 +33,13 @@ function eventStream(events: EventV2.Interface) {
     const queue = yield* Queue.unbounded<EventV2.Payload>()
     const unsubscribe = yield* events.listen((event) => Effect.sync(() => Queue.offerUnsafe(queue, event)))
     yield* Effect.addFinalizer(() => unsubscribe)
+    // No directory filter: this stream feeds the app's single connection, which
+    // routes every event to its own directory store. Filtering by the
+    // connection's instance directory silently dropped every event whenever the
+    // server ran with a different cwd than the session's project (packaged
+    // desktop), leaving the UI stuck on "thinking" with a dead Stop button.
     const stream = Stream.fromQueue(queue).pipe(
-      Stream.filter(
-        (event) =>
-          event.location?.directory === instance.directory &&
-          (event.location.workspaceID === undefined || event.location.workspaceID === workspaceID),
-      ),
+      Stream.filter((event) => event.location?.workspaceID === undefined || event.location.workspaceID === workspaceID),
       Stream.map((event) => ({ id: event.id, type: event.type, properties: event.data })),
     )
     const disposed = Stream.callback<{ id: string; type: string; properties: unknown }>((queue) => {
