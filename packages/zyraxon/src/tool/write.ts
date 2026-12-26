@@ -5,6 +5,7 @@ import * as path from "path"
 import { Effect } from "effect"
 import * as Tool from "./tool"
 import { LSP } from "@/lsp/lsp"
+import type { Diagnostic } from "@/lsp/client"
 import { createTwoFilesPatch } from "diff"
 import DESCRIPTION from "./write.txt"
 import { EventV2Bridge } from "@/event-v2-bridge"
@@ -103,7 +104,7 @@ export const WriteTool = Tool.define(
           yield* lsp.touchFile(filepath, "document").pipe(Effect.timeout("10 seconds"), Effect.ignore)
           const diagnostics = yield* lsp.diagnostics().pipe(
             Effect.timeout("5 seconds"),
-            Effect.orElseSucceed(() => ({}) as any),
+            Effect.orElseSucceed((): Record<string, Diagnostic[]> => ({})),
           )
           const normalizedFilepath = FSUtil.normalizePath(filepath)
           let projectDiagnosticsCount = 0

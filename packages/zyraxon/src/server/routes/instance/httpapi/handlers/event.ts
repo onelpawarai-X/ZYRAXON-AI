@@ -24,6 +24,13 @@ function eventID() {
   return EventV2.ID.create()
 }
 
+interface RoutedEvent {
+  directory: string
+  id: string
+  type: string
+  properties: unknown
+}
+
 function eventStream(events: EventV2.Interface) {
   return Effect.gen(function* () {
     const instance = yield* InstanceState.context
@@ -33,22 +40,33 @@ function eventStream(events: EventV2.Interface) {
     const queue = yield* Queue.unbounded<EventV2.Payload>()
     const unsubscribe = yield* events.listen((event) => Effect.sync(() => Queue.offerUnsafe(queue, event)))
     yield* Effect.addFinalizer(() => unsubscribe)
-    // No directory filter: this stream feeds the app's single connection, which
-    // routes every event to its own directory store. Filtering by the
-    // connection's instance directory silently dropped every event whenever the
+    // No directory filter, and every event carries its own directory: this stream
+    // feeds the app's single connection, which routes each event into that
+    // directory's store. Filtering by the connection's instance directory — or
+    // labelling every event with it — silently misrouted every event whenever the
     // server ran with a different cwd than the session's project (packaged
-    // desktop), leaving the UI stuck on "thinking" with a dead Stop button.
+    // desktop), leaving the UI frozen and the Stop button dead.
     const stream = Stream.fromQueue(queue).pipe(
       Stream.filter((event) => event.location?.workspaceID === undefined || event.location.workspaceID === workspaceID),
-      Stream.map((event) => ({ id: event.id, type: event.type, properties: event.data })),
+      Stream.map(
+        (event): RoutedEvent => ({
+          directory: event.location?.directory ?? instance.directory,
+          id: event.id,
+          type: event.type,
+          properties: event.data,
+        }),
+      ),
     )
-    const disposed = Stream.callback<{ id: string; type: string; properties: unknown }>((queue) => {
+    const disposed = Stream.callback<RoutedEvent>((queue) => {
       const listener = (event: {
         directory?: string
         payload: { id?: string; type?: string; properties?: unknown }
       }) => {
-        if (event.directory !== instance.directory || event.payload.type !== "server.instance.disposed") return
+        // A disposed instance is reported to every subscriber: the app keeps one
+        // connection per server, and any instance going away invalidates caches.
+        if (event.payload.type !== "server.instance.disposed") return
         Queue.offerUnsafe(queue, {
+          directory: event.directory ?? instance.directory,
           id: event.payload.id ?? eventID(),
           type: "server.instance.disposed",
           properties: event.payload.properties ?? {},
@@ -65,13 +83,23 @@ function eventStream(events: EventV2.Interface) {
     )
     const heartbeat = Stream.tick("10 seconds").pipe(
       Stream.drop(1),
-      Stream.map(() => ({ id: eventID(), type: "server.heartbeat", properties: {} })),
+      Stream.map(
+        (): RoutedEvent => ({
+          directory: instance.directory,
+          id: eventID(),
+          type: "server.heartbeat",
+          properties: {},
+        }),
+      ),
     )
     return {
       directory: instance.directory,
-      stream: Stream.make({ id: eventID(), type: "server.connected", properties: {} }).pipe(
-        Stream.concat(output.pipe(Stream.merge(heartbeat, { haltStrategy: "left" }))),
-      ),
+      stream: Stream.make({
+        directory: instance.directory,
+        id: eventID(),
+        type: "server.connected",
+        properties: {},
+      } satisfies RoutedEvent).pipe(Stream.concat(output.pipe(Stream.merge(heartbeat, { haltStrategy: "left" })))),
     }
   })
 }
@@ -82,7 +110,12 @@ function eventResponse(events: EventV2.Interface) {
     yield* Effect.logInfo("event connected")
     return HttpServerResponse.stream(
       stream.pipe(
-        Stream.map(eventData),
+        Stream.map((event) =>
+          eventData({
+            directory: event.directory,
+            payload: { id: event.id, type: event.type, properties: event.properties },
+          }),
+        ),
         Stream.pipeThroughChannel(Sse.encode()),
         Stream.encodeText,
         Stream.ensuring(Effect.logInfo("event disconnected")),
@@ -112,12 +145,19 @@ export const eventHandlers = HttpApiBuilder.group(EventApi, "event", (handlers) 
       .handleRaw(
         "connect",
         Effect.fn("EventHttpApi.connect")(function* (ctx: { request: HttpServerRequest.HttpServerRequest }) {
-          const { directory, stream } = yield* eventStream(events)
+          const { stream } = yield* eventStream(events)
           const socket = yield* Effect.orDie(ctx.request.upgrade)
           const write = yield* socket.writer
           yield* Effect.race(
             stream.pipe(
-              Stream.runForEach((event) => write(JSON.stringify({ directory, payload: event }))),
+              Stream.runForEach((event) =>
+                write(
+                  JSON.stringify({
+                    directory: event.directory,
+                    payload: { id: event.id, type: event.type, properties: event.properties },
+                  }),
+                ),
+              ),
               Effect.catch(() => Effect.void),
             ),
             socket.runRaw(() => Effect.void),

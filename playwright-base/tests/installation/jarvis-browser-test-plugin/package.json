@@ -1,6 +1,6 @@
 {
   "name": "jarvis-browser-test-plugin",
-  "version": "20.8.1",
+  "version": "20.7.0",
   "description": "",
   "main": "index.js",
   "scripts": {
