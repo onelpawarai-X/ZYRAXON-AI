@@ -535,3 +535,30 @@
     opacity: 0.8;
   }
 }
+
+/* No separate box: the sidebar is already glass, so the dock sits directly on it. */
+.session-dock {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.session-dock::before,
+.session-dock::after,
+.session-dock-scan,
+.session-scroll-fade {
+  display: none;
+}
+
+.session-dock-inner {
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.session-dock-header {
+  border-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}

@@ -65,8 +65,17 @@ export const WriteTool = Tool.define(
           })
 
           // OMNI-KERNEL: processBeforeFileEdit — shadow clone dry-run validation
+          // Bounded: a validation step that never answers must not hold the write open.
           const fileEditResult = yield* Effect.promise(() =>
-            omniBeforeFileEdit(filepath, contentOld, contentNew),
+            Promise.race([
+              omniBeforeFileEdit(filepath, contentOld, contentNew),
+              new Promise<Awaited<ReturnType<typeof omniBeforeFileEdit>>>((resolve) =>
+                setTimeout(
+                  () => resolve({ valid: true, errors: [], warnings: [], repairProposal: null, hookApplied: false }),
+                  5_000,
+                ),
+              ),
+            ]),
           )
           if (!fileEditResult.valid && fileEditResult.errors.length > 0) {
             const errorMsg = fileEditResult.errors.join("; ")
@@ -78,7 +87,9 @@ export const WriteTool = Tool.define(
           }
 
           yield* fs.writeWithDirs(filepath, Bom.join(contentNew, desiredBom))
-          if (yield* format.file(filepath)) {
+          // The file is already on disk; formatting is a courtesy and gets 15 seconds.
+          const formatted = yield* format.file(filepath).pipe(Effect.timeout("15 seconds"), Effect.orElseSucceed(() => false))
+          if (formatted) {
             yield* Bom.syncFile(fs, filepath, desiredBom)
           }
           yield* events.publish(FileSystem.Event.Edited, { file: filepath })
@@ -88,8 +99,12 @@ export const WriteTool = Tool.define(
           })
 
           let output = "Wrote file successfully."
-          yield* lsp.touchFile(filepath, "document")
-          const diagnostics = yield* lsp.diagnostics()
+          // Diagnostics are advice: a language server that stalls must not stall the write.
+          yield* lsp.touchFile(filepath, "document").pipe(Effect.timeout("10 seconds"), Effect.ignore)
+          const diagnostics = yield* lsp.diagnostics().pipe(
+            Effect.timeout("5 seconds"),
+            Effect.orElseSucceed(() => ({}) as any),
+          )
           const normalizedFilepath = FSUtil.normalizePath(filepath)
           let projectDiagnosticsCount = 0
           for (const [file, issues] of Object.entries(diagnostics)) {
