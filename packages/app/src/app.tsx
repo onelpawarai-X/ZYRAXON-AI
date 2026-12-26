@@ -46,8 +46,6 @@ import { CommandProvider, useCommand, type CommandOption } from "@/context/comma
 import { CommentsProvider } from "@/context/comments"
 import { InAppBrowserOverlay } from "@/components/in-app-browser"
 import { ToolsIntro } from "@/components/tools-intro"
-import { CloudConversationsProvider } from "@/context/cloud-conversations"
-import CloudSessionPage from "@/pages/cloud-session"
 import { FileProvider } from "@/context/file"
 import { ServerSDKProvider } from "@/context/server-sdk"
 import { ServerSyncProvider, useServerSync } from "@/context/server-sync"
@@ -710,7 +708,6 @@ export function AppInterface(props: {
                 component={props.router ?? Router}
                 root={(routerProps) => (
                   <TabsProvider>
-                    <CloudConversationsProvider>
                     <PermissionProvider>
                       <NotificationProvider>
                         <ServerShell>
@@ -720,7 +717,6 @@ export function AppInterface(props: {
                         </ServerShell>
                       </NotificationProvider>
                     </PermissionProvider>
-                    </CloudConversationsProvider>
                   </TabsProvider>
                 )}
               >
@@ -759,7 +755,6 @@ function Routes(props: { serverScoped?: JSX.Element }) {
       </Route>
       <Show when={settings.general.newLayoutDesigns()}>
         <Route path="/" component={NewHome} />
-        <Route path="/cloud/:id?" component={CloudRoute} />
         <Route path="/:dir/session/:id" component={NewLayoutLegacySessionRedirect} />
         <Route path="/server/:serverKey/session/:id" component={TargetSessionRoute} />
       </Show>
@@ -774,27 +769,6 @@ function Routes(props: { serverScoped?: JSX.Element }) {
  * folder, so the page runs inside the same providers a session does. The folder is
  * the project the person last picked, or their home folder.
  */
-function CloudRoute() {
-  const layout = useLayout()
-  const serverSync = useServerSync()
-  const directory = createMemo(
-    () => layout.home.selection().directory ?? layout.projects.list()[0]?.worktree ?? serverSync().data.path.home,
-  )
-  return (
-    <Show when={directory()} keyed>
-      {(dir) => (
-        <SDKProvider directory={() => dir}>
-          <FileProvider>
-            <TerminalProvider>
-              <CloudSessionPage />
-            </TerminalProvider>
-          </FileProvider>
-        </SDKProvider>
-      )}
-    </Show>
-  )
-}
-
 function NewLayoutLegacySessionRedirect() {
   const server = useServer()
   const tabs = useTabs()

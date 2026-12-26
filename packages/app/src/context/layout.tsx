@@ -95,7 +95,6 @@ export type ReviewPanelSource = "context-button" | "other"
 
 export type LayoutRoute =
   | { type: "home" }
-  | { type: "cloud"; id?: string }
   | { type: "draft"; draftID: string; server?: ServerConnection.Key }
   | { type: "dir-new-sesssion"; dir: string; dirBase64: string; server?: ServerConnection.Key }
   | { type: "session"; sessionId: string; server?: ServerConnection.Key }
@@ -149,8 +148,6 @@ const currentRoute = (pathname: string, search: string): LayoutRoute => {
       server: requireServerKey(parts[1]),
     }
   }
-
-  if (parts[0] === "cloud") return { type: "cloud", id: parts[1] }
 
   const dirBase64 = parts[0]
   const dir = decode64(dirBase64)

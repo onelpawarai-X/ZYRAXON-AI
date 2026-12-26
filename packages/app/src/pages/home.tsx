@@ -39,7 +39,6 @@ import { Icon } from "@zyraxon-ai/ui/icon"
 import { usePlatform } from "@/context/platform"
 import { DateTime } from "luxon"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"
-import { useCloudConversations } from "@/context/cloud-conversations"
 import { useDirectoryPicker } from "@/components/directory-picker"
 import { useSettingsCommand } from "@/components/settings-dialog"
 import { useAppShortcuts } from "@/hooks/use-app-shortcuts"
@@ -305,7 +304,6 @@ export function NewHome() {
   const pickDirectory = useDirectoryPicker()
   const dialog = useDialog()
   const navigate = useNavigate()
-  const cloud = useCloudConversations()
   const server = useServer()
   zlog("HOME", "server loaded", { key: server.key, hasCurrent: !!server.current, serverType: server.current?.type })
   const language = useLanguage()
