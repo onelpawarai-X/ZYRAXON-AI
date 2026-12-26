@@ -66,7 +66,6 @@ export default function NewSessionPage() {
   useSettingsCommand()
   const route = useSessionKey()
   const navigate = useNavigate()
-  const [target, setTarget] = createSignal<"session" | "conversation">("session")
   const [searchParams, setSearchParams] = useSearchParams<{ draftId?: string; prompt?: string }>()
   const local = useLocal()
   const model = createPromptModelSelection({ agent: local.agent.current })
@@ -182,38 +181,6 @@ export default function NewSessionPage() {
               <div class={NEW_SESSION_CONTENT_WIDTH}>
                 <div class="flex flex-col" classList={{ "gap-8": showWorkspaceBar(), "gap-3": !showWorkspaceBar() }}>
                   <PromptInputV2Composer controller={promptInputV2Controller} />
-                  <div class="flex min-h-7 min-w-0 flex-wrap items-center gap-2 text-v2-text-text-faint">
-                    <span class="text-xs opacity-70">{language.t("session.target.label")}</span>
-                    <div class="flex items-center gap-0.5 rounded-full border border-v2-border-border-weak p-0.5">
-                      <button
-                        type="button"
-                        class="rounded-full px-2.5 py-0.5 text-xs transition-colors"
-                        classList={{
-                          "bg-v2-background-bg-base opacity-100": target() === "session",
-                          "opacity-60 hover:opacity-90": target() !== "session",
-                        }}
-                        aria-pressed={target() === "session"}
-                        onClick={() => setTarget("session")}
-                      >
-                        {language.t("session.target.session")}
-                      </button>
-                      <button
-                        type="button"
-                        class="rounded-full px-2.5 py-0.5 text-xs transition-colors"
-                        classList={{
-                          "bg-v2-background-bg-base opacity-100": target() === "conversation",
-                          "opacity-60 hover:opacity-90": target() !== "conversation",
-                        }}
-                        aria-pressed={target() === "conversation"}
-                        onClick={() => {
-                          setTarget("conversation")
-                          navigate("/cloud/new")
-                        }}
-                      >
-                        {language.t("session.target.conversation")}
-                      </button>
-                    </div>
-                  </div>
                   <Show when={projectController.empty()}>
                     <PromptProjectAddButton controller={projectController} />
                   </Show>

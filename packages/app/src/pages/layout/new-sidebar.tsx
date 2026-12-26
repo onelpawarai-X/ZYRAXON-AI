@@ -10,7 +10,6 @@ import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
-import { SidebarCloudConversations } from "./sidebar-cloud"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
 const SIDEBAR_MIN = 240
@@ -141,9 +140,6 @@ export function NewSidebarRail(): JSX.Element {
         </div>
         <div class="shrink-0 px-2.5 pt-2">
           <SidebarSessionTabs />
-        </div>
-        <div class="zy-conv-scroll min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 pt-2">
-          <SidebarCloudConversations />
         </div>
       </div>
     </div>

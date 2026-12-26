@@ -349,15 +349,6 @@ wrong. Fix the copy.
 
 
 #
-# Cloud Conversations
-
-- The desktop app's conversation side uses the **website gateway**, not a cloud-agent deployment: base `https://zyraxonai.lovable.app/api/oh/v1`, app `https://zyraxonai.lovable.app`, dashboard `https://zyraxonai.lovable.app/dashboard`. The website repo is `onelpawarai-X/zyraxonai-website`; the gateway route is `src/routes/api/oh/v1/$.ts`.
-- Auth is `Authorization: Bearer zyx_live_…` minted in the website dashboard. The gateway resolves a `zyx_live_` token to its owner's cloud credential, so the desktop app never stores the upstream token.
-- Endpoints used: `GET /conversations`, `GET /conversations/:id`, `GET /conversations/:id/events?limit=&after=`, `POST /conversations/:id/messages` with `{ "text": "…" }`.
-- Response shapes: list `{ ok, count, items }`; events `{ ok, items, next_page_id, asleep? }`; send `{ ok, queued: true }` with 202. The first events page is newest-first, so sort ascending in the client.
-- Do not point the client at `zyraxon-pro-x.lovable.app` or the old `zyraxonai.lovable.app/api/oh/v1`-adjacent `/api/public/v1`; those are separate deployments.
-
-#
 # Branch Names
 
 Use a short branch name of at most three words, separated by hyphens. Do not use slashes or type prefixes such as `feat/` or `fix/`.
