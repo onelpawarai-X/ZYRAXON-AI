@@ -1769,6 +1769,16 @@ const entries = yield* providerCatalog.get()
           },
         }
 
+        // The catalogue service still carries stale per-model limits for the house
+        // models, which made the app report a 200K window for models that accept
+        // far more. Every ZYRAXON model is served with a 1M-token context window.
+        const house = providers[ProviderV2.ID.make("zyraxon")]
+        if (house) {
+          for (const model of Object.values(house.models)) {
+            model.limit = { ...model.limit, context: 1_000_000 }
+          }
+        }
+
         return {
           models: languages,
           providers,
