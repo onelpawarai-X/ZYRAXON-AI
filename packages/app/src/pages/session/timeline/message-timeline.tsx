@@ -162,82 +162,6 @@ function TimelineThinkingRow(props: { reasoningHeading?: string; reasoningText?:
   )
 }
 
-function TimelineWorkingRow(props: {
-  realtimeResponse: boolean
-  toolCount: number
-  open: boolean
-  onToggle: () => void
-  tools: () => ToolPart[]
-  label: "Processing" | "Thinking" | "Working"
-  reasoningCount?: () => number
-  editedFiles?: () => string[]
-}) {
-  const isExpanded = () => props.realtimeResponse || props.open
-
-  return (
-    <div
-      data-slot="session-turn-working"
-      data-realtime={props.realtimeResponse || undefined}
-      class="working-container overflow-hidden rounded-xl border border-cyan-400/15 bg-[linear-gradient(135deg,rgba(0,212,255,0.105),rgba(20,184,166,0.04)_45%,rgba(255,255,255,0.015))] shadow-[0_18px_50px_rgba(0,0,0,0.18)]"
-    >
-      <button
-        type="button"
-        class="flex h-10 w-full items-center gap-2 px-3 text-left outline-none transition-colors hover:bg-white/[0.025] focus-visible:ring-2 focus-visible:ring-cyan-400/30 disabled:cursor-default"
-        onClick={props.onToggle}
-        disabled={props.realtimeResponse}
-        aria-expanded={isExpanded()}
-      >
-        <span class="flex size-2.5 items-center justify-center">
-          <span class="absolute size-2.5 rounded-full bg-cyan-400/25 animate-ping" />
-          <span class="size-2 rounded-full bg-cyan-400 shadow-[0_0_12px_rgba(0,212,255,0.8)]" />
-        </span>
-        <TextShimmer text={props.label} />
-        <Show when={props.toolCount > 0}>
-          <span class="text-[11px] font-medium text-v2-text-text-faint">{`${props.toolCount} step${props.toolCount === 1 ? "" : "s"}`}</span>
-        </Show>
-        <span class="ml-auto flex items-center gap-2 text-[11px] font-medium text-v2-text-text-faint">
-          <IconV2 name="outline-chevron-down" class={`size-3 transition-transform duration-300 ${isExpanded() ? "rotate-180" : ""}`} />
-        </span>
-      </button>
-      <Show when={isExpanded() && props.tools().length > 0}>
-        <div class="border-t border-cyan-400/10">
-          <div class="grid gap-1.5 px-4 pb-1">
-            <Show when={(props.reasoningCount?.() ?? 0) > 0}>
-              <div class="flex items-center gap-2 rounded-md border border-fuchsia-400/15 bg-fuchsia-400/[0.06] px-2 py-1 text-[10px] text-fuchsia-200/75">
-                <span class="uppercase tracking-wider text-fuchsia-300/70">Thoughts</span>
-                <span class="truncate">{props.reasoningCount?.()} reasoning segment{(props.reasoningCount?.() ?? 0) === 1 ? "" : "s"}</span>
-              </div>
-            </Show>
-            <Show when={(props.editedFiles?.() ?? []).length > 0}>
-              <div class="rounded-md border border-teal-400/15 bg-teal-400/[0.055] px-2 py-1.5 text-[10px] text-teal-200/80">
-                <div class="flex items-center gap-2">
-                  <span class="uppercase tracking-wider text-teal-300/70">Files</span>
-                  <span>{props.editedFiles?.().length} edited</span>
-                </div>
-                <div class="mt-1 truncate text-teal-100/50">{props.editedFiles?.().slice(0, 3).join(" · ")}</div>
-              </div>
-            </Show>
-          </div>
-          <div class="px-4 pt-2 text-[10px] uppercase tracking-[0.2em] text-cyan-300/70">Live tool trace</div>
-          <div class="grid gap-1 px-3 pb-3 pt-1.5">
-            <For each={props.tools()}>
-              {(tool) => (
-                <div class="flex items-center gap-2 rounded-lg px-2 py-1.5 text-[11px] leading-4">
-                  <span class="flex size-5 shrink-0 items-center justify-center rounded-md border border-cyan-400/15 bg-cyan-400/5 text-[9px] font-bold uppercase text-cyan-300">
-                    {tool.tool.slice(0, 2)}
-                  </span>
-                  <span class="min-w-0 truncate font-medium text-cyan-50/80">{tool.tool}</span>
-                  <span class="ml-auto shrink-0 font-mono text-[9px] uppercase text-cyan-400/60">{tool.state.status}</span>
-                </div>
-              )}
-            </For>
-          </div>
-        </div>
-      </Show>
-    </div>
-  )
-}
-
 function TimelineDiffSummaryRow(props: { diffs: SummaryDiff[] }) {
   const language = useLanguage()
   const maxFiles = 10
@@ -2310,37 +2234,10 @@ export function MessageTimeline(props: {
         )
       }
       case "Working": {
+        // Tool progress already shows as the tool cards themselves and todos live in the
+        // dock above the prompt, so the turn needs no extra "Working" box.
         const workingRow = row as Accessor<TimelineRowByTag<"Working">>
-        const tools = () => workingTools(workingRow().userMessageID)
-        const ids = () => workingToolIDs(workingRow().userMessageID)
-        const assistantMessages = () => assistantMessagesByParent().get(workingRow().userMessageID) ?? []
-        const phase = () => {
-          const hasReasoning = assistantMessages()
-            .flatMap((message) => getMsgParts(message.id))
-            .some((part) => part?.type === "reasoning" && part.text?.trim())
-          if (hasReasoning && tools().length === 0) return "Thinking"
-          if (tools().length > 0) return "Working"
-          return "Processing"
-        }
-        const open = () => settings.general.responseRealtime() || workingOpen()
-        return (
-          <TimelineRowFrame row={workingRow}>
-            <div data-slot="session-turn-message-container" class="w-full px-4 md:px-5">
-              <Show when={ids().length > 0}>
-              <TimelineWorkingRow
-                realtimeResponse={settings.general.responseRealtime()}
-                toolCount={ids().length}
-                open={workingOpen()}
-                onToggle={() => toggleWorking(workingRow().userMessageID)}
-                tools={tools}
-                label={phase()}
-                reasoningCount={() => workingReasoningCount(workingRow().userMessageID)}
-                editedFiles={() => workingEditedFiles(workingRow().userMessageID)}
-              />
-              </Show>
-            </div>
-          </TimelineRowFrame>
-        )
+        return <TimelineRowFrame row={workingRow}>{null}</TimelineRowFrame>
       }
       case "AssistantPart": {
         const assistantPartRow = row as Accessor<TimelineRowByTag<"AssistantPart">>

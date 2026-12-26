@@ -19,7 +19,16 @@ const BUFFER_LIMIT = 1024 * 1024 * 2
 // Exited sessions stay observable (status, exit code, retained output) until removed explicitly.
 // Cap retention so abandoned terminals do not accumulate unbounded buffers.
 const EXITED_LIMIT = 25
-const pty = lazy(() => import("#pty"))
+const native = lazy(() => import("#pty"))
+// The native PTY can be missing or fail to load in a packaged app; a pipe-based
+// shell keeps the terminal usable instead of ending in a server error.
+const pty = async () => {
+  try {
+    return await native()
+  } catch {
+    return import("./pty/pipe")
+  }
+}
 
 type Subscriber = {
   readonly onData: (chunk: string) => void
@@ -200,6 +209,15 @@ const layer = Layer.effect(
         } catch (error) {
           failure = error
           yield* Effect.logWarning("terminal shell failed to start", { cmd: candidate, error: String(error) })
+          try {
+            const pipe = yield* Effect.promise(() => import("./pty/pipe"))
+            proc = pipe.spawn(candidate, candidateArgs, { name: "xterm-256color", cwd, env })
+            command = candidate
+            args = candidateArgs
+            break
+          } catch (fallback) {
+            failure = fallback
+          }
         }
       }
       if (!proc) return yield* Effect.die(failure ?? new Error("No shell could be started"))
