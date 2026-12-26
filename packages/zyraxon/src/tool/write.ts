@@ -65,17 +65,8 @@ export const WriteTool = Tool.define(
           })
 
           // OMNI-KERNEL: processBeforeFileEdit — shadow clone dry-run validation
-          // Bounded: a validation step that never answers must not hold the write open.
           const fileEditResult = yield* Effect.promise(() =>
-            Promise.race([
-              omniBeforeFileEdit(filepath, contentOld, contentNew),
-              new Promise<Awaited<ReturnType<typeof omniBeforeFileEdit>>>((resolve) =>
-                setTimeout(
-                  () => resolve({ valid: true, errors: [], warnings: [], repairProposal: null, hookApplied: false }),
-                  5_000,
-                ),
-              ),
-            ]),
+            omniBeforeFileEdit(filepath, contentOld, contentNew),
           )
           if (!fileEditResult.valid && fileEditResult.errors.length > 0) {
             const errorMsg = fileEditResult.errors.join("; ")
@@ -87,9 +78,7 @@ export const WriteTool = Tool.define(
           }
 
           yield* fs.writeWithDirs(filepath, Bom.join(contentNew, desiredBom))
-          // The file is already on disk; formatting is a courtesy and gets 15 seconds.
-          const formatted = yield* format.file(filepath).pipe(Effect.timeout("15 seconds"), Effect.orElseSucceed(() => false))
-          if (formatted) {
+          if (yield* format.file(filepath)) {
             yield* Bom.syncFile(fs, filepath, desiredBom)
           }
           yield* events.publish(FileSystem.Event.Edited, { file: filepath })
@@ -99,12 +88,8 @@ export const WriteTool = Tool.define(
           })
 
           let output = "Wrote file successfully."
-          // Diagnostics are advice: a language server that stalls must not stall the write.
-          yield* lsp.touchFile(filepath, "document").pipe(Effect.timeout("10 seconds"), Effect.ignore)
-          const diagnostics = yield* lsp.diagnostics().pipe(
-            Effect.timeout("5 seconds"),
-            Effect.orElseSucceed(() => ({}) as any),
-          )
+          yield* lsp.touchFile(filepath, "document")
+          const diagnostics = yield* lsp.diagnostics()
           const normalizedFilepath = FSUtil.normalizePath(filepath)
           let projectDiagnosticsCount = 0
           for (const [file, issues] of Object.entries(diagnostics)) {

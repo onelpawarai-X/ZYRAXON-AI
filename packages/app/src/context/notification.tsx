@@ -139,9 +139,29 @@ export const { use: useNotification, provider: NotificationProvider } = createSi
     const activeDirectory = createMemo(() => decode64(params.dir))
     const activeSession = createMemo(() => params.id)
 
+    const emptyState = {
+      ready: () => true,
+      session: {
+        all: () => [] as Notification[],
+        unseen: () => [] as Notification[],
+        unseenCount: () => 0,
+        unseenHasError: () => false,
+        markViewed: () => {},
+      },
+      project: {
+        all: () => [] as Notification[],
+        unseen: () => [] as Notification[],
+        unseenCount: () => 0,
+        unseenHasError: () => false,
+        markViewed: () => {},
+      },
+    } as unknown as NotificationState
+
     const ensure = (key: ServerConnection.Key) => {
       const conn = global.servers.list().find((item) => ServerConnection.key(item) === key)
-      if (!conn) throw new Error(`Notification server not found: ${key}`)
+      // A server that is not connected (yet, or any more) simply has no notifications;
+      // throwing here broke the Home page and the sidebar.
+      if (!conn) return emptyState
       const ctx = global.ensureServerCtx(conn)
       const existing = states.get(ctx.sdk.scope)
       if (existing) return existing.state
@@ -185,7 +205,7 @@ export const { use: useNotification, provider: NotificationProvider } = createSi
       const key = activeServer()
       if (list.some((conn) => ServerConnection.key(conn) === key)) return ensure(key)
       const conn = list.find((conn) => ServerConnection.key(conn) === server.key) ?? list[0]
-      if (!conn) throw new Error("Notification server not found")
+      if (!conn) return emptyState
       return ensure(ServerConnection.key(conn))
     }
 
