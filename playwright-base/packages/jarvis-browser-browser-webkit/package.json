@@ -1,6 +1,6 @@
 {
   "name": "@jarvis/browser-webkit",
-  "version": "20.7.1",
+  "version": "20.8.0",
   "description": "Jarvis package that automatically installs WebKit",
   "repository": {
     "type": "git",

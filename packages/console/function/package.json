@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/console-function",
-  "version": "20.7.1",
+  "version": "20.8.0",
   "$schema": "https://json.schemastore.org/package.json",
   "private": true,
   "type": "module",
