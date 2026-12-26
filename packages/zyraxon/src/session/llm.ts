@@ -455,17 +455,32 @@ const live: Layer.Layer<
               (ctrl) => Effect.sync(() => ctrl.abort()),
             )
 
+            // A model stream that goes silent (the connection stays open but nothing
+            // arrives) would leave the turn "running" forever. Silence for this long
+            // between events is a dead stream, not a slow answer, so it fails with a
+            // clear error (and fails over on ZYRAXON) instead of hanging.
+            const watchdog = <A, E, R>(source: Stream.Stream<A, E, R>) =>
+              source.pipe(
+                Stream.timeoutOrElse({
+                  duration: "2 minutes",
+                  orElse: () =>
+                    Stream.fail(new Error("The model stopped sending data (stream stalled). Please try again.")),
+                }),
+              )
+
             const runOnce = (model: Provider.Model) =>
               Effect.gen(function* () {
                 const result = yield* run({ ...input, model, abort: ctrl.signal })
 
-                if (result.type === "native") return result.stream
+                if (result.type === "native") return watchdog(result.stream)
 
                 // Adapter seam: both runtimes expose the same LLMEvent stream. Native
                 // already returns one; AI SDK streams are converted here.
                 const state = LLMAISDK.adapterState()
-                return Stream.fromAsyncIterable(result.result.fullStream, (e) =>
-                  e instanceof Error ? e : new Error(String(e)),
+                return watchdog(
+                  Stream.fromAsyncIterable(result.result.fullStream, (e) =>
+                    e instanceof Error ? e : new Error(String(e)),
+                  ),
                 ).pipe(
                   Stream.mapEffect((event) => LLMAISDK.toLLMEvents(state, event)),
                   Stream.flatMap((events) => Stream.fromIterable(events)),
