@@ -1,6 +1,6 @@
 {
   "name": "@playwright/mcp",
-  "version": "20.8.0",
+  "version": "20.8.1",
   "description": "Playwright Tools for MCP",
   "repository": {
     "type": "git",

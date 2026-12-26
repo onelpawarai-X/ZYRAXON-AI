@@ -1,7 +1,7 @@
 {
   "name": "@jarvis/dashboard",
   "private": true,
-  "version": "20.8.0",
+  "version": "20.8.1",
   "type": "module",
   "dependencies": {
     "@browser-logos/chrome": "2.0.0",

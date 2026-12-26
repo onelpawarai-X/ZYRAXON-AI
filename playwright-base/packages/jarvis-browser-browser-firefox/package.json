@@ -1,6 +1,6 @@
 {
   "name": "@jarvis/browser-firefox",
-  "version": "20.8.0",
+  "version": "20.8.1",
   "description": "Jarvis package that automatically installs Firefox",
   "repository": {
     "type": "git",

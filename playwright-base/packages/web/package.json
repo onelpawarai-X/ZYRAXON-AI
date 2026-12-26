@@ -1,7 +1,7 @@
 {
   "name": "web",
   "private": true,
-  "version": "20.8.0",
+  "version": "20.8.1",
   "scripts": {},
   "dependencies": {
     "codemirror": "5.65.18",
