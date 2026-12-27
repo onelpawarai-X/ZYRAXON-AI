@@ -325,6 +325,24 @@ wrong. Fix the copy.
 
 #
 
+# Preview panel and Browser tab
+
+- One Chromium, two mounts. `BrowserPanel` and the URL view of `SitePreview` both place
+  `window.api.browser` over their own element and re-`setBounds` on resize. They are never
+  mounted at the same time, so a URL opened in one is the page the other shows, and a login
+  made in one is the login the other sees. Neither is a fallback for the other.
+- `pages/session/preview-state.ts` holds the shared target (`url`, `attachedWindow`, `file`).
+  A write that closes the panel carries `origin: "user"`; `shouldOpenPreviewForAgent` opens
+  for every other write, once per signature (target + timestamp), so a poll echo can never
+  re-open a panel that was just closed.
+- The session page owns the `onSitePreviewUpdate` listener, not the panel. The panel is only
+  mounted while it is already open, so a listener inside it never sees the first tool call
+  that is supposed to open it.
+- `packages/desktop/src/main/index.ts` watches `~/.zyraxon/websites/preview-state.json`
+  instead of polling it: a tool call has to reach the renderer in the same breath.
+
+#
+
 # Debugging
 
 - NEVER try to restart the app, or the server process, EVER.
