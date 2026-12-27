@@ -20,6 +20,7 @@ export const RemoteAccessV2: Component = () => {
   const [link, setLink] = createSignal("")
   const [copied, setCopied] = createSignal(false)
   const [saved, setSaved] = createSignal(false)
+  const [resetDone, setResetDone] = createSignal(false)
 
   createEffect(() => {
     const current = state()
@@ -46,6 +47,14 @@ export const RemoteAccessV2: Component = () => {
     await update({ username: username(), password: password() })
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)
+  }
+
+  const reset = async () => {
+    if (!api?.reset) return
+    mutate(await api.reset())
+    setLink("")
+    setResetDone(true)
+    setTimeout(() => setResetDone(false), 2000)
   }
 
   const bases = () => {
@@ -135,6 +144,15 @@ export const RemoteAccessV2: Component = () => {
                 onChange={(value) => void update({ tunnel: value })}
                 data-action="settings-remote-tunnel"
               />
+            </SettingsRowV2>
+
+            <SettingsRowV2
+              title={language.t("settings.remote.reset.title")}
+              description={language.t("settings.remote.reset.description")}
+            >
+              <ButtonV2 size="small" variant="neutral" onClick={() => void reset()}>
+                {resetDone() ? language.t("settings.remote.reset.done") : language.t("settings.remote.reset.action")}
+              </ButtonV2>
             </SettingsRowV2>
 
             <SettingsRowV2

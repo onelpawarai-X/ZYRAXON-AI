@@ -133,7 +133,33 @@ export function SitePreview() {
   let browserViewport: HTMLDivElement | undefined
   let browserObserver: ResizeObserver | undefined
   const [browserLoading, setBrowserLoading] = createSignal(false)
-  const browserApi = () => window.api?.browser
+  // The panel's URL view is its own Chromium view, not the Browser tab's. Every
+  // call is tagged "preview" so the two never share a page: opening a site here
+  // used to reset the Browser tab, and switching tabs reloaded whatever the other
+  // panel had been showing.
+  const browserApi = () => {
+    const api = window.api?.browser
+    if (!api) return undefined
+    return {
+      create: (url?: string) => api.create(url, "preview"),
+      navigate: (url: string) => api.navigate(url, "preview"),
+      back: () => api.back("preview"),
+      forward: () => api.forward("preview"),
+      reload: () => api.reload("preview"),
+      stop: () => api.stop("preview"),
+      zoom: (direction: "in" | "out" | "reset") => api.zoom(direction, "preview"),
+      setBounds: (bounds: Parameters<typeof api.setBounds>[0]) => api.setBounds(bounds, "preview"),
+      getState: () => api.getState("preview"),
+      openExternal: () => api.openExternal("preview"),
+      respondPermission: api.respondPermission,
+      setReviewMode: (enabled: boolean) => api.setReviewMode(enabled, "preview"),
+      getReviewMode: () => api.getReviewMode("preview"),
+      onState: (cb: Parameters<typeof api.onState>[0]) => api.onState(cb, "preview"),
+      onPermissionRequest: (cb: Parameters<typeof api.onPermissionRequest>[0]) => api.onPermissionRequest(cb, "preview"),
+      onReviewSelection: (cb: Parameters<typeof api.onReviewSelection>[0]) => api.onReviewSelection(cb, "preview"),
+      onReviewModeChanged: (cb: Parameters<typeof api.onReviewModeChanged>[0]) => api.onReviewModeChanged(cb, "preview"),
+    }
+  }
 
   const stopStream = () => {
     stream?.getTracks().forEach((track) => track.stop())

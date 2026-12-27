@@ -77,6 +77,7 @@ const api: ElectronAPI = {
   remoteAccess: {
     get: () => ipcRenderer.invoke("remote-access:get"),
     set: (patch) => ipcRenderer.invoke("remote-access:set", patch),
+    reset: () => ipcRenderer.invoke("remote-access:reset"),
   },
   getDefaultServerUrl: () => ipcRenderer.invoke("get-default-server-url"),
   setDefaultServerUrl: (url) => ipcRenderer.invoke("set-default-server-url", url),
@@ -198,22 +199,30 @@ const api: ElectronAPI = {
   capturePreviewFrame: (sourceId, width) => ipcRenderer.invoke("preview-capture-frame", sourceId, width),
   openPreviewTarget: (target) => ipcRenderer.invoke("preview-open-external", target),
   browser: {
-    create: (url) => ipcRenderer.invoke("browser-create", url),
+    // `kind` selects which panel's view the call belongs to. Omitted means the
+    // Browser tab, which is what every existing caller wants.
+    create: (url, kind) => ipcRenderer.invoke("browser-create", url, kind),
     openWindow: (url) => ipcRenderer.invoke("browser-open-window", url),
-    navigate: (url) => ipcRenderer.invoke("browser-navigate", url),
-    back: () => ipcRenderer.invoke("browser-back"),
-    forward: () => ipcRenderer.invoke("browser-forward"),
-    reload: () => ipcRenderer.invoke("browser-reload"),
-    stop: () => ipcRenderer.invoke("browser-stop"),
-    zoom: (direction) => ipcRenderer.invoke("browser-zoom", direction),
-    setBounds: (bounds) => ipcRenderer.invoke("browser-set-bounds", bounds),
-    getState: () => ipcRenderer.invoke("browser-get-state"),
-    openExternal: () => ipcRenderer.invoke("browser-open-external"),
+    navigate: (url, kind) => ipcRenderer.invoke("browser-navigate", url, kind),
+    back: (kind) => ipcRenderer.invoke("browser-back", kind),
+    forward: (kind) => ipcRenderer.invoke("browser-forward", kind),
+    reload: (kind) => ipcRenderer.invoke("browser-reload", kind),
+    stop: (kind) => ipcRenderer.invoke("browser-stop", kind),
+    zoom: (direction, kind) => ipcRenderer.invoke("browser-zoom", direction, kind),
+    setBounds: (bounds, kind) => ipcRenderer.invoke("browser-set-bounds", bounds, kind),
+    getState: (kind) => ipcRenderer.invoke("browser-get-state", kind),
+    openExternal: (kind) => ipcRenderer.invoke("browser-open-external", kind),
     respondPermission: (response) => ipcRenderer.invoke("browser-permission-response", response),
-    setReviewMode: (enabled) => ipcRenderer.invoke("browser-set-review-mode", enabled),
-    getReviewMode: () => ipcRenderer.invoke("browser-get-review-mode"),
-    onState: (cb) => {
-      const handler = (_: unknown, state: BrowserState) => cb(state)
+    setReviewMode: (enabled, kind) => ipcRenderer.invoke("browser-set-review-mode", enabled, kind),
+    getReviewMode: (kind) => ipcRenderer.invoke("browser-get-review-mode", kind),
+    onState: (cb, kind) => {
+      // Each panel only hears about its own view, so the Preview panel can never
+      // pick up the Browser tab's page (or the other way round).
+      const want = kind ?? "browser"
+      const handler = (_: unknown, state: BrowserState) => {
+        if ((state.kind ?? "browser") !== want) return
+        cb(state)
+      }
       ipcRenderer.on("browser-state", handler)
       return () => ipcRenderer.removeListener("browser-state", handler)
     },

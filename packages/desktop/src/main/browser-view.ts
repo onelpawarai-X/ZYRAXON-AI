@@ -28,7 +28,11 @@ type PendingPermission = {
   resolve: (allowed: boolean) => void
 }
 
+type BrowserKind = "browser" | "preview"
+
 type BrowserState = {
+  /** Which panel this state belongs to, so each one ignores the other's events. */
+  kind: BrowserKind
   url: string
   title: string
   loading: boolean
@@ -40,6 +44,7 @@ type BrowserState = {
 }
 
 type BrowserSlot = {
+  kind: BrowserKind
   owner: BrowserWindow
   view: WebContentsView
   visible: boolean
@@ -59,7 +64,13 @@ const browserUserAgent = (() => {
   return `Mozilla/5.0 (${platformPart}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromeVersion} Safari/537.36`
 })()
 const mainRoot = dirname(fileURLToPath(import.meta.url))
-const slots = new Map<number, BrowserSlot>()
+// One view per panel per window. The Preview panel's URL view and the Browser tab
+// used to share a single view, so each one reset the other the moment it mounted:
+// a site opened in Preview reappeared in the Browser tab, and going back reloaded
+// whatever the other panel had been showing. A key per kind keeps them apart.
+const slots = new Map<string, BrowserSlot>()
+const slotKey = (owner: BrowserWindow, kind: BrowserKind) => `${owner.id}:${kind}`
+const kindOf = (value: unknown): BrowserKind => (value === "preview" ? "preview" : "browser")
 const pendingPermissions = new Map<string, PendingPermission>()
 
 function ownerFromEvent(event: IpcMainInvokeEvent) {
@@ -88,6 +99,7 @@ function readState(slot: BrowserSlot, error?: string): BrowserState {
   const contents = slot.view.webContents
   const url = contents.isDestroyed() ? "" : contents.getURL()
   return {
+    kind: slot.kind,
     url,
     title: contents.isDestroyed() ? "" : contents.getTitle(),
     loading: contents.isDestroyed() ? false : contents.isLoading(),
@@ -157,7 +169,7 @@ function show(slot: BrowserSlot, bounds: BrowserBounds) {
   owner.contentView.addChildView(slot.view)
 }
 
-function destroy(key: number) {
+function destroy(key: string) {
   const slot = slots.get(key)
   if (!slot) return
   hide(slot)
@@ -174,8 +186,8 @@ function destroy(key: number) {
   }
 }
 
-function ensureSlot(owner: BrowserWindow) {
-  const key = owner.id
+function ensureSlot(owner: BrowserWindow, kind: BrowserKind = "browser") {
+  const key = slotKey(owner, kind)
   const existing = slots.get(key)
   if (existing && existing.owner === owner && !owner.isDestroyed()) return existing
   if (existing) destroy(key)
@@ -363,7 +375,7 @@ function ensureSlot(owner: BrowserWindow) {
   const cleanup = () => {
     for (const dispose of cleanupHandlers) dispose()
   }
-  const slot: BrowserSlot = { owner, view, visible: false, reviewMode: false, cleanup }
+  const slot: BrowserSlot = { kind, owner, view, visible: false, reviewMode: false, cleanup }
   slots.set(key, slot)
   owner.once("closed", () => destroy(key))
   return slot
@@ -401,46 +413,42 @@ export function registerBrowserIpcHandlers() {
     return true
   })
 
-  ipcMain.handle("browser-create", (event, url?: unknown) => {
-    const owner = ownerFromEvent(event)
-    const slot = ensureSlot(owner)
+  ipcMain.handle("browser-create", (event, url?: unknown, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     const target = typeof url === "string" ? normalizeUrl(url) : "https://www.google.com/"
     if (slot.view.webContents.getURL() !== target) void slot.view.webContents.loadURL(target)
     return true
   })
 
-  ipcMain.handle("browser-navigate", (event, input: unknown) => {
-    const owner = ownerFromEvent(event)
-    const slot = ensureSlot(owner)
+  ipcMain.handle("browser-navigate", (event, input: unknown, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     if (typeof input !== "string" || input.trim().length === 0) return false
     void slot.view.webContents.loadURL(normalizeUrl(input))
     return true
   })
 
-  ipcMain.handle("browser-back", (event) => {
-    const owner = ownerFromEvent(event)
-    const slot = ensureSlot(owner)
+  ipcMain.handle("browser-back", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     if (!slot.view.webContents.navigationHistory.canGoBack()) return false
     slot.view.webContents.navigationHistory.goBack()
     return true
   })
 
-  ipcMain.handle("browser-forward", (event) => {
-    const owner = ownerFromEvent(event)
-    const slot = ensureSlot(owner)
+  ipcMain.handle("browser-forward", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     if (!slot.view.webContents.navigationHistory.canGoForward()) return false
     slot.view.webContents.navigationHistory.goForward()
     return true
   })
 
-  ipcMain.handle("browser-reload", (event) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-reload", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     slot.view.webContents.reload()
     return true
   })
 
-  ipcMain.handle("browser-zoom", (event, direction: unknown) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-zoom", (event, direction: unknown, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     const value = String(direction ?? "")
     if (value === "in") zoomBy(slot, ZOOM_STEP)
     else if (value === "out") zoomBy(slot, -ZOOM_STEP)
@@ -449,17 +457,17 @@ export function registerBrowserIpcHandlers() {
     return true
   })
 
-  ipcMain.handle("browser-stop", (event) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-stop", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     slot.view.webContents.stop()
     return true
   })
 
-  ipcMain.handle("browser-set-bounds", (event, bounds: unknown) => {
+  ipcMain.handle("browser-set-bounds", (event, bounds: unknown, kind?: unknown) => {
     const owner = ownerFromEvent(event)
     const input = bounds as Partial<BrowserBounds> | null
     if (!input || typeof input !== "object") return false
-    const slot = ensureSlot(owner)
+    const slot = ensureSlot(owner, kindOf(kind))
     const visible = input.visible === true
     if (!visible) {
       hide(slot)
@@ -481,13 +489,13 @@ export function registerBrowserIpcHandlers() {
     return true
   })
 
-  ipcMain.handle("browser-get-state", (event) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-get-state", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     return readState(slot)
   })
 
-  ipcMain.handle("browser-open-external", (event) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-open-external", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     const url = slot.view.webContents.getURL()
     if (url) void shell.openExternal(url)
     return true
@@ -505,8 +513,8 @@ export function registerBrowserIpcHandlers() {
     return true
   })
 
-  ipcMain.handle("browser-set-review-mode", (event, value: unknown) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-set-review-mode", (event, value: unknown, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     const enabled = value === true
     slot.reviewMode = enabled
     slot.view.webContents.send("browser-review-mode", enabled)
@@ -514,8 +522,8 @@ export function registerBrowserIpcHandlers() {
     return true
   })
 
-  ipcMain.handle("browser-get-review-mode", (event) => {
-    const slot = ensureSlot(ownerFromEvent(event))
+  ipcMain.handle("browser-get-review-mode", (event, kind?: unknown) => {
+    const slot = ensureSlot(ownerFromEvent(event), kindOf(kind))
     return slot.reviewMode
   })
 

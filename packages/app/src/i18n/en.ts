@@ -1125,6 +1125,11 @@ export const dict = {
   "settings.remote.tunnel.description": "Gives this computer a free public address so you can reach it from anywhere. Closes when the app closes.",
   "settings.remote.generate.title": "Generate link",
   "settings.remote.generate.description": "Pick the address the other device should use. Devices on the same network can use the local ones.",
+  "settings.remote.reset.title": "Reset links",
+  "settings.remote.reset.description":
+    "Makes a new password and a new tunnel address. Every link handed out before this stops working, and devices already signed in must sign in again.",
+  "settings.remote.reset.action": "Reset",
+  "settings.remote.reset.done": "Reset",
   "settings.remote.link.title": "Your link",
   "settings.remote.link.description": "Anyone with this link can use your agent. Share it only with yourself.",
   "settings.about.hero": "All in one. Anything.",

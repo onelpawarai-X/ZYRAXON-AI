@@ -76,7 +76,7 @@
   padding-bottom: 8px;
   font-size: 15px;
   font-weight: 640;
-  line-height: 1;
+  line-height: 1.35;
   color: var(--v2-text-text-base);
 }
 
@@ -128,7 +128,9 @@
   font-style: normal;
   font-size: 13px;
   font-weight: 530;
-  line-height: 1;
+  /* A line box of 1 clips descenders and lets a wrapped title sit on the line under
+     it — visible as touching text on every row with a description of any length. */
+  line-height: 1.4;
   letter-spacing: -0.04px;
   color: var(--v2-text-text-base);
   font-variation-settings: "slnt" 0;
@@ -137,7 +139,9 @@
 [data-slot="settings-v2-row-description"] {
   font-size: 13px;
   font-weight: 440;
-  line-height: 1;
+  /* Long descriptions wrap (server messages, tunnel errors, Bengali text), so they
+     need a real leading instead of a line box of exactly one em. */
+  line-height: 1.5;
   color: var(--v2-text-text-muted);
 }
 

@@ -266,6 +266,11 @@ export function SessionSidePanel(props: {
     if (!props.fileBrowserState) return false
     return openedTabs().length > 0 || openFileOpen() || !!browserTab()
   })
+  // A panel that has been opened once stays mounted and is only hidden when another
+  // tab is selected. Unmounting tore down its Chromium view, so every trip through
+  // Review and back reloaded the page and dropped whatever had been typed into it.
+  const previewMounted = createMemo<boolean>((prev) => prev || activeTab() === "preview", false)
+  const browserMounted = createMemo<boolean>((prev) => prev || activeTab() === "browser", false)
   const fileBrowserVisible = createMemo(() => {
     const active = activeTab()
     return active !== "review" && active !== "context" && active !== "empty" && active !== "browser"
@@ -548,27 +553,35 @@ export function SessionSidePanel(props: {
                             </div>
                           </Show>
 
-                        <Show when={canPreview() && activeTab() === "preview"}>
+                        <Show when={canPreview() && previewMounted()}>
                           <div
                             id={previewTabPanelID}
                             role="tabpanel"
                             aria-labelledby={previewTabID}
-                            tabIndex={0}
+                            aria-hidden={activeTab() !== "preview"}
+                            tabIndex={activeTab() === "preview" ? 0 : undefined}
                             data-slot="tabs-content"
-                            class="flex flex-col h-full overflow-hidden contain-strict"
+                            classList={{
+                              "flex flex-col h-full overflow-hidden contain-strict": true,
+                              hidden: activeTab() !== "preview",
+                            }}
                           >
                             <SitePreview />
                           </div>
                         </Show>
 
-                        <Show when={canPreview() && activeTab() === "browser"}>
+                        <Show when={canPreview() && browserMounted()}>
                           <div
                             id={browserTabPanelID}
                             role="tabpanel"
                             aria-labelledby={browserTabID}
-                            tabIndex={0}
+                            aria-hidden={activeTab() !== "browser"}
+                            tabIndex={activeTab() === "browser" ? 0 : undefined}
                             data-slot="tabs-content"
-                            class="flex flex-col h-full overflow-hidden contain-strict"
+                            classList={{
+                              "flex flex-col h-full overflow-hidden contain-strict": true,
+                              hidden: activeTab() !== "browser",
+                            }}
                           >
                             <BrowserPanel />
                           </div>
@@ -835,27 +848,35 @@ export function SessionSidePanel(props: {
                           </div>
                         </Show>
 
-                        <Show when={canPreview() && activeTab() === "preview"}>
+                        <Show when={canPreview() && previewMounted()}>
                           <div
                             id={previewTabPanelID}
                             role="tabpanel"
                             aria-labelledby={previewTabID}
-                            tabIndex={0}
+                            aria-hidden={activeTab() !== "preview"}
+                            tabIndex={activeTab() === "preview" ? 0 : undefined}
                             data-slot="tabs-content"
-                            class="flex flex-col h-full overflow-hidden contain-strict"
+                            classList={{
+                              "flex flex-col h-full overflow-hidden contain-strict": true,
+                              hidden: activeTab() !== "preview",
+                            }}
                           >
                             <SitePreview />
                           </div>
                         </Show>
 
-                        <Show when={canPreview() && activeTab() === "browser"}>
+                        <Show when={canPreview() && browserMounted()}>
                           <div
                             id={browserTabPanelID}
                             role="tabpanel"
                             aria-labelledby={browserTabID}
-                            tabIndex={0}
+                            aria-hidden={activeTab() !== "browser"}
+                            tabIndex={activeTab() === "browser" ? 0 : undefined}
                             data-slot="tabs-content"
-                            class="flex flex-col h-full overflow-hidden contain-strict"
+                            classList={{
+                              "flex flex-col h-full overflow-hidden contain-strict": true,
+                              hidden: activeTab() !== "browser",
+                            }}
                           >
                             <BrowserPanel />
                           </div>

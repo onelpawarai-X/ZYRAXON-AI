@@ -347,6 +347,7 @@ wrong. Fix the copy.
   Start with the AI/provider layer (P0-1), then persistence, browser, npm
   tooling and native runtime.
 - The default branch in this repo is `dev`.
+- Versions live in `docs/VERSIONS.md`: what is released, what comes next, and the rule behind the numbers. Read it before bumping anything.
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.
 - To regenerate the legacy JavaScript SDK, run `./packages/sdk/js/script/build.ts`.
 - After changing the public Protocol or Server `HttpApi`, run `bun run generate` from `packages/client`. Do not edit `src/generated` or `src/generated-effect` directly.
@@ -373,6 +374,8 @@ wrong. Fix the copy.
 - Nothing animates behind a running turn. The session backdrop used to decode a looping video for as long as the agent streamed; it is now the same grain at a higher opacity, because a decode thread and a compositing layer per frame is what made the app feel stuck.
 - The home hero is one neutral surface in both themes. It used to carry a cyan wash in dark mode that had to be undone in light mode; the grain carries the texture instead.
 - The server's UI route (`packages/zyraxon/src/server/shared/ui.ts`) serves the app's own interface and nothing else: the embedded file map, then `ZYRAXON_WEB_UI_DIR`, then a page that says the build has no interface. It never proxies the marketing site — the remote access link and its tunnel point at this route, and a website there meant the agent was unreachable from a browser.
+- The installer ships the renderer twice on purpose: inside asar for the window, and as plain files under `resources/web-ui` for the server, because the sidecar cannot read asar. `createSidecarEnv` points `ZYRAXON_WEB_UI_DIR` at it, which is what makes the tunnel serve the real app.
+- The Preview panel and the Browser tab each own a Chromium view (`browser-view.ts` keys slots by window *and* kind). They used to share one view, so each panel reset the other on mount; keep the `kind` argument when touching that IPC.
 
 #
 # Branch Names

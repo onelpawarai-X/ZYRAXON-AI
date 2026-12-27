@@ -124,6 +124,7 @@ export type TaskDaemonState = {
 }
 
 export type BrowserState = {
+  kind?: BrowserKind
   url: string
   title: string
   loading: boolean
@@ -160,25 +161,31 @@ export type BrowserReviewSelection = {
   html: string
 }
 
+/**
+ * Which panel a browser view belongs to. Each panel owns its own view, so a site
+ * opened in Preview stays in Preview and the Browser tab keeps its own page.
+ */
+export type BrowserKind = "browser" | "preview"
+
 export type BrowserAPI = {
-  create: (url?: string) => Promise<boolean>
+  create: (url?: string, kind?: BrowserKind) => Promise<boolean>
   openWindow: (url: string) => Promise<boolean>
-  navigate: (url: string) => Promise<boolean>
-  back: () => Promise<boolean>
-  forward: () => Promise<boolean>
-  reload: () => Promise<boolean>
-  stop: () => Promise<boolean>
-  zoom: (direction: "in" | "out" | "reset") => Promise<boolean>
-  setBounds: (bounds: BrowserBounds) => Promise<boolean>
-  getState: () => Promise<BrowserState>
-  openExternal: () => Promise<boolean>
+  navigate: (url: string, kind?: BrowserKind) => Promise<boolean>
+  back: (kind?: BrowserKind) => Promise<boolean>
+  forward: (kind?: BrowserKind) => Promise<boolean>
+  reload: (kind?: BrowserKind) => Promise<boolean>
+  stop: (kind?: BrowserKind) => Promise<boolean>
+  zoom: (direction: "in" | "out" | "reset", kind?: BrowserKind) => Promise<boolean>
+  setBounds: (bounds: BrowserBounds, kind?: BrowserKind) => Promise<boolean>
+  getState: (kind?: BrowserKind) => Promise<BrowserState>
+  openExternal: (kind?: BrowserKind) => Promise<boolean>
   respondPermission: (response: { id: string; allowed: boolean }) => Promise<boolean>
-  setReviewMode: (enabled: boolean) => Promise<boolean>
-  getReviewMode: () => Promise<boolean>
-  onState: (cb: (state: BrowserState) => void) => () => void
-  onPermissionRequest: (cb: (request: BrowserPermissionRequest) => void) => () => void
-  onReviewSelection: (cb: (selection: BrowserReviewSelection) => void) => () => void
-  onReviewModeChanged: (cb: (enabled: boolean) => void) => () => void
+  setReviewMode: (enabled: boolean, kind?: BrowserKind) => Promise<boolean>
+  getReviewMode: (kind?: BrowserKind) => Promise<boolean>
+  onState: (cb: (state: BrowserState) => void, kind?: BrowserKind) => () => void
+  onPermissionRequest: (cb: (request: BrowserPermissionRequest) => void, kind?: BrowserKind) => () => void
+  onReviewSelection: (cb: (selection: BrowserReviewSelection) => void, kind?: BrowserKind) => () => void
+  onReviewModeChanged: (cb: (enabled: boolean) => void, kind?: BrowserKind) => () => void
 }
 
 /**
@@ -232,6 +239,7 @@ export type ElectronAPI = {
       password?: string
       tunnel?: boolean
     }) => Promise<RemoteAccessState>
+    reset: () => Promise<RemoteAccessState>
   }
   getDefaultServerUrl: () => Promise<string | null>
   setDefaultServerUrl: (url: string | null) => Promise<void>

@@ -277,6 +277,13 @@ function createSidecarEnv(): Record<string, string> {
   // Downloaded packs live in userData; the MCP launcher and the browser server
   // resolve their payloads from here.
   env.ZYRAXON_TOOLS_PATH = join(app.getPath("userData"), "tools")
+  // The server answers browsers with the app's own interface. The renderer that
+  // shipped with this build is that interface: packaged, it sits beside the app
+  // resources as plain files (asar is invisible to the sidecar), and in dev it is
+  // the renderer this checkout just built.
+  env.ZYRAXON_WEB_UI_DIR = app.isPackaged
+    ? join(process.resourcesPath, "web-ui")
+    : join(app.getAppPath(), "out", "renderer")
   return env
 }
 

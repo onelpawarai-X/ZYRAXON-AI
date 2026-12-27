@@ -129,6 +129,19 @@ export function registerRemoteAccessIpc(input: { internal: Internal; userDataPat
       const server = http.createServer((request, response) => {
         const verdict = authorized(request)
         if (!verdict.ok) return deny(response)
+        // A link carries the password in its query. Take the cookie, then send the
+        // browser to the same page without the token, so the address bar shows a
+        // plain address and every later request rides on the cookie.
+        if (verdict.viaQuery) {
+          const url = new URL(request.url ?? "/", "http://localhost")
+          url.searchParams.delete("auth_token")
+          response.writeHead(302, {
+            location: (url.pathname + url.search) || "/",
+            "set-cookie": `${COOKIE}=${cookieFor()}; Path=/; HttpOnly; SameSite=Lax`,
+          })
+          response.end()
+          return
+        }
         const upstream = http.request(
           { host: target.hostname, port: target.port, method: request.method, path: forwardPath(request.url ?? "/"), headers: forwardHeaders(request) },
           (answer) => {
@@ -298,4 +311,17 @@ export function registerRemoteAccessIpc(input: { internal: Internal; userDataPat
       return state()
     },
   )
+
+  // A new password ends every link that was handed out, and a fresh tunnel ends the
+  // old address. That is the thing to press when a link has travelled too far, when
+  // the tunnel came back on a different address, or when a device is stuck on a
+  // stale cookie.
+  ipcMain.handle("remote-access:reset", async () => {
+    config = { ...config, password: randomBytes(9).toString("base64url") }
+    getStore().set(KEY, config)
+    stopTunnel()
+    await stopListener()
+    await apply(config)
+    return state()
+  })
 }

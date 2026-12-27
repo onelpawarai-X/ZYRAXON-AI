@@ -177,6 +177,13 @@ const getBase = (appId: string): Configuration =>
       from: "assets/videos",
       to: "videos",
     },
+    {
+      // The renderer the window itself loads, laid out as plain files so the server
+      // can read it without asar. The remote access link and its tunnel serve this
+      // directory, which is why the link shows the app instead of a website.
+      from: "out/renderer",
+      to: "web-ui",
+    },
   ],
   mac: {
     category: "public.app-category.developer-tools",

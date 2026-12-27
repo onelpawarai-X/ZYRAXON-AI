@@ -1,0 +1,106 @@
+# Versions
+
+The one place that says which version is out, which one comes next, and how the
+numbers move. The `package.json` files and `release-all.yml` follow this file.
+
+## The scheme
+
+`20.<minor>.<patch>`, three numbers, no build metadata.
+
+- **major 20** — the desktop app line. It changes only for a break that means the
+  whole app has to be replaced, not upgraded.
+- **minor** — one feature cycle. A cycle that ships no patch releases ends at `.0`,
+  and the next cycle starts at `.0` too (`20.8.0` → `20.9.0`).
+- **patch** — a follow-up inside the same cycle, `.1` through `.10` (`20.10.1` …
+  `20.10.10`). After patch `.10` the next cycle starts at `.1`, not `.0`
+  (`20.10.10` → `20.11.1`), because the cycle that just closed needed fixes.
+
+A minor number followed by no patches is a clean cycle; a `.1` opening means the
+previous cycle had patches. Nothing else moves the numbers: a build that only
+re-runs is not a new version.
+
+## Released
+
+| Version | Released | What it was |
+| --- | --- | --- |
+| 20.5.0 | 2026-11-20 | The v2 shell, settings rebuild, session core. |
+| 20.6.0 | 2026-11-29 | Prompt vault, tools, the preview panel. |
+| 20.7.0 | 2026-12-27 | The remote link reaches the agent, one grain everywhere, preview opens itself. |
+| 20.8.0 | 2026-12-27 | Preview and Browser keep their own pages, settings text stops overlapping, reset for remote links, this file. |
+
+## Next, in order
+
+The next tag to cut is the first row that is not released yet. Follow the order;
+do not invent numbers.
+
+| Version | Kind | Note |
+| --- | --- | --- |
+| 20.9.0 | minor | clean cycle closes at `.0` (20.8.0 shipped no patches) |
+| 20.10.0 | minor | clean cycle |
+| 20.10.1 | patch | first follow-up in the 20.10 cycle |
+| 20.10.2 | patch | |
+| 20.10.3 | patch | |
+| 20.10.4 | patch | |
+| 20.10.5 | patch | |
+| 20.10.6 | patch | |
+| 20.10.7 | patch | |
+| 20.10.8 | patch | |
+| 20.10.9 | patch | |
+| 20.10.10 | patch | last patch in the cycle |
+| 20.11.1 | minor | a cycle after a patch run opens at `.1`, not `.0` |
+| 20.11.2 | patch | |
+| 20.11.3 | patch | |
+| 20.11.4 | patch | |
+| 20.11.5 | patch | |
+| 20.11.6 | patch | |
+| 20.11.7 | patch | |
+| 20.11.8 | patch | |
+| 20.11.9 | patch | |
+| 20.11.10 | patch | |
+| 20.12.1 | minor | cycle after a patch run |
+| 20.12.2 | patch | |
+| 20.12.3 | patch | |
+| 20.12.4 | patch | |
+| 20.12.5 | patch | |
+| 20.12.6 | patch | |
+| 20.12.7 | patch | |
+| 20.12.8 | patch | |
+| 20.12.9 | patch | |
+| 20.12.10 | patch | |
+| 20.13.1 | minor | |
+| 20.13.2 | patch | |
+| 20.13.3 | patch | |
+| 20.13.4 | patch | |
+| 20.13.5 | patch | |
+| 20.13.6 | patch | |
+| 20.13.7 | patch | |
+| 20.13.8 | patch | |
+| 20.13.9 | patch | |
+| 20.13.10 | patch | |
+| 20.14.1 | minor | |
+| 20.14.2 | patch | |
+| 20.14.3 | patch | |
+| 20.14.4 | patch | |
+| 20.14.5 | patch | |
+| 20.14.6 | patch | |
+| 20.14.7 | patch | |
+| 20.14.8 | patch | |
+| 20.14.9 | patch | |
+| 20.14.10 | patch | |
+| 20.15.1 | minor | |
+| 20.16.1 | minor | |
+| 20.17.1 | minor | |
+| 20.18.1 | minor | |
+| 20.19.1 | minor | |
+| 20.20.1 | minor | |
+| 20.21.0 | minor | a cycle that ships no patch ends at `.0` |
+| 21.0.0 | major | only when the app has to be replaced, not upgraded |
+
+## Cutting a release
+
+1. Set every `version` in `packages/**/package.json`, and the `tag` default in
+   `.github/workflows/release-all.yml`, to the next row above.
+2. Commit: `chore(release): 20.9.0`.
+3. Create the GitHub release on that tag, then dispatch **Release (All platforms)**
+   with the same tag.
+4. Add the row to Released here and drop it from Next.

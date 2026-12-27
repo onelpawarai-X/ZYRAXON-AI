@@ -459,6 +459,11 @@ export const dict = {
   "settings.remote.saved": "সেভ হয়েছে",
   "settings.remote.tunnel.title": "ইন্টারনেট লিংক, ডোমেইন লাগবে না",
   "settings.remote.tunnel.description": "এই কম্পিউটারকে বিনামূল্যে একটি পাবলিক ঠিকানা দেয়, যাতে যেকোনো জায়গা থেকে ঢোকা যায়। অ্যাপ বন্ধ হলে লিংক বন্ধ হয়।",
+  "settings.remote.reset.title": "লিংক রিসেট",
+  "settings.remote.reset.description":
+    "নতুন পাসওয়ার্ড আর নতুন টানেল ঠিকানা তৈরি করে। এর আগে দেওয়া সব লিংক আর কাজ করবে না, আর যেসব ডিভাইসে আগে সাইন ইন করা ছিল সেগুলোকে আবার সাইন ইন করতে হবে।",
+  "settings.remote.reset.action": "রিসেট",
+  "settings.remote.reset.done": "রিসেট হয়েছে",
   "settings.remote.generate.title": "লিংক তৈরি করুন",
   "settings.remote.generate.description": "অন্য ডিভাইস যে ঠিকানা ব্যবহার করবে সেটা বাছুন। একই নেটওয়ার্কের ডিভাইস লোকাল ঠিকানা ব্যবহার করতে পারে।",
   "settings.remote.link.title": "আপনার লিংক",
