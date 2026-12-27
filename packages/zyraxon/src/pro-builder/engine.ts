@@ -141,6 +141,13 @@ export interface PreviewState {
    * base64-encoded into the renderer first.
    */
   file?: { path: string; name: string; mime: string; kind: PreviewFileKind } | null
+  /**
+   * "user" marks a write that closes the panel — the panel detaching a window,
+   * closing a file, or `x_preview_detach_window` letting go — so the renderer can
+   * tell a close apart from a fresh agent target and never re-opens a panel the
+   * user (or the agent) just closed.
+   */
+  origin?: "agent" | "user"
   timestamp: string
 }
 

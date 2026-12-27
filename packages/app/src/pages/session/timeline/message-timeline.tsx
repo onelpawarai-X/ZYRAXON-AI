@@ -1371,7 +1371,15 @@ export function MessageTimeline(props: {
   }
 
   const [toolOpen, setToolOpen] = createStore<Record<string, boolean | undefined>>(cached?.toolOpen ?? {})
-  const [renderOverscan, setRenderOverscan] = createSignal(initialMeasurements?.length || coldBottomMount ? 6 : 20)
+  // Overscan is what makes a long session scroll smoothly, and it is also what makes
+  // it heavy: every extra row above and below the viewport is a full markdown render
+  // that the streaming turn keeps updating. Only rows on screen or just beside it are
+  // paid for, and while the reader has scrolled away from the bottom the window stays
+  // tight so an incoming token never re-renders offscreen work.
+  const renderOverscan = createMemo(() => {
+    if (!props.shouldAnchorBottom() || props.hasScrollGesture()) return 6
+    return initialMeasurements?.length || coldBottomMount ? 6 : 10
+  })
   let resizePinnedIndexes: number[] = []
   let resizePinFrame: number | undefined
   let virtualContent: HTMLDivElement | undefined
@@ -1404,7 +1412,7 @@ export function MessageTimeline(props: {
     get scrollMargin() {
       return showHeader() ? 64 : 0
     },
-    overscan: 50,
+    overscan: 12,
     paddingStart: 0,
     paddingEnd: 64,
     rangeExtractor: (range) => {
@@ -1476,7 +1484,6 @@ export function MessageTimeline(props: {
       if (props.shouldAnchorBottom()) virtualizer.scrollToEnd()
       overscanFrame = requestAnimationFrame(() => {
         overscanFrame = undefined
-        if (renderOverscan() < 20) setRenderOverscan(20)
         if (props.shouldAnchorBottom()) virtualizer.scrollToEnd()
       })
     })
@@ -2318,7 +2325,12 @@ export function MessageTimeline(props: {
     let element: HTMLDivElement
     const initialItem = virtualItemByKey().get(props.rowKey)!
     const initialRow = timelineRowByKey().get(props.rowKey)!
-    const item = createMemo(() => virtualItemByKey().get(props.rowKey) ?? initialItem)
+    // Measurements fire on every streamed token. Without this equality every row got a
+    // brand-new item object on each one, so all of them re-styled themselves while the
+    // agent was working — the pressure that made scrolling up feel like a stall.
+    const item = createMemo(() => virtualItemByKey().get(props.rowKey) ?? initialItem, undefined, {
+      equals: (a, b) => a.start === b.start && a.size === b.size && a.index === b.index,
+    })
     const row = createMemo(() => timelineRowByKey().get(props.rowKey) ?? initialRow)
     const tool = () => {
       const value = row()

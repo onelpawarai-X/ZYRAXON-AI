@@ -4,16 +4,20 @@
  * PREVIEW BOX CONTROL TOOLS
  *
  * The Preview panel is the agent's own screen. These tools let it put anything there
- * and then work on it: open a URL, launch any installed application, mirror a window
- * that is already running, and then screenshot, click, type, press keys, scroll, read
- * text, and inspect elements inside whatever is showing.
+ * and then work on it: open a URL in the panel's real Chromium, launch any installed
+ * application, mirror a window that is already running, and then screenshot, click,
+ * type, press keys, scroll, read text, and inspect elements inside whatever is showing.
+ *
+ * The panel's URL view and the Browser tab are the same browser engine, so both are
+ * first-class browsers for the agent: it uses whichever fits the job and neither is
+ * ever "the wrong surface".
  *
  * Window enumeration and window capture both go through the platform accessibility
  * and DevTools layers, which behave the same on Windows, macOS and Linux, so these
  * tools are not tied to one operating system.
  *
- * Nothing here opens a browser for the user. The Preview panel is where verification
- * happens, and the user's own windows stay under their own control.
+ * Nothing here opens a browser in the user's own windows. The Preview panel is where
+ * verification happens, and the user's own windows stay under their own control.
  */
 
 import path from "path"
@@ -181,7 +185,9 @@ export const PreviewDetachTool = Tool.define<typeof DetachParameters, Metadata, 
           yield* Effect.promise(async () => {
             const engine = await import("../pro-builder/engine")
             const current = await engine.readPreviewState()
-            await engine.writePreviewState({ ...current, attachedWindow: null })
+            // Detaching closes the mirrored view, so it must never pop the panel open:
+            // "user" keeps the renderer from treating its own close as a new target.
+            await engine.writePreviewState({ ...current, attachedWindow: null, origin: "user" })
           })
           return {
             title: "Preview detached",
@@ -241,10 +247,13 @@ export const PreviewOpenUrlTool = Tool.define<typeof OpenParameters, Metadata, n
   "x_preview_open_url",
   Effect.gen(function* () {
     return {
-      description: `Show a URL inside the Preview panel.
+      description: `Show a URL inside the Preview panel, in the panel's own real Chromium.
 
-Use this to verify a site you just built. The page renders in the panel, not in the user's
-browser, so nothing steals focus from what they are doing.`,
+The panel's URL view is the same engine as the Browser tab, so anything a browser can do
+works there: search, YouTube, logging in, filling a form, downloading and uploading.
+Nothing opens in the user's own browser and nothing steals their focus. Use it to verify a
+site you just built, and as a second browser whenever the Browser tab is busy — the two
+share one engine, so a login made in one is the login the other sees.`,
       parameters: OpenParameters,
       execute: (params: { url: string }) =>
         Effect.gen(function* () {

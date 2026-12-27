@@ -5,7 +5,8 @@
  *
  * The in-app preview surface. It has two targets and switches between them:
  *
- * - url    a web page rendered live in a webview, fully interactive
+ * - url    a web page rendered in the panel's own real Chromium (the same engine as
+ *          the Browser tab), fully interactive: search, video, logins and uploads
  * - window any application already running on the machine, mirrored as a live
  *          video feed and driven through the agent's UI tools
  *
@@ -124,6 +125,16 @@ export function SitePreview() {
 
   let frameTimer: ReturnType<typeof setInterval> | undefined
 
+  // ─── The real browser this panel shows a URL in ─────────────────────────────
+  // The URL view is the same Chromium the Browser tab uses, not an iframe: a
+  // sandboxed frame cannot play YouTube, cannot keep a login, and is refused
+  // outright by most real sites. One engine in two places also means a site loads
+  // in a second instead of being fetched again for the preview.
+  let browserViewport: HTMLDivElement | undefined
+  let browserObserver: ResizeObserver | undefined
+  const [browserLoading, setBrowserLoading] = createSignal(false)
+  const browserApi = () => window.api?.browser
+
   const stopStream = () => {
     stream?.getTracks().forEach((track) => track.stop())
     stream = null
@@ -230,6 +241,7 @@ export function SitePreview() {
     void window.api?.setPreviewState?.({
       ...preview(),
       attachedWindow: null,
+      origin: "user",
       timestamp: new Date().toISOString(),
     })
   }
@@ -325,6 +337,7 @@ export function SitePreview() {
     void window.api?.setPreviewState?.({
       ...preview(),
       file: null,
+      origin: "user",
       timestamp: new Date().toISOString(),
     })
   }
@@ -345,6 +358,12 @@ export function SitePreview() {
     })
     if (unsubscribe) onCleanup(unsubscribe)
 
+    const unsubscribeBrowser = browserApi()?.onState((next) => setBrowserLoading(next.loading))
+    if (unsubscribeBrowser) onCleanup(unsubscribeBrowser)
+
+    // Window enumeration is the slow part of this panel (desktopCapturer lists every
+    // window), and it is only needed once the user asks to attach one. Loading it here
+    // made opening the panel feel stuck for exactly as long as that took.
     void (async () => {
       if (window.api?.getPreviewState) {
         try {
@@ -353,13 +372,16 @@ export function SitePreview() {
           setAttachedWindowState(state.attachedWindow ?? null)
         } catch {}
       }
-      await loadSources()
     })()
   })
 
   onCleanup(() => {
     stopStream()
     stopFrames()
+    browserObserver?.disconnect()
+    browserObserver = undefined
+    browserViewport = undefined
+    syncBrowserBounds(true)
   })
 
   // ─── Input forwarding ──────────────────────────────────────────────────────
@@ -479,6 +501,53 @@ export function SitePreview() {
   // replaces it or the user closes it.
   const hasFile = () => !isWindow() && !!file()
 
+  /** Put the real browser exactly over the panel's viewport. Called on mount, on
+   *  every resize and whenever the URL view is shown, so the page always fills the
+   *  panel instead of floating at a stale rectangle. */
+  const syncBrowserBounds = (hide = false) => {
+    const api = browserApi()
+    if (!api) return
+    const element = browserViewport
+    const rect = element?.getBoundingClientRect()
+    if (hide || !rect || rect.width < 1 || rect.height < 1) {
+      void api.setBounds({ x: 0, y: 0, width: 0, height: 0, visible: false })
+      return
+    }
+    void api.setBounds({
+      x: Math.max(0, Math.round(rect.left)),
+      y: Math.max(0, Math.round(rect.top)),
+      width: Math.max(1, Math.round(rect.width)),
+      height: Math.max(1, Math.round(rect.height)),
+      visible: true,
+    })
+  }
+
+  const bindBrowserViewport = (element: HTMLDivElement) => {
+    browserViewport = element
+    browserObserver?.disconnect()
+    browserObserver = new ResizeObserver(() => syncBrowserBounds())
+    browserObserver.observe(element)
+    requestAnimationFrame(() => syncBrowserBounds())
+  }
+
+  // A URL the agent published opens in the real browser, and the panel is only ever
+  // showing one surface, so leaving the URL view hides the browser rather than
+  // leaving it floating over a mirrored window or a file.
+  createEffect(() => {
+    const api = browserApi()
+    const url = preview().url
+    const showUrl = !!url && !isWindow() && !hasFile()
+    if (!api) return
+    if (!showUrl) {
+      setBrowserLoading(false)
+      syncBrowserBounds(true)
+      return
+    }
+    void api.create(url!)
+    queueMicrotask(() => syncBrowserBounds())
+    requestAnimationFrame(() => syncBrowserBounds())
+  })
+
   const cycleDevice = () => {
     const modes: DeviceMode[] = ["desktop", "tablet", "mobile"]
     const idx = modes.indexOf(device())
@@ -509,7 +578,7 @@ export function SitePreview() {
             <Show when={!isWindow() && !hasFile() && hasUrl()}>
               <div class="w-2 h-2 rounded-full bg-green-500 shrink-0" />
               <span class="text-12-regular text-text truncate max-w-[180px]">
-                {preview().siteName || "Live Preview"}
+                {browserLoading() ? "Loading…" : preview().siteName || "Live Preview"}
               </span>
             </Show>
             <Show when={!isWindow() && !hasFile() && !hasUrl()}>
@@ -739,12 +808,22 @@ export function SitePreview() {
                 background: device() !== "desktop" ? "var(--v2-background-bg-base, #0a0a0a)" : "transparent",
               }}
             >
-              <iframe
-                src={preview().url!}
-                class="w-full h-full border-0"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                title={`Preview: ${preview().siteName || "Site"}`}
-              />
+              {/* The real browser sits over this box when the desktop app supplies one,
+                  so a page here behaves exactly like the Browser tab — video plays,
+                  logins persist and no site can refuse to be framed. The iframe is only
+                  the fallback for a build with no desktop browser at all. */}
+              <Show
+                when={!browserApi()}
+                fallback={<div ref={bindBrowserViewport} data-slot="preview-browser-viewport" class="w-full h-full" />}
+              >
+                <iframe
+                  src={preview().url!}
+                  class="w-full h-full border-0"
+                  loading="eager"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                  title={`Preview: ${preview().siteName || "Site"}`}
+                />
+              </Show>
             </div>
           </Show>
 

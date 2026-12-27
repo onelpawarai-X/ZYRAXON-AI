@@ -63,6 +63,18 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
   // actually reads it, and only when the user picked a real language (not auto).
   const replyLanguage = input.user.replyLanguage?.trim()
   const languageDirective = replyLanguage ? `Always respond in ${replyLanguage}.` : undefined
+  // The mode prompt is a vault reference, so a change to how the agent picks a surface
+  // would otherwise wait for a server redeploy. This keeps the two built-in browsers
+  // straight in every build: the Browser tab and the Preview panel are one Chromium in
+  // two places, and neither is ever "the wrong surface".
+  const browserDirective = [
+    "ZYRAXON has two real Chromium browsers of its own: the Browser tab and the Preview panel,",
+    "which carries the same browser plus window mirroring and file viewing.",
+    "Both can do everything a browser can do — search, YouTube, log in, fill a form, download, upload.",
+    "Use the Browser (or the Preview panel's browser) for the web, and the Preview panel for verifying",
+    "your own work and for driving desktop applications. If one is busy, use the other;",
+    "never refuse a job because a surface is 'the wrong one'.",
+  ].join(" ")
   // The agent's prompt (and the provider fallback) is a vault reference, not
   // text: this binary ships no prompt at all. Resolve it over the network here,
   // where the turn is being assembled, so an unreachable vault degrades to no
@@ -76,6 +88,7 @@ export const prepare = Effect.fn("LLMRequestPrep.prepare")(function* (input: Pre
       ...input.system,
       ...(input.user.system ? [input.user.system] : []),
       ...(languageDirective ? [languageDirective] : []),
+      browserDirective,
     ]
       .filter((x) => x)
       .join("\n"),

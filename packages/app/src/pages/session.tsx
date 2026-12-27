@@ -36,7 +36,7 @@ import { Tabs } from "@zyraxon-ai/ui/tabs"
 import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { createAutoScroll } from "@zyraxon-ai/ui/hooks"
 import { previewSelectedLines } from "@zyraxon-ai/session-ui/pierre/selection-bridge"
-import { getPreviewActive, setPreviewActiveState } from "@/pages/session/preview-state"
+import { getPreviewActive, setPreviewActiveState, shouldOpenPreviewForAgent } from "@/pages/session/preview-state"
 import { getBrowserActive, setBrowserActiveState } from "@/pages/session/browser-state"
 import { Button } from "@zyraxon-ai/ui/button"
 import { showToast } from "@/utils/toast"
@@ -710,6 +710,22 @@ export default function Page() {
       { defer: true },
     ),
   )
+
+  // Every preview target the agent publishes opens the panel by itself. The only
+  // listener used to live inside the panel, which is mounted only while the panel is
+  // already open, so a tool call wrote state that nothing was watching and the user
+  // had to open the panel by hand every single time. This one lives with the session,
+  // so a tool call always lands on screen.
+  onMount(() => {
+    const subscribe = window.api?.onSitePreviewUpdate
+    if (!subscribe) return
+    const unsubscribe = subscribe((state) => {
+      if (!shouldOpenPreviewForAgent(state)) return
+      view().previewPanel.open()
+      if (tabs().active() !== "preview") tabs().setActive("preview")
+    })
+    onCleanup(unsubscribe)
+  })
 
   const [store, setStore] = createStore({
     ...sessionViewState(),

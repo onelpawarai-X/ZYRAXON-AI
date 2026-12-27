@@ -708,26 +708,49 @@ const main = Effect.gen(function* () {
     }
   })()
 
-  // Deferred Preview State File Watcher — async file reads
+  // Preview State File Watcher — a tool call has to show up on screen at once, so
+  // the file is watched rather than polled. Watching the directory (not the file)
+  // survives `writeFile`, which replaces the file and would end a file watcher.
+  // The interval is only a safety net for a platform where a watch event is missed.
   void (async () => {
     try {
-      const { existsSync, readFileSync } = await import("node:fs")
+      const { existsSync, readFileSync, watch } = await import("node:fs")
+      const { dirname } = await import("node:path")
       const previewPath = join(homedir(), ".zyraxon", "websites", "preview-state.json")
       let lastContent = ""
+      let debounce: ReturnType<typeof setTimeout> | undefined
+      let watcher: ReturnType<typeof watch> | undefined
       const checkPreview = () => {
         try {
           if (!existsSync(previewPath)) return
           const content = readFileSync(previewPath, "utf-8")
-          if (content !== lastContent) {
-            lastContent = content
-            const state = JSON.parse(content) as PreviewState
-            broadcastPreviewState(state)
-          }
+          if (content === lastContent) return
+          lastContent = content
+          broadcastPreviewState(JSON.parse(content) as PreviewState)
         } catch {}
       }
-      const previewTimer = setInterval(checkPreview, 3000)
+      const schedule = () => {
+        if (debounce) clearTimeout(debounce)
+        debounce = setTimeout(checkPreview, 25)
+        debounce.unref?.()
+      }
+      try {
+        watcher = watch(dirname(previewPath), (_event, filename) => {
+          if (!filename || filename.toString() === "preview-state.json") schedule()
+        })
+        watcher.on("error", () => {
+          watcher?.close()
+          watcher = undefined
+        })
+        watcher.unref?.()
+      } catch {}
+      const previewTimer = setInterval(checkPreview, 1000)
       previewTimer.unref()
-      app.once("will-quit", () => clearInterval(previewTimer))
+      app.once("will-quit", () => {
+        clearInterval(previewTimer)
+        if (debounce) clearTimeout(debounce)
+        watcher?.close()
+      })
       checkPreview()
     } catch {}
   })()

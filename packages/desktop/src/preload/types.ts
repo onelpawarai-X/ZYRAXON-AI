@@ -95,6 +95,9 @@ export type PreviewState = {
    * it over `zfile://`, and opening a URL or attaching a window clears it.
    */
   file?: { path: string; name: string; mime: string; kind: PreviewFileKind } | null
+  /** "user" marks a write the panel itself made (detaching, closing a file) so the
+   *  renderer never treats the echo as a fresh agent target and re-opens the panel. */
+  origin?: "agent" | "user"
   timestamp: string
 }
 
