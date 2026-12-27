@@ -765,6 +765,52 @@ export function registerIpcHandlers(deps: Deps) {
     }
   })
 
+  // ─── Prompt vault IPC ─────────────────────────────────────────────────────
+  // The prompts live on the website, not in this binary. The server keeps a copy
+  // for ten minutes and then re-downloads it by itself; these two let the header
+  // say *now* and tell the user whether the vault holds anything newer.
+  ipcMain.handle("prompt-vault-check", async () => {
+    try {
+      const vault =
+        (process.env.ZYRAXON_PROMPT_VAULT_URL || "").trim() ||
+        "https://zyraxonai.lovable.app/api/public/agent/prompts"
+      const key = (process.env.ZYRAXON_PROMPT_KEY || "").trim()
+      const headers: Record<string, string> = { accept: "application/json" }
+      if (key) headers["x-zyraxon-key"] = key
+      const response = await fetch(vault, { headers, signal: AbortSignal.timeout(8_000) })
+      if (!response.ok) return { ok: false as const, error: `vault answered ${response.status}` }
+      const catalog = (await response.json()) as {
+        version?: string
+        groups?: Array<{ group?: string; keys?: Array<{ id?: string; sha256?: string }> }>
+      }
+      const entries = (catalog.groups ?? []).flatMap((group) =>
+        (group.keys ?? []).map((entry) => `${group.group ?? ""}:${entry.id ?? ""}:${entry.sha256 ?? ""}`),
+      )
+      // One sorted string, so the renderer compares it against what it applied last.
+      return { ok: true as const, version: catalog.version ?? "", fingerprint: entries.sort().join("\n") }
+    } catch (error) {
+      return { ok: false as const, error: error instanceof Error ? error.message : String(error) }
+    }
+  })
+
+  ipcMain.handle("prompt-vault-refresh", async () => {
+    try {
+      const { homedir } = await import("node:os")
+      const { dirname } = await import("node:path")
+      const { randomUUID } = await import("node:crypto")
+      const { writeFile, mkdir } = await import("node:fs/promises")
+      const dir = join(homedir(), ".zyraxon", "prompt-vault")
+      const file = (process.env.ZYRAXON_PROMPT_REFRESH_FILE || "").trim() || join(dir, "refresh-request.json")
+      await mkdir(dirname(file), { recursive: true })
+      // The running server watches this file and clears its in-memory copy on
+      // every write, so the next turn downloads the current prompts.
+      await writeFile(file, JSON.stringify({ token: randomUUID(), at: new Date().toISOString() }))
+      return { ok: true as const }
+    } catch (error) {
+      return { ok: false as const, error: error instanceof Error ? error.message : String(error) }
+    }
+  })
+
   // ─── Model Download IPC ───────────────────────────────────────────────────
   ipcMain.handle("download-model", async (_event: IpcMainInvokeEvent, config: { url: string; targetPath: string; modelId: string }) => {
     const { join, dirname, resolve } = await import("node:path")

@@ -190,6 +190,8 @@ const api: ElectronAPI = {
 
   getPreviewState: () => ipcRenderer.invoke("get-preview-state"),
   setPreviewState: (state) => ipcRenderer.invoke("set-preview-state", state),
+  promptVaultCheck: () => ipcRenderer.invoke("prompt-vault-check"),
+  promptVaultRefresh: () => ipcRenderer.invoke("prompt-vault-refresh"),
   listPreviewSources: () => ipcRenderer.invoke("preview-list-sources"),
   previewPermission: () => ipcRenderer.invoke("preview-permission"),
   requestPreviewPermission: () => ipcRenderer.invoke("preview-request-permission"),

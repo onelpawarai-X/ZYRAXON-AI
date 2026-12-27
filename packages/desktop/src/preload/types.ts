@@ -332,6 +332,13 @@ export type ElectronAPI = {
 
   getPreviewState: () => Promise<PreviewState>
   setPreviewState: (state: PreviewState) => Promise<void>
+  /**
+   * What the prompt vault currently holds, as one fingerprint of every group/key
+   * hash. The header compares it with what it applied last to show an update.
+   */
+  promptVaultCheck: () => Promise<{ ok: true; version: string; fingerprint: string } | { ok: false; error: string }>
+  /** Ask the running server to drop its in-memory prompts and download them again. */
+  promptVaultRefresh: () => Promise<{ ok: true } | { ok: false; error: string }>
   listPreviewSources: () => Promise<CaptureSource[]>
   /** Whether this host can capture and drive a window, and on which platform. */
   previewPermission: () => Promise<PreviewPermission>

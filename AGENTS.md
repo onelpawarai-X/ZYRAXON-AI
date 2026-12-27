@@ -361,6 +361,9 @@ wrong. Fix the copy.
 - The server is `https://zyraxonai.lovable.app/api/public/agent/prompts` (override with `ZYRAXON_PROMPT_VAULT_URL`). It reads: no query returns the catalogue (groups, keys, tiers, hashes — no text); `?group=&key=` returns one prompt; `?mode=` is shorthand for `group=mode`. A tier sent by the caller is ignored: the server resolves the tier from the licence code (`x-zyraxon-code` header or `code` query/body).
 - Prompt text must never be added back to a prompt file, a generated bundle, or an `AGENTS.md` under `node_modules`. `scripts/inject-critical-rules.ts` guards against the last one, and `electron-builder.config.ts` excludes `**/AGENTS.md` from packaging.
 - When a prompt group changes on the server, only the server redeploys. No client release is needed unless the vault contract itself changes.
+- A fetched prompt is trusted for `REFRESH_AFTER_MS` (ten minutes) and then downloaded again behind the turn that is already using it, so a running app picks up a published change without a restart. `PromptVault.clear()` bumps a generation counter, so a fetch that started before a refresh cannot write older text back.
+- The header's update pill (`packages/app/src/components/session/prompt-vault-update.tsx`) compares the vault catalogue's hashes with the fingerprint this install last applied, and clicking it writes `~/.zyraxon/prompt-vault/refresh-request.json` through `prompt-vault-refresh` in `packages/desktop/src/main/ipc.ts`. The server watches that file and refreshes immediately. `ZYRAXON_PROMPT_REFRESH_FILE` moves the request elsewhere, which is how the vault test keeps out of `~/.zyraxon`.
+- The vault still never writes prompt text: the only file involved carries a token, not a prompt.
 
 
 #

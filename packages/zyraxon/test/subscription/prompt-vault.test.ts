@@ -18,6 +18,16 @@ let vault: typeof import("../../src/subscription/prompt-vault")
 
 const seen: { group: string | null; key: string | null; code: string | null; shared: string | null }[] = []
 
+/** Wait for the file watcher to react, which happens on its own thread. */
+async function waitFor(predicate: () => boolean, ms = 3_000): Promise<boolean> {
+  const deadline = Date.now() + ms
+  while (Date.now() < deadline) {
+    if (predicate()) return true
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  return false
+}
+
 beforeAll(async () => {
   server = Bun.serve({
     port: 0,
@@ -47,6 +57,9 @@ beforeAll(async () => {
   const stateFile = join(dir, "subscription.json")
   writeFileSync(stateFile, JSON.stringify({ tier: "pro", secretCode: "PRO-CODE-123" }), "utf-8")
 
+  // Keep the refresh request out of the real data directory: the watcher creates
+  // this file's folder, and a test must not write to ~/.zyraxon.
+  process.env.ZYRAXON_PROMPT_REFRESH_FILE = join(dir, "refresh-request.json")
   process.env.ZYRAXON_PROMPT_VAULT_URL = `http://localhost:${server.port}/api/public/agent/prompts`
   process.env.ZYRAXON_PROMPT_KEY = "shared-key"
   process.env.ZYRAXON_SUBSCRIPTION_FILE = stateFile
@@ -136,6 +149,17 @@ describe("vault resolution over the network", () => {
     const afterFirst = seen.length
     await vault.PromptVault.resolve(vault.PromptVault.ref("mode", "pro-builder"))
     expect(seen.length).toBeGreaterThan(afterFirst)
+  })
+
+  test("a refresh request makes the next resolve download again", async () => {
+    await vault.PromptVault.clear()
+    await vault.PromptVault.resolve(vault.PromptVault.ref("mode", "build"))
+    const downloads = () => seen.filter((entry) => entry.group === "mode" && entry.key === "build").length
+    const before = downloads()
+    writeFileSync(vault.PromptVault.refreshRequestPath(), JSON.stringify({ token: "refresh-1" }), "utf-8")
+    // The watcher reacts asynchronously; a request has to appear for the test to
+    // prove the pill actually reaches the running server.
+    expect(await waitFor(() => downloads() > before)).toBe(true)
   })
 
   test("warm fetches every reference it is given", async () => {
