@@ -16,10 +16,10 @@ on:
       version:
         description: "Release version"
         required: true
-        default: "20.8.0"
+        default: "20.7.0"
         type: string
       cleanup_old:
-        description: "Delete the existing v20.8.0 and v20.8.1 releases and tags first"
+        description: "Delete the existing v20.7.0 and v20.7.1 releases and tags first"
         required: true
         default: true
         type: boolean
@@ -61,7 +61,7 @@ jobs:
       - name: Clean up old releases
         if: inputs.cleanup_old
         run: |
-          gh release delete v20.8.0 --cleanup-tag --yes || true
+          gh release delete v20.7.0 --cleanup-tag --yes || true
           gh release delete v20.7.1 --cleanup-tag --yes || true
 
       - name: Build CLI binaries
