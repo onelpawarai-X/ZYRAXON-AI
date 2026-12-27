@@ -457,12 +457,13 @@ const live: Layer.Layer<
 
             // A model stream that goes silent (the connection stays open but nothing
             // arrives) would leave the turn "running" forever. Silence for this long
-            // between events is a dead stream, not a slow answer, so it fails with a
+            // between events is a dead stream, not a slow answer (a model may think for many
+            // minutes), so only a connection silent for this long fails, with a
             // clear error (and fails over on ZYRAXON) instead of hanging.
             const watchdog = <A, E, R>(source: Stream.Stream<A, E, R>) =>
               source.pipe(
                 Stream.timeoutOrElse({
-                  duration: "2 minutes",
+                  duration: "30 minutes",
                   orElse: () =>
                     Stream.fail(new Error("The model stopped sending data (stream stalled). Please try again.")),
                 }),
