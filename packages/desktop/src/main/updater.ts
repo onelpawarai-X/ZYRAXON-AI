@@ -32,16 +32,12 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
     enabled: UPDATER_ENABLED,
     currentVersion: app.getVersion(),
     backend: {
-      checkForUpdates: () =>
-        Promise.race([
-          autoUpdater.checkForUpdates(),
-          new Promise<null>((resolve) => setTimeout(() => resolve(null), 15000)),
-        ]),
-      downloadUpdate: () =>
-        Promise.race([
-          autoUpdater.downloadUpdate(),
-          new Promise<never>((_, reject) => setTimeout(() => reject(new Error("Download timeout")), 300000)),
-        ]),
+      // No fixed time limit on either step. A 15 second cap on the check made a slow
+      // GitHub answer read as "no update", and a 5 minute cap on the download killed
+      // every download on a slow connection; both ends are real errors from the
+      // network itself, so they are left to it.
+      checkForUpdates: () => autoUpdater.checkForUpdates(),
+      downloadUpdate: () => autoUpdater.downloadUpdate(),
       quitAndInstall: () => {
         setAppQuitting()
         try {
