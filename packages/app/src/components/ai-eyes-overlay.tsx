@@ -3,8 +3,6 @@
 import { createMemo, Show } from "solid-js"
 import { useSync } from "@/context/sync"
 import { useParams } from "@solidjs/router"
-import { useTheme } from "@zyraxon-ai/ui/theme/context"
-import aiEyesVideo from "@/assets/ai-eyes.mp4"
 
 /** The session's overlay: on while the session in the route is working. */
 export function AIEyesOverlay() {
@@ -20,54 +18,24 @@ export function AIEyesOverlay() {
   return <AIEyesBackdrop active={active()} />
 }
 
-/** The same light-stream wash, driven by any source, so a cloud conversation can show it too. */
+/**
+ * The same wash, driven by any source, so a cloud conversation can show it too.
+ *
+ * It used to play a looping full-screen video behind the chat. A video that keeps
+ * decoding while the agent streams tokens costs a decode thread and a compositing
+ * layer on every frame, which on a laptop is the difference between smooth and
+ * stuck. The same "work is happening" reading is carried by the shared grain — the
+ * material the settings panel and the sidebar already use — a little stronger
+ * while the turn runs. Nothing to decode, nothing to composite.
+ */
 export function AIEyesBackdrop(props: { active: boolean }) {
-  const theme = useTheme()
-  const isActive = () => props.active
-
-  // `colorScheme()` is the user setting and can be "system", which is not a
-  // resolvable mode; `mode()` is the resolved light/dark value, so an OS in
-  // light mode with the setting left on "system" no longer gets the dark
-  // treatment (which turned the overlay invisible in light mode).
-  const isDark = createMemo(() => theme.mode() === "dark")
-
   return (
-    <Show when={isActive()}>
+    <Show when={props.active}>
       <div
-        style={{
-          "position": "absolute",
-          "inset": "0",
-          "z-index": "5",
-          "pointer-events": "none",
-          "display": "flex",
-          "align-items": "center",
-          "justify-content": "center",
-          "overflow": "hidden",
-          // Dark mode lifts the electric-blue streams off a near-black canvas
-          // with a screen blend; light mode multiplies the same footage into the
-          // white canvas (no invert, which cancelled the video out entirely) so
-          // both themes show a matching blue light-stream wash.
-          "opacity": isDark() ? "0.16" : "0.20",
-          "mix-blend-mode": isDark() ? "screen" : "multiply",
-          "transition": "opacity 0.8s ease-in-out",
-        }}
-      >
-        <video
-          src={aiEyesVideo}
-          autoplay
-          loop
-          muted
-          playsinline
-          style={{
-            "width": "100%",
-            "height": "100%",
-            "object-fit": "cover",
-            "filter": isDark()
-              ? "brightness(1.4) contrast(1.25) saturate(1.3)"
-              : "brightness(1.7) contrast(1.2) saturate(1.4)",
-          }}
-        />
-      </div>
+        aria-hidden="true"
+        class="zy-grain pointer-events-none absolute inset-0"
+        style={{ "z-index": "5", "--zy-tex-opacity": "0.09" }}
+      />
     </Show>
   )
 }

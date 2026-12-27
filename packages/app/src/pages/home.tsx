@@ -745,19 +745,7 @@ export function NewHome() {
   }
 
    return (
-    <div class="relative rounded-[12px] shadow-[var(--v2-elevation-raised)] m-2 min-h-0 overflow-hidden bg-v2-background-bg-base self-stretch flex-1">
-      <div
-        aria-hidden="true"
-        class="home-decor pointer-events-none absolute inset-0 opacity-70 [background-image:radial-gradient(circle_at_1px_1px,rgba(0,212,255,0.035)_1px,transparent_0),radial-gradient(ellipse_at_80%_8%,rgba(0,212,255,0.10),transparent_42%),radial-gradient(ellipse_at_10%_94%,rgba(147,51,234,0.07),transparent_48%)] [background-size:24px_24px,auto,auto]"
-      />
-      <div
-        aria-hidden="true"
-        class="home-decor pointer-events-none absolute -right-40 top-10 h-[520px] w-[520px] rounded-full border border-cyan-400/10 bg-cyan-400/5 blur-3xl"
-      />
-      <div
-        aria-hidden="true"
-        class="home-decor pointer-events-none absolute -left-56 bottom-16 h-[560px] w-[560px] rounded-full bg-fuchsia-500/[0.045] blur-3xl"
-      />
+    <div class="zy-grain relative rounded-[12px] shadow-[var(--v2-elevation-raised)] m-2 min-h-0 overflow-hidden bg-v2-background-bg-base self-stretch flex-1">
       <ScrollView
         class="h-full [container-type:size]"
         thumbContainer={sessionThumbTrack}
@@ -774,11 +762,7 @@ export function NewHome() {
         }}
       >
         <div class="mx-auto grid min-h-full w-full max-w-[1200px] grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-3 lg:grid-rows-1 lg:gap-6 lg:px-6">
-          <section class="home-hero relative isolate col-span-full mb-1 mt-2 min-h-[280px] overflow-hidden rounded-3xl border border-cyan-400/15 p-5 lg:p-7">
-            <div aria-hidden="true" class="hero-beam" style="left: 18%" />
-            <div aria-hidden="true" class="hero-beam" style="left: 55%; width: 140px; opacity: 0.7" />
-            <div aria-hidden="true" class="home-decor absolute -right-24 top-0 h-52 w-52 rounded-full border border-cyan-300/25 bg-cyan-400/10 blur-3xl" />
-            <div aria-hidden="true" class="home-decor absolute -bottom-28 left-1/3 h-60 w-60 rounded-full bg-fuchsia-500/10 blur-3xl" />
+          <section class="home-hero zy-grain relative isolate col-span-full mb-1 mt-2 min-h-[280px] overflow-hidden rounded-3xl border border-v2-border-border-weak p-5 lg:p-7">
             <div class="relative z-10 grid items-center gap-6 xl:grid-cols-[minmax(0,1fr)_370px]">
               <div class="flex flex-col gap-5">
                 <div class="flex flex-wrap items-center gap-2">

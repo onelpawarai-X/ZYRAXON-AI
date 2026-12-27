@@ -129,7 +129,11 @@ const main = Effect.gen(function* () {
     process.chdir(homedir())
   } catch {}
 
-  process.env.ZYRAXON_DISABLE_EMBEDDED_WEB_UI = "true"
+  // The server serves the app's own interface over HTTP so that a browser pointed
+  // at this computer — the remote access link, its tunnel, a phone on the same
+  // network — reaches the agent. Turning that off did not empty the route: it made
+  // the route proxy our marketing site instead, so the remote link opened a
+  // website with no agent behind it.
 
   const appId = app.isPackaged ? APP_IDS[CHANNEL] : "ai.zyraxon.desktop.dev"
   const onboardingTestRoot = ((): string | undefined => {

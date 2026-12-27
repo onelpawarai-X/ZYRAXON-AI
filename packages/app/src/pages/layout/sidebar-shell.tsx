@@ -74,7 +74,7 @@ export const SidebarContent = (props: {
     <div class="flex h-full w-full min-w-0 overflow-hidden">
       <div
         data-component="sidebar-rail"
-        class="w-16 shrink-0 bg-background-base flex flex-col items-center overflow-hidden"
+        class="zy-grain w-16 shrink-0 bg-background-base flex flex-col items-center overflow-hidden"
         onMouseMove={(e) => { props.aimMove(e); props.onOpenSidebar() }}
         onMouseEnter={() => {
           if (closeTimer) { clearTimeout(closeTimer); closeTimer = undefined }

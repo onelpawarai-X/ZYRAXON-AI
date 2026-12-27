@@ -334,7 +334,7 @@ function SessionProviders(props: ParentProps) {
 
 function SessionRouteFrame(props: ParentProps<{ padded?: boolean }>) {
   return (
-    <div class="relative size-full overflow-hidden flex flex-col" classList={{ "p-2": props.padded }}>
+    <div class="zy-grain relative size-full overflow-hidden flex flex-col" classList={{ "p-2": props.padded }}>
       {props.children}
     </div>
   )

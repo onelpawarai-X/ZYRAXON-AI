@@ -367,6 +367,14 @@ wrong. Fix the copy.
 
 
 #
+# Surfaces and Materials
+
+- Every textured surface uses the one grain material in `packages/app/src/index.css` (`--zy-tex-a`, `--zy-tex-opacity`, `.zy-grain`). The settings dialog, the sidebar, the home hero, the session frame and the agent-running backdrop all paint the same tile, so a new surface gets the class rather than another data URI.
+- Nothing animates behind a running turn. The session backdrop used to decode a looping video for as long as the agent streamed; it is now the same grain at a higher opacity, because a decode thread and a compositing layer per frame is what made the app feel stuck.
+- The home hero is one neutral surface in both themes. It used to carry a cyan wash in dark mode that had to be undone in light mode; the grain carries the texture instead.
+- The server's UI route (`packages/zyraxon/src/server/shared/ui.ts`) serves the app's own interface and nothing else: the embedded file map, then `ZYRAXON_WEB_UI_DIR`, then a page that says the build has no interface. It never proxies the marketing site — the remote access link and its tunnel point at this route, and a website there meant the agent was unreachable from a browser.
+
+#
 # Branch Names
 
 Use a short branch name of at most three words, separated by hyphens. Do not use slashes or type prefixes such as `feat/` or `fix/`.

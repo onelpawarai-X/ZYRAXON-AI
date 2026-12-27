@@ -15,6 +15,33 @@
    borders, no header sizing. */
 @source "../../../MCP Hub";
 
+/* --- One grain for the whole app ---
+   A single fractal-noise tile, light and dark variants, painted above an
+   element's own background but below its content. Cheap: one 200px SVG data URI,
+   no image request, no animation, no compositing layer of its own. */
+:root {
+  --zy-tex-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23b)'/%3E%3C/svg%3E");
+  --zy-tex-opacity: 0.05;
+}
+html[data-color-scheme="light"] {
+  --zy-tex-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='1' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23b)'/%3E%3C/svg%3E");
+  --zy-tex-opacity: 0.07;
+}
+.zy-grain {
+  position: relative;
+  isolation: isolate;
+}
+.zy-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--zy-tex-a);
+  background-size: 200px 200px;
+  opacity: var(--zy-tex-opacity);
+}
+
 @font-face {
   font-family: "JetBrainsMono Nerd Font Mono";
   src: url("/assets/JetBrainsMonoNerdFontMono-Regular.woff2") format("woff2");

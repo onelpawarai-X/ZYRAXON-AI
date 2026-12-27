@@ -83,7 +83,7 @@ export function NewSidebarRail(): JSX.Element {
         classList={{
           "relative flex flex-col h-full min-h-0 shrink-0 overflow-hidden transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[width]":
             true,
-          "border-r border-v2-border-border-weak bg-v2-background-bg-base": expanded(),
+          "zy-grain border-r border-v2-border-border-weak bg-v2-background-bg-base": expanded(),
           "border-r-0 pointer-events-none": !expanded(),
         }}
         style={{ width: expanded() ? `${width()}px` : "0px" }}
