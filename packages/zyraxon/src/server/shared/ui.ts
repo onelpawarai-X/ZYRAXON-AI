@@ -94,9 +94,18 @@ export function serveEmbeddedUIEffect(
   )
 }
 
+/** A path segment is percent-encoded on the wire, a file name on disk is not. */
+function decodePath(value: string) {
+  try {
+    return decodeURIComponent(value)
+  } catch {
+    return value
+  }
+}
+
 function serveLocalUIEffect(requestPath: string, fs: FSUtil.Interface, dir: string) {
   const root = resolve(dir)
-  const wanted = resolve(root, requestPath.replace(/^\/+/, "") || "index.html")
+  const wanted = resolve(root, decodePath(requestPath).replace(/^\/+/, "") || "index.html")
   // Anything that climbs out of the directory is a traversal attempt, not a file.
   if (wanted !== root && !wanted.startsWith(root + sep)) return Effect.succeed(notFound())
   // A single-page build answers unknown paths with its own index.
