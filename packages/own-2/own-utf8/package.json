@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-utf8",
-  "version": "20.10.3",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "UTF-8 encode/decode helpers, byte-length, base64/hex codecs and byte concatenation.",

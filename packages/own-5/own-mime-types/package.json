@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-mime-types",
-  "version": "20.10.3",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "MIME lookup with charsets, compressibility, content-type and content-disposition header helpers.",

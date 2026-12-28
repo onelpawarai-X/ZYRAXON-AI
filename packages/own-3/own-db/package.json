@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-db",
-  "version": "20.10.3",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Unified persistence core: structured errors, pooling, retries, metrics, SQL utilities, query builder, migrator, query cache and a driver registry over the own persistence drivers.",

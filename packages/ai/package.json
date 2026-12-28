@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "version": "20.10.3",
+  "version": "20.10.2",
   "name": "@zyraxon-ai/ai",
   "type": "module",
   "license": "MIT",
