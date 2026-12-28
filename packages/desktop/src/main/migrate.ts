@@ -2,83 +2,13 @@
 
 import { app } from "electron"
 import log from "electron-log/main.js"
-import { cpSync, existsSync, readdirSync, readFileSync, statSync } from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
 import { CHANNEL } from "./constants"
 import { getStore } from "./store"
 
 const TAURI_MIGRATED_KEY = "tauriMigrated"
-
-const CHANNEL_ADOPTED_KEY = "channelDataAdopted"
-
-// Each channel writes to appData/<app id>, so an install that moves from the dev
-// build to the prod build would otherwise start with no settings, no sessions and
-// no memory. Adopt the older channel's files once, newest channel first, and never
-// overwrite a file the current channel already wrote.
-const CHANNEL_APP_IDS: Record<string, string> = {
-  dev: "ai.zyraxon.desktop.dev",
-  beta: "ai.zyraxon.desktop.beta",
-  prod: "ai.zyraxon.desktop",
-}
-
-// Chromium and Electron rebuild these on every launch; copying them would only
-// carry stale caches, locks and logs into the new channel.
-const TRANSIENT = new Set([
-  "Cache",
-  "Code Cache",
-  "Crashpad",
-  "DawnGraphiteCache",
-  "DawnWebGPUCache",
-  "GPUCache",
-  "GrShaderCache",
-  "Local State",
-  "Local Storage",
-  "Network",
-  "Preferences",
-  "Service Worker",
-  "Session Storage",
-  "ShaderCache",
-  "SingletonCookie",
-  "SingletonLock",
-  "SingletonSocket",
-  "WebStorage",
-  "blob_storage",
-  "databases",
-  "logs",
-  "sentry",
-  "shared_proto_db",
-])
-
-function adoptChannelData() {
-  const store = getStore()
-  if (store.get(CHANNEL_ADOPTED_KEY)) return
-  if (!app.isPackaged) return
-
-  const current = app.getPath("userData")
-  const candidates = Object.entries(CHANNEL_APP_IDS)
-    .filter(([channel]) => channel !== CHANNEL)
-    .map(([, id]) => join(app.getPath("appData"), id))
-    .filter((dir) => dir !== current && existsSync(dir))
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)
-
-  if (candidates.length === 0) return
-
-  log.log("channel migration: adopting data from", candidates)
-  for (const dir of candidates) {
-    for (const entry of readdirSync(dir)) {
-      if (TRANSIENT.has(entry)) continue
-      const dest = join(current, entry)
-      if (existsSync(dest)) continue
-      try {
-        cpSync(join(dir, entry), dest, { recursive: true, force: false, errorOnExist: false })
-      } catch (err) {
-        log.warn("channel migration: could not copy", entry, err)
-      }
-    }
-  }
-  store.set(CHANNEL_ADOPTED_KEY, true)
-}
 
 // Resolve the directory where Tauri stored its .dat files for the given app identifier.
 // Mirrors Tauri's AppLocalData / AppData resolution per OS.
@@ -139,8 +69,6 @@ function migrateFile(datPath: string, filename: string) {
 }
 
 export function migrate() {
-  adoptChannelData()
-
   if (getStore().get(TAURI_MIGRATED_KEY)) {
     log.log("tauri migration: already done, skipping")
     return
