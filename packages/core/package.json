@@ -11,9 +11,6 @@
     "directory": "packages/core"
   },
   "author": "onelpawarai <onelpawarai@users.noreply.github.com>",
-  "bin": {
-    "zyraxon": "./bin/zyraxon"
-  },
   "exports": {
     "./effect/layer-node": "./src/effect/layer-node.ts",
     "./effect/app-node": "./src/effect/app-node.ts",
