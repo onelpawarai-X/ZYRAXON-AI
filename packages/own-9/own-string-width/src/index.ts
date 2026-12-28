@@ -56,11 +56,16 @@ export function resetMetrics(): void {
   clusterCache.clear()
 }
 
+// Format, control and combining-only clusters occupy no cells, which is what the
+// third-party `string-width` this replaces reports for them.
+const zeroWidthCluster = /^[\p{Cc}\p{Cf}\p{Mn}\p{Me}\p{Zl}\p{Zp}]$/u
+
 /** Width of a single grapheme cluster (or code point) in terminal cells. */
 export function charWidth(input: string, options: StringWidthOptions = {}): number {
   const { ambiguousIsNarrow = true, emojiWidth = 2 } = options
   if (input === '\n' || input === '\r') return 0
   if (input === '\t') return options.tabWidth ?? 0
+  if (zeroWidthCluster.test(input)) return 0
   const analysis = analyzeGrapheme(input)
   if (analysis.emoji) return emojiWidth
   const codePoint = input.codePointAt(0)
@@ -101,6 +106,7 @@ export function stringWidth(input: string, options: StringWidthOptions = {}): nu
     let width: number
     if (segment === '\n' || segment === '\r') width = 0
     else if (segment === '\t') width = tabWidth
+    else if (zeroWidthCluster.test(segment)) width = 0
     else {
       const analysis = analyzeGrapheme(segment)
       if (analysis.emoji) width = emojiWidth
