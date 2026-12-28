@@ -3,6 +3,7 @@
 export * as CloudClient from "./client"
 
 import { eventFrom, parseCloudEvent, type CloudEvent } from "./events.js"
+import { siteRead } from "../site-origins.js"
 
 /**
  * Every call the desktop makes to the ZYRAXON cloud, and nothing else.
@@ -143,7 +144,7 @@ export async function createConversation(
   const started = Date.now()
   while (Date.now() - started < START_TIMEOUT_MS) {
     if (signal?.aborted) throw new CloudError(499, "The conversation was cancelled.")
-    const polled = await fetch(`${CLOUD_BASE}/app-conversations/start-tasks?ids=${encodeURIComponent(taskId)}`, {
+    const polled = await siteRead(`${CLOUD_BASE}/app-conversations/start-tasks?ids=${encodeURIComponent(taskId)}`, {
       headers: accountHeaders(key),
       signal,
     })
@@ -172,7 +173,7 @@ export async function getConversation(
   id: string,
   signal?: AbortSignal,
 ): Promise<CloudConversation | undefined> {
-  const response = await fetch(`${CLOUD_BASE}/app-conversations?ids=${encodeURIComponent(id)}`, {
+  const response = await siteRead(`${CLOUD_BASE}/app-conversations?ids=${encodeURIComponent(id)}`, {
     headers: accountHeaders(key),
     signal,
   }).catch(() => undefined)
@@ -191,7 +192,7 @@ export async function getConversation(
  *  `getConversation` and the bare listing row is kept only when that read fails.
  */
 export async function listConversations(key: string, signal?: AbortSignal): Promise<CloudConversation[]> {
-  const response = await fetch(`${CLOUD_BASE}/conversations`, { headers: accountHeaders(key), signal })
+  const response = await siteRead(`${CLOUD_BASE}/conversations`, { headers: accountHeaders(key), signal })
   if (!response.ok) throw failure(response.status, await readJson(response))
   const listed = rowsOf(await readJson(response))
     .map((row) => {
@@ -377,7 +378,7 @@ export function openSocket(
 
 /** The models the account's cloud offers, for the model picker. */
 export async function listModels(key: string, signal?: AbortSignal): Promise<string[]> {
-  const response = await fetch(`${CLOUD_BASE}/config/models/search?limit=100`, {
+  const response = await siteRead(`${CLOUD_BASE}/config/models/search?limit=100`, {
     headers: accountHeaders(key),
     signal,
   }).catch(() => undefined)

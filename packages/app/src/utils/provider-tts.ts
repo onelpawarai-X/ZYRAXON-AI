@@ -16,6 +16,8 @@
  */
 
 export const PROVIDER_TTS_URL = "https://zyraxonai.lovable.app/api/public/tts"
+/** The same endpoint on the second deployment, tried when the primary does not answer. */
+export const PROVIDER_TTS_FALLBACK_URL = "https://zyraxonaix.lovable.app/api/public/tts"
 
 /** Script ranges that identify a language exactly, most specific first. */
 const SCRIPTS: Array<{ locale: string; test: RegExp }> = [
@@ -127,21 +129,28 @@ export function providerSpeechRequest(
 ): { promise: Promise<Response | null>; controller: AbortController } {
   const controller = new AbortController()
   if (signal) signal.addEventListener("abort", () => controller.abort(), { once: true })
-  const promise = fetch(PROVIDER_TTS_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(providerSpeechBody(text, locale, gender)),
-    signal: controller.signal,
-  })
-    .then((resp) => {
-      if (!resp.ok) return null
-      // A declared empty length is a definite miss; an undeclared one is checked
-      // by the caller, which is the only place the body may be consumed once.
-      const length = resp.headers.get("content-length")
-      if (length === "0") return null
-      return resp
-    })
-    .catch(() => null)
+  // Synthesising twice costs nothing but a little time, so a request the primary
+  // cannot answer is repeated on the first host rather than losing the voice.
+  const promise = (async () => {
+    for (const url of [PROVIDER_TTS_URL, PROVIDER_TTS_FALLBACK_URL]) {
+      try {
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(providerSpeechBody(text, locale, gender)),
+          signal: controller.signal,
+        })
+        if (!resp.ok) continue
+        // A declared empty length is a definite miss; an undeclared one is checked
+        // by the caller, which is the only place the body may be consumed once.
+        if (resp.headers.get("content-length") === "0") continue
+        return resp
+      } catch {
+        /* try the other host */
+      }
+    }
+    return null
+  })()
   return { promise, controller }
 }
 
