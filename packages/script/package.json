@@ -1,6 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package",
   "name": "@zyraxon-ai/script",
+  "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
     "semver": "^7.6.3"
@@ -10,6 +11,7 @@
     "@types/semver": "^7.5.8"
   },
   "exports": {
+    "./pack": "./src/pack.ts",
     ".": "./src/index.ts"
   }
 }

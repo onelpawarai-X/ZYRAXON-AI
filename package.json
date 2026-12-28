@@ -66,6 +66,7 @@
       "packages/session-ui",
       "packages/slack",
       "packages/storybook",
+      "packages/util",
       "packages/tui",
       "packages/ui",
       "packages/web",
@@ -151,7 +152,8 @@
       "solid-js": "1.9.10",
       "vite-plugin-solid": "2.11.10",
       "@lydell/node-pty": "1.2.0-beta.12",
-      "chromium-bidi": "159.0.8129-0"
+      "chromium-bidi": "159.0.8129-0",
+      "@effect/platform-node-shared": "4.0.0-beta.83"
     }
   },
   "devDependencies": {

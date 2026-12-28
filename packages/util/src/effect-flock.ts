@@ -1,7 +1,7 @@
 import path from "path"
 import os from "os"
 import { randomUUID } from "crypto"
-import { Context, Effect, Function, Layer, Option, Schedule, Schema } from "effect"
+import { Context, Duration, Effect, Function, Layer, Option, Schedule, Schema } from "effect"
 import type { FileSystem, Scope } from "effect"
 import type { PlatformError } from "effect/PlatformError"
 import { FSUtil } from "./fs-util.js"
@@ -14,15 +14,15 @@ export namespace EffectFlock {
   // Errors
   // ---------------------------------------------------------------------------
 
-  export class LockTimeoutError extends Schema.TaggedError<LockTimeoutError>()("LockTimeoutError", {
+  export class LockTimeoutError extends Schema.TaggedErrorClass<LockTimeoutError>()("LockTimeoutError", {
     key: Schema.String,
   }) {}
 
-  export class LockCompromisedError extends Schema.TaggedError<LockCompromisedError>()("LockCompromisedError", {
+  export class LockCompromisedError extends Schema.TaggedErrorClass<LockCompromisedError>()("LockCompromisedError", {
     detail: Schema.String,
   }) {}
 
-  class ReleaseError extends Schema.TaggedError<ReleaseError>()("ReleaseError", {
+  class ReleaseError extends Schema.TaggedErrorClass<ReleaseError>()("ReleaseError", {
     detail: Schema.String,
     cause: Schema.optional(Schema.Defect()),
   }) {
@@ -32,7 +32,7 @@ export namespace EffectFlock {
   }
 
   /** Internal: signals "lock is held, retry later". Never leaks to callers. */
-  class NotAcquired extends Schema.TaggedError<NotAcquired>()("NotAcquired", {}) {}
+  class NotAcquired extends Schema.TaggedErrorClass<NotAcquired>()("NotAcquired", {}) {}
 
   export type LockError = LockTimeoutError | LockCompromisedError
 
@@ -50,14 +50,13 @@ export namespace EffectFlock {
   const BASE_DELAY_MS = 100
   const MAX_DELAY_MS = 2_000
 
-  const retrySchedule = (timeoutMs: number) =>
-    Schedule.min([
-      Schedule.exponential(BASE_DELAY_MS, 1.7),
-      Schedule.spaced(Math.min(MAX_DELAY_MS, Math.max(BASE_DELAY_MS, Math.floor(timeoutMs / 10)))),
-    ]).pipe(
+  const retrySchedule = (timeoutMs: number) => {
+    const cap = Math.min(MAX_DELAY_MS, Math.max(BASE_DELAY_MS, Math.floor(timeoutMs / 10)))
+    return Schedule.exponential(BASE_DELAY_MS, 1.7).pipe(
+      Schedule.modifyDelay((_, delay) => Effect.succeed(Duration.min(delay, Duration.millis(cap)))),
       Schedule.jittered,
-      Schedule.while((meta) => meta.elapsed < timeoutMs),
     )
+  }
 
   // ---------------------------------------------------------------------------
   // Lock metadata schema
