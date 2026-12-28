@@ -177,11 +177,26 @@ for target in "${TARGETS[@]}"; do
   [ -f "$vsix" ] || { echo "missing package: $vsix" >&2; exit 1; }
 
   echo "== publishing $NAME@$VERSION $target =="
+  # A target the registry already holds is not a failure: a release that failed
+  # after publishing some targets must be re-runnable, and neither registry
+  # accepts an overwrite.
+  tolerate_duplicate() {
+    local label="$1" out="$2"
+    case "$out" in
+      *"is already published"*|*"already exists"*|*"already published"*)
+        echo "$label: already published for $target; continuing" ;;
+      *) echo "$out" >&2; return 1 ;;
+    esac
+  }
   if [ "$marketplace" = true ]; then
-    npx --yes @vscode/vsce publish --packagePath "$vsix" --target "$target" -p "$VSCE_PAT"
+    out="$(npx --yes @vscode/vsce publish --packagePath "$vsix" --target "$target" -p "$VSCE_PAT" 2>&1)" \
+      || { tolerate_duplicate marketplace "$out" || exit 1; }
+    echo "$out"
   fi
   if [ "$openvsx" = true ]; then
-    npx --yes ovsx publish "$vsix" -p "$OPENVSX_TOKEN"
+    out="$(npx --yes ovsx publish "$vsix" -p "$OPENVSX_TOKEN" 2>&1)" \
+      || { tolerate_duplicate openvsx "$out" || exit 1; }
+    echo "$out"
   fi
 done
 
