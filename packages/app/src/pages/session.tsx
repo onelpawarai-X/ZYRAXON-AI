@@ -530,8 +530,12 @@ export default function Page() {
     const gap = settings.general.newLayoutDesigns() ? 8 : 0
     // The terminal owns a full-height column of its own, so the chat panel's clamp
     // has to leave room for it instead of letting the row overflow.
+    // Alone beside the chat, the terminal takes whatever the chat leaves, so all it
+    // reserves is its own minimum and the chat can be dragged anywhere in between.
     const terminal =
-      settings.general.newLayoutDesigns() && desktopTerminalOpen() ? layout.terminal.width() + gap : 0
+      settings.general.newLayoutDesigns() && desktopTerminalOpen()
+        ? (desktopInlineTerminalOnlyOpen() ? 280 : layout.terminal.width()) + gap
+        : 0
     return width - gap - terminal
   })
   const sessionPanelMax = createMemo(() => {
@@ -2516,7 +2520,7 @@ const queueEnabled = createMemo(() => {
           />
         </Show>
         <Show when={newSessionDesign()}>
-          <Show when={isDesktop() ? (desktopSessionResizeOpen() || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive()) : terminalOpen()}>
+          <Show when={isDesktop() ? ((desktopSessionResizeOpen() && !desktopInlineTerminalOnlyOpen()) || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive()) : terminalOpen()}>
             <div class="min-w-0 h-full flex flex-1 flex-col">
               <Show when={isDesktop() && (desktopV2ReviewOpen() || desktopFileTreeOpen() || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive())}>
                 <div class="min-h-0 flex-1">
@@ -2553,10 +2557,20 @@ const queueEnabled = createMemo(() => {
               down or hides it behind the terminal. */}
           <Show when={isDesktop() && terminalOpen()}>
             <div
-              class="min-w-[280px] h-full flex flex-[0_1_auto]"
-              style={{ width: `${layout.terminal.width()}px`, "max-width": desktopV2ReviewOpen() ? "36%" : "100%" }}
+              classList={{
+                "min-w-[280px] h-full flex": true,
+                // Alone, the terminal fills the row beside the chat: dragging the gap
+                // between them (the chat panel's handle) resizes both at once.
+                "flex-1": desktopInlineTerminalOnlyOpen(),
+                "flex-[0_1_auto]": !desktopInlineTerminalOnlyOpen(),
+              }}
+              style={
+                desktopInlineTerminalOnlyOpen()
+                  ? undefined
+                  : { width: `${layout.terminal.width()}px`, "max-width": desktopV2ReviewOpen() ? "36%" : "100%" }
+              }
             >
-              <TerminalPanelV2 />
+              <TerminalPanelV2 fill={desktopInlineTerminalOnlyOpen()} />
             </div>
           </Show>
         </Show>

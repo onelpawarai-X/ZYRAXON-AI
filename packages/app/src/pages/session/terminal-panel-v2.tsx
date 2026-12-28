@@ -29,7 +29,7 @@ import { createSizing, focusTerminalById } from "@/pages/session/helpers"
 import { getTerminalHandoff, setTerminalHandoff } from "@/pages/session/handoff"
 import { useSessionLayout } from "@/pages/session/session-layout"
 
-export function TerminalPanelV2() {
+export function TerminalPanelV2(props: { fill?: boolean } = {}) {
   const layout = useLayout()
   const terminal = useTerminal()
   const sdk = useSDK()
@@ -194,7 +194,7 @@ export function TerminalPanelV2() {
     >
       {/* Desktop: the terminal is a full-height right column, so it is sized by
           width and resized horizontally. Mobile keeps the vertical handle. */}
-      <Show when={isDesktop()}>
+      <Show when={isDesktop() && !props.fill}>
         <div class="absolute inset-y-0 left-0 z-10" onPointerDown={() => size.start()}>
           <ResizeHandle
             class="!relative !inset-auto !h-full"
