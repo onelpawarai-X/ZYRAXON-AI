@@ -15,7 +15,7 @@ import {
   Stream,
 } from "effect"
 import type { Scope } from "effect"
-import { ChildProcess } from "effect/process"
+import { ChildProcess } from "effect/unstable/process"
 import {
   ChildProcessSpawner,
   ExitCode,
@@ -23,7 +23,7 @@ import {
   makeHandle,
   ProcessId,
   type ChildProcessHandle,
-} from "effect/process/ChildProcessSpawner"
+} from "effect/unstable/process/ChildProcessSpawner"
 // ast-grep-ignore: no-star-import
 import * as NodeChildProcess from "node:child_process"
 import { PassThrough } from "node:stream"
@@ -298,12 +298,6 @@ const makeCrossSpawnSpawner = Effect.gen(function* () {
           break
         case "output":
           setupOutput(x.fd, node, x.config.sink)
-          break
-        case "duplex":
-          // Keep writing possible after the child closes its write side.
-          if (node && "allowHalfOpen" in node) node.allowHalfOpen = true
-          setupOutput(x.fd, node, x.config.sink)
-          yield* setupInput(x.fd, node, x.config.stream)
           break
       }
     }
@@ -664,13 +658,12 @@ const makeCrossSpawnSpawner = Effect.gen(function* () {
               continue
             }
             const name = ChildProcess.fdName(fd) as `fd${number}`
-            const existing = next.options.additionalFds?.[name]
             handle = spawnCommand(
               ChildProcess.make(next.command, next.args, {
                 ...next.options,
                 additionalFds: {
                   ...next.options.additionalFds,
-                  [name]: existing?.type === "duplex" ? { ...existing, stream } : { type: "input", stream },
+                  [name]: { type: "input", stream },
                 },
               }),
             )

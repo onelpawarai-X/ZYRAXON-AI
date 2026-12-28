@@ -3,8 +3,8 @@ export * as Observability from "./observability.js"
 import { filesystem } from "./effect/app-node-platform.js"
 import { LayerNode } from "./effect/layer-node.js"
 import { Effect, Layer, Logger, References, Schema } from "effect"
-import { FetchHttpClient } from "effect/http"
-import { OtlpExporter, OtlpSerialization } from "effect/observability"
+import { FetchHttpClient } from "effect/unstable/http"
+import { OtlpSerialization } from "effect/unstable/observability"
 import { Logging } from "./observability/logging.js"
 import { Otlp } from "./observability/otlp.js"
 
@@ -42,7 +42,6 @@ export function layer(
         Layer.provide(LayerNode.compile(filesystem)),
         Layer.provide(OtlpSerialization.layerJson),
         Layer.provide(FetchHttpClient.layer),
-        Layer.provide(OtlpExporter.layerFlusher),
         Layer.orDie,
         Layer.merge(Layer.succeed(References.MinimumLogLevel, Logging.minimumLogLevel())),
       )
@@ -56,5 +55,5 @@ export function layer(
 export const node = LayerNode.make({
   name: "observability",
   layer: Layer.suspend(() => layer()),
-  deps: [],
+  deps: [] as const,
 })

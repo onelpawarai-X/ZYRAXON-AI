@@ -24,7 +24,7 @@ export const write = Effect.fn("HeapSnapshot.write")(
     })
     const memory = yield* Effect.sync(() => process.memoryUsage())
     yield* Effect.logInfo("writing heap snapshot", { path: file, rss: memory.rss, heapUsed: memory.heapUsed })
-    yield* Effect.try(() => v8.writeHeapSnapshot(file))
+    yield* Effect.try({ try: () => v8.writeHeapSnapshot(file), catch: (cause) => cause })
     yield* Effect.logInfo("heap snapshot written", { path: file })
     return {
       path: file,

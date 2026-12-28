@@ -22,7 +22,6 @@ export interface ConnectResponsesWebSocketOptions {
 export interface StreamResponsesWebSocketOptions {
   socket: WebSocket
   body: Record<string, unknown>
-  idleTimeout?: number
   signal?: AbortSignal
   onFirstEvent?: (error?: WrappedError) => void
   onComplete?: (event: Record<string, unknown>) => void
@@ -145,10 +144,8 @@ export function streamResponsesWebSocket(options: StreamResponsesWebSocketOption
   let cleanupSocket = () => {}
   let completed = false
   let emitted = false
-  let idleTimer: ReturnType<typeof setTimeout> | undefined
 
   function cleanup() {
-    if (idleTimer) clearTimeout(idleTimer)
     cleanupSocket()
     options.signal?.removeEventListener("abort", onAbort)
   }
@@ -172,13 +169,6 @@ export function streamResponsesWebSocket(options: StreamResponsesWebSocketOption
     controller?.error(error)
   }
 
-  function resetIdleTimeout(message: string) {
-    if (completed) return
-    if (!options.idleTimeout) return
-    if (idleTimer) clearTimeout(idleTimer)
-    idleTimer = setTimeout(() => invalidate(new ProviderError.ResponseStreamError(message)), options.idleTimeout)
-  }
-
   async function onMessage(data: WebSocket.RawData, isBinary: boolean) {
     if (completed) return
     if (isBinary) {
@@ -198,8 +188,6 @@ export function streamResponsesWebSocket(options: StreamResponsesWebSocketOption
 
     if (event?.type === "error" && options.onRetryableTerminal) {
       cleanupSocket()
-      if (idleTimer) clearTimeout(idleTimer)
-      idleTimer = undefined
       try {
         const next = await options.onRetryableTerminal(event)
         if (completed) {
@@ -249,7 +237,6 @@ export function streamResponsesWebSocket(options: StreamResponsesWebSocketOption
       ),
     )
     emitted = true
-    resetIdleTimeout("idle timeout waiting for websocket")
 
     if (!event) return
 
@@ -309,10 +296,8 @@ export function streamResponsesWebSocket(options: StreamResponsesWebSocketOption
       socket.off("close", onClose)
     }
     const { stream: _stream, background: _background, ...payload } = options.body
-    resetIdleTimeout("idle timeout sending websocket request")
     socket.send(JSON.stringify({ type: "response.create", ...payload }), (error) => {
       if (completed) return
-      resetIdleTimeout("idle timeout waiting for websocket")
       if (error) invalidate(new ProviderError.ResponseStreamError(error.message, { cause: error }))
     })
   }

@@ -10,7 +10,7 @@ import { makeGlobalNode } from "./effect/app-node.js"
 import { filesystem } from "./effect/app-node-platform.js"
 import { NpmConfig } from "./npm-config.js"
 
-export class InstallFailedError extends Schema.TaggedError<InstallFailedError>()("NpmInstallFailedError", {
+export class InstallFailedError extends Schema.TaggedErrorClass<InstallFailedError>()("NpmInstallFailedError", {
   add: Schema.Array(Schema.String).pipe(Schema.optional),
   dir: Schema.String,
   cause: Schema.optional(Schema.Defect()),

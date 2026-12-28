@@ -27,15 +27,29 @@ const manifests = [
     .map((file) => path.join(root, file)),
 ]
 
-// One row per package a workspace package declares. Dependencies of those
-// packages are not expanded, so the count is the declared surface, not the
-// whole closure a bundler would walk.
-const names = new Set<string>()
+const roots = new Set<string>()
 for (const manifest of manifests) {
   const json = await Bun.file(manifest).json()
   for (const name of Object.keys(json.dependencies ?? {})) {
     if (name.startsWith(OWN)) continue
-    names.add(name)
+    roots.add(name)
+  }
+}
+
+// A declared dependency drags its own dependencies into the build, so the notice
+// file covers the whole runtime closure and not just the first level.
+const names = new Set<string>(roots)
+const queue = [...roots]
+while (queue.length) {
+  const name = queue.pop()!
+  const manifest = Bun.file(path.join(root, "node_modules", name, "package.json"))
+  if (!(await manifest.exists())) continue
+  const json = await manifest.json()
+  for (const [dependency, version] of Object.entries<string>(json.dependencies ?? {})) {
+    if (dependency.startsWith(OWN) || names.has(dependency)) continue
+    if (String(version).startsWith("file:") || String(version).startsWith("link:")) continue
+    names.add(dependency)
+    queue.push(dependency)
   }
 }
 
@@ -79,7 +93,7 @@ const body = `# Third-party notices
 
 ZYRAXON AI is built on its own code first. The libraries below are the third-party packages that are **still** in the build. Each one stays under its own licence, and each copyright belongs to its authors.
 
-This file is generated from the dependency graph by \`bun scripts/notices.ts\`. It covers every third-party package a workspace package declares as a **runtime** dependency. Dependencies that those packages pull in are not expanded here. Build-only tooling (test runners, bundlers, linters) is not listed because it never ships. Own packages (\`@zyraxon-ai/own-*\`) are our code and are listed in [\`OWN-LIBRARIES.md\`](OWN-LIBRARIES.md) instead.
+This file is generated from the dependency graph by \`bun scripts/notices.ts\`. It covers the whole **runtime closure**: every third-party package a workspace package declares, plus everything those packages pull in, because a declared dependency drags its own dependencies into a shipped build. Build-only tooling (test runners, bundlers, linters) is not listed because it never ships. Own packages (\`@zyraxon-ai/own-*\`) are our code and are listed in [\`OWN-LIBRARIES.md\`](OWN-LIBRARIES.md) instead.
 
 As more of the stack becomes ours (see [\`docs/OWN-STACK.md\`](docs/OWN-STACK.md)), those packages are **removed from this file**. When it is empty, ZYRAXON has no third-party runtime code left.
 
