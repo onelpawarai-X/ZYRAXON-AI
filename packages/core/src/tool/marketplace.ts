@@ -132,7 +132,7 @@ async function searchZyraxon(query: string, limit: number): Promise<MarketItem[]
       installs: item.downloads || 0,
       rating: item.rating || 0,
       source: "zyraxon",
-      url: `https://zyraxonai.lovable.app/ecosystem`,
+      url: `https://zyraxonaix.lovable.app/ecosystem`,
       categories: [item.category, item.type].filter(Boolean),
       installCommand: item.installCommand,
       liveDemo: item.liveDemo,
@@ -163,7 +163,7 @@ async function getZyraxonItem(itemId: string): Promise<MarketItem | null> {
       installs: item.downloads || 0,
       rating: item.rating || 0,
       source: "zyraxon",
-      url: `https://zyraxonai.lovable.app/ecosystem`,
+      url: `https://zyraxonaix.lovable.app/ecosystem`,
       categories: [item.category, item.type].filter(Boolean),
       installCommand: item.installCommand,
       liveDemo: item.liveDemo,
@@ -425,7 +425,7 @@ async function publishToZyraxon(item: {
     return `ERROR: Failed to publish — ${err.message || "unknown error"}`
   }
 
-  return `SUCCESS: "${item.name}" published to ZYRAXON marketplace!\nItem ID: ${itemId}\nView at: https://zyraxonai.lovable.app/ecosystem`
+  return `SUCCESS: "${item.name}" published to ZYRAXON marketplace!\nItem ID: ${itemId}\nView at: https://zyraxonaix.lovable.app/ecosystem`
 }
 
 const layer = Layer.effectDiscard(

@@ -43,7 +43,7 @@ export function embeddedUI(disableEmbeddedWebUi: boolean) {
 /**
  * The app's own interface, and never anything else.
  *
- * This route used to fall through to `https://zyraxonai.lovable.app` whenever the
+ * This route used to fall through to `https://zyraxonaix.lovable.app` whenever the
  * build carried no embedded UI — so a browser pointed at the server, which is
  * exactly what the remote access link and its tunnel do, got the marketing site
  * instead of the agent. The agent is the only thing this route may serve: the

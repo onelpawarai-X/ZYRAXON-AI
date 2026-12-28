@@ -182,7 +182,7 @@ Each archive holds one flat binary named `zyraxon`. Unpack it, put it on your `P
 
 ### 🔗 Links
 
-- 🌐 **Website:** https://zyraxonai.lovable.app
+- 🌐 **Website:** https://zyraxonaix.lovable.app
 - ☁️ **Cloud Agent:** https://zyraxon-pro-x.lovable.app
 - ⭐ **GitHub:** https://github.com/onelpawarai-X/ZYRAXON-AI
 

@@ -337,7 +337,7 @@ bun run --cwd packages/desktop bun run package:mac
 
 ## Contact
 
-- **Website**: https://zyraxonai.lovable.app
+- **Website**: https://zyraxonaix.lovable.app
 - **Email**: sayidilxs@gmail.com
 - **Discord**: https://discord.gg/GP8yX33NA
 

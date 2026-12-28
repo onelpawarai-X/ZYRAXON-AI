@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line2":
     "Met een API-Schlüssel krigst du Togang to Modell as Claude, GPT, Gemini, GLM un méi.",
   "provider.connect.zyraxonZen.visit.prefix": "Besök ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " um din API-Schlüssel to halen.",
   "provider.connect.oauth.code.visit.prefix": "Besök ",
   "provider.connect.oauth.code.visit.link": "diesen Link",

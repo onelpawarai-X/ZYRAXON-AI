@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ช่วยให้คุณเข้าถึงชุดรูปแบบที่ได้รับการปรับปรุงและเชื่อถือได้สำหรับเอเจนต์การเข้ารหัส",
   "provider.connect.zyraxonZen.line2": "ด้วยคีย์ API เดียว คุณจะสามารถเข้าถึงโมเดลต่างๆ เช่น Claude, GPT, Gemini, GLM และอื่นๆ อีกมากมาย",
   "provider.connect.zyraxonZen.visit.prefix": "เยี่ยม",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "เพื่อรวบรวมคีย์ API ของคุณ",
   "provider.connect.oauth.code.visit.prefix": "เยี่ยม",
   "provider.connect.oauth.code.visit.link": "ลิงค์นี้",

@@ -21,7 +21,7 @@ export interface DeviceCodeResponse {
 }
 
 const GITHUB_CLIENT_ID = "Ov23li80YUa3q7YPon5m"
-const REDIRECT_URI = "https://zyraxonai.lovable.app/ecosystem/auth/callback"
+const REDIRECT_URI = "https://zyraxonaix.lovable.app/ecosystem/auth/callback"
 const STORAGE_KEY = "zyraxon_ecosystem_auth"
 const DEVICE_CODE_KEY = "zyraxon_device_code"
 

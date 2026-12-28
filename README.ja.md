@@ -138,7 +138,7 @@ ZYRAXON に関連するプロジェクトで、名前に "ZYRAXON"（例: "ZYRAX
 | Author | **onelpawarai** |
 | Based in | Bangladesh · operating globally |
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
-| Website | [zyraxonai.lovable.app](https://zyraxonai.lovable.app/) |
+| Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
 | Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |

@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen გაძლევთ წვდომას კოდირების აგენტებისთვის საიმედო ოპტიმიზებული მოდელების კურირებულ კომპლექტზე.",
   "provider.connect.zyraxonZen.line2": "ერთი API გასაღებით თქვენ მიიღებთ წვდომას ისეთ მოდელებზე, როგორიცაა Claude, GPT, Gemini, GLM და სხვა.",
   "provider.connect.zyraxonZen.visit.prefix": "ეწვიეთ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "თქვენი API გასაღების შესაგროვებლად.",
   "provider.connect.oauth.code.visit.prefix": "ეწვიეთ",
   "provider.connect.oauth.code.visit.link": "ეს ბმული",

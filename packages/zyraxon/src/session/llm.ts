@@ -500,7 +500,7 @@ const live: Layer.Layer<
             if (info && !unlocked && !ZyraxonFailover.isZyraxonFree(input.model.id))
               return yield* Effect.fail(
                 new Error(
-                  "This ZYRAXON model is premium. Make an API key at zyraxonai.lovable.app and connect it in Settings → Providers to unlock it, or choose ZYRAXON Neural or ZYRAXON Pulse, which are free.",
+                  "This ZYRAXON model is premium. Make an API key at zyraxonaix.lovable.app and connect it in Settings → Providers to unlock it, or choose ZYRAXON Neural or ZYRAXON Pulse, which are free.",
                 ),
               )
             const chain = ZyraxonFailover.zyraxonFailoverChain(input.model.providerID, input.model.id, unlocked)

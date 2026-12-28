@@ -50,7 +50,7 @@ ZYRAXON's own model provider is built and ready. We are holding it back on purpo
 
 <br/>
 
-<a href="https://zyraxonai.lovable.app"><img alt="Website" src="https://img.shields.io/badge/Website-00D4FF?style=flat-square&logo=googlechrome&logoColor=001018" /></a>
+<a href="https://zyraxonaix.lovable.app"><img alt="Website" src="https://img.shields.io/badge/Website-00D4FF?style=flat-square&logo=googlechrome&logoColor=001018" /></a>
 <a href="https://github.com/onelpawarai-X/ZYRAXON-AI/releases"><img alt="Release" src="https://img.shields.io/badge/Release-v20.0.1-00D4FF?style=flat-square&logo=github&logoColor=001018" /></a>
 <a href="https://github.com/onelpawarai-X/ZYRAXON-AI/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/onelpawarai-X/ZYRAXON-AI/total?style=flat-square&logo=github&logoColor=001018&color=00D4FF" /></a>
 <a href="https://github.com/onelpawarai-X/ZYRAXON-AI/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/onelpawarai-X/ZYRAXON-AI?style=flat-square&logo=github&logoColor=001018&color=00D4FF" /></a>
@@ -59,7 +59,7 @@ ZYRAXON's own model provider is built and ready. We are holding it back on purpo
 
 <br/>
 
-[Website](https://zyraxonai.lovable.app) ·
+[Website](https://zyraxonaix.lovable.app) ·
 [Cloud Agent](https://zyraxon-pro-x.lovable.app) ·
 [Download](https://github.com/onelpawarai-X/ZYRAXON-AI/releases) ·
 [Contributing](CONTRIBUTING.md) ·
@@ -485,7 +485,7 @@ Security reports go through [SECURITY.md](SECURITY.md), not the issue tracker.
 | Author | **onelpawarai** |
 | Based in | Bangladesh · operating globally |
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
-| Website | [zyraxonai.lovable.app](https://zyraxonai.lovable.app/) |
+| Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
 | Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |

@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "Mae ZYRAXON Zen yn rhoi mynediad i chi i set wedi'i churadu o fodelau optimaidd dibynadwy ar gyfer asiantau codio.",
   "provider.connect.zyraxonZen.line2": "Gydag un allwedd API fe gewch fynediad i fodelau fel Claude, GPT, Gemini, GLM a mwy.",
   "provider.connect.zyraxonZen.visit.prefix": "Ymwelwch",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "i gasglu eich allwedd API.",
   "provider.connect.oauth.code.visit.prefix": "Ymwelwch",
   "provider.connect.oauth.code.visit.link": "y ddolen hon",

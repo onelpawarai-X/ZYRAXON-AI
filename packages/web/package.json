@@ -5,7 +5,7 @@
   "version": "20.10.1",
   "scripts": {
     "dev": "astro dev",
-    "dev:remote": "VITE_API_URL=https://api.zyraxonai.lovable.app astro dev",
+    "dev:remote": "VITE_API_URL=https://api.zyraxonaix.lovable.app astro dev",
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

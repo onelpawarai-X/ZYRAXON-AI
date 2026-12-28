@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "Το ZYRAXON Zen σάς δίνει πρόσβαση σε ένα επιμελημένο σύνολο αξιόπιστων βελτιστοποιημένων μοντέλων για πράκτορες κωδικοποίησης.",
   "provider.connect.zyraxonZen.line2": "Με ένα μόνο κλειδί API θα έχετε πρόσβαση σε μοντέλα όπως Claude, GPT, Gemini, GLM και άλλα.",
   "provider.connect.zyraxonZen.visit.prefix": "Επίσκεψη",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "για να συλλέξετε το κλειδί API σας.",
   "provider.connect.oauth.code.visit.prefix": "Επίσκεψη",
   "provider.connect.oauth.code.visit.link": "αυτόν τον σύνδεσμο",

@@ -8,7 +8,7 @@ import { usePlatform } from "@/context/platform"
 import { DialogNoticesV2 } from "./notices-dialog"
 import "./settings-v2.css"
 
-const WEBSITE_URL = "https://zyraxonai.lovable.app"
+const WEBSITE_URL = "https://zyraxonaix.lovable.app"
 const CLOUD_URL = "https://zyraxon-pro-x.lovable.app"
 
 const PILLARS = [

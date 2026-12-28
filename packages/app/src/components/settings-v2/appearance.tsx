@@ -75,7 +75,7 @@ export const SettingsAppearanceV2: Component = () => {
           description={
             <>
               {language.t("settings.general.row.theme.description")}{" "}
-              <Link class="settings-v2-link" href="https://zyraxonai.lovable.app/docs/themes/">
+              <Link class="settings-v2-link" href="https://zyraxonaix.lovable.app/docs/themes/">
                 {language.t("common.learnMore")}
               </Link>
             </>

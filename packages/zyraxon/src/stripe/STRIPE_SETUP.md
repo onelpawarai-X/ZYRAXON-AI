@@ -69,19 +69,19 @@ After creating each product, copy the Price ID (starts with `price_`):
 2. Set the price to the recurring price created above
 3. Under **After payment**, set redirect URL:
    ```
-   https://zyraxonai.lovable.app/subscription/success
+   https://zyraxonaix.lovable.app/subscription/success
    ```
 4. Click **Create link**
 5. Copy the payment link URL
 
 #### ZYRAXON Max Payment Link
 1. Repeat steps above for ZYRAXON Max product
-2. Same redirect URL: `https://zyraxonai.lovable.app/subscription/success`
+2. Same redirect URL: `https://zyraxonaix.lovable.app/subscription/success`
 3. Copy the payment link URL
 
 #### ZYRAXON Ultra Payment Link
 1. Repeat steps above for ZYRAXON Ultra product
-2. Same redirect URL: `https://zyraxonai.lovable.app/subscription/success`
+2. Same redirect URL: `https://zyraxonaix.lovable.app/subscription/success`
 3. Copy the payment link URL
 
 ### 3.2 Note Payment Link URLs

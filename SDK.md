@@ -706,7 +706,7 @@ For more details, see the [LICENSE](./LICENSE) file.
 
 ## Links
 
-- [ZYRAXON AI Website](https://zyraxonai.lovable.app)
+- [ZYRAXON AI Website](https://zyraxonaix.lovable.app)
 - [GitHub Repository](https://github.com/onelpawarai-X/ZYRAXON-AI)
 - [Cloud Agent](https://zyraxon-pro-x.lovable.app)
 - [YouTube Channel](https://www.youtube.com/@ZYRAXONAI)

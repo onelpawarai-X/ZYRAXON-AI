@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen huk curado huñuman yaykuyta qusunki chaymanta confiable allinchasqa modelokuna agentes codificadores kaqpaq.",
   "provider.connect.zyraxonZen.line2": "Huk sapalla API llave kaqwanqa Claude, GPT, Gemini, GLM chaymanta aswan modelokunaman yaykuyta tarinki.",
   "provider.connect.zyraxonZen.visit.prefix": "Watukuy",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "API llaveyki huñunaykipaq.",
   "provider.connect.oauth.code.visit.prefix": "Watukuy",
   "provider.connect.oauth.code.visit.link": "kay t’inki",

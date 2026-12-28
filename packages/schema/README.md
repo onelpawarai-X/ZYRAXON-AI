@@ -20,7 +20,7 @@ import { Schema } from "@zyraxon-ai/schema"
 
 ## Links
 
-- **Homepage**: https://zyraxonai.lovable.app
+- **Homepage**: https://zyraxonaix.lovable.app
 - **GitHub**: https://github.com/onelpawarai-X/ZYRAXON-AI
 - **License**: ZSL-X (Zyraxon Sovereign License — X Edition)
 

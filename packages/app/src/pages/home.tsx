@@ -881,7 +881,7 @@ export function NewHome() {
             clearNotifications={clearNotifications}
             unseenCount={unseenCount}
             openSettings={openSettings}
-            openHelp={() => platform.openLink("https://zyraxonai.lovable.app/desktop-feedback")}
+            openHelp={() => platform.openLink("https://zyraxonaix.lovable.app/desktop-feedback")}
             language={language}
             onWheel={(event) => {
               if (sessionViewport) containHomeWheel(event, sessionViewport)
@@ -951,7 +951,7 @@ export function NewHome() {
           <HomeUtilityNav
             class="flex lg:hidden"
             openSettings={openSettings}
-            openHelp={() => platform.openLink("https://zyraxonai.lovable.app/desktop-feedback")}
+            openHelp={() => platform.openLink("https://zyraxonaix.lovable.app/desktop-feedback")}
             language={language}
           />
         </div>

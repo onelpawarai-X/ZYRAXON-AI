@@ -8,7 +8,7 @@ async function handler(evt: APIEvent) {
   const req = evt.request.clone()
   const url = new URL(req.url)
   const locale = localeFromRequest(req)
-  const host = Resource.App.stage === "production" ? "docs.zyraxonai.lovable.app" : "docs.dev.zyraxonai.lovable.app"
+  const host = Resource.App.stage === "production" ? "docs.zyraxonaix.lovable.app" : "docs.dev.zyraxonaix.lovable.app"
   const targetUrl = `https://${host}${docs(locale, `/docs${url.pathname}`)}${url.search}`
 
   const headers = new Headers(req.headers)

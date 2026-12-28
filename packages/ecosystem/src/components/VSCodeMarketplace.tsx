@@ -125,7 +125,7 @@ function normalize(e: GalleryExtension): VSExtension {
     vsix: asset(v, "Microsoft.VisualStudio.Services.VSIXPackage"),
     marketplaceUrl: `https://marketplace.visualstudio.com/items?itemName=${id}`,
     installUri: `zyraxon://install/extension/${id}`,
-    websiteUrl: `https://zyraxonai.lovable.app/ecosystem?item=${encodeURIComponent(id)}`,
+    websiteUrl: `https://zyraxonaix.lovable.app/ecosystem?item=${encodeURIComponent(id)}`,
     brandingColor: prop(v, "Microsoft.VisualStudio.Services.Branding.Color"),
   }
 }
@@ -555,11 +555,11 @@ const Detail: Component<{ id: string; onBack: () => void }> = (props) => {
                   <a href={ext()!.vsix!} style={ghostBtn} download="true">Download VSIX</a>
                 </Show>
                 <button onClick={copyInstall} style={ghostBtn}>{copied() ? "Copied!" : "Copy install command"}</button>
-                <a href={`https://zyraxonai.lovable.app/ecosystem?item=${ext()!.id}`} target="_blank" rel="noopener noreferrer" style={ghostBtn}>Open in Marketplace</a>
+                <a href={`https://zyraxonaix.lovable.app/ecosystem?item=${ext()!.id}`} target="_blank" rel="noopener noreferrer" style={ghostBtn}>Open in Marketplace</a>
                 <Show when={ext()!.repository}>
                   <a href={ext()!.repository!} target="_blank" rel="noopener noreferrer" style={ghostBtn}>Repository</a>
                 </Show>
-                <ShareButton itemId={ext()!.id} itemName={ext()!.displayName} itemUrl={`https://zyraxonai.lovable.app/ecosystem?item=${encodeURIComponent(ext()!.id)}`} />
+                <ShareButton itemId={ext()!.id} itemName={ext()!.displayName} itemUrl={`https://zyraxonaix.lovable.app/ecosystem?item=${encodeURIComponent(ext()!.id)}`} />
               </div>
               <Show when={installError()}>
                 <div style={{ padding: "10px", border: "1px solid #f8514955", background: "#f8514915", "border-radius": "8px", color: "#f85149", "font-size": "13px", "margin-top": "8px" }}>
@@ -587,7 +587,7 @@ const Detail: Component<{ id: string; onBack: () => void }> = (props) => {
               </div>
               <Show when={tab() === "resources"}>
                 <ul style={{ "list-style": "none", padding: "0", margin: "0", display: "flex", "flex-direction": "column", gap: "8px" }}>
-                  <For each={[["Marketplace", `https://zyraxonai.lovable.app/ecosystem?item=${ext()!.id}`], ["Repository", ext()!.repository], ["Homepage", ext()!.homepage], ["License", ext()!.license], ["Download VSIX", ext()!.vsix]].filter(([, href]) => !!href) as [string, string][]}>
+                  <For each={[["Marketplace", `https://zyraxonaix.lovable.app/ecosystem?item=${ext()!.id}`], ["Repository", ext()!.repository], ["Homepage", ext()!.homepage], ["License", ext()!.license], ["Download VSIX", ext()!.vsix]].filter(([, href]) => !!href) as [string, string][]}>
                     {([label, href]) => (
                       <li><a href={href} target="_blank" rel="noopener noreferrer" style={{ color: "#58a6ff", "font-size": "13px" }}>{label}</a></li>
                     )}
@@ -649,7 +649,7 @@ const Detail: Component<{ id: string; onBack: () => void }> = (props) => {
                 </div>
                 <div style={panel}>
                   <h4 style={panelTitle}>Share</h4>
-                  <ShareButton itemId={ext()!.id} itemName={ext()!.displayName} itemUrl={`https://zyraxonai.lovable.app/ecosystem?item=${encodeURIComponent(ext()!.id)}`} />
+                  <ShareButton itemId={ext()!.id} itemName={ext()!.displayName} itemUrl={`https://zyraxonaix.lovable.app/ecosystem?item=${encodeURIComponent(ext()!.id)}`} />
                 </div>
               </div>
             </div>

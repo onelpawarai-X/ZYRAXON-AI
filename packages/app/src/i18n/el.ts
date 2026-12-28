@@ -691,7 +691,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "Το ZYRAXON Zen σας δίνει πρόσβαση σε αξιόπιστα βελτιστοποιημένα μοντέλα για πράκτορες κωδικού.",
   "provider.connect.zyraxonZen.line2": "Με ένα κλειδί API αποκτάτε Claude, GPT, Gemini, GLM και άλλα.",
   "provider.connect.zyraxonZen.visit.prefix": "Επισκεφθείτε ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " για το κλειδί σας.",
   "provider.connect.oauth.code.visit.prefix": "Επισκεφθείτε ",
   "provider.connect.oauth.code.visit.link": "αυτόν τον σύνδεσμο",
