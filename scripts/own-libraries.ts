@@ -99,3 +99,25 @@ ${waiting.map(row).join("\n")}
 
 await Bun.write(path.join(root, "OWN-LIBRARIES.md"), body)
 console.log(`wrote OWN-LIBRARIES.md: ${packages.length} own, ${adopted.length} adopted, ${waiting.length} waiting`)
+
+const app = `# Our own libraries
+
+Every package here is written and owned by ZYRAXON, lives under \`packages/own-*\`, and has no third-party runtime dependency of its own.
+
+Writing a replacement is not the same as running on it. A package counts as adopted only when the build declares it as a dependency and stops installing the third-party package it replaces. This page is generated from the manifests, so the two lists below are the real state of the build.
+
+## Adopted by the build (${adopted.length})
+
+| Ours |
+|---|
+${adopted.map((item) => `| \`${item.name.replace(OWN, "own-")}\` |`).join("\n")}
+
+## Written, ready to adopt (${waiting.length})
+
+| Ours |
+|---|
+${waiting.map((item) => `| \`${item.name.replace(OWN, "own-")}\` |`).join("\n")}
+`
+
+await Bun.write(path.join(root, "packages/app/src/legal/own-libraries.md"), app)
+console.log(`wrote packages/app/src/legal/own-libraries.md`)
