@@ -365,7 +365,7 @@ function useIssueId() {
 }
 
 function useShareUrl() {
-  return isMock() ? "https://dev.zyraxonai.lovable.app" : "https://zyraxonai.lovable.app"
+  return isMock() ? "https://dev.zyraxonai.lovable.app" : "https://zyraxonaix.lovable.app"
 }
 
 async function getAccessToken() {
@@ -832,7 +832,7 @@ function footer(opts?: { image?: boolean }) {
 
     const titleAlt = encodeURIComponent(session.title.substring(0, 50))
 
-    return `<a href="${useShareUrl()}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonai.lovable.app/social-share.png" /></a>\n`
+    return `<a href="${useShareUrl()}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonaix.lovable.app/social-share.png" /></a>\n`
   })()
   const shareUrl = shareId ? `[zyraxon session](${useShareUrl()}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
   return `\n\n${image}${shareUrl}[github run](${useEnvRunUrl()})`

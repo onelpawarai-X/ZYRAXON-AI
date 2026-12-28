@@ -608,7 +608,7 @@ const main = Effect.gen(function* () {
       // Commands use the __RESOURCES_PATH__ placeholder so configs never bake
       // machine-specific absolute paths; the MCP loader expands it at spawn time.
       const defaultConfig = {
-        "$schema": "https://zyraxonai.lovable.app/config.json",
+        "$schema": "https://zyraxonaix.lovable.app/config.json",
         "mcp": {
           "jarvis-browser": {
             "type": "local",

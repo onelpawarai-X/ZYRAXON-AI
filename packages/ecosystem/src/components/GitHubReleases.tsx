@@ -451,7 +451,7 @@ const ReleaseDetailInner: Component<{ r: GitHubReleaseItem; onClose: () => void 
                   <IconExternalLink size={13} /> Repository
                 </a>
                 <div class="ml-auto flex items-center gap-2">
-                  <ShareButton itemId={`github-release-${props.r.id}`} itemName={props.r.name} itemUrl={`https://zyraxonai.lovable.app/ecosystem?item=${encodeURIComponent(props.r.repo)}`} />
+                  <ShareButton itemId={`github-release-${props.r.id}`} itemName={props.r.name} itemUrl={`https://zyraxonaix.lovable.app/ecosystem?item=${encodeURIComponent(props.r.repo)}`} />
                   <LikeButton itemId={`github-release-${props.r.id}`} initialLikeCount={0} />
                 </div>
               </div>
@@ -585,7 +585,7 @@ function normalize(repo: SearchRepo, r: RawRelease): GitHubReleaseItem {
       downloadCount: a.download_count,
     })),
     downloadUrl: firstAsset?.browser_download_url ?? null,
-    websiteUrl: `https://zyraxonai.lovable.app/ecosystem?item=${encodeURIComponent(repo.name)}`,
+    websiteUrl: `https://zyraxonaix.lovable.app/ecosystem?item=${encodeURIComponent(repo.name)}`,
     zyraxonUrl: `zyraxon://install/release/${encodeURIComponent(repo.full_name)}/${encodeURIComponent(r.tag_name)}`,
   }
 }

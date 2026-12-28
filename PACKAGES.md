@@ -201,7 +201,7 @@ effect-sqlite-node (standalone)
 
 ## Links
 
-- **Homepage**: https://zyraxonai.lovable.app
+- **Homepage**: https://zyraxonaix.lovable.app
 - **License Portal**: https://zyraxonai-license.lovable.app
 - **Founder**: https://zyraxon-group-x.lovable.app
 - **GitHub**: https://github.com/onelpawarai-X/ZYRAXON-AI

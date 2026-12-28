@@ -166,14 +166,14 @@ export default function Home() {
             <a href="https://github.com/onelpawarai-X/ZYRAXON-AI">{i18n.t("footer.github")}</a>
           </div>
           <div data-slot="cell">
-            <a href="https://zyraxonai.lovable.app/discord">{i18n.t("footer.discord")}</a>
+            <a href="https://zyraxonaix.lovable.app/discord">{i18n.t("footer.discord")}</a>
           </div>
         </footer>
       </div>
 
       <div data-component="legal">
         <span>
-          ©2025 <a href="https://zyraxonai.lovable.app">ZYRAXON</a>
+          ©2025 <a href="https://zyraxonaix.lovable.app">ZYRAXON</a>
         </span>
       </div>
     </main>

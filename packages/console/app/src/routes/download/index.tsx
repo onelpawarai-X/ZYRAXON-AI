@@ -122,7 +122,7 @@ export default function Download() {
             <div data-component="section-content">
               <button
                 data-component="cli-row"
-                onClick={handleCopyClick("curl -fsSL https://zyraxonai.lovable.app/install | bash")}
+                onClick={handleCopyClick("curl -fsSL https://zyraxonaix.lovable.app/install | bash")}
               >
                 <code>
                   curl -fsSL https://<strong>zyraxonai.lovable.app/install</strong> | bash

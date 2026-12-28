@@ -13,11 +13,11 @@
 An agent that reads your code, runs your commands, drives your browser and reports back.<br/>
 One agent, three surfaces: **desktop**, **cloud** and **mobile**.
 
-<a href="https://zyraxonai.lovable.app"><img alt="Website" src="https://img.shields.io/badge/Website-00D4FF?style=flat-square&logo=googlechrome&logoColor=001018" /></a>
+<a href="https://zyraxonaix.lovable.app"><img alt="Website" src="https://img.shields.io/badge/Website-00D4FF?style=flat-square&logo=googlechrome&logoColor=001018" /></a>
 <a href="https://github.com/onelpawarai-X/ZYRAXON-AI/releases"><img alt="Download" src="https://img.shields.io/github/downloads/onelpawarai-X/ZYRAXON-AI/total?style=flat-square&logo=github&logoColor=001018&color=00D4FF" /></a>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/License-ZSL--X-00D4FF?style=flat-square" /></a>
 
-[Website](https://zyraxonai.lovable.app) ·
+[Website](https://zyraxonaix.lovable.app) ·
 [Cloud agent](https://zyraxon-pro-x.lovable.app) ·
 [Download](https://github.com/onelpawarai-X/ZYRAXON-AI/releases)
 

@@ -217,7 +217,7 @@ export default function BlackWorkspace() {
       <footer data-component="footer">
         <div data-slot="footer-content">
           <span data-slot="zyraxon">
-            ©{new Date().getFullYear()} <a href="https://zyraxonai.lovable.app">ZYRAXON</a>
+            ©{new Date().getFullYear()} <a href="https://zyraxonaix.lovable.app">ZYRAXON</a>
           </span>
           <a href={config.github.repoUrl} target="_blank">
             {i18n.t("nav.github")} <span data-slot="github-stars">[{starCount()}]</span>
@@ -232,7 +232,7 @@ export default function BlackWorkspace() {
           </span>
         </div>
         <span data-slot="zyraxon-alt">
-          ©{new Date().getFullYear()} <a href="https://zyraxonai.lovable.app">ZYRAXON</a>
+          ©{new Date().getFullYear()} <a href="https://zyraxonaix.lovable.app">ZYRAXON</a>
         </span>
       </footer>
     </div>

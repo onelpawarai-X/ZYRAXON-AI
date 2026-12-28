@@ -22,7 +22,7 @@
  * is used directly and never guessed.
  */
 
-export const STT_ENDPOINT = "https://zyraxonai.lovable.app/api/public/stt"
+export const STT_ENDPOINT = "https://zyraxonaix.lovable.app/api/public/stt"
 
 const SAMPLE_RATE = 16000
 // A forgotten recording must not grow without bound; two minutes is far more

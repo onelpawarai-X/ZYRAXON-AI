@@ -16,7 +16,7 @@ import { ConfigProviderV1 } from "../../v1/config/provider"
 import { ConfigProviderOptionsV1 } from "../../v1/config/provider-options"
 import { ConfigV1 } from "../../v1/config/config"
 
-const defaultServer = process.env["ZYRAXON_CONSOLE_URL"] ?? "https://zyraxonai.lovable.app/console"
+const defaultServer = process.env["ZYRAXON_CONSOLE_URL"] ?? "https://zyraxonaix.lovable.app/console"
 const clientID = "zyraxon-cli"
 const methodID = Integration.MethodID.make("device")
 const RemoteResponse = Schema.Struct({ config: ConfigV1.Info })

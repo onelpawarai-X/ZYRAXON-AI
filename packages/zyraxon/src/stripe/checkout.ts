@@ -36,8 +36,8 @@ const PRICE_IDS: Record<SubscriptionTier, string | undefined> = {
   ultra: process.env.STRIPE_ULTRA_PRICE_ID,
 }
 
-const SUCCESS_URL = "https://zyraxonai.lovable.app/subscription/success"
-const CANCEL_URL = "https://zyraxonai.lovable.app/subscription/cancel"
+const SUCCESS_URL = "https://zyraxonaix.lovable.app/subscription/success"
+const CANCEL_URL = "https://zyraxonaix.lovable.app/subscription/cancel"
 
 const PAYMENT_LINKS: Record<SubscriptionTier, string | undefined> = {
   free: undefined,

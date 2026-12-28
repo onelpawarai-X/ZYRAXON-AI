@@ -16,7 +16,7 @@
           {
             "group": "Getting started",
             "pages": ["index", "quickstart", "development"],
-            "openapi": "https://zyraxonai.lovable.app/openapi.json"
+            "openapi": "https://zyraxonaix.lovable.app/openapi.json"
           }
         ]
       }

@@ -6,8 +6,8 @@
 2. Click **"New OAuth App"**
 3. Fill in:
    - **Application name:** `ZYRAXON AI`
-   - **Homepage URL:** `https://zyraxonai.lovable.app`
-   - **Authorization callback URL:** `https://zyraxonai.lovable.app/api/auth/github/callback`
+   - **Homepage URL:** `https://zyraxonaix.lovable.app`
+   - **Authorization callback URL:** `https://zyraxonaix.lovable.app/api/auth/github/callback`
 4. Click **"Register application"**
 5. Copy the **Client ID**
 6. Click **"Generate a new client secret"** — copy it immediately (shown only once!)
@@ -168,7 +168,7 @@ In your Lovable frontend, create the login component:
 ```typescript
 // components/LoginButton.tsx
 const GITHUB_CLIENT_ID = "YOUR_GITHUB_CLIENT_ID"; // or use env var
-const REDIRECT_URI = "https://zyraxonai.lovable.app/api/auth/github/callback";
+const REDIRECT_URI = "https://zyraxonaix.lovable.app/api/auth/github/callback";
 
 export function loginWithGitHub() {
   const state = crypto.randomUUID();
@@ -186,7 +186,7 @@ export async function handleGitHubCallback(code: string, state: string) {
     throw new Error("Invalid state parameter");
   }
 
-  const response = await fetch("https://zyraxonai.lovable.app/api/auth/github", {
+  const response = await fetch("https://zyraxonaix.lovable.app/api/auth/github", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ code }),

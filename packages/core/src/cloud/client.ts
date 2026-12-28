@@ -3,7 +3,7 @@
 export * as CloudClient from "./client"
 
 import { eventFrom, parseCloudEvent, type CloudEvent } from "./events.js"
-import { siteRead } from "../site-origins.js"
+import { siteRead, siteWrite } from "../site-origins.js"
 
 /**
  * Every call the desktop makes to the ZYRAXON cloud, and nothing else.
@@ -17,7 +17,7 @@ import { siteRead } from "../site-origins.js"
  */
 
 /** The upstream gateway. Overridable for a local or staging run. */
-export const CLOUD_BASE = process.env["ZYRAXON_CLOUD_BASE"] || "https://zyraxonai.lovable.app/api/oh/v1"
+export const CLOUD_BASE = process.env["ZYRAXON_CLOUD_BASE"] || "https://zyraxonaix.lovable.app/api/oh/v1"
 
 /** How long a conversation may take to start (a cold sandbox boot). */
 const START_TIMEOUT_MS = 180_000
@@ -128,7 +128,7 @@ export async function createConversation(
   if (input.clientTools?.length) payload.client_tools = input.clientTools
   if (input.tags) payload.tags = input.tags
 
-  const created = await fetch(`${CLOUD_BASE}/app-conversations`, {
+  const created = await siteWrite(`${CLOUD_BASE}/app-conversations`, {
     method: "POST",
     headers: accountHeaders(key),
     body: JSON.stringify(payload),
@@ -215,7 +215,7 @@ export async function sendMessage(
   signal?: AbortSignal,
 ): Promise<void> {
   const send = () =>
-    fetch(`${CLOUD_BASE}/app-conversations/${encodeURIComponent(conversation.id)}/send-message`, {
+    siteWrite(`${CLOUD_BASE}/app-conversations/${encodeURIComponent(conversation.id)}/send-message`, {
       method: "POST",
       headers: accountHeaders(key),
       body: JSON.stringify({
@@ -235,7 +235,7 @@ export async function sendMessage(
   }
   const fresh = await getConversation(key, conversation.id, signal)
   if (!fresh?.sandboxId) throw failure(response.status, await readJson(response))
-  await fetch(`${CLOUD_BASE}/sandboxes/${encodeURIComponent(fresh.sandboxId)}/resume`, {
+  await siteWrite(`${CLOUD_BASE}/sandboxes/${encodeURIComponent(fresh.sandboxId)}/resume`, {
     method: "POST",
     headers: accountHeaders(key),
     body: "{}",

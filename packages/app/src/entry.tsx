@@ -71,7 +71,7 @@ const notify: Platform["notify"] = async (title, description, href) => {
 
   const notification = new Notification(title, {
     body: description ?? "",
-    icon: "https://zyraxonai.lovable.app/favicon-96x96-v3.png",
+    icon: "https://zyraxonaix.lovable.app/favicon-96x96-v3.png",
   })
 
   notification.onclick = () => {

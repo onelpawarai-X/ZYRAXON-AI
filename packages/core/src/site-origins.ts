@@ -12,8 +12,8 @@
  * No imports on purpose: the CLI, the desktop app and the tests all read it.
  */
 
-export const PRIMARY_ORIGIN = "https://zyraxonai.lovable.app"
-export const ALTERNATE_ORIGIN = "https://zyraxonaix.lovable.app"
+export const PRIMARY_ORIGIN = "https://zyraxonaix.lovable.app"
+export const ALTERNATE_ORIGIN = "https://zyraxonai.lovable.app"
 export const SITE_ORIGINS: readonly string[] = [PRIMARY_ORIGIN, ALTERNATE_ORIGIN]
 
 /** The same URL on the other host, or null when it is not one of ours. */
@@ -50,6 +50,37 @@ export async function siteFetch(url: string, init: RequestInit = {}): Promise<Re
       lastError = error
     }
   }
+  throw lastError instanceof Error ? lastError : new Error(`no host answered ${url}`)
+}
+
+/** A write that moves to the other host only when the answer proves it did not land.
+ *
+ *  A 5xx, a connection failure or an HTML page in place of JSON all mean the
+ *  request never reached the API — a retired deployment answers its own notice
+ *  page with 200. A JSON answer, of any status, is the API speaking and is
+ *  returned as-is, so a message is never sent twice. */
+export async function siteWrite(url: string, init: RequestInit = {}): Promise<Response> {
+  let lastError: unknown = null
+  let htmlReply: Response | null = null
+  for (const candidate of originCandidates(url)) {
+    try {
+      const response = await fetch(candidate, init)
+      if (response.status >= 500) {
+        lastError = new Error(`${candidate} answered ${response.status}`)
+        continue
+      }
+      const type = response.headers.get("content-type") ?? ""
+      if (response.ok && type.includes("text/html")) {
+        htmlReply = response
+        lastError = new Error(`${candidate} answered a page, not data`)
+        continue
+      }
+      return response
+    } catch (error) {
+      lastError = error
+    }
+  }
+  if (htmlReply) return htmlReply
   throw lastError instanceof Error ? lastError : new Error(`no host answered ${url}`)
 }
 

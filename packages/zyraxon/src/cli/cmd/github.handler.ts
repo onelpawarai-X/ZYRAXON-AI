@@ -203,7 +203,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
             "",
             "    3. Go to a GitHub issue and comment `/oc summarize` to see the agent in action",
             "",
-            "   Learn more about the GitHub agent - https://zyraxonai.lovable.app/docs/github/#usage-examples",
+            "   Learn more about the GitHub agent - https://zyraxonaix.lovable.app/docs/github/#usage-examples",
           ].join("\n"),
         )
       }
@@ -323,7 +323,7 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
         s.stop("Installed GitHub app")
 
         async function getInstallation() {
-          return await fetch(`https://zyraxonai.lovable.app/get_github_app_installation?owner=${app.owner}&repo=${app.repo}`)
+          return await fetch(`https://zyraxonaix.lovable.app/get_github_app_installation?owner=${app.owner}&repo=${app.repo}`)
             .then((res) => res.json())
             .then((data) => data.installation)
         }
@@ -434,7 +434,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
         ? (payload as IssueCommentEvent | IssuesEvent).issue.number
         : (payload as PullRequestEvent | PullRequestReviewCommentEvent).pull_request.number
     const runUrl = `/${owner}/${repo}/actions/runs/${runId}`
-    const shareBaseUrl = "https://zyraxonai.lovable.app"
+    const shareBaseUrl = "https://zyraxonaix.lovable.app"
 
     let appToken: string
     let octoRest: Octokit
@@ -695,7 +695,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
 
     function normalizeOidcBaseUrl(): string {
       const value = process.env["OIDC_BASE_URL"]
-      if (!value) return "https://zyraxonai.lovable.app"
+      if (!value) return "https://zyraxonaix.lovable.app"
       return value.replace(/\/+$/, "")
     }
 
@@ -1357,7 +1357,7 @@ export const githubRun = Effect.fn("Cli.github.run")(function* (args: { event?: 
 
         const titleAlt = encodeURIComponent(session.title.substring(0, 50))
 
-        return `<a href="${shareBaseUrl}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonai.lovable.app/social-share.png" /></a>\n`
+        return `<a href="${shareBaseUrl}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonaix.lovable.app/social-share.png" /></a>\n`
       })()
       const shareUrl = shareId ? `[zyraxon session](${shareBaseUrl}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
       return `\n\n${image}${shareUrl}[github run](${runUrl})`

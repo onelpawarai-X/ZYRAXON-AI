@@ -175,7 +175,7 @@ Now that you have the basics down, here are some things you can explore:
 If you run into any issues or have questions:
 
 - **GitHub Issues**: [https://github.com/onelpawarai-X/ZYRAXON-AI/issues](https://github.com/onelpawarai-X/ZYRAXON-AI/issues)
-- **Documentation**: [https://zyraxonai.lovable.app](https://zyraxonai.lovable.app)
+- **Documentation**: [https://zyraxonaix.lovable.app](https://zyraxonaix.lovable.app)
 - **Community**: Join our Discord server for real-time help
 
 ---

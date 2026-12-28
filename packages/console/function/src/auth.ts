@@ -38,7 +38,7 @@ export const subjects = createSubjects({
 
 const MY_THEME: Theme = {
   ...THEME_OPENAUTH,
-  logo: "https://zyraxonai.lovable.app/favicon-v3.svg",
+  logo: "https://zyraxonaix.lovable.app/favicon-v3.svg",
 }
 
 export default {
