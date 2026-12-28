@@ -95,7 +95,14 @@ jobs:
       # desktop installer and CLI archive. Do not attach build artifacts here:
       # npm packages belong to npmjs.com and the extension to Open VSX.
       - name: Create GitHub release
+        # release-all.yml already creates the release when the desktop build runs
+        # first, and `gh release create` fails on an existing tag, which used to
+        # fail this job after the packages had already been published.
         run: |
+          if gh release view "v${ZYRAXON_VERSION}" >/dev/null 2>&1; then
+            echo "release v${ZYRAXON_VERSION} already exists; leaving it in place"
+            exit 0
+          fi
           gh release create "v${ZYRAXON_VERSION}" \
             --title "ZYRAXON AI v${ZYRAXON_VERSION}" \
             --generate-notes --latest
