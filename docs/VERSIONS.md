@@ -28,6 +28,7 @@ re-runs is not a new version.
 | 20.7.0 | 2026-12-27 | The remote link reaches the agent, one grain everywhere, preview opens itself. |
 | 20.8.0 | 2026-12-27 | Preview and Browser keep their own pages, settings text stops overlapping, reset for remote links, this file. |
 | 20.9.0 | 2026-12-27 | Installed apps update themselves again, no fixed time limit on commands or slow model streams, the terminal works without the native module. |
+| 20.10.0 | 2026-12-28 | Solid title and composer with grain around them, command and output copied separately, rainbow chat border, no scroll bars drawn. |
 
 ## Next, in order
 
@@ -36,7 +37,6 @@ do not invent numbers.
 
 | Version | Kind | Note |
 | --- | --- | --- |
-| 20.10.0 | minor | clean cycle |
 | 20.10.1 | patch | first follow-up in the 20.10 cycle |
 | 20.10.2 | patch | |
 | 20.10.3 | patch | |

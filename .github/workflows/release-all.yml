@@ -21,7 +21,7 @@ on:
       tag:
         description: Release tag to build and attach to
         required: true
-        default: v20.9.0
+        default: v20.10.0
 
 permissions:
   contents: write

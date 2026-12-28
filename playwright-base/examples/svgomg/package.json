@@ -1,6 +1,6 @@
 {
   "name": "svgomg-tests",
-  "version": "20.9.0",
+  "version": "20.10.0",
   "scripts": {
     "test": "jarvis test",
     "ctest": "jarvis test --project=chromium",

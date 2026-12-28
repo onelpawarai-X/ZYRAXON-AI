@@ -1,6 +1,6 @@
 {
   "name": "jarvis",
-  "version": "20.9.0",
+  "version": "20.10.0",
   "description": "A high-level API to automate web browsers",
   "repository": {
     "type": "git",
