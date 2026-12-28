@@ -71,6 +71,15 @@ for (const dir of [
   "packages/effect-sqlite-node",
   "packages/http-recorder",
 ]) {
+  const pkg = await Bun.file(`${dir}/package.json`).json()
+  // A version already on the registry is not an error: a release that failed
+  // after publishing half its packages must be re-runnable, and npm refuses to
+  // overwrite a published version.
+  const seen = await $`npm view ${pkg.name}@${pkg.version} version`.nothrow().quiet()
+  if (seen.exitCode === 0) {
+    console.log(`already published ${pkg.name}@${pkg.version}`)
+    continue
+  }
   await $`npm ${["publish", "--access", "public", "--tag", Script.channel, ...(dryRun ? ["--dry-run"] : [])]}`.cwd(dir)
 }
 
