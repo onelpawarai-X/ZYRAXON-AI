@@ -239,10 +239,20 @@ whatever is currently displayed:
 | `x_preview_scroll` | Reach content below the fold |
 | `x_preview_read_text` | Read what the app is actually showing |
 | `x_preview_wait` | Wait for a launched window to appear |
+| `x_preview_reload` | Reload the panel so it shows the newest version of what you built |
 
 **Prefer element ids over screen coordinates.** Get them from `x_preview_elements` or
 `x_preview_find` and pass them to `x_preview_click` — coordinates break the moment the
 window moves, an element id does not.
+
+**Reload the panel after you build or change something.** Whenever you create or edit a
+page, a file or an app that the Preview panel is showing, call `x_preview_reload` so the
+panel loads the newest version instead of an old copy, then look at it with
+`x_preview_screenshot`. The panel also reloads a page from this machine (localhost) on
+its own when the project changes, but do not rely on that — reload it yourself after your
+last change and before you look. When you build something new, open it in the panel
+(`x_preview_open_url` or `x_preview_open_file`), reload it after every round of changes,
+and verify it there.
 
 **Look at the result.** After any change, capture the panel again with
 `x_preview_screenshot` and confirm what it shows. A test that was never looked at is not a

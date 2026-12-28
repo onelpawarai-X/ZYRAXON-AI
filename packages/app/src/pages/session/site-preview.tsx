@@ -32,6 +32,7 @@ type PreviewBridge = {
   previewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
   requestPreviewPermission?: () => Promise<{ screen: boolean; accessibility: boolean; platform: string }>
   capturePreviewFrame?: (sourceId: string, width?: number) => Promise<string | null>
+  previewFingerprint?: (url: string) => Promise<string | null>
 }
 
 const bridge = () => (window.api ?? {}) as unknown as PreviewBridge
@@ -48,6 +49,8 @@ type PreviewState = {
   /** The file the agent asked the panel to show. Streamed over `zfile://` rather
    *  than a data URL, so a video scrubs and a large file never stalls the panel. */
   file?: { path: string; name: string; mime: string; kind: PreviewFileKind } | null
+  /** Set by x_preview_reload: a new value means "reload what is showing". */
+  reload?: number
   timestamp: string
 }
 
@@ -117,6 +120,9 @@ export function SitePreview() {
   // Text files are read over `zfile://` and shown verbatim; a binary kind never
   // sets this, so a big media file is never pulled into the renderer as a string.
   const [textContent, setTextContent] = createSignal<string | null>(null)
+  // Bumped to reload a file or the iframe fallback: the keyed blocks below remount.
+  const [reloadKey, setReloadKey] = createSignal(0)
+  let lastReload = 0
 
   let videoRef: HTMLVideoElement | undefined
   let frameRef: HTMLDivElement | undefined
@@ -334,6 +340,7 @@ export function SitePreview() {
   // returning is not what makes it visible. Text is read over `zfile://`; the binary
   // kinds are handed to the browser's own element, which range-requests the file.
   createEffect(() => {
+    reloadKey()
     const want = file()
     if (!want) {
       setTextContent(null)
@@ -356,6 +363,19 @@ export function SitePreview() {
       }
     })()
   })
+
+  /** Reload whatever the panel shows: the real browser view, or a file / iframe. */
+  const reloadNow = () => {
+    if (isWindow()) return
+    if (!hasFile() && hasUrl()) {
+      const api = browserApi()
+      if (api) {
+        void api.reload()
+        return
+      }
+    }
+    setReloadKey((n) => n + 1)
+  }
 
   const closeFile = () => {
     setTextContent(null)
@@ -380,6 +400,10 @@ export function SitePreview() {
     // which leaks one IPC listener every time the panel is mounted.
     const unsubscribe = window.api?.onSitePreviewUpdate?.((state) => {
       setPreview(state)
+      if (state.reload && state.reload !== lastReload) {
+        lastReload = state.reload
+        queueMicrotask(reloadNow)
+      }
       setAttachedWindowState(state.attachedWindow ?? null)
     })
     if (unsubscribe) onCleanup(unsubscribe)
@@ -394,6 +418,7 @@ export function SitePreview() {
       if (window.api?.getPreviewState) {
         try {
           const state = await window.api.getPreviewState()
+          lastReload = state.reload ?? lastReload
           setPreview(state)
           setAttachedWindowState(state.attachedWindow ?? null)
         } catch {}
@@ -574,6 +599,35 @@ export function SitePreview() {
     requestAnimationFrame(() => syncBrowserBounds())
   })
 
+  // A page served from this machine reloads by itself when the project changes. The
+  // desktop side fingerprints the HTML plus its scripts and styles; a different
+  // fingerprint, or the server coming up after being down, reloads the panel. Sites
+  // on the internet are never polled.
+  createEffect(() => {
+    const url = preview().url
+    if (!url || isWindow() || hasFile() || !bridge().previewFingerprint) return
+    let alive = true
+    let last: string | null | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const tick = async () => {
+      const now = await bridge().previewFingerprint!(url).catch(() => null)
+      if (!alive) return
+      if (now !== null && last !== undefined && now !== last) {
+        // Let a file finish writing, then reload against what is on disk now.
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        if (!alive) return
+        reloadNow()
+      }
+      last = now
+      timer = setTimeout(() => void tick(), 1500)
+    }
+    void tick()
+    onCleanup(() => {
+      alive = false
+      if (timer) clearTimeout(timer)
+    })
+  })
+
   const cycleDevice = () => {
     const modes: DeviceMode[] = ["desktop", "tablet", "mobile"]
     const idx = modes.indexOf(device())
@@ -623,6 +677,17 @@ export function SitePreview() {
               </TooltipV2>
               <TooltipV2 value="Close this file" placement="top">
                 <IconButtonV2 icon={<IconV2 name="close" />} variant="ghost-muted" size="normal" onClick={closeFile} />
+              </TooltipV2>
+            </Show>
+            <Show when={!isWindow() && (hasFile() || hasUrl())}>
+              <TooltipV2 value="Reload" placement="top">
+                <IconButtonV2
+                  icon={<IconV2 name="reload" />}
+                  variant="ghost-muted"
+                  size="normal"
+                  onClick={reloadNow}
+                  aria-label="Reload"
+                />
               </TooltipV2>
             </Show>
             <Show when={!isWindow() && !hasFile() && hasUrl()}>
@@ -767,6 +832,7 @@ export function SitePreview() {
           </Show>
 
           <Show when={hasFile()}>
+           <For each={[reloadKey()]}>{() => (
             <div class="w-full h-full flex items-center justify-center overflow-auto bg-black">
               <Switch>
                 <Match when={file()!.kind === "image"}>
@@ -823,6 +889,7 @@ export function SitePreview() {
                 </Match>
               </Switch>
             </div>
+           )}</For>
           </Show>
 
           <Show when={!streamError() && !isWindow() && !hasFile() && hasUrl()}>
@@ -842,13 +909,15 @@ export function SitePreview() {
                 when={!browserApi()}
                 fallback={<div ref={bindBrowserViewport} data-slot="preview-browser-viewport" class="w-full h-full" />}
               >
-                <iframe
-                  src={preview().url!}
-                  class="w-full h-full border-0"
-                  loading="eager"
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                  title={`Preview: ${preview().siteName || "Site"}`}
-                />
+                <For each={[reloadKey()]}>{() => (
+                  <iframe
+                    src={preview().url!}
+                    class="w-full h-full border-0"
+                    loading="eager"
+                    sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                    title={`Preview: ${preview().siteName || "Site"}`}
+                  />
+                )}</For>
               </Show>
             </div>
           </Show>
