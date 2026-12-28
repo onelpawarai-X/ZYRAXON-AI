@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-cross-spawn",
-  "version": "20.10.2",
+  "version": "20.10.3",
   "private": true,
   "type": "module",
   "description": "Portable child-process spawning: shebang handling, PATHEXT resolution, Windows shim quoting and structured ENOENT errors.",

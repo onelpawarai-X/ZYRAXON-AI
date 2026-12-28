@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "version": "20.10.2",
+  "version": "20.10.3",
   "name": "@zyraxon-ai/effect-sqlite-node",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",

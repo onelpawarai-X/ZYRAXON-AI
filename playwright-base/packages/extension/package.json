@@ -1,6 +1,6 @@
 {
   "name": "@jarvis/extension",
-  "version": "20.10.2",
+  "version": "20.10.3",
   "description": "Jarvis Browser Extension",
   "private": true,
   "repository": {

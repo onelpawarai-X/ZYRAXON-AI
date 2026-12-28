@@ -17,6 +17,11 @@ on:
         description: "Release version"
         required: true
         type: string
+      create_release:
+        description: "Create the GitHub release and tag (off = publish npm + VS Code extension only)"
+        required: true
+        default: true
+        type: boolean
       cleanup_old:
         description: "Delete the existing v20.7.0 and v20.7.1 releases and tags first"
         required: true
@@ -90,14 +95,20 @@ jobs:
           git config user.email "zyraxon-agent@users.noreply.github.com"
           git add -A -- ':(glob)**/package.json' ':(glob)**/bun.lock' bun.lock
           git commit -m "release: v${ZYRAXON_VERSION}" || echo "no version changes"
-          git tag -f "v${ZYRAXON_VERSION}"
           git push origin HEAD:main --no-verify
-          git push origin "v${ZYRAXON_VERSION}" --force --no-verify
+          # A package-only release publishes to npm and the extension market and
+          # leaves no tag behind: a tag without installers is a release page that
+          # promises downloads it does not have.
+          if [ "${{ inputs.create_release }}" = "true" ]; then
+            git tag -f "v${ZYRAXON_VERSION}"
+            git push origin "v${ZYRAXON_VERSION}" --force --no-verify
+          fi
 
       # release-all.yml triggers on release: published and attaches every
       # desktop installer and CLI archive. Do not attach build artifacts here:
       # npm packages belong to npmjs.com and the extension to Open VSX.
       - name: Create GitHub release
+        if: ${{ inputs.create_release }}
         # release-all.yml already creates the release when the desktop build runs
         # first, and `gh release create` fails on an existing tag, which used to
         # fail this job after the packages had already been published.
