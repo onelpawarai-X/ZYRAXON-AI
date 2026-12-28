@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-npm-config",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "npm configuration loader: npmrc/ini parsing, env and argv precedence, typed definitions, validation and credential lookup.",

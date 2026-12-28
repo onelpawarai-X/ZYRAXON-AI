@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-semver",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Semantic Versioning 2.0.0: versions, comparators, ranges, satisfies, intersections, coercion, increments and diffs.",

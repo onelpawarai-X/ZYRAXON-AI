@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-open",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Open URLs/files/apps in the platform handler (macOS, Linux, Windows, WSL) with wait/background modes and app discovery.",

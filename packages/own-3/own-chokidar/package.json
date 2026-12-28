@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-chokidar",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "chokidar-compatible watcher: add/change/unlink/addDir/unlinkDir events, glob ignores, depth limits, awaitWriteFinish, atomic writes and ready semantics.",

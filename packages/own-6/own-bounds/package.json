@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-bounds",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Element bounds tracking with a pluggable observer, derived helpers and change detection.",

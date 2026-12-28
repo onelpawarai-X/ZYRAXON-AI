@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-router",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Typed router: path matcher with params/wildcards/optional segments, nested layouts, loaders/actions, history adapters, blocking, scroll restoration, preload.",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-minimatch",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Glob matcher: `**`, braces, extglobs, character classes, partial matching, case folding and compiled regexes.",

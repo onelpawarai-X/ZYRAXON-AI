@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-glob",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Filesystem globbing: async/sync/streaming walks, ignore patterns, dotfiles, symlink following, depth limits and cancellation.",

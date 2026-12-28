@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-which",
-  "version": "0.1.0",
+  "version": "20.10.0",
   "private": true,
   "type": "module",
   "description": "Cross-platform PATH resolution with PATHEXT support, executable checks, all-match lookup and caching.",
