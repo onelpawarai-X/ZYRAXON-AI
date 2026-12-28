@@ -6,7 +6,7 @@ This file is generated from the dependency graph by `bun scripts/notices.ts`. It
 
 As more of the stack becomes ours (see [`docs/OWN-STACK.md`](docs/OWN-STACK.md)), those packages are **removed from this file**. When it is empty, ZYRAXON has no third-party runtime code left.
 
-Third-party packages remaining: **214**
+Third-party packages remaining: **213**
 
 | Package | Version | Licence | Copyright | Official link |
 |---|---|---|---|---|
@@ -165,7 +165,6 @@ Third-party packages remaining: **214**
 | `i18n-iso-countries` | 7.14.0 | MIT | Copyright (c) 2016 widdix GmbH | [npm](https://www.npmjs.com/package/i18n-iso-countries) · [home](https://github.com/michaelwittig/node-i18n-iso-countries) |
 | `ignore` | 7.0.5 | MIT | Copyright (c) 2013 Kael Zhang <i@kael.me>, contributors | [npm](https://www.npmjs.com/package/ignore) · [home](git@github.com:kaelzhang/node-ignore) |
 | `immer` | 11.1.4 | MIT | Copyright (c) 2017 Michel Weststrate | [npm](https://www.npmjs.com/package/immer) · [home](https://github.com/immerjs/immer#readme) |
-| `jarvis-browser-core` | unresolved | unknown | Copyright (c) the package authors | [npm](https://www.npmjs.com/package/jarvis-browser-core) |
 | `jose` | 6.0.11 | MIT | Copyright (c) 2018 Filip Skokan | [npm](https://www.npmjs.com/package/jose) · [home](https://github.com/panva/jose) |
 | `js-base64` | 3.7.7 | BSD-3-Clause | Copyright (c) 2014, Dan Kogai | [npm](https://www.npmjs.com/package/js-base64) · [home](https://github.com/dankogai/js-base64) |
 | `jsonc-parser` | 3.3.1 | MIT | Copyright (c) Microsoft | [npm](https://www.npmjs.com/package/jsonc-parser) · [home](https://github.com/microsoft/node-jsonc-parser) |
