@@ -33,11 +33,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # A GitHub release is the product build, so it carries the prod app id
-  # (ai.zyraxon.desktop), the plain ZYRAXON product name and the
-  # ZYRAXON-<os>-<arch>-installer.exe artifact name. publish.yml already
-  # builds prod, so both desktop workflows now agree.
-  ZYRAXON_CHANNEL: prod
+  ZYRAXON_CHANNEL: dev
   # husky would install and try to wire git hooks, which CI does not need.
   HUSKY: "0"
   # The chained build runs tsc and vite over the whole monorepo, and the
