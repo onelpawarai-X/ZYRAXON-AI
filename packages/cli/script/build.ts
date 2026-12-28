@@ -108,7 +108,7 @@ const targets = (singleFlag
   : allTargets
 ).filter((item) => !osFilter || item.os === osFilter)
 
-if (!skipInstall) await $`bun install --os="*" --cpu="*" @opentui/core@${pkg.dependencies["@opentui/core"]}`
+if (!skipInstall) await $`bun install --os="*" --cpu="*" --libc="*" @opentui/core@${pkg.dependencies["@opentui/core"]}`
 
 for (const item of targets) {
   const target = [
