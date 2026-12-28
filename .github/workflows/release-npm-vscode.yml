@@ -90,12 +90,25 @@ jobs:
         run: ./script/publish --skip-download
 
       - name: Commit release version
+        # A package-only release leaves main alone: the versions are already in
+        # the tree it built from, and pushing a commit the release does not need
+        # is what failed with "failed to push some refs" when main had moved.
+        if: ${{ inputs.create_release }}
         run: |
           git config user.name "zyraxon-agent"
           git config user.email "zyraxon-agent@users.noreply.github.com"
           git add -A -- ':(glob)**/package.json' ':(glob)**/bun.lock' bun.lock
-          git commit -m "release: v${ZYRAXON_VERSION}" || echo "no version changes"
-          git push origin HEAD:main --no-verify
+          if git diff --cached --quiet; then
+            echo "no version changes"
+          else
+            git commit -m "release: v${ZYRAXON_VERSION}" --no-verify
+            for attempt in 1 2 3; do
+              git fetch origin main || true
+              git rebase origin/main || { git rebase --abort || true; sleep 5; continue; }
+              git push origin HEAD:main --no-verify && break
+              sleep 5
+            done
+          fi
           # A package-only release publishes to npm and the extension market and
           # leaves no tag behind: a tag without installers is a release page that
           # promises downloads it does not have.
