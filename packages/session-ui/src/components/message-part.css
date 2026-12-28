@@ -398,11 +398,6 @@
     box-shadow: none;
   }
 
-  [data-slot="bash-copy"] {
-    top: 8px;
-    right: 8px;
-  }
-
   [data-slot="bash-scroll"] {
     background: transparent;
   }
@@ -426,17 +421,34 @@
   position: relative;
   overflow: hidden;
 
-  [data-slot="bash-copy"] {
-    position: absolute;
-    top: 4px;
-    right: 4px;
+  [data-slot="bash-section"] + [data-slot="bash-section"] {
+    border-top: 0.5px solid var(--v2-border-border-base);
+  }
+
+  [data-slot="bash-section-head"] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 0 12px;
+    min-height: 28px;
+  }
+
+  [data-slot="bash-section-label"] {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--text-weak);
+    user-select: none;
+  }
+
+  [data-slot="bash-section-head"] button {
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.15s ease;
   }
 
-  &:hover [data-slot="bash-copy"],
-  &:focus-within [data-slot="bash-copy"] {
+  [data-slot="bash-section"]:hover [data-slot="bash-section-head"] button,
+  [data-slot="bash-section"]:focus-within [data-slot="bash-section-head"] button {
     opacity: 1;
     pointer-events: auto;
   }

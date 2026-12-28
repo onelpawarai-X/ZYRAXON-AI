@@ -28,8 +28,8 @@ export function SessionComposerRegion(props: {
       data-component="session-prompt-dock"
       classList={{
         "w-full shrink-0 flex flex-col justify-center items-center pb-3 pointer-events-none": true,
-        "bg-v2-background-bg-base": settings.general.newLayoutDesigns(),
-        "bg-background-stronger": !settings.general.newLayoutDesigns(),
+        // No background of its own: the todo tray and the prompt box are solid,
+        // and everything round them (the sides and the line below) shows the grain.
       }}
     >
       <div
