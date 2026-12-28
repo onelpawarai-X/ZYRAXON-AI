@@ -613,7 +613,7 @@ export function SitePreview() {
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <Show when={hasFile()}>
-              <TooltipV2 value="Open in the system app" placement="bottom">
+              <TooltipV2 value="Open in the system app" placement="top">
                 <IconButtonV2
                   icon={<IconV2 name="outline-square-arrow" />}
                   variant="ghost-muted"
@@ -621,17 +621,17 @@ export function SitePreview() {
                   onClick={openFileExternally}
                 />
               </TooltipV2>
-              <TooltipV2 value="Close this file" placement="bottom">
+              <TooltipV2 value="Close this file" placement="top">
                 <IconButtonV2 icon={<IconV2 name="close" />} variant="ghost-muted" size="normal" onClick={closeFile} />
               </TooltipV2>
             </Show>
             <Show when={!isWindow() && !hasFile() && hasUrl()}>
-              <TooltipV2 value={`Device: ${DEVICE_LABELS[device()]}`} placement="bottom">
+              <TooltipV2 value={`Device: ${DEVICE_LABELS[device()]}`} placement="top">
                 <IconButtonV2 icon={<IconV2 name="monitor" />} variant="ghost-muted" size="normal" onClick={cycleDevice} />
               </TooltipV2>
             </Show>
             <Show when={!isWindow()}>
-              <TooltipV2 value="Attach a running app to this panel" placement="bottom">
+              <TooltipV2 value="Attach a running app to this panel" placement="top">
                 <IconButtonV2
                   icon={<IconV2 name="window-attach" />}
                   variant="ghost-muted"
@@ -645,7 +645,7 @@ export function SitePreview() {
               </TooltipV2>
             </Show>
             <Show when={!isWindow() && !hasFile() && hasUrl()}>
-              <TooltipV2 value="Open in browser" placement="bottom">
+              <TooltipV2 value="Open in browser" placement="top">
                 <IconButtonV2
                   icon={<IconV2 name="outline-square-arrow" />}
                   variant="ghost-muted"
@@ -657,7 +657,7 @@ export function SitePreview() {
             <Show when={isWindow()}>
               <TooltipV2
                 value={control() ? "Control is on — clicks and keys go to the app" : "Take control — click and type into the app"}
-                placement="bottom"
+                placement="top"
               >
                 <IconButtonV2
                   icon={<IconV2 name="cursor" />}
@@ -667,7 +667,7 @@ export function SitePreview() {
                   onClick={() => setControl((v) => !v)}
                 />
               </TooltipV2>
-              <TooltipV2 value="Stop mirroring" placement="bottom">
+              <TooltipV2 value="Stop mirroring" placement="top">
                 <IconButtonV2
                   icon={<IconV2 name="close" />}
                   variant="ghost-muted"

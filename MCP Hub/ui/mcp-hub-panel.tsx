@@ -1078,16 +1078,20 @@ export function McpHubPanel(props: McpHubPanelProps) {
     setBusy(hit.id)
     setBusySince(Date.now())
     let app: AppEntry
+    // The detail only adds what a row may need typed. When it cannot be read the row
+    // still connects from what the search returned, instead of the press doing nothing.
+    let detail: Awaited<ReturnType<typeof connectDetailFor>> | undefined
     try {
-      // The row says what kind of connect it is; the detail map says what it needs typed —
-      // the environment variables a local package reads, whether a browser app registers its
-      // own client, or the template a remote endpoint is missing. Both are read here so the
-      // AppEntry that reaches the connect flow carries everything the flow may ask for.
-      const detail = await connectDetailFor(hit.id)
-      app = verifiedHitToApp(hit, detail)
+      detail = await connectDetailFor(hit.id)
     } catch {
+      detail = undefined
+    }
+    try {
+      app = verifiedHitToApp(hit, detail)
+    } catch (error) {
       setBusy(null)
       setBusySince(0)
+      setState(hit.id, { status: "failed", error: error instanceof Error ? error.message : "This server could not be read." })
       return
     }
     // Hand the busy flag over rather than holding it. Every path out of `beginConnect` sets
@@ -1588,6 +1592,20 @@ export function McpHubPanel(props: McpHubPanelProps) {
                       >
                         {busy() === hit.id ? "Working…" : "Connect"}
                       </button>
+                      {/* What happened to the press, on the row itself: a search hit has no
+                          card in the grid, so its result used to go nowhere. */}
+                      <Show when={stateFor(hit.id).status !== "disconnected"}>
+                        <span
+                          class="max-w-[220px] text-right text-[11px]"
+                          style={{ color: stateFor(hit.id).status === "failed" ? "#dc2626" : "var(--mcp-text-weak)" }}
+                        >
+                          {stateFor(hit.id).status === "connected"
+                            ? "Connected"
+                            : stateFor(hit.id).status === "connecting"
+                              ? "Connecting…"
+                              : (stateFor(hit.id) as { error?: string }).error ?? stateFor(hit.id).status}
+                        </span>
+                      </Show>
                     </div>
                   </div>
                 )

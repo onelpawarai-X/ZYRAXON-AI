@@ -620,7 +620,7 @@ export function NewHome() {
       // MCP config is per project, so the Hub needs a directory-scoped client,
       // the same one server-sync uses. ensureServerCtx(...).sdk is the ServerSDK
       // context, not a client, so it must be asked for one.
-      const directory = newSessionProject()?.worktree ?? ""
+      const directory = newSessionProject()?.worktree ?? selection().directory ?? homedir() ?? ""
       const serverSDK = conn ? global.ensureServerCtx(conn)?.sdk : undefined
       if (!serverSDK || !directory) return
       const runtime = hub.bindRuntime({
@@ -836,7 +836,7 @@ export function NewHome() {
               </div>
               <div
                 aria-hidden="true"
-                class="hero-terminal hidden select-none flex-col gap-2.5 rounded-2xl bg-[#060c16]/85 p-4 font-mono text-[10.5px] leading-[1.7] text-slate-300 xl:flex"
+                class="hero-terminal hidden select-none flex-col gap-2.5 rounded-2xl p-4 font-mono text-[10.5px] leading-[1.7] xl:flex"
               >
                 <div class="flex items-center gap-2 border-b border-white/5 pb-2">
                   <span class="hero-terminal-dot bg-[#ff5f57]" />
