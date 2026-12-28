@@ -29,6 +29,7 @@ re-runs is not a new version.
 | 20.8.0 | 2026-12-27 | Preview and Browser keep their own pages, settings text stops overlapping, reset for remote links, this file. |
 | 20.9.0 | 2026-12-27 | Installed apps update themselves again, no fixed time limit on commands or slow model streams, the terminal works without the native module. |
 | 20.10.0 | 2026-12-28 | Solid title and composer with grain around them, command and output copied separately, rainbow chat border, no scroll bars drawn. |
+| 20.10.1 | 2026-12-28 | Terminal fills the row and keeps typed keys, YouTube stream at 60 fps with the best encoder, tooltips above native views, search and MCP connect always answer, themed home box, grain under edit titles. |
 
 ## Next, in order
 
