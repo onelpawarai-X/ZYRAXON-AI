@@ -6,6 +6,7 @@ import { createConnection } from "node:net"
 import { URL } from "node:url"
 import { appendFileSync, mkdirSync } from "node:fs"
 import { join } from "node:path"
+import { cpus } from "node:os"
 import { app } from "electron"
 import { bundledFfmpeg } from "./tools"
 
@@ -151,6 +152,78 @@ function findFfmpeg(): string {
   }
 }
 
+/**
+ * The best H.264 encoder this machine has.
+ *
+ * A graphics card encodes 4K60 without touching the CPU and holds the picture
+ * where x264 on a laptop has to drop frames. The list is asked of ffmpeg itself
+ * (what it was built with), then each candidate is tried on one blank frame,
+ * because an encoder can be listed and still have no device behind it.
+ */
+type Encoder = { name: string; hardware: boolean; args: (bitrate: string, maxrate: string, bufsize: string) => string[] }
+
+let _encoder: Promise<Encoder> | null = null
+
+function encoderCandidates(): Encoder[] {
+  const rate = (b: string, m: string, buf: string) => ["-b:v", b, "-maxrate", m, "-bufsize", buf]
+  return [
+    {
+      name: "h264_nvenc",
+      hardware: true,
+      args: (b, m, buf) => ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "cbr", "-profile:v", "high", "-bf", "2", "-spatial-aq", "1", ...rate(b, m, buf)],
+    },
+    {
+      name: "h264_qsv",
+      hardware: true,
+      args: (b, m, buf) => ["-c:v", "h264_qsv", "-preset", "slower", "-profile:v", "high", "-look_ahead", "0", ...rate(b, m, buf)],
+    },
+    {
+      name: "h264_amf",
+      hardware: true,
+      args: (b, m, buf) => ["-c:v", "h264_amf", "-usage", "high_quality", "-quality", "quality", "-rc", "cbr", "-profile:v", "high", ...rate(b, m, buf)],
+    },
+    {
+      name: "h264_videotoolbox",
+      hardware: true,
+      args: (b, m, buf) => ["-c:v", "h264_videotoolbox", "-profile:v", "high", "-realtime", "1", ...rate(b, m, buf)],
+    },
+    {
+      name: "libx264",
+      hardware: false,
+      // Live, but not "zerolatency": that tune switches off B-frames and look-ahead,
+      // the two things that make x264 look good at a given bitrate.
+      args: (b, m, buf) => ["-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high", "-bf", "2", "-nal-hrd", "cbr", ...rate(b, m, buf)],
+    },
+  ]
+}
+
+function tryEncoder(ffmpegPath: string, name: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    execFile(
+      ffmpegPath,
+      ["-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=black:s=256x144:r=30:d=0.2", "-frames:v", "3", "-c:v", name, "-f", "null", "-"],
+      { timeout: 8000 },
+      (err) => resolve(!err),
+    )
+  })
+}
+
+function pickEncoder(ffmpegPath: string): Promise<Encoder> {
+  if (_encoder) return _encoder
+  _encoder = (async () => {
+    const candidates = encoderCandidates()
+    for (const candidate of candidates) {
+      if (!candidate.hardware) return candidate
+      if (await tryEncoder(ffmpegPath, candidate.name)) {
+        logStreamDebug(`encoder: ${candidate.name}`)
+        return candidate
+      }
+    }
+    return candidates[candidates.length - 1]
+  })()
+  return _encoder
+}
+
 function probeAudioDevices(ffmpegPath: string): Promise<string[]> {
   // Probing with dshow listed nothing off Windows, so the microphone list was empty
   // everywhere else and every audio choice silently fell back to silence.
@@ -293,6 +366,17 @@ export class YouTubeStreamManager extends EventEmitter {
     return `${base}/${key}`
   }
 
+  /** Frames per second for this run: 60 where the machine can hold it, 30 where it cannot. */
+  private fps = 30
+
+  private chooseFps(hardware: boolean): number {
+    const q = this.config.quality
+    if (hardware) return 60
+    const cores = cpus().length
+    if (q === "720p" || q === "1080p") return cores >= 6 ? 60 : 30
+    return 30
+  }
+
   private getResolution(): string {
     switch (this.config.quality) {
       case "4k": return "3840x2160"
@@ -303,24 +387,21 @@ export class YouTubeStreamManager extends EventEmitter {
     }
   }
 
+  /** YouTube's recommended range tops out at these; 60 fps gets the upper half. */
   private getBitrate(): string {
+    const hi = this.fps >= 60
     switch (this.config.quality) {
-      case "4k": return "40000k"
-      case "1440p": return "20000k"
-      case "1080p": return "12000k"
-      case "720p": return "6000k"
-      default: return "12000k"
+      case "4k": return hi ? "51000k" : "40000k"
+      case "1440p": return hi ? "24000k" : "16000k"
+      case "1080p": return hi ? "12000k" : "9000k"
+      case "720p": return hi ? "7500k" : "5000k"
+      default: return hi ? "12000k" : "9000k"
     }
   }
 
   private getMaxBitrate(): string {
-    switch (this.config.quality) {
-      case "4k": return "50000k"
-      case "1440p": return "25000k"
-      case "1080p": return "15000k"
-      case "720p": return "8000k"
-      default: return "15000k"
-    }
+    // Constant bitrate: YouTube's ingest asks for it, and it keeps the picture steady.
+    return this.getBitrate()
   }
 
   private getScaleFilter(): string {
@@ -344,7 +425,7 @@ export class YouTubeStreamManager extends EventEmitter {
    */
   private async buildVideoInput(): Promise<string[]> {
     const platform = process.platform
-    const framerate = "30"
+    const framerate = String(this.fps)
 
     if (platform === "win32") {
       if (this.currentCaptureMode === "app") {
@@ -479,17 +560,25 @@ export class YouTubeStreamManager extends EventEmitter {
       return this.getState()
     }
 
+    const encoder = await pickEncoder(ffmpegPath)
+    this.fps = this.chooseFps(encoder.hardware)
+    logStreamDebug(`encoder=${encoder.name} fps=${this.fps}`)
     const bitrate = this.getBitrate()
     const maxBitrate = this.getMaxBitrate()
+    const bufsize = `${parseInt(bitrate, 10) * 2}k`
+    const gop = String(this.fps * 2)
 
     const videoInput = await this.buildVideoInput()
     const audioInput = this.buildAudioInput()
 
     const targetW = this.config.quality === "4k" ? 3840 : this.config.quality === "1440p" ? 2560 : this.config.quality === "1080p" ? 1920 : 1280
     const targetH = this.config.quality === "4k" ? 2160 : this.config.quality === "1440p" ? 1440 : this.config.quality === "1080p" ? 1080 : 720
-    // Must match the framerate buildVideoInput() asks the capture device for, or ffmpeg
-    // duplicates or drops frames and the stream judders.
-    const filterComplex = `[0:v]scale=${targetW}:${targetH}:flags=lanczos,format=yuv420p,fps=30[v];[1:a]aresample=44100[a]`
+    // The picture keeps its own shape: it is fitted inside the frame and the rest is
+    // black, instead of being stretched to 16:9. The frame rate matches what
+    // buildVideoInput() asks the capture device for, or frames are doubled or dropped.
+    const filterComplex =
+      `[0:v]scale=${targetW}:${targetH}:force_original_aspect_ratio=decrease:flags=lanczos,` +
+      `pad=${targetW}:${targetH}:(ow-iw)/2:(oh-ih)/2:black,format=yuv420p,fps=${this.fps}[v];[1:a]aresample=44100[a]`
 
     const ffmpegArgs = [
       ...videoInput,
@@ -497,29 +586,17 @@ export class YouTubeStreamManager extends EventEmitter {
       "-filter_complex", filterComplex,
       "-map", "[v]",
       "-map", "[a]",
-      "-c:v", "libx264",
-      // veryfast holds quality on a live stream while leaving headroom for the encode to
-      // keep up in real time. "slow" was starving the encoder on weaker machines and
-      // dropping frames, which is what made the picture look bad.
-      "-preset", "veryfast",
-      // zerolatency keeps the stream live; zerolatency-tune zerolatency tunes the whole
-      // pipeline for it rather than just flagging the encoder.
-      "-tune", "zerolatency",
-      "-profile:v", "high",
-      "-level", "4.2",
+      ...encoder.args(bitrate, maxBitrate, bufsize),
       "-pix_fmt", "yuv420p",
-      "-b:v", bitrate,
-      "-maxrate", maxBitrate,
-      "-bufsize", "40000k",
-      // One keyframe every two seconds at 30fps. The old value was 120 frames, which at
-      // the old 60fps was four seconds and made viewers wait longer for the picture.
-      "-g", "60",
-      "-keyint_min", "60",
+      // One keyframe every two seconds, as YouTube asks.
+      "-g", gop,
+      "-keyint_min", gop,
       "-sc_threshold", "0",
-      // No B-frames under zerolatency: they have to be buffered before they can be sent.
-      "-bf", "0",
+      "-color_primaries", "bt709",
+      "-color_trc", "bt709",
+      "-colorspace", "bt709",
       "-c:a", "aac",
-      "-b:a", "192k",
+      "-b:a", "256k",
       "-ar", "44100",
       "-ac", "2",
       "-shortest",
