@@ -178,6 +178,14 @@ const getBase = (appId: string): Configuration =>
       to: "videos",
     },
     {
+      // windows.ts builds the window icon from <resources>/icons, and the app.asar
+      // copy is not reachable from there, so an installed build had no window icon
+      // at all. Ship the same files beside the asar.
+      from: "resources/icons",
+      to: "icons",
+      filter: ["icon.png", "icon.ico", "icon.icns", "dock.png"],
+    },
+    {
       // The renderer the window itself loads, laid out as plain files so the server
       // can read it without asar. The remote access link and its tunnel serve this
       // directory, which is why the link shows the app instead of a website.
