@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-gitlab-ai",
-  "version": "20.10.0",
+  "version": "20.10.1",
   "private": true,
   "type": "module",
   "description": "GitLab Duo chat/agent provider with SSE streaming, workflow agent mode and instance-aware auth.",

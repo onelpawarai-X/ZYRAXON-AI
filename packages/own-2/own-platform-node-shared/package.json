@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-platform-node-shared",
-  "version": "20.10.0",
+  "version": "20.10.1",
   "private": true,
   "type": "module",
   "description": "Shared Node platform services: POSIX path helpers, filesystem, HTTP client (retries, SSE, NDJSON) and command execution.",
