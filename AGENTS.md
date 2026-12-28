@@ -392,6 +392,19 @@ wrong. Fix the copy.
 
 
 #
+# Release Build Facts
+
+- The CLI cross-compile installs optional platform packages with
+  `--os="*" --cpu="*"`; bun also filters those by libc, so the musl variants are
+  only present when `--libc="*"` is passed too. Without it every
+  `cli-*-musl` target fails to resolve `@opentui/core-linux-*-musl` and
+  `@ff-labs/fff-bin-linux-*-musl`.
+- `packages/desktop/src/main/windows.ts` reads the window icon from
+  `<resources>/icons`, which is a plain directory, so the icons have to be
+  copied there through `extraResources`. The copy inside app.asar is not
+  reachable from that path, and an installed build shows no icon without it.
+
+#
 # Surfaces and Materials
 
 - Every textured surface uses the one grain material in `packages/app/src/index.css` (`--zy-tex-a`, `--zy-tex-opacity`, `.zy-grain`). The settings dialog, the sidebar, the home hero, the session frame and the agent-running backdrop all paint the same tile, so a new surface gets the class rather than another data URI.
