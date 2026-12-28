@@ -365,7 +365,7 @@ function useIssueId() {
 }
 
 function useShareUrl() {
-  return isMock() ? "https://dev.zyraxonaix.lovable.app" : "https://zyraxonaix.lovable.app"
+  return isMock() ? "https://dev.zyraxonai.lovable.app" : "https://zyraxonai.lovable.app"
 }
 
 async function getAccessToken() {
@@ -376,7 +376,7 @@ async function getAccessToken() {
 
   let response
   if (isMock()) {
-    response = await fetch("https://api.zyraxonaix.lovable.app/exchange_github_app_token_with_pat", {
+    response = await fetch("https://api.zyraxonai.lovable.app/exchange_github_app_token_with_pat", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${useEnvMock().mockToken}`,
@@ -385,7 +385,7 @@ async function getAccessToken() {
     })
   } else {
     const oidcToken = await core.getIDToken("zyraxon-github-action")
-    response = await fetch("https://api.zyraxonaix.lovable.app/exchange_github_app_token", {
+    response = await fetch("https://api.zyraxonai.lovable.app/exchange_github_app_token", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${oidcToken}`,
@@ -832,7 +832,7 @@ function footer(opts?: { image?: boolean }) {
 
     const titleAlt = encodeURIComponent(session.title.substring(0, 50))
 
-    return `<a href="${useShareUrl()}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonaix.lovable.app/social-share.png" /></a>\n`
+    return `<a href="${useShareUrl()}/s/${shareId}"><img width="200" alt="${titleAlt}" src="https://zyraxonai.lovable.app/social-share.png" /></a>\n`
   })()
   const shareUrl = shareId ? `[zyraxon session](${useShareUrl()}/s/${shareId})&nbsp;&nbsp;|&nbsp;&nbsp;` : ""
   return `\n\n${image}${shareUrl}[github run](${useEnvRunUrl()})`

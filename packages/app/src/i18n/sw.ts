@@ -692,7 +692,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen inakupa ufikiaji wa mifumo salio imeboreshwa kwa wawakilishi wa kuandika.",
   "provider.connect.zyraxonZen.line2": "Kwa ufunguo mmoja wa API unapata Claude, GPT, Gemini, GLM na mengine.",
   "provider.connect.zyraxonZen.visit.prefix": "Tembelea ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " ili kupata ufunguo wako.",
   "provider.connect.oauth.code.visit.prefix": "Tembelea ",
   "provider.connect.oauth.code.visit.link": "kiungo hiki",

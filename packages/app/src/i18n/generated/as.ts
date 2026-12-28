@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen এ আপোনাক ক'ডিং এজেন্টসমূহৰ বাবে নিৰ্ভৰযোগ্য অনুকূলিত মডেলসমূহৰ এটা কিউৰেট কৰা ছেটলৈ অভিগম দিয়ে।",
   "provider.connect.zyraxonZen.line2": "এটা API কি'ৰ সৈতে আপুনি ক্ল'ড, জিপিটি, মিথুন, জিএলএম আৰু অধিক মডেলসমূহৰ অভিগম পাব।",
   "provider.connect.zyraxonZen.visit.prefix": "দৰ্শন কৰা",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "আপোনাৰ API চাবি সংগ্ৰহ কৰিবলে।",
   "provider.connect.oauth.code.visit.prefix": "দৰ্শন কৰা",
   "provider.connect.oauth.code.visit.link": "এই লিংকটো",

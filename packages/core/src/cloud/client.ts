@@ -17,7 +17,7 @@ import { siteRead } from "../site-origins.js"
  */
 
 /** The upstream gateway. Overridable for a local or staging run. */
-export const CLOUD_BASE = process.env["ZYRAXON_CLOUD_BASE"] || "https://zyraxonaix.lovable.app/api/oh/v1"
+export const CLOUD_BASE = process.env["ZYRAXON_CLOUD_BASE"] || "https://zyraxonai.lovable.app/api/oh/v1"
 
 /** How long a conversation may take to start (a cold sandbox boot). */
 const START_TIMEOUT_MS = 180_000

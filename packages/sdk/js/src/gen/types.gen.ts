@@ -1211,7 +1211,7 @@ export type Config = {
     diff_style?: "auto" | "stacked"
   }
   /**
-   * Command configuration, see https://zyraxonaix.lovable.app/docs/commands
+   * Command configuration, see https://zyraxonai.lovable.app/docs/commands
    */
   command?: {
     [key: string]: {
@@ -1268,7 +1268,7 @@ export type Config = {
     [key: string]: AgentConfig | undefined
   }
   /**
-   * Agent configuration, see https://zyraxonaix.lovable.app/docs/agent
+   * Agent configuration, see https://zyraxonai.lovable.app/docs/agent
    */
   agent?: {
     plan?: AgentConfig

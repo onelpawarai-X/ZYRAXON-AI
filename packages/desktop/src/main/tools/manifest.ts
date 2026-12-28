@@ -7,7 +7,7 @@
  * belongs to the running machine, and how an untrusted manifest is validated.
  */
 
-export const DEFAULT_MANIFEST_URL = "https://zyraxonaix.lovable.app/tools/manifest.json"
+export const DEFAULT_MANIFEST_URL = "https://zyraxonai.lovable.app/tools/manifest.json"
 
 export type ToolPackGroup = "browser" | "media" | "desktop" | "automation"
 

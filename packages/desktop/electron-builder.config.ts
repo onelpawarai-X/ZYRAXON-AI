@@ -109,7 +109,7 @@ const getBase = (appId: string): Configuration =>
     copyright: "Copyright © 2026 ZYRAXON",
     fileDescription: "ZYRAXON AI — the desktop agent",
     description: "ZYRAXON AI — the desktop agent that builds, tests and ships software.",
-    homepage: "https://zyraxonaix.lovable.app/",
+    homepage: "https://zyraxonai.lovable.app/",
     license: "SEE LICENSE IN LICENSE",
     author: { name: "ZYRAXON", email: "sayidilxs@gmail.com" },
     repository: { type: "git", url: "https://github.com/onelpawarai-X/ZYRAXON-AI.git" },

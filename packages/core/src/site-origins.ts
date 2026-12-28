@@ -3,24 +3,25 @@
 /**
  * The two hosts the ZYRAXON site answers on.
  *
- * `PRIMARY` is the host every address in this app is written against. `LEGACY`
- * is the first deployment: it is still served, so a saved setting, a bookmark or
- * an install that already points there keeps working, and a call the primary
- * cannot answer is tried there before it is reported as a failure.
+ * `PRIMARY_ORIGIN` is the original site: every address in this app is written
+ * against it, so it is the address that works the moment it is serving again.
+ * `ALTERNATE_ORIGIN` is the second deployment of the same source, and it is what
+ * answers while the first one is unavailable — a saved setting, a bookmark or an
+ * install pointed at either host keeps working.
  *
  * No imports on purpose: the CLI, the desktop app and the tests all read it.
  */
 
-export const PRIMARY_ORIGIN = "https://zyraxonaix.lovable.app"
-export const LEGACY_ORIGIN = "https://zyraxonai.lovable.app"
-export const SITE_ORIGINS: readonly string[] = [PRIMARY_ORIGIN, LEGACY_ORIGIN]
+export const PRIMARY_ORIGIN = "https://zyraxonai.lovable.app"
+export const ALTERNATE_ORIGIN = "https://zyraxonaix.lovable.app"
+export const SITE_ORIGINS: readonly string[] = [PRIMARY_ORIGIN, ALTERNATE_ORIGIN]
 
 /** The same URL on the other host, or null when it is not one of ours. */
 export function alternateOriginUrl(url: string): string | null {
   for (const origin of SITE_ORIGINS) {
-    if (url === origin) return origin === PRIMARY_ORIGIN ? LEGACY_ORIGIN : PRIMARY_ORIGIN
+    if (url === origin) return origin === PRIMARY_ORIGIN ? ALTERNATE_ORIGIN : PRIMARY_ORIGIN
     if (url.startsWith(`${origin}/`)) {
-      const other = origin === PRIMARY_ORIGIN ? LEGACY_ORIGIN : PRIMARY_ORIGIN
+      const other = origin === PRIMARY_ORIGIN ? ALTERNATE_ORIGIN : PRIMARY_ORIGIN
       return `${other}${url.slice(origin.length)}`
     }
   }

@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line2":
     "Með einum API lykil færðu aðgang að líkönum eins og Claude, GPT, Gemini, GLM og fleiri.",
   "provider.connect.zyraxonZen.visit.prefix": "Farðu á ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " til að sækja API lykilinn þinn.",
   "provider.connect.oauth.code.visit.prefix": "Farðu á ",
   "provider.connect.oauth.code.visit.link": "þennan hlekk",

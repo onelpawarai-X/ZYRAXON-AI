@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line2":
     "מיט איין API שליסעל קעסט אַך צוגריף צו מאדעלען ווי Claude, GPT, Gemini, GLM און מער.",
   "provider.connect.zyraxonZen.visit.prefix": "בקוק ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " צו אָבפאַרען דיין API שליסעל.",
   "provider.connect.oauth.code.visit.prefix": "בקוק ",
   "provider.connect.oauth.code.visit.link": "דעם לינק",

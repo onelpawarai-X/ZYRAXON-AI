@@ -48,7 +48,7 @@ nothing extra needs to be installed separately.
 
 ## Support
 
-- Website: <https://zyraxonaix.lovable.app>
+- Website: <https://zyraxonai.lovable.app>
 - Issues and feedback: <https://github.com/onelpawarai-X/ZYRAXON-AI/issues>
 
 ## Development

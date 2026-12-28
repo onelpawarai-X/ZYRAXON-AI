@@ -142,7 +142,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "زون زِن آپ کو کوڈ ایجنٹ کے لئے قابلِ‌بھروسا ماڈلز کے ایک قابلِ‌اعتماد حصے تک رسائی فراہم کرتا ہے ۔",
   "provider.connect.zyraxonZen.line2": "ایک واحد اے پی آئی کی کلید کے ساتھ آپ کو ماڈلز تک رسائی حاصل ہو گی جیسا کہ ایم ٹی، جیمنی، GLM اور مزید۔",
   "provider.connect.zyraxonZen.visit.prefix": "ملاقات",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "آپ کی اے پی آئی کلید جمع کرنے کے لئے.",
   "provider.connect.oauth.code.visit.prefix": "ملاقات",
   "provider.connect.oauth.code.visit.link": "اس لنک",

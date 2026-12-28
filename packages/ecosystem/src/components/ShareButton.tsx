@@ -17,7 +17,7 @@ export const ShareButton: Component<ShareButtonProps> = (props) => {
   const [showDropdown, setShowDropdown] = createSignal(false)
   const [copied, setCopied] = createSignal(false)
 
-  const itemUrl = () => props.itemUrl || `https://zyraxonaix.lovable.app/ecosystem/item/${props.itemId}`
+  const itemUrl = () => props.itemUrl || `https://zyraxonai.lovable.app/ecosystem/item/${props.itemId}`
 
   const copyLink = async () => {
     try {

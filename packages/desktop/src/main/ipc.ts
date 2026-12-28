@@ -779,7 +779,7 @@ export function registerIpcHandlers(deps: Deps) {
     try {
       const vault =
         (process.env.ZYRAXON_PROMPT_VAULT_URL || "").trim() ||
-        "https://zyraxonaix.lovable.app/api/public/agent/prompts"
+        "https://zyraxonai.lovable.app/api/public/agent/prompts"
       const key = (process.env.ZYRAXON_PROMPT_KEY || "").trim()
       const headers: Record<string, string> = { accept: "application/json" }
       if (key) headers["x-zyraxon-key"] = key
@@ -1152,7 +1152,7 @@ ipcMain.handle("cloud-agent:open", async () => {
   cloudAgentWindow.webContents.session.setPermissionCheckHandler((_wc, permission, _origin, details) => {
     if (permission === "media" || permission === "clipboard-sanitized-write" || permission === "notifications") {
       return details.requestingUrl?.startsWith("https://zyraxon-pro-x.lovable.app") ||
-        details.requestingUrl?.startsWith("https://zyraxonaix.lovable.app") || false
+        details.requestingUrl?.startsWith("https://zyraxonai.lovable.app") || false
     }
     return false
   })

@@ -93,7 +93,7 @@ export const ItemCard: Component<ItemCardProps> = (props) => {
   const [copiedCmd, setCopiedCmd] = createSignal(false)
   const auth = getAuthState()
 
-  const itemUrl = () => `https://zyraxonaix.lovable.app/ecosystem/item/${props.item.id}`
+  const itemUrl = () => `https://zyraxonai.lovable.app/ecosystem/item/${props.item.id}`
   const actionInfo = () => getActionInfo(props.item)
 
   const handleLike = async (e: MouseEvent) => {

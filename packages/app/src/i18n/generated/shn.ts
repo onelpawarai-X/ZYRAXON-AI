@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ပၼ်သုၼ်ႇ တႃႇၶဝ်ႈထိုင်လႆႈ ၶိူင်ႈဢၼ်လႆႈ ၶူင်သၢင်ႈဝႆႉ ဢၼ်ပဵၼ် ပိူင်ၾၢင် ဢၼ်ယုမ်ႇယမ်လႆႈ ဢၼ်ၶိုၵ်ႉတွၼ်း တွၼ်ႈတႃႇ ၽူႈတၢင်တူဝ် ႁဵတ်းၶူတ်ႉၼၼ်ႉယဝ်ႉ။",
   "provider.connect.zyraxonZen.line2": "လူၺ်ႈ API Key ဢၼ်လဵဝ်ၵူၺ်း ၸဝ်ႈၵဝ်ႇတေလႆႈၶဝ်ႈတူၺ်း မဵဝ်းသႅၼ်း မိူၼ်ၼင်ႇ Claude, GPT, Gemini, GLM ၸိူဝ်းၼႆႉယူႇ။",
   "provider.connect.zyraxonZen.visit.prefix": "တီႈလႄႇ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "တႃႇၵဵပ်း API key ၸဝ်ႈၵဝ်ႇ။",
   "provider.connect.oauth.code.visit.prefix": "တီႈလႄႇ",
   "provider.connect.oauth.code.visit.link": "လိင်ႉၼႆႉ",

@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line2":
     "Met een API-sleutel kry jy toegang tot modelle soos Claude, GPT, Gemini, GLM en meer.",
   "provider.connect.zyraxonZen.visit.prefix": "Besoek ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " om jou API-sleutel te kry.",
   "provider.connect.oauth.code.visit.prefix": "Besoek ",
   "provider.connect.oauth.code.visit.link": "hierdie skakel",

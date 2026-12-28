@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen을 사용하면 코딩 에이전트를 위해 선별된 신뢰할 수 있고 최적화된 모델 세트에 액세스할 수 있습니다.",
   "provider.connect.zyraxonZen.line2": "단일 API 키를 사용하면 Claude, GPT, Gemini, GLM 등과 같은 모델에 액세스할 수 있습니다.",
   "provider.connect.zyraxonZen.visit.prefix": "방문하다",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "API 키를 수집합니다.",
   "provider.connect.oauth.code.visit.prefix": "방문하다",
   "provider.connect.oauth.code.visit.link": "이 링크",

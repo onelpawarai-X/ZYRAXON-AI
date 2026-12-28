@@ -692,7 +692,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "Ibinibigay ng ZYRAXON Zen ang access sa maaasahang modelo para sa mga coding agent.",
   "provider.connect.zyraxonZen.line2": "Sa iisang API key, makukuha mo ang Claude, GPT, Gemini, GLM at iba pa.",
   "provider.connect.zyraxonZen.visit.prefix": "Bisitahin ang ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " para makuha ang iyong API key.",
   "provider.connect.oauth.code.visit.prefix": "Bisitahin ang ",
   "provider.connect.oauth.code.visit.link": "link na ito",

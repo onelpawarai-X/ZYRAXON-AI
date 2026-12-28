@@ -23,7 +23,7 @@ export {
 export type { Locale } from "../../../../console/app/src/lib/language"
 
 export const basePath = "/data"
-export const baseUrl = "https://zyraxonaix.lovable.app"
+export const baseUrl = "https://zyraxonai.lovable.app"
 
 function normalizeDataPathname(pathname: string) {
   const next = localeStrip(pathname)

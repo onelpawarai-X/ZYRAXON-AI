@@ -33607,9 +33607,9 @@
     "id": "zyraxon-go",
     "env": ["ZYRAXON_API_KEY"],
     "npm": "@ai-sdk/openai-compatible",
-    "api": "https://zyraxonaix.lovable.app/zen/go/v1",
+    "api": "https://zyraxonai.lovable.app/zen/go/v1",
     "name": "Zyraxon Go",
-    "doc": "https://zyraxonaix.lovable.app/docs/zen",
+    "doc": "https://zyraxonai.lovable.app/docs/zen",
     "models": {
       "deepseek-v4-flash": {
         "id": "deepseek-v4-flash",
@@ -90323,9 +90323,9 @@
     "id": "zyraxon",
     "env": ["ZYRAXON_API_KEY"],
     "npm": "@ai-sdk/openai-compatible",
-    "api": "https://zyraxonaix.lovable.app/zen/v1",
+    "api": "https://zyraxonai.lovable.app/zen/v1",
     "name": "Zyraxon Zen",
-    "doc": "https://zyraxonaix.lovable.app/docs/zen",
+    "doc": "https://zyraxonai.lovable.app/docs/zen",
     "models": {
       "ring-2.6-1t-free": {
         "id": "ring-2.6-1t-free",

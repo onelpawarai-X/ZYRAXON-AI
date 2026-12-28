@@ -159,7 +159,7 @@ export default function () {
           const match = createMemo(() => Binary.search(data().session, data().sessionID, (s) => s.id))
           if (!match().found) throw new Error(`Session ${data().sessionID} not found`)
           const info = createMemo(() => data().session[match().index])
-          const ogImage = "https://zyraxonaix.lovable.app/social-share.png"
+          const ogImage = "https://zyraxonai.lovable.app/social-share.png"
 
           return (
             <>
@@ -253,7 +253,7 @@ export default function () {
                         <div class="relative bg-background-stronger w-screen h-screen overflow-hidden flex flex-col">
                           <header class="h-12 px-6 py-2 flex items-center justify-between self-stretch bg-background-base border-b border-border-weak-base">
                             <div class="">
-                              <a href="https://zyraxonaix.lovable.app">
+                              <a href="https://zyraxonai.lovable.app">
                                 <Mark />
                               </a>
                             </div>
@@ -267,7 +267,7 @@ export default function () {
                               />
                               <IconButton
                                 as={"a"}
-                                href="https://zyraxonaix.lovable.app/discord"
+                                href="https://zyraxonai.lovable.app/discord"
                                 target="_blank"
                                 icon="discord"
                                 variant="ghost"

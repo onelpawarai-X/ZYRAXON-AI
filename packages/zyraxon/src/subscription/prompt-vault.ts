@@ -28,7 +28,7 @@ import { readSubState } from "./canonical"
 function vaultUrl(): string {
   return (
     (process.env.ZYRAXON_PROMPT_VAULT_URL || "").trim() ||
-    "https://zyraxonaix.lovable.app/api/public/agent/prompts"
+    "https://zyraxonai.lovable.app/api/public/agent/prompts"
   )
 }
 

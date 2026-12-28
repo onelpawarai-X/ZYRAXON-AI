@@ -1,6 +1,6 @@
 # ZYRAXON AI — Lovable Backend Endpoints Setup Prompt
 
-Copy this entire prompt and paste it into Lovable AI (zyraxonaix.lovable.app) to set up ALL backend endpoints.
+Copy this entire prompt and paste it into Lovable AI (zyraxonai.lovable.app) to set up ALL backend endpoints.
 
 ---
 
@@ -153,7 +153,7 @@ I need you to create a complete backend API for ZYRAXON AI using Supabase (Postg
 
 ---
 
-### 8. MARKETPLACE (zyraxonaix.lovable.app)
+### 8. MARKETPLACE (zyraxonai.lovable.app)
 
 **GET `/api/marketplace/items`**
 - Purpose: List marketplace items (from all users)

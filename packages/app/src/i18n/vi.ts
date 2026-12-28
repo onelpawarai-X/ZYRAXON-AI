@@ -693,7 +693,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen cho bạn truy cập một bộ mô hình tối ưu đáng tin cậy dành cho tác nhân lập trình.",
   "provider.connect.zyraxonZen.line2": "Với một khóa API duy nhất, bạn có quyền truy cập các mô hình như Claude, GPT, Gemini, GLM và nhiều hơn nữa.",
   "provider.connect.zyraxonZen.visit.prefix": "Truy cập ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " để lấy khóa API của bạn.",
   "provider.connect.oauth.code.visit.prefix": "Truy cập ",
   "provider.connect.oauth.code.visit.link": "liên kết này",

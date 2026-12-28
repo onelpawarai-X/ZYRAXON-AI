@@ -139,7 +139,7 @@ ZYRAXON містить два вбудовані агенти, між якими
 | Author | **onelpawarai** |
 | Based in | Bangladesh · operating globally |
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
-| Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
+| Website | [zyraxonai.lovable.app](https://zyraxonai.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
 | Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |

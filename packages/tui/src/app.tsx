@@ -877,7 +877,7 @@ function App(props: { onSnapshot?: () => Promise<string[]>; pluginHost: TuiPlugi
         name: "docs.open",
         title: "Open docs",
         run: () => {
-          open("https://zyraxonaix.lovable.app/docs").catch(() => {})
+          open("https://zyraxonai.lovable.app/docs").catch(() => {})
           dialog.clear()
         },
         category: "System",

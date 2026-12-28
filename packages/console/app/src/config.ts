@@ -5,7 +5,7 @@
  */
 export const config = {
   // Base URL
-  baseUrl: "https://zyraxonaix.lovable.app",
+  baseUrl: "https://zyraxonai.lovable.app",
 
   // GitHub
   github: {

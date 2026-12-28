@@ -2262,7 +2262,7 @@ export default function LegacyLayout(props: ParentProps) {
       statusKeybind={() => command.keybind("status.toggle")}
       onToggleStatus={toggleSidebarStatus}
       helpLabel={() => language.t("sidebar.help")}
-      onOpenHelp={() => platform.openLink("https://zyraxonaix.lovable.app/desktop-feedback")}
+      onOpenHelp={() => platform.openLink("https://zyraxonai.lovable.app/desktop-feedback")}
       editorDirectory={currentDir}
       renderPanel={() =>
         mobile ? <SidebarPanel project={currentProject} mobile /> : <SidebarPanel project={currentProject} merged />

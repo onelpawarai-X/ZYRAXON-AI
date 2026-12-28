@@ -3,7 +3,7 @@
 /**
  * ZYRAXON provider speech — the website's streaming text-to-speech endpoint.
  *
- * `POST https://zyraxonaix.lovable.app/api/public/tts` answers with an
+ * `POST https://zyraxonai.lovable.app/api/public/tts` answers with an
  * `audio/mpeg` stream that begins arriving before the sentence is finished, so a
  * caller can start playing on the first frame instead of waiting for a whole
  * file. The voice is chosen from the text's own language when the caller does not
@@ -15,9 +15,9 @@
  * no key, which is why it also works in a plain browser.
  */
 
-export const PROVIDER_TTS_URL = "https://zyraxonaix.lovable.app/api/public/tts"
-/** The same endpoint on the first host, tried when the primary does not answer. */
-export const PROVIDER_TTS_FALLBACK_URL = "https://zyraxonai.lovable.app/api/public/tts"
+export const PROVIDER_TTS_URL = "https://zyraxonai.lovable.app/api/public/tts"
+/** The same endpoint on the second deployment, tried when the primary does not answer. */
+export const PROVIDER_TTS_FALLBACK_URL = "https://zyraxonaix.lovable.app/api/public/tts"
 
 /** Script ranges that identify a language exactly, most specific first. */
 const SCRIPTS: Array<{ locale: string; test: RegExp }> = [

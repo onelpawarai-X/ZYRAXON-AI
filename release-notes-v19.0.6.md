@@ -145,7 +145,7 @@ Existing Windows installs pick this build up automatically through the in-app up
 
 ### 🔗 Links
 
-- 🌐 **Website:** https://zyraxonaix.lovable.app
+- 🌐 **Website:** https://zyraxonai.lovable.app
 - ☁️ **Cloud Agent:** https://zyraxon-pro-x.lovable.app
 - ⭐ **GitHub:** https://github.com/onelpawarai-X/ZYRAXON-AI
 

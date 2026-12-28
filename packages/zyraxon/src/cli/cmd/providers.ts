@@ -466,7 +466,7 @@ const cfgSvc = yield* Config.Service
     }
 
     if (provider === "zyraxon") {
-      yield* Prompt.log.info("Create an api key at https://zyraxonaix.lovable.app/auth")
+      yield* Prompt.log.info("Create an api key at https://zyraxonai.lovable.app/auth")
     }
 
     if (provider === "vercel") {
@@ -475,7 +475,7 @@ const cfgSvc = yield* Config.Service
 
     if (["cloudflare", "cloudflare-ai-gateway"].includes(provider)) {
       yield* Prompt.log.info(
-        "Cloudflare AI Gateway can be configured with CLOUDFLARE_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, and CLOUDFLARE_API_TOKEN environment variables. Read more: https://zyraxonaix.lovable.app/docs/providers/#cloudflare-ai-gateway",
+        "Cloudflare AI Gateway can be configured with CLOUDFLARE_GATEWAY_ID, CLOUDFLARE_ACCOUNT_ID, and CLOUDFLARE_API_TOKEN environment variables. Read more: https://zyraxonai.lovable.app/docs/providers/#cloudflare-ai-gateway",
       )
     }
 

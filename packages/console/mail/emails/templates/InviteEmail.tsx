@@ -17,7 +17,7 @@ import {
   buttonText,
 } from "../styles"
 
-const CONSOLE_URL = "https://zyraxonaix.lovable.app/"
+const CONSOLE_URL = "https://zyraxonai.lovable.app/"
 
 interface InviteEmailProps {
   inviter?: string

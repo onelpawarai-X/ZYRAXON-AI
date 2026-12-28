@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ᐱᕕᖃᖅᑎᑦᑎᕗᖅ ᐃᓕᖕᓂᒃ ᐋᖅᑭᒃᓱᖅᑕᐅᓯᒪᔪᓂᒃ ᑕᑎᒋᔭᐅᔪᓐᓇᖅᑐᓂᒃ ᐱᐅᓂᖅᐹᓂᒃ ᐆᒃᑑᑎᓂᒃ ᓇᓗᓇᐃᒃᑯᑕᓕᐅᖅᑎᓄᑦ.",
   "provider.connect.zyraxonZen.line2": "ᐊᑕᐅᓯᕐᒥᒃ API-ᒥᒃ ᓇᕿᑦᑕᒐᕐᒥᒃ ᐊᑐᕐᓗᑎᑦ ᐱᔪᓐᓇᖅᓯᓂᐊᖅᐳᑎᑦ ᐆᒃᑑᑎᓂᒃ ᓲᕐᓗ ᑯᓘᑦ, GPT, ᔨᒥᓂ, GLM ᐊᓯᖏᓪᓗ.",
   "provider.connect.zyraxonZen.visit.prefix": "ᐳᓛᕆᐊᕐᓂᖅ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "ᓄᐊᑦᑎᓗᑎᑦ API ᑭᕕᒃᓯᔾᔪᑎᒋᔭᕐᓂᒃ.",
   "provider.connect.oauth.code.visit.prefix": "ᐳᓛᕆᐊᕐᓂᖅ",
   "provider.connect.oauth.code.visit.link": "ᐅᓇ ᖃᕆᑕᐅᔭᒃᑯᑦ ᑐᕌᕈᑎᖓ",

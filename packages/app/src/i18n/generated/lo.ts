@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ໃຫ້ທ່ານເຂົ້າເຖິງຊຸດແບບຈໍາລອງທີ່ເໝາະສົມທີ່ໜ້າເຊື່ອຖືໄດ້ສຳລັບຕົວແທນການເຂົ້າລະຫັດ.",
   "provider.connect.zyraxonZen.line2": "ດ້ວຍລະຫັດ API ດຽວ, ທ່ານຈະໄດ້ຮັບການເຂົ້າເຖິງແບບຈໍາລອງເຊັ່ນ: Claude, GPT, Gemini, GLM ແລະອື່ນໆ.",
   "provider.connect.zyraxonZen.visit.prefix": "ຢ້ຽມຢາມ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "ເພື່ອເກັບກໍາລະຫັດ API ຂອງທ່ານ.",
   "provider.connect.oauth.code.visit.prefix": "ຢ້ຽມຢາມ",
   "provider.connect.oauth.code.visit.link": "ລິ້ງນີ້",

@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ለኮዲንግ ወኪሎች አስተማማኝ የተመቻቹ ሞዴሎች ስብስብ መዳረሻ ይሰጥዎታል።",
   "provider.connect.zyraxonZen.line2": "በነጠላ የኤፒአይ ቁልፍ እንደ ክላውድ፣ ጂፒቲ፣ ጀሚኒ፣ ጂኤምኤም እና ሌሎችም ያሉ ሞዴሎችን ማግኘት ይችላሉ።",
   "provider.connect.zyraxonZen.visit.prefix": "ጎብኝ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "የእርስዎን API ቁልፍ ለመሰብሰብ።",
   "provider.connect.oauth.code.visit.prefix": "ጎብኝ",
   "provider.connect.oauth.code.visit.link": "ይህ አገናኝ",

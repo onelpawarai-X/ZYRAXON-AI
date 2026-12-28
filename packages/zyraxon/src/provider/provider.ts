@@ -462,7 +462,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://zyraxonaix.lovable.app/",
+            "HTTP-Referer": "https://zyraxonai.lovable.app/",
             "X-Title": "zyraxon",
             "X-Source": "zyraxon",
           },
@@ -473,7 +473,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://zyraxonaix.lovable.app/",
+            "HTTP-Referer": "https://zyraxonai.lovable.app/",
             "X-Title": "zyraxon",
           },
         },
@@ -483,7 +483,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: provider.source === "config",
         options: {
           headers: {
-            "HTTP-Referer": "https://zyraxonaix.lovable.app/",
+            "HTTP-Referer": "https://zyraxonai.lovable.app/",
             "X-Title": "zyraxon",
             "X-BILLING-INVOKE-ORIGIN": "Zyraxon",
           },
@@ -494,7 +494,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "http-referer": "https://zyraxonaix.lovable.app/",
+            "http-referer": "https://zyraxonai.lovable.app/",
             "x-title": "zyraxon",
           },
         },
@@ -599,7 +599,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://zyraxonaix.lovable.app/",
+            "HTTP-Referer": "https://zyraxonai.lovable.app/",
             "X-Title": "zyraxon",
           },
         },
@@ -893,7 +893,7 @@ function custom(dep: CustomDep): Record<string, CustomLoader> {
         autoload: false,
         options: {
           headers: {
-            "HTTP-Referer": "https://zyraxonaix.lovable.app/",
+            "HTTP-Referer": "https://zyraxonai.lovable.app/",
             "X-Title": "zyraxon",
           },
         },

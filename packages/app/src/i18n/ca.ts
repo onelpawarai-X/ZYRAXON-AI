@@ -691,7 +691,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen us dona accés a models optimitzats fiables per a agents de codi.",
   "provider.connect.zyraxonZen.line2": "Amb una sola clau API tindreu Claude, GPT, Gemini, GLM i més.",
   "provider.connect.zyraxonZen.visit.prefix": "Visiteu ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " per obtenir la vostra clau API.",
   "provider.connect.oauth.code.visit.prefix": "Visiteu ",
   "provider.connect.oauth.code.visit.link": "aquest enllaç",

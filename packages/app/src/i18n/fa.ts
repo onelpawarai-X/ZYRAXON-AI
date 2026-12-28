@@ -142,7 +142,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen به شما امکان دسترسی به مجموعه ای از مدل های بهینه شده قابل اعتماد برای عوامل کد نویسی را می دهد.",
   "provider.connect.zyraxonZen.line2": "با یک کلید API شما دسترسی به مدل هایی مانند کلود، GPT، Gemini، GLM و بیشتر خواهید داشت.",
   "provider.connect.zyraxonZen.visit.prefix": "بازدید بازدید",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "برای جمع آوری کلید API خود",
   "provider.connect.oauth.code.visit.prefix": "بازدید بازدید",
   "provider.connect.oauth.code.visit.link": "این پیوند",

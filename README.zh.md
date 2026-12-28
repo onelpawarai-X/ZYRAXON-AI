@@ -137,7 +137,7 @@ ZYRAXON 内置两种 Agent，可用 `Tab` 键快速切换：
 | Author | **onelpawarai** |
 | Based in | Bangladesh · operating globally |
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
-| Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
+| Website | [zyraxonai.lovable.app](https://zyraxonai.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
 | Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |
