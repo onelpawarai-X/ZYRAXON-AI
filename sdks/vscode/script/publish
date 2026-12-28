@@ -163,9 +163,9 @@ if [ "$PUBLISH" = false ]; then
 fi
 
 marketplace=true
-[ -z "${VSCE_PAT:-}" ] && marketplace=false
+[ -z "${VSCE_PAT:-}" ] && { marketplace=false; echo "VSCE_PAT is not set; skipping the VS Code Marketplace"; }
 openvsx=true
-[ -z "${OPENVSX_TOKEN:-}" ] && openvsx=false
+[ -z "${OPENVSX_TOKEN:-}" ] && { openvsx=false; echo "OPENVSX_TOKEN is not set; skipping Open VSX"; }
 
 if [ "$marketplace" = false ] && [ "$openvsx" = false ]; then
   echo "neither VSCE_PAT nor OPENVSX_TOKEN is set; packages built but not published" >&2
