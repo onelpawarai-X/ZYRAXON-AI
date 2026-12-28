@@ -2459,21 +2459,49 @@ ToolRegistry.register({
     const i18n = useI18n()
     const pending = () => props.status === "pending" || props.status === "running"
     const sawPending = pending()
-    const text = createMemo(() => {
-      const cmd = props.input.command ?? props.metadata.command ?? ""
-      const out = stripAnsi(props.output || props.metadata.output || "").replace(/\r\n?/g, "\n")
-      return `$ ${cmd}${out ? "\n\n" + out : ""}`
-    })
-    const [copied, setCopied] = createSignal(false)
+    // The command and what it printed are two things: each has its own section in
+    // the box and its own copy button, so either can be taken without the other.
+    const command = createMemo(() => String(props.input.command ?? props.metadata.command ?? ""))
+    const output = createMemo(() => stripAnsi(props.output || props.metadata.output || "").replace(/\r\n?/g, "\n"))
+    const [copied, setCopied] = createSignal<"" | "command" | "output">("")
 
-    const handleCopy = async () => {
-      const content = text()
+    const copyPart = async (which: "command" | "output") => {
+      const content = which === "command" ? command() : output()
       if (!content) return
       if (await writeClipboard(content)) {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 2000)
+        setCopied(which)
+        setTimeout(() => setCopied((now) => (now === which ? "" : now)), 2000)
       }
     }
+
+    const section = (which: "command" | "output") => (
+      <div data-slot="bash-section" data-part={which}>
+        <div data-slot="bash-section-head">
+          <span data-slot="bash-section-label">{i18n.t(which === "command" ? "ui.tool.shell.command" : "ui.tool.shell.output")}</span>
+          <TooltipV2 value={copied() === which ? i18n.t("ui.message.copied") : i18n.t("ui.message.copy")} placement="top">
+            <IconButtonV2
+              icon={<IconV2 name={copied() === which ? "check" : "outline-copy"} size="small" />}
+              size="normal"
+              variant="ghost-muted"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => void copyPart(which)}
+              aria-label={`${i18n.t("ui.message.copy")} ${i18n.t(which === "command" ? "ui.tool.shell.command" : "ui.tool.shell.output")}`}
+            />
+          </TooltipV2>
+        </div>
+        <div
+          data-slot="bash-scroll"
+          data-scrollable
+          tabIndex={0}
+          role="region"
+          aria-label={i18n.t("ui.scrollView.ariaLabel")}
+        >
+          <pre data-slot="bash-pre">
+            <code>{which === "command" ? `$ ${command()}` : output()}</code>
+          </pre>
+        </div>
+      </div>
+    )
 
     return (
       <BasicTool
@@ -2494,29 +2522,8 @@ ToolRegistry.register({
         )}
       >
         <div data-component="bash-output">
-          <div data-slot="bash-copy">
-            <TooltipV2 value={copied() ? i18n.t("ui.message.copied") : i18n.t("ui.message.copy")} placement="top">
-              <IconButtonV2
-                icon={<IconV2 name={copied() ? "check" : "outline-copy"} size="small" />}
-                size="normal"
-                variant="ghost-muted"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleCopy}
-                aria-label={copied() ? i18n.t("ui.message.copied") : i18n.t("ui.message.copy")}
-              />
-            </TooltipV2>
-          </div>
-          <div
-            data-slot="bash-scroll"
-            data-scrollable
-            tabIndex={0}
-            role="region"
-            aria-label={i18n.t("ui.scrollView.ariaLabel")}
-          >
-            <pre data-slot="bash-pre">
-              <code>{text()}</code>
-            </pre>
-          </div>
+          <Show when={command()}>{section("command")}</Show>
+          <Show when={output()}>{section("output")}</Show>
         </div>
       </BasicTool>
     )

@@ -2473,6 +2473,8 @@ export function MessageTimeline(props: {
           <div
             data-session-title
             classList={{
+              // The band is plain black the whole way across the panel; only
+              // its content is held to the centred column.
               "sticky top-0 z-30": true,
               "bg-[linear-gradient(to_bottom,var(--v2-background-bg-base)_48px,transparent)]":
                 settings.general.newLayoutDesigns(),
@@ -2480,12 +2482,16 @@ export function MessageTimeline(props: {
                 !settings.general.newLayoutDesigns(),
               "w-full": true,
               "pb-4": true,
-              "pr-3": true,
-              "pl-2.5": settings.general.newLayoutDesigns(),
-              "pl-2 md:pl-4": !settings.general.newLayoutDesigns(),
-              "md:max-w-200 md:mx-auto 2xl:max-w-[1000px]": props.centered,
             }}
           >
+            <div
+              classList={{
+                "pr-3": true,
+                "pl-2.5": settings.general.newLayoutDesigns(),
+                "pl-2 md:pl-4": !settings.general.newLayoutDesigns(),
+                "md:max-w-200 md:mx-auto 2xl:max-w-[1000px]": props.centered,
+              }}
+            >
             <div class="h-12 w-full flex items-center justify-between gap-2">
               <div
                 classList={{
@@ -2911,6 +2917,7 @@ export function MessageTimeline(props: {
                   </div>
                 )}
               </Show>
+            </div>
             </div>
           </div>
         </Show>

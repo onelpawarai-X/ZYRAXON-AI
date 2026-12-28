@@ -150,6 +150,8 @@ export const dict = {
   "ui.tool.webfetch": "ওয়েব ফেচ",
   "ui.tool.websearch": "ওয়েব সার্চ",
   "ui.tool.shell": "শেল",
+  "ui.tool.shell.command": "কমান্ড",
+  "ui.tool.shell.output": "আউটপুট",
   "ui.tool.patch": "প্যাচ",
   "ui.tool.todos": "টু-ডুস",
   "ui.tool.todos.read": "টু-ডুস পড়া",
