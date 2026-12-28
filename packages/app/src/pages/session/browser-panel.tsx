@@ -156,7 +156,7 @@ export function BrowserPanel() {
     <div class="h-full min-h-0 flex flex-col overflow-hidden bg-v2-background-bg-base text-v2-text-text-base">
       <div class="shrink-0 border-b border-v2-border-border-weaker-base bg-v2-surface-surface-base/95 px-3 py-2 backdrop-blur">
         <div class="flex items-center gap-1.5">
-          <TooltipV2 value="Back" placement="bottom">
+          <TooltipV2 value="Back" placement="top">
             <IconButtonV2
               icon={<IconV2 name="back" />}
               variant="ghost-muted"
@@ -166,7 +166,7 @@ export function BrowserPanel() {
               aria-label="Back"
             />
           </TooltipV2>
-          <TooltipV2 value="Forward" placement="bottom">
+          <TooltipV2 value="Forward" placement="top">
             <IconButtonV2
               icon={<IconV2 name="forward" />}
               variant="ghost-muted"
@@ -176,7 +176,7 @@ export function BrowserPanel() {
               aria-label="Forward"
             />
           </TooltipV2>
-          <TooltipV2 value={state().loading ? "Stop loading" : "Reload"} placement="bottom">
+          <TooltipV2 value={state().loading ? "Stop loading" : "Reload"} placement="top">
             <IconButtonV2
               icon={<IconV2 name={state().loading ? "stop" : "reload"} />}
               variant="ghost-muted"
@@ -215,7 +215,7 @@ export function BrowserPanel() {
           </form>
 
           <div class="flex shrink-0 items-center gap-0.5">
-            <TooltipV2 value="Zoom out (Ctrl+-)" placement="bottom">
+            <TooltipV2 value="Zoom out (Ctrl+-)" placement="top">
               <IconButtonV2
                 icon={<IconV2 name="minus" />}
                 variant="ghost-muted"
@@ -224,7 +224,7 @@ export function BrowserPanel() {
                 aria-label="Zoom out"
               />
             </TooltipV2>
-            <TooltipV2 value="Reset zoom (Ctrl+0)" placement="bottom">
+            <TooltipV2 value="Reset zoom (Ctrl+0)" placement="top">
               <button
                 type="button"
                 class="h-7 min-w-11 rounded-md px-1 text-[11px] text-v2-text-text-muted hover:bg-v2-background-bg-layer-02 hover:text-v2-text-text-base"
@@ -233,7 +233,7 @@ export function BrowserPanel() {
                 {Math.round(state().zoom * 100)}%
               </button>
             </TooltipV2>
-            <TooltipV2 value="Zoom in (Ctrl++)" placement="bottom">
+            <TooltipV2 value="Zoom in (Ctrl++)" placement="top">
               <IconButtonV2
                 icon={<IconV2 name="plus" />}
                 variant="ghost-muted"
@@ -244,7 +244,7 @@ export function BrowserPanel() {
             </TooltipV2>
           </div>
 
-          <TooltipV2 value="Open in system browser" placement="bottom">
+          <TooltipV2 value="Open in system browser" placement="top">
             <IconButtonV2
               icon={<IconV2 name="outline-square-arrow" />}
               variant="ghost-muted"
@@ -260,7 +260,7 @@ export function BrowserPanel() {
                 ? "Element review is on — click an element to add it to the chat (Ctrl+Shift+C)"
                 : "Element review — click an element to add it to the chat (Ctrl+Shift+C)"
             }
-            placement="bottom"
+            placement="top"
           >
             <button
               type="button"

@@ -86,10 +86,10 @@ export function DialogCommandPaletteV2(props: { onOpenFile?: (path: string) => v
       q.length >= 3 ? fetchOmniTextMatches(serverSDK.client, q, contentCategory, 4) : Promise.resolve([])
 
     const [files, nextSessions, symbols, texts] = await Promise.all([
-      filesPromise,
-      Promise.resolve(palette.sessions(q)),
-      symbolsPromise,
-      textsPromise,
+      settle(filesPromise),
+      settle(Promise.resolve(palette.sessions(q))),
+      settle(symbolsPromise),
+      settle(textsPromise),
     ])
 
     return [
@@ -152,6 +152,19 @@ export function DialogCommandPaletteV2(props: { onOpenFile?: (path: string) => v
 // It still offers the omniscient surface — symbols, content, web and ask — by
 // talking to the server-level client, which resolves find queries against the
 // server's working directory.
+/** One source of results must never hold the rest hostage: a search that fails or
+ *  hangs counts as "nothing found" and the other sources still show. */
+async function settle<T>(source: Promise<T[]> | T[], ms = 4000): Promise<T[]> {
+  try {
+    return await Promise.race([
+      Promise.resolve(source),
+      new Promise<T[]>((resolve) => setTimeout(() => resolve([]), ms)),
+    ])
+  } catch {
+    return []
+  }
+}
+
 export function DialogHomeCommandPaletteV2(props: {
   server: ServerConnection.Any
   onSelectSession: (entry: CommandPaletteEntry) => void
@@ -213,9 +226,9 @@ export function DialogHomeCommandPaletteV2(props: {
     const webCategory = language.t("palette.group.web")
     const askCategory = language.t("palette.group.ask")
     const [nextSessions, symbols, texts] = await Promise.all([
-      sessions(query),
-      query.length >= 2 ? fetchOmniSymbols(serverCtx.sdk.client, query, symbolCategory, 6) : Promise.resolve([]),
-      query.length >= 3 ? fetchOmniTextMatches(serverCtx.sdk.client, query, contentCategory, 4) : Promise.resolve([]),
+      settle(sessions(query)),
+      settle(query.length >= 2 ? fetchOmniSymbols(serverCtx.sdk.client, query, symbolCategory, 6) : []),
+      settle(query.length >= 3 ? fetchOmniTextMatches(serverCtx.sdk.client, query, contentCategory, 4) : []),
     ])
     return [
       {

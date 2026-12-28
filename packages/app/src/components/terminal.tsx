@@ -482,8 +482,23 @@ export const Terminal = (props: TerminalProps) => {
         scheduleSize(size.cols, size.rows)
       })
       cleanups.push(() => disposeIfDisposable(onResize))
+      // Keys typed while the socket is still connecting (or being re-opened) are held and
+      // sent the moment it opens, instead of being thrown away: a terminal that shows a
+      // cursor but swallows every key looks broken, and it was.
+      let held = ""
+      const flushHeld = () => {
+        if (held && ws?.readyState === WebSocket.OPEN) {
+          ws.send(held)
+          held = ""
+        }
+      }
       const onData = t.onData((data) => {
-        if (ws?.readyState === WebSocket.OPEN) ws.send(data)
+        if (ws?.readyState === WebSocket.OPEN) {
+          flushHeld()
+          ws.send(data)
+        } else if (held.length < 8192) {
+          held += data
+        }
       })
       cleanups.push(() => disposeIfDisposable(onData))
       const onKey = t.onKey((key) => {
@@ -617,6 +632,7 @@ export const Terminal = (props: TerminalProps) => {
           tries = 0
           local.onConnect?.()
           scheduleSize(t.cols, t.rows)
+          flushHeld()
         }
 
         const handleMessage = (event: MessageEvent) => {

@@ -54,7 +54,10 @@ html[data-color-scheme="light"] .home-guide .text-cyan-200 {
   animation: hero-accent-flow 3.6s ease-in-out infinite alternate;
 }
 
+/* Plain like the rest of the app: black in the dark theme, white in the light one. */
 .hero-terminal {
+  background: var(--v2-background-bg-base, #0d0d0d);
+  color: #cbd5e1;
   box-shadow:
     0 24px 80px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.05),
@@ -114,4 +117,34 @@ html[data-color-scheme="light"] .home-guide .text-cyan-200 {
   100% {
     opacity: 0;
   }
+}
+
+html[data-color-scheme="light"] .hero-terminal {
+  background: #ffffff;
+  color: #334155;
+  box-shadow:
+    0 12px 40px rgba(15, 23, 42, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.1);
+}
+
+html[data-color-scheme="light"] .hero-terminal > div:first-child {
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+html[data-color-scheme="light"] .hero-terminal .text-slate-500,
+html[data-color-scheme="light"] .hero-terminal .text-slate-600 {
+  color: #64748b;
+}
+
+html[data-color-scheme="light"] .hero-terminal .text-emerald-300,
+html[data-color-scheme="light"] .hero-terminal .text-emerald-400 {
+  color: #047857;
+}
+
+html[data-color-scheme="light"] .hero-terminal .text-cyan-300 {
+  color: #0e7490;
+}
+
+html[data-color-scheme="light"] .hero-terminal .text-fuchsia-300 {
+  color: #a21caf;
 }
