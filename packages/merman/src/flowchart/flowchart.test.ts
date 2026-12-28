@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test"
 import { parseColor, TextAttributes } from "@opentui/core"
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { diagramArrowHeadBetween } from "../core/drawing.js"
 import { orthogonalPathPoints } from "../core/geometry.js"
 import { expectDiagram } from "../test/diagram.js"

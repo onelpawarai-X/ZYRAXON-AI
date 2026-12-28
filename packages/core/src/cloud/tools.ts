@@ -77,7 +77,8 @@ export function resultText(result: ToolResultValue): string {
         .join("\n")
     case "error":
       return `The device tool failed: ${result.value instanceof Error ? result.value.message : String(result.value)}`
-    default:
-      return JSON.stringify(result.value)
   }
+  // The schema's inferred union is not provably exhaustive to every compiler
+  // setting, so keep a real fallback instead of relying on the switch alone.
+  return JSON.stringify(result)
 }

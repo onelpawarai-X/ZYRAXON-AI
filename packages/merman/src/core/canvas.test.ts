@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { DiagramCanvas, DiagramCanvasSizeError, type DiagramCanvasCell } from "./canvas.js"
 
 describe("DiagramCanvas", () => {

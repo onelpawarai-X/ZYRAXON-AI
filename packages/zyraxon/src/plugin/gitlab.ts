@@ -2,7 +2,7 @@
 
 import type { Hooks, PluginInput } from "@zyraxon-ai/plugin"
 import { createServer } from "http"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 
 import { OauthCallbackPage } from "@zyraxon-ai/core/oauth/page"
 import { freeTierUserAgent } from "@zyraxon-ai/core/installation/version"

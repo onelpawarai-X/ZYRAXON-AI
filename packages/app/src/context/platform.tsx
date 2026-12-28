@@ -87,6 +87,7 @@ type PlatformBase = {
   remoteAccess?: {
     get(): Promise<RemoteAccessInfo>
     set(patch: { enabled?: boolean; port?: number; username?: string; password?: string; tunnel?: boolean }): Promise<RemoteAccessInfo>
+    reset(): Promise<RemoteAccessInfo>
   }
   getDefaultServer?(): Promise<ServerConnection.Key | null>
 

@@ -14,7 +14,7 @@ import type {
 } from "@zyraxon-ai/plugin/tui"
 import { AttentionSoundName, type TuiConfig } from "./config"
 import { Schema } from "effect"
-import stripAnsi from "strip-ansi"
+import stripAnsi from "@zyraxon-ai/own-strip-ansi"
 import * as TuiAudio from "./audio"
 import defaultSoundPath from "@zyraxon-ai/ui/audio/bip-bop-01.mp3" with { type: "file" }
 import questionSoundPath from "@zyraxon-ai/ui/audio/bip-bop-03.mp3" with { type: "file" }

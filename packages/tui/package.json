@@ -48,21 +48,21 @@
     "./component/register-spinner": "./src/component/register-spinner.ts"
   },
   "dependencies": {
-    "@zyraxon-ai/core": "workspace:*",
-    "@zyraxon-ai/plugin": "workspace:*",
-    "@zyraxon-ai/sdk": "workspace:*",
-    "@zyraxon-ai/ui": "workspace:*",
     "@opentui/core": "catalog:",
     "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",
+    "@zyraxon-ai/core": "workspace:*",
+    "@zyraxon-ai/own-open": "workspace:*",
+    "@zyraxon-ai/own-strip-ansi": "workspace:*",
+    "@zyraxon-ai/plugin": "workspace:*",
+    "@zyraxon-ai/sdk": "workspace:*",
+    "@zyraxon-ai/ui": "workspace:*",
     "clipboardy": "4.0.0",
     "diff": "catalog:",
     "effect": "catalog:",
     "fuzzysort": "catalog:",
-    "open": "10.1.2",
     "opentui-spinner": "catalog:",
     "remeda": "catalog:",
-    "strip-ansi": "7.1.2",
     "solid-js": "catalog:"
   },
   "devDependencies": {

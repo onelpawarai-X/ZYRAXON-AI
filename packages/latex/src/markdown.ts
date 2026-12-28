@@ -10,7 +10,7 @@ import {
   type MarkdownCodeBlockRenderer,
   type RenderContext,
 } from "@opentui/core"
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { renderLatex } from "./render"
 import { LatexParseError, type MathLayout } from "./types"
 

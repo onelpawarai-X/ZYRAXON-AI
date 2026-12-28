@@ -6,13 +6,14 @@ import {
   parse,
   parseStream,
   parseWithInfo,
+  type PartialJSONOptions,
 } from "../src/index";
 
 // bun's matcher types cannot narrow an `unknown` subject, so the parsed
 // document is asserted through an explicit JSON-shaped alias.
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
-const parseJson = (text: string) => parse<Json>(text);
+const parseJson = (text: string, options?: PartialJSONOptions) => parse<Json>(text, options);
 
 describe("parse partial documents", () => {
   test("returns complete values unchanged", () => {
@@ -71,7 +72,7 @@ describe("parse partial documents", () => {
 
 describe("completion", () => {
   test("turns partial input into valid JSON", () => {
-    expect(JSON.parseJson(completePartialJson('{"a":[1,2'))).toEqual({ a: [1, 2] });
+    expect(JSON.parse(completePartialJson('{"a":[1,2'))).toEqual({ a: [1, 2] });
     expect(completePartialJson("")).toBe("null");
   });
 });

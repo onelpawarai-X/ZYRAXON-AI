@@ -248,6 +248,8 @@ function UiI18nBridge(props: ParentProps) {
   return <I18nProvider value={{ locale: language.intl, t: language.t }}>{props.children}</I18nProvider>
 }
 
+type BrowserKind = "browser" | "preview"
+
 declare global {
   interface Window {
     __ZYRAXON__?: {
@@ -294,24 +296,24 @@ declare global {
       setSubscriptionState?: (stateJson: string) => Promise<void>
       writeFile?: (path: string, content: string) => Promise<boolean>
       browser?: {
-        create: (url?: string) => Promise<boolean>
+        create: (url?: string, kind?: BrowserKind) => Promise<boolean>
         openWindow: (url: string) => Promise<boolean>
-        navigate: (url: string) => Promise<boolean>
-        back: () => Promise<boolean>
-        forward: () => Promise<boolean>
-        reload: () => Promise<boolean>
-        stop: () => Promise<boolean>
-        zoom: (direction: "in" | "out" | "reset") => Promise<boolean>
-        setBounds: (bounds: { x: number; y: number; width: number; height: number; visible: boolean }) => Promise<boolean>
-        getState: () => Promise<{ url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }>
-        openExternal: () => Promise<boolean>
+        navigate: (url: string, kind?: BrowserKind) => Promise<boolean>
+        back: (kind?: BrowserKind) => Promise<boolean>
+        forward: (kind?: BrowserKind) => Promise<boolean>
+        reload: (kind?: BrowserKind) => Promise<boolean>
+        stop: (kind?: BrowserKind) => Promise<boolean>
+        zoom: (direction: "in" | "out" | "reset", kind?: BrowserKind) => Promise<boolean>
+        setBounds: (bounds: { x: number; y: number; width: number; height: number; visible: boolean }, kind?: BrowserKind) => Promise<boolean>
+        getState: (kind?: BrowserKind) => Promise<{ url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }>
+        openExternal: (kind?: BrowserKind) => Promise<boolean>
         respondPermission: (response: { id: string; allowed: boolean }) => Promise<boolean>
-        setReviewMode: (enabled: boolean) => Promise<boolean>
-        getReviewMode: () => Promise<boolean>
-        onState: (cb: (state: { url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }) => void) => () => void
-        onPermissionRequest: (cb: (request: { id: string; permission: string; requestingUrl?: string; origin?: string; isMainFrame?: boolean }) => void) => () => void
-        onReviewSelection: (cb: (selection: { url: string; title: string; selector: string; text: string; rect: { x: number; y: number; width: number; height: number }; html: string }) => void) => () => void
-        onReviewModeChanged: (cb: (enabled: boolean) => void) => () => void
+        setReviewMode: (enabled: boolean, kind?: BrowserKind) => Promise<boolean>
+        getReviewMode: (kind?: BrowserKind) => Promise<boolean>
+        onState: (cb: (state: { url: string; title: string; loading: boolean; canGoBack: boolean; canGoForward: boolean; secure: boolean; zoom: number; error?: string }) => void, kind?: BrowserKind) => () => void
+        onPermissionRequest: (cb: (request: { id: string; permission: string; requestingUrl?: string; origin?: string; isMainFrame?: boolean }) => void, kind?: BrowserKind) => () => void
+        onReviewSelection: (cb: (selection: { url: string; title: string; selector: string; text: string; rect: { x: number; y: number; width: number; height: number }; html: string }) => void, kind?: BrowserKind) => () => void
+        onReviewModeChanged: (cb: (enabled: boolean) => void, kind?: BrowserKind) => () => void
       }
     }
   }

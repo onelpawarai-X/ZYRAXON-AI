@@ -5,7 +5,7 @@ import { UI } from "../ui"
 import { effectCmd } from "../effect-cmd"
 import { withNetworkOptions, resolveNetworkOptions } from "../network"
 import { Flag } from "@zyraxon-ai/core/flag/flag"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 import { networkInterfaces } from "os"
 
 function getNetworkIPs() {

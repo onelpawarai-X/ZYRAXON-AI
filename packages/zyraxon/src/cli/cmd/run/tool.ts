@@ -16,7 +16,7 @@
 // Tools not in TOOL_RULES get fallback formatting.
 import os from "os"
 import path from "path"
-import stripAnsi from "strip-ansi"
+import stripAnsi from "@zyraxon-ai/own-strip-ansi"
 import type { ToolPart } from "@zyraxon-ai/sdk/v2"
 import type * as Tool from "@/tool/tool"
 import type { ApplyPatchTool } from "@/tool/apply_patch"

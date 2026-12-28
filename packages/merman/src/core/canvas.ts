@@ -1,4 +1,4 @@
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { diagramTextGraphemes } from "./text.js"
 
 export type DiagramCanvasCell<Style extends string, Metadata extends object = object> = {

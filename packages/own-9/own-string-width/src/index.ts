@@ -7,8 +7,8 @@
  * width-correct slicing, padding, truncation and wrapping helpers.
  */
 import { eastAsianWidth, widthOf } from '@zyraxon-ai/own-east-asian-width'
-import { hasAnsi, scanAnsi, stripAnsi } from './ansi.ts'
-import { analyzeGrapheme, graphemeCount, graphemes } from './segment.ts'
+import { hasAnsi, stripAnsi } from './ansi.ts'
+import { analyzeGrapheme, graphemes } from './segment.ts'
 
 export { hasAnsi, scanAnsi, stripAnsi } from './ansi.ts'
 export { analyzeGrapheme, graphemeCount, graphemes } from './segment.ts'
@@ -266,3 +266,5 @@ export function prefixFitting(
 }
 
 export { eastAsianWidth }
+
+export default stringWidth

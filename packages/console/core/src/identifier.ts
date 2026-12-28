@@ -1,6 +1,6 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
-import { ulid } from "ulid"
+import { ulid } from "@zyraxon-ai/own-ulid"
 import { z } from "zod"
 
 export namespace Identifier {
