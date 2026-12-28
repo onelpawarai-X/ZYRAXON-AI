@@ -106,3 +106,8 @@ ${rows.join("\n")}
 
 await Bun.write(path.join(root, "THIRD_PARTY_NOTICES.md"), body)
 console.log(`wrote THIRD_PARTY_NOTICES.md with ${entries.length} packages`)
+
+// The notices dialog in the app parses rows out of this same body, so the page
+// a user opens and the notice file in the repository can never disagree.
+await Bun.write(path.join(root, "packages/app/src/legal/third-party.md"), body)
+console.log(`wrote packages/app/src/legal/third-party.md`)
