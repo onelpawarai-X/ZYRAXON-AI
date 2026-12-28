@@ -1,10 +1,12 @@
 {
   "name": "@zyraxon-ai/own-postgres",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "PostgreSQL wire-protocol v3 client: startup/SSL, cleartext/MD5/SCRAM-SHA-256 auth, simple and extended queries, prepared statements, LISTEN/NOTIFY, pooling, transactions with savepoints, retries, metrics and tagged-template SQL.",
-  "replaces": ["postgres"],
+  "replaces": [
+    "postgres"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*.ts"

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-get-stream",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Consume streams into buffers, strings, arrays, array buffers or JSON with max-buffer limits, abort signals and early cleanup.",

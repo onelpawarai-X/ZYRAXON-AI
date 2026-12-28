@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-node-pty-darwin-arm64",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "macOS arm64 native pty descriptor for @zyraxon-ai/own-node-pty (spawna/posix_spawna backend selection).",

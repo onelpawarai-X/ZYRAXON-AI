@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-platform-node",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Node platform integration: signal-aware runtime, Bun HTTP server with routing/middleware and process/terminal management.",

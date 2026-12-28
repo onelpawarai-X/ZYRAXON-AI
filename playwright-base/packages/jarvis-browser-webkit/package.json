@@ -1,6 +1,6 @@
 {
   "name": "jarvis-webkit",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "description": "A high-level API to automate WebKit",
   "repository": {
     "type": "git",

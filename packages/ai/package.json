@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "name": "@zyraxon-ai/ai",
   "type": "module",
   "license": "MIT",
@@ -174,7 +174,7 @@
     "@zyraxon-ai/http-recorder": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-        "typescript": "catalog:"
+    "typescript": "catalog:"
   },
   "dependencies": {
     "@aws-sdk/credential-providers": "3.1057.0",

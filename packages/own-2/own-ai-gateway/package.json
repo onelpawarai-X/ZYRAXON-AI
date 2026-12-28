@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-ai-gateway",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Cloudflare AI Gateway provider: gateway URL building, dynamic routing, BYOK headers and universal endpoint.",

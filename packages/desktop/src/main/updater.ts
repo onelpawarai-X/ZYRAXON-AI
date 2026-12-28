@@ -1,5 +1,7 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
+import { existsSync } from "node:fs"
+import path from "node:path"
 import { app, dialog } from "electron"
 import pkg from "electron-updater"
 import { UPDATER_ENABLED } from "./constants"
@@ -26,6 +28,30 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
     allowDowngrade: autoUpdater.allowDowngrade,
     currentVersion: app.getVersion(),
   })
+
+  // A packaged build reads `app-update.yml` out of its resources. When a release
+  // ships without that file electron-updater has no feed at all and every check
+  // answers "no update" without an error, which is exactly what an installed app
+  // showed: no banner, no download, nothing. Naming the release feed here makes
+  // the check independent of whether the file was bundled.
+  if (app.isPackaged) {
+    const config = path.join(process.resourcesPath, "app-update.yml")
+    if (!existsSync(config)) {
+      autoUpdater.setFeedURL({
+        provider: "github",
+        owner: "onelpawarai-X",
+        repo: "ZYRAXON-AI",
+        releaseType: "release",
+      })
+      logger.log("auto updater feed set from code", { reason: "app-update.yml missing", config })
+    }
+  }
+
+  autoUpdater.on("error", (error) => {
+    logger.log("auto updater error", { message: error instanceof Error ? error.message : String(error) })
+  })
+  autoUpdater.on("update-available", (info) => logger.log("auto updater found a release", { version: info.version }))
+  autoUpdater.on("update-not-available", () => logger.log("auto updater: current build is the newest"))
 
   const store = getStore("zyraxon.updater")
   return createUpdaterController({

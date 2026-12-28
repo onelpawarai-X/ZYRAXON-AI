@@ -370,6 +370,16 @@ const main = Effect.gen(function* () {
 
   void updater.start()
 
+  // A downloaded update used to sit in the background with nothing on screen, so
+  // an installed app looked like it never updated. Ask once, when one is ready.
+  let updatePrompted = false
+  updater.subscribe((state) => {
+    if (state.status !== "ready" || updatePrompted) return
+    updatePrompted = true
+    logger.log("update ready", { version: state.version })
+    void showUpdaterDialog(updater, false)
+  })
+
   const updateTimer = setInterval(() => void updater.check(), 10 * 60 * 1000)
   updateTimer.unref()
 

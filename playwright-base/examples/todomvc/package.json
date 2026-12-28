@@ -1,6 +1,6 @@
 {
   "name": "todomvc-test",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "scripts": {
     "test": "jarvis test",
     "ctest": "jarvis test --project=chromium",

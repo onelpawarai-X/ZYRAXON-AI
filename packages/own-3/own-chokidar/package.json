@@ -1,11 +1,22 @@
 {
   "name": "@zyraxon-ai/own-chokidar",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "chokidar-compatible watcher: add/change/unlink/addDir/unlinkDir events, glob ignores, depth limits, awaitWriteFinish, atomic writes and ready semantics.",
-  "replaces": ["chokidar"],
-  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
-  "scripts": { "test": "bun test", "typecheck": "tsgo --noEmit -p tsconfig.json" },
-  "dependencies": { "@zyraxon-ai/own-db": "workspace:*", "@zyraxon-ai/own-watcher": "workspace:*" }
+  "replaces": [
+    "chokidar"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zyraxon-ai/own-db": "workspace:*",
+    "@zyraxon-ai/own-watcher": "workspace:*"
+  }
 }

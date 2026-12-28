@@ -1,10 +1,12 @@
 {
   "name": "@zyraxon-ai/own-redis",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Redis client: RESP2/RESP3 codec, TCP pipelining, AUTH/HELLO/SELECT, pub/sub, MULTI/EXEC, blocking commands, reconnects, and an Upstash REST client with retries plus a Redis-backed cache adapter.",
-  "replaces": ["@upstash/redis"],
+  "replaces": [
+    "@upstash/redis"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./*": "./src/*.ts"

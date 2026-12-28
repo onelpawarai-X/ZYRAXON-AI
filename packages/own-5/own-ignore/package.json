@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-ignore",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "description": "Full gitignore engine: negation, anchoring, `**`, character classes, directory-only rules, parent-directory semantics and case folding.",

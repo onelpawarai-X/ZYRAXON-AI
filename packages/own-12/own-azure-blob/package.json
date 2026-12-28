@@ -1,14 +1,22 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@zyraxon-ai/own-azure-blob",
-  "version": "20.10.1",
+  "version": "20.10.2",
   "private": true,
   "type": "module",
   "license": "MIT",
   "description": "Azure Blob Storage: SharedKey signing, account/service SAS, block blob upload (single and staged), streaming download, listing and metadata.",
   "replaces": "@azure/storage-blob",
-  "exports": { ".": "./src/index.ts", "./*": "./src/*.ts" },
-  "files": ["src"],
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "files": [
+    "src"
+  ],
   "sideEffects": false,
-  "scripts": { "test": "bun test", "typecheck": "tsc --noEmit -p tsconfig.json" }
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
 }
