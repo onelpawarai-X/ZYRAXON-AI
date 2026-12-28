@@ -98,6 +98,8 @@ export type PreviewState = {
   /** "user" marks a write the panel itself made (detaching, closing a file) so the
    *  renderer never treats the echo as a fresh agent target and re-opens the panel. */
   origin?: "agent" | "user"
+  /** Bumped by `x_preview_reload`: the panel reloads whatever it shows when this changes. */
+  reload?: number
   timestamp: string
 }
 
@@ -339,6 +341,8 @@ export type ElectronAPI = {
   onYouTubeStreamDuration: (cb: (seconds: number) => void) => () => void
 
   getPreviewState: () => Promise<PreviewState>
+  /** Fingerprint of a local page (HTML + its scripts and styles); null when not local or not answering. */
+  previewFingerprint: (url: string) => Promise<string | null>
   setPreviewState: (state: PreviewState) => Promise<void>
   /**
    * What the prompt vault currently holds, as one fingerprint of every group/key

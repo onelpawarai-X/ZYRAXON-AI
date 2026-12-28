@@ -71,6 +71,7 @@ import {
   PreviewOpenFileTool,
   PreviewOpenUrlTool,
   PreviewReadTool,
+  PreviewReloadTool,
   PreviewScreenshotTool,
   PreviewScrollTool,
   PreviewTypeTool,
@@ -243,6 +244,7 @@ const layer = Layer.effect(
     const previewElementsToolDef = yield* PreviewElementsTool
     const previewFindToolDef = yield* PreviewFindTool
     const previewWaitToolDef = yield* PreviewWaitTool
+    const previewReloadToolDef = yield* PreviewReloadTool
     const agent = yield* Agent.Service
     const codeMode = flags.experimentalCodeMode ? yield* Effect.promise(() => import("./code-mode")) : undefined
     const codeModeTool = codeMode ? yield* codeMode.CodeModeTool : undefined
@@ -521,6 +523,7 @@ const layer = Layer.effect(
           x_preview_elements: Tool.init(previewElementsToolDef),
           x_preview_find: Tool.init(previewFindToolDef),
           x_preview_wait: Tool.init(previewWaitToolDef),
+          x_preview_reload: Tool.init(previewReloadToolDef),
           x_desktop_share: Tool.init(desktopShareToolDef),
           x_desktop_link: Tool.init(desktopLinkToolDef),
           x_desktop_stop_share: Tool.init(desktopStopToolDef),
@@ -592,6 +595,7 @@ const layer = Layer.effect(
             tool.x_preview_elements,
             tool.x_preview_find,
             tool.x_preview_wait,
+            tool.x_preview_reload,
             tool.x_desktop_share,
             tool.x_desktop_link,
             tool.x_desktop_stop_share,

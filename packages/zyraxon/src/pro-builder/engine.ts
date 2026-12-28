@@ -148,6 +148,8 @@ export interface PreviewState {
    * user (or the agent) just closed.
    */
   origin?: "agent" | "user"
+  /** Bumped by `x_preview_reload`; the panel reloads what it shows when it changes. */
+  reload?: number
   timestamp: string
 }
 

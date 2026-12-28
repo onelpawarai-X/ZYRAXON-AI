@@ -49,7 +49,7 @@ export const TOOL_TIER_MAP: Record<string, Tier> = {
   x_preview_screenshot: "free",
   x_preview_click: "free", x_preview_type: "free", x_preview_fill_form: "free",
   x_preview_key: "free", x_preview_scroll: "free", x_preview_read_text: "free",
-  x_preview_elements: "free", x_preview_find: "free", x_preview_wait: "free",
+  x_preview_elements: "free", x_preview_find: "free", x_preview_wait: "free", x_preview_reload: "free",
 
   // REMOTE DESKTOP (pro) — reach this machine from any device
   x_desktop_share: "pro", x_desktop_link: "pro", x_desktop_stop_share: "pro",

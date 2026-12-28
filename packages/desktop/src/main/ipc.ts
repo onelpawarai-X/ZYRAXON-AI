@@ -751,6 +751,12 @@ export function registerIpcHandlers(deps: Deps) {
     }
   })
 
+  ipcMain.handle("preview-fingerprint", async (_event: IpcMainInvokeEvent, url: unknown) => {
+    if (typeof url !== "string") return null
+    const { previewFingerprint } = await import("./preview-fingerprint")
+    return previewFingerprint(url)
+  })
+
   ipcMain.handle("set-preview-state", async (_event: IpcMainInvokeEvent, state: PreviewState) => {
     try {
       const { join } = await import("node:path")

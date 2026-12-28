@@ -2520,7 +2520,9 @@ const queueEnabled = createMemo(() => {
           />
         </Show>
         <Show when={newSessionDesign()}>
-          <Show when={isDesktop() ? ((desktopSessionResizeOpen() && !desktopInlineTerminalOnlyOpen()) || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive()) : terminalOpen()}>
+          {/* Terminal open on its own: the row is only chat + terminal. No Preview /
+              Browser / Files panel is put in the middle until the user opens one. */}
+          <Show when={isDesktop() ? (!desktopInlineTerminalOnlyOpen() && (desktopSessionResizeOpen() || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive())) : terminalOpen()}>
             <div class="min-w-0 h-full flex flex-1 flex-col">
               <Show when={isDesktop() && (desktopV2ReviewOpen() || desktopFileTreeOpen() || activeTab() === "preview" || activeTab() === "browser" || getPreviewActive() || getBrowserActive())}>
                 <div class="min-h-0 flex-1">

@@ -278,6 +278,51 @@ share one engine, so a login made in one is the login the other sees.`,
   }),
 )
 
+// ─── Reloading what the panel shows ──────────────────────────────────────────
+
+const ReloadParameters = Schema.Struct({})
+
+export const PreviewReloadTool = Tool.define<typeof ReloadParameters, Metadata, never>(
+  "x_preview_reload",
+  Effect.gen(function* () {
+    return {
+      description: `Reload the Preview panel, so it shows the newest version of what you built.
+
+Call it after you create or change files that the panel is showing — a page on localhost,
+an HTML file, an image — whenever you want to be sure the panel is not showing an old copy.
+It reloads the page in the panel's real browser, or re-reads the file. Nothing is closed
+and nothing is re-opened. Then take x_preview_screenshot to look at the new result.`,
+      parameters: ReloadParameters,
+      execute: () =>
+        Effect.gen(function* () {
+          const engine = yield* Effect.promise(() => import("../pro-builder/engine"))
+          const state = yield* Effect.promise(() => engine.readPreviewState())
+          if (!state.url && !state.file) {
+            return {
+              title: "Nothing to reload",
+              metadata: { reloaded: false },
+              output: JSON.stringify(
+                { reloaded: false, hint: "The Preview panel is empty. Open something with x_preview_open_url or x_preview_open_file first." },
+                null,
+                2,
+              ),
+            }
+          }
+          yield* Effect.promise(() => engine.writePreviewState({ ...state, reload: Date.now(), origin: "agent" }))
+          return {
+            title: "Preview reloaded",
+            metadata: { reloaded: true },
+            output: JSON.stringify(
+              { reloaded: true, showing: state.file?.path ?? state.url, next: "Call x_preview_screenshot to see the new result." },
+              null,
+              2,
+            ),
+          }
+        }),
+    }
+  }),
+)
+
 // ─── Opening a file from disk ─────────────────────────────────────────────────
 
 const OpenFileParameters = Schema.Struct({
