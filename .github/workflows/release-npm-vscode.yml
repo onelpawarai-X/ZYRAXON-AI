@@ -74,7 +74,10 @@ jobs:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: bun ./script/publish.ts
 
-      - name: Publish VS Code extension
+      # Open VSX is where this extension is published. The Visual Studio
+      # Marketplace is optional and only used when VSCE_PAT exists, so a run
+      # without that token is a complete publish, not a skipped one.
+      - name: Publish VS Code extension (Open VSX)
         working-directory: sdks/vscode
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}

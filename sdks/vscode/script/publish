@@ -17,8 +17,8 @@ set -euo pipefail
 #   script/publish --skip-download     # use binaries already in packages/zyraxon/dist
 #
 # Env:
-#   VSCE_PAT        VS Code Marketplace token (skips marketplace when unset)
-#   OPENVSX_TOKEN   Open VSX token (skips Open VSX when unset)
+#   OPENVSX_TOKEN   Open VSX token; Open VSX is the registry this extension ships to
+#   VSCE_PAT        optional Visual Studio Marketplace token, skipped when unset
 
 cd "$(dirname "$0")/.."
 
