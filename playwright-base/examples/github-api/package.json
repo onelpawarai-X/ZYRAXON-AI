@@ -1,6 +1,6 @@
 {
   "name": "github-api",
-  "version": "20.10.2",
+  "version": "20.10.3",
   "scripts": {
     "test": "jarvis test"
   },

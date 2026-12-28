@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-eventstream-codec",
-  "version": "20.10.2",
+  "version": "20.10.3",
   "private": true,
   "type": "module",
   "description": "AWS event-stream (vnd.amazon.eventstream) encoder/decoder with CRC32 framing, header codecs and marshaller.",
