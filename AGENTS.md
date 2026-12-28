@@ -346,6 +346,30 @@ wrong. Fix the copy.
   dependency, its category, and the order for replacing it with our own code.
   Start with the AI/provider layer (P0-1), then persistence, browser, npm
   tooling and native runtime.
+- A replacement written is not a replacement shipped. `packages/own-*` holds 257
+  packages; a non-own workspace package depends on 4 of them. Up to 280 have been
+  claimed at once in docs and in the in-app licence page while every one of them
+  was still installed, so never describe a swap as done until the manifest
+  changes. `bun scripts/own-libraries.ts` regenerates `OWN-LIBRARIES.md` and
+  `packages/app/src/legal/own-libraries.md` from the manifests, and
+  `bun scripts/notices.ts` regenerates `THIRD_PARTY_NOTICES.md`; keep all three
+  generated rather than edited.
+- Swapping a package needs a differential check, not a compile. `own-string-width`
+  and `own-strip-ansi` were verified by comparing them against the real packages
+  over a sample corpus, which is how the zero-width cluster bug was found.
+- `packages/latex` and `packages/merman` are not imported by anything and do not
+  build against the installed `@opentui/core` 0.4.5 (`renderBlock` is now
+  `renderNode`, `renderer.closed`/`nativeScene` are gone). Their failing tests
+  are contained to those two orphans and are not a release blocker.
+- `release-npm-vscode-test.yml` builds without publishing only because
+  `script/publish.ts` honours `ZYRAXON_NPM_DRY_RUN=1`; before that flag existed
+  the "test" workflow ran a real `npm publish`. The publishing workflow itself is
+  configured and has shipped: it passed its publish step on 2026-12-20 and put
+  20.7.0 on npm, so `NPM_TOKEN`, `VSCE_PAT` and `OPENVSX_TOKEN` all work. A test
+  run fails with ENEEDAUTH because that workflow deliberately passes no token.
+- `playwright-base/` is a 79 MB vendored copy of the Playwright monorepo (3133
+  files). Anything that links it through `file:` is fragile; keep such a
+  dependency only while a source file actually imports it.
 - The default branch in this repo is `dev`.
 - Versions live in `docs/VERSIONS.md`: what is released, what comes next, and the rule behind the numbers. Read it before bumping anything.
 - Local `main` ref may not exist; use `dev` or `origin/dev` for diffs.

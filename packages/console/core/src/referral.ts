@@ -14,7 +14,7 @@ import { fn } from "./util/fn"
 import { Billing } from "./billing"
 import { LiteData } from "./lite"
 import { Subscription } from "./subscription"
-import { ulid } from "ulid"
+import { ulid } from "@zyraxon-ai/own-ulid"
 
 export namespace Referral {
   export const REWARD_AMOUNT = centsToMicroCents(500)

@@ -5,7 +5,7 @@ import { OAUTH_DUMMY_KEY } from "../auth"
 
 import { OauthCallbackPage } from "@zyraxon-ai/core/oauth/page"
 import { createServer } from "http"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 import { freeTierUserAgent } from "@zyraxon-ai/core/installation/version"
 
 const OAUTH_CLIENT_ID = "LOCAL_APPLICATION"

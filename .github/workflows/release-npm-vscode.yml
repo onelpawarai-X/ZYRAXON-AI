@@ -16,7 +16,6 @@ on:
       version:
         description: "Release version"
         required: true
-        default: "20.7.0"
         type: string
       cleanup_old:
         description: "Delete the existing v20.7.0 and v20.7.1 releases and tags first"

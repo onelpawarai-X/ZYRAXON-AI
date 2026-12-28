@@ -362,3 +362,5 @@ export function ansiRegex(): RegExp {
 }
 
 export const defaultExport = stripAnsi
+
+export default stripAnsi

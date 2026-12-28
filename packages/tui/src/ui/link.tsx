@@ -2,7 +2,7 @@
 
 import type { JSX } from "solid-js"
 import type { RGBA } from "@opentui/core"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 
 export interface LinkProps {
   href: string

@@ -124,7 +124,10 @@ export class StdioTransport implements Transport {
     const stdin = this.options.stdin ?? this.child?.stdin
     if (!stdin) throw new Error("stdio transport has no stdin")
     stdin.write(`${JSON.stringify(message)}\n`)
-    ;(stdin as { flush?: () => void }).flush?.()
+    // Bun exposes `flush` on a FileSink, but a piped child stdin reports it as a
+    // non-function flag, so only call it when it really is callable.
+    const sink = stdin as { flush?: unknown }
+    if (typeof sink.flush === "function") sink.flush()
   }
 
   async close(): Promise<void> {

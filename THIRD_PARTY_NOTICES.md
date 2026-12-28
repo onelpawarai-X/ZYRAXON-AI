@@ -2,162 +2,224 @@
 
 ZYRAXON AI is built on its own code first. The libraries below are the third-party packages that are **still** in the build. Each one stays under its own licence, and each copyright belongs to its authors.
 
-As more of the stack becomes ours (see [`docs/OWN-STACK.md`](docs/OWN-STACK.md) and [`OWN-LIBRARIES.md`](OWN-LIBRARIES.md)), those packages are **removed from this file**. When it is empty, ZYRAXON has no third-party runtime code left.
+This file is generated from the dependency graph by `bun scripts/notices.ts`. It covers every third-party package a workspace package declares as a **runtime** dependency. Dependencies that those packages pull in are not expanded here. Build-only tooling (test runners, bundlers, linters) is not listed because it never ships. Own packages (`@zyraxon-ai/own-*`) are our code and are listed in [`OWN-LIBRARIES.md`](OWN-LIBRARIES.md) instead.
 
-Third-party packages remaining: **151**
+As more of the stack becomes ours (see [`docs/OWN-STACK.md`](docs/OWN-STACK.md)), those packages are **removed from this file**. When it is empty, ZYRAXON has no third-party runtime code left.
+
+Third-party packages remaining: **213**
 
 | Package | Version | Licence | Copyright | Official link |
 |---|---|---|---|---|
-| `@astrojs/check` | 0.9.12 | MIT | Copyright (c) withastro | [npm](https://www.npmjs.com/package/@astrojs/check) · [home](https://github.com/withastro/astro/tree/main/packages/language-tools/astro-check) |
-| `@astrojs/cloudflare` | 15.0.0 | MIT | Copyright (c) withastro | [npm](https://www.npmjs.com/package/@astrojs/cloudflare) · [home](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) |
-| `@astrojs/markdown-remark` | 7.4.0 | MIT | Copyright (c) withastro | [npm](https://www.npmjs.com/package/@astrojs/markdown-remark) · [home](https://astro.build) |
-| `@astrojs/solid-js` | 8.0.1 | MIT | Copyright (c) withastro | [npm](https://www.npmjs.com/package/@astrojs/solid-js) · [home](https://docs.astro.build/en/guides/integrations-guide/solid-js/) |
-| `@astrojs/starlight` | 0.43.4 | MIT | Copyright (c) Chris Swithinbank <swithinbank@gmail.com> | [npm](https://www.npmjs.com/package/@astrojs/starlight) · [home](https://starlight.astro.build) |
-| `@babel/code-frame` | 8.1.8 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/code-frame) · [home](https://babel.dev/docs/en/next/babel-code-frame) |
-| `@babel/core` | 8.1.9 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/core) · [home](https://babel.dev/docs/en/next/babel-core) |
-| `@babel/helper-plugin-utils` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/helper-plugin-utils) · [home](https://babel.dev/docs/en/next/babel-helper-plugin-utils) |
-| `@babel/parser` | 8.1.9 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/parser) · [home](https://babel.dev/docs/en/next/babel-parser) |
-| `@babel/plugin-proposal-decorators` | 8.1.7 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-proposal-decorators) · [home](https://babel.dev/docs/en/next/babel-plugin-proposal-decorators) |
-| `@babel/plugin-syntax-async-generators` | 7.8.4 | MIT | Copyright (c) danez | [npm](https://www.npmjs.com/package/@babel/plugin-syntax-async-generators) · [home](https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-async-generators) |
-| `@babel/plugin-syntax-import-attributes` | 7.29.7 | MIT | Copyright (c) The Babel Team (https://babel.dev/team) | [npm](https://www.npmjs.com/package/@babel/plugin-syntax-import-attributes) · [home](https://github.com/babel/babel) |
-| `@babel/plugin-syntax-json-strings` | 7.8.3 | MIT | Copyright (c) danez | [npm](https://www.npmjs.com/package/@babel/plugin-syntax-json-strings) · [home](https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-json-strings) |
-| `@babel/plugin-syntax-object-rest-spread` | 7.8.3 | MIT | Copyright (c) danez | [npm](https://www.npmjs.com/package/@babel/plugin-syntax-object-rest-spread) · [home](https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-object-rest-spread) |
-| `@babel/plugin-syntax-optional-catch-binding` | 7.8.3 | MIT | Copyright (c) danez | [npm](https://www.npmjs.com/package/@babel/plugin-syntax-optional-catch-binding) · [home](https://github.com/babel/babel/tree/master/packages/babel-plugin-syntax-optional-catch-binding) |
-| `@babel/plugin-transform-class-properties` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-class-properties) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-class-properties) |
-| `@babel/plugin-transform-class-static-block` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-class-static-block) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-class-static-block) |
-| `@babel/plugin-transform-explicit-resource-management` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-explicit-resource-management) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-explicit-resource-management) |
-| `@babel/plugin-transform-export-namespace-from` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-export-namespace-from) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-export-namespace-from) |
-| `@babel/plugin-transform-logical-assignment-operators` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-logical-assignment-operators) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-logical-assignment-operators) |
-| `@babel/plugin-transform-modules-commonjs` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-modules-commonjs) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-modules-commonjs) |
-| `@babel/plugin-transform-nullish-coalescing-operator` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-nullish-coalescing-operator) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-nullish-coalescing-operator) |
-| `@babel/plugin-transform-numeric-separator` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-numeric-separator) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-numeric-separator) |
-| `@babel/plugin-transform-optional-chaining` | 8.1.8 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-optional-chaining) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-optional-chaining) |
-| `@babel/plugin-transform-private-methods` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-private-methods) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-private-methods) |
-| `@babel/plugin-transform-private-property-in-object` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-private-property-in-object) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-private-property-in-object) |
-| `@babel/plugin-transform-react-jsx` | 8.1.5 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/plugin-transform-react-jsx) · [home](https://babel.dev/docs/en/next/babel-plugin-transform-react-jsx) |
-| `@babel/preset-typescript` | 8.1.8 | MIT | Copyright (c) The Babel Team | [npm](https://www.npmjs.com/package/@babel/preset-typescript) · [home](https://babel.dev/docs/en/next/babel-preset-typescript) |
-| `@eslint/compat` | 2.1.1 | Apache-2.0 | Copyright (c) Nicholas C. Zakas | [npm](https://www.npmjs.com/package/@eslint/compat) · [home](https://github.com/eslint/rewrite/tree/main/packages/compat#readme) |
-| `@eslint/eslintrc` | 3.3.7 | MIT | Copyright (c) Nicholas C. Zakas | [npm](https://www.npmjs.com/package/@eslint/eslintrc) · [home](https://github.com/eslint/eslintrc#readme) |
-| `@eslint/js` | 10.0.1 | MIT | Copyright (c) openjsfoundation | [npm](https://www.npmjs.com/package/@eslint/js) · [home](https://eslint.org) |
-| `@ff-labs/fff-bun` | 0.12.1 | MIT | Copyright (c) Dmitry Kovalenko | [npm](https://www.npmjs.com/package/@ff-labs/fff-bun) · [home](https://github.com/dmtrKovalenko/fff#readme) |
-| `@fontsource/ibm-plex-mono` | 5.3.2 | OFL-1.1 | Copyright (c) Google Inc. | [npm](https://www.npmjs.com/package/@fontsource/ibm-plex-mono) · [home](https://fontsource.org/fonts/ibm-plex-mono) |
-| `@happy-dom/global-registrator` | 21.0.4 | MIT | Copyright (c) David Ortner | [npm](https://www.npmjs.com/package/@happy-dom/global-registrator) · [home](https://github.com/capricorn86/happy-dom/tree/master/packages/global-registrator) |
-| `@hey-api/openapi-ts` | 0.99.0 | MIT | Copyright (c) Hey API | [npm](https://www.npmjs.com/package/@hey-api/openapi-ts) · [home](https://heyapi.dev/docs/openapi/typescript/get-started) |
-| `@hono/standard-validator` | 0.4.3 | MIT | Copyright (c) yusukebe | [npm](https://www.npmjs.com/package/@hono/standard-validator) · [home](https://github.com/honojs/middleware) |
-| `@ibm/plex` | 6.4.1 | OFL-1.1 | Copyright (c) palke_ibm | [npm](https://www.npmjs.com/package/@ibm/plex) · [home](https://github.com/ibm/plex#readme) |
-| `@jest/expect-utils` | 30.5.2 | MIT | Copyright (c) aaronabramov | [npm](https://www.npmjs.com/package/@jest/expect-utils) · [home](https://github.com/jestjs/jest#readme) |
-| `@lydell/node-pty-linux-arm64` | 1.2.0-beta.19 | MIT | Copyright (c) lydell | [npm](https://www.npmjs.com/package/@lydell/node-pty-linux-arm64) · [home](https://github.com/lydell/node-pty#readme) |
-| `@lydell/node-pty-linux-x64` | 1.2.0-beta.19 | MIT | Copyright (c) lydell | [npm](https://www.npmjs.com/package/@lydell/node-pty-linux-x64) · [home](https://github.com/lydell/node-pty#readme) |
-| `@lydell/node-pty-win32-arm64` | 1.2.0-beta.19 | MIT | Copyright (c) lydell | [npm](https://www.npmjs.com/package/@lydell/node-pty-win32-arm64) · [home](https://github.com/lydell/node-pty#readme) |
-| `@lydell/node-pty-win32-x64` | 1.2.0-beta.19 | MIT | Copyright (c) lydell | [npm](https://www.npmjs.com/package/@lydell/node-pty-win32-x64) · [home](https://github.com/lydell/node-pty#readme) |
-| `@remotion/cli` | 4.0.551 | SEE LICENSE IN LICENSE.md | Copyright (c) Jonny Burger <jonny@remotion.dev> | [npm](https://www.npmjs.com/package/@remotion/cli) · [home](https://www.remotion.dev/docs/cli) |
-| `@silvia-odwyer/photon-node` | 0.3.4 | Apache-2.0 | Copyright (c) silvia-odwyer | [npm](https://www.npmjs.com/package/@silvia-odwyer/photon-node) · [home](https://silvia-odwyer.github.io/photon/) |
-| `@standard-schema/spec` | 1.1.0 | MIT | Copyright (c) Colin McDonnell | [npm](https://www.npmjs.com/package/@standard-schema/spec) · [home](https://standardschema.dev) |
-| `@storybook/addon-a11y` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/@storybook/addon-a11y) · [home](https://github.com/storybookjs/storybook/tree/next/code/addons/a11y) |
-| `@storybook/addon-docs` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/@storybook/addon-docs) · [home](https://github.com/storybookjs/storybook/tree/next/code/addons/docs) |
-| `@storybook/addon-links` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/@storybook/addon-links) · [home](https://github.com/storybookjs/storybook/tree/next/code/addons/links) |
-| `@storybook/addon-onboarding` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/@storybook/addon-onboarding) · [home](https://github.com/storybookjs/storybook/tree/next/code/addons/onboarding) |
-| `@storybook/addon-vitest` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/@storybook/addon-vitest) · [home](https://github.com/storybookjs/storybook/tree/next/code/addons/vitest) |
-| `@stylistic/eslint-plugin` | 6.1.1 | MIT | Copyright (c) Anthony Fu | [npm](https://www.npmjs.com/package/@stylistic/eslint-plugin) · [home](https://github.com/eslint-stylistic/eslint-stylistic#readme) |
-| `@tailwindcss/vite` | 4.3.5 | MIT | Copyright (c) reinink | [npm](https://www.npmjs.com/package/@tailwindcss/vite) · [home](https://tailwindcss.com) |
-| `@tsconfig/bun` | 1.0.12 | MIT | Copyright (c) orta | [npm](https://www.npmjs.com/package/@tsconfig/bun) · [home](https://github.com/tsconfig/bases#readme) |
-| `@tsconfig/node22` | 22.0.8 | MIT | Copyright (c) orta | [npm](https://www.npmjs.com/package/@tsconfig/node22) · [home](https://github.com/tsconfig/bases#readme) |
-| `@types/babel__code-frame` | 7.27.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/babel__code-frame) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__code-frame) |
-| `@types/babel__core` | 7.20.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/babel__core) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__core) |
-| `@types/babel__helper-plugin-utils` | 7.10.3 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/babel__helper-plugin-utils) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__helper-plugin-utils) |
-| `@types/babel__traverse` | 7.28.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/babel__traverse) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/babel__traverse) |
-| `@types/bun` | 1.5.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/bun) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/bun) |
-| `@types/chrome` | 0.3.10 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/chrome) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/chrome) |
-| `@types/codemirror` | 5.60.18 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/codemirror) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/codemirror) |
-| `@types/cross-spawn` | 6.0.6 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/cross-spawn) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/cross-spawn) |
-| `@types/d3-geo` | 3.1.1 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/d3-geo) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-geo) |
-| `@types/d3-scale` | 4.0.9 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/d3-scale) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale) |
-| `@types/debug` | 4.1.13 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/debug) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/debug) |
-| `@types/diff` | 8.0.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/diff) |
-| `@types/formidable` | 3.5.1 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/formidable) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/formidable) |
-| `@types/geojson` | 7946.0.16 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/geojson) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/geojson) |
-| `@types/ini` | 4.1.1 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/ini) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ini) |
-| `@types/katex` | 0.16.8 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/katex) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/katex) |
-| `@types/luxon` | 3.7.6 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/luxon) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/luxon) |
-| `@types/mime-types` | 3.0.1 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/mime-types) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mime-types) |
-| `@types/mocha` | 10.0.10 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/mocha) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/mocha) |
-| `@types/node` | 26.6.12 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/node) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node) |
-| `@types/npm-package-arg` | 6.1.4 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/npm-package-arg) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/npm-package-arg) |
-| `@types/npmcli__arborist` | 6.3.3 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/npmcli__arborist) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/npmcli__arborist) |
-| `@types/pacote` | 11.1.8 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/pacote) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pacote) |
-| `@types/pngjs` | 6.0.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/pngjs) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/pngjs) |
-| `@types/progress` | 2.0.7 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/progress) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/progress) |
-| `@types/proxy-from-env` | 1.0.4 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/proxy-from-env) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/proxy-from-env) |
-| `@types/react` | 19.3.4 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/react) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react) |
-| `@types/react-dom` | 19.3.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/react-dom) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom) |
-| `@types/retry` | 0.12.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/retry) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/retry) |
-| `@types/semver` | 7.8.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/semver) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/semver) |
-| `@types/topojson-client` | 3.1.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/topojson-client) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/topojson-client) |
-| `@types/topojson-specification` | 1.0.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/topojson-specification) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/topojson-specification) |
-| `@types/turndown` | 5.0.6 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/turndown) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/turndown) |
-| `@types/vscode` | 1.150.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/vscode) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/vscode) |
-| `@types/which` | 3.0.5 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/which) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/which) |
-| `@types/xml2js` | 0.4.14 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/xml2js) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/xml2js) |
-| `@types/yargs` | 17.0.35 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/yargs) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/yargs) |
-| `@types/yauzl` | 3.4.0 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/yauzl) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/yauzl) |
-| `@types/yazl` | 3.3.1 | MIT | Copyright (c) types | [npm](https://www.npmjs.com/package/@types/yazl) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/yazl) |
-| `@typescript-eslint/eslint-plugin` | 8.77.0 | MIT | Copyright (c) jameshenry | [npm](https://www.npmjs.com/package/@typescript-eslint/eslint-plugin) · [home](https://typescript-eslint.io/packages/eslint-plugin/) |
-| `@typescript-eslint/parser` | 8.77.0 | MIT | Copyright (c) jameshenry | [npm](https://www.npmjs.com/package/@typescript-eslint/parser) · [home](https://typescript-eslint.io/packages/parser/) |
-| `@typescript-eslint/utils` | 8.77.0 | MIT | Copyright (c) jameshenry | [npm](https://www.npmjs.com/package/@typescript-eslint/utils) · [home](https://typescript-eslint.io/packages/utils/) |
-| `@typescript/native-preview` | 7.0.0-dev.20260707.2 | Apache-2.0 | Copyright (c) Microsoft Corp. | [npm](https://www.npmjs.com/package/@typescript/native-preview) · [home](https://www.typescriptlang.org/) |
-| `@valibot/to-json-schema` | 1.8.1 | MIT | Copyright (c) Fabian Hiller | [npm](https://www.npmjs.com/package/@valibot/to-json-schema) · [home](https://valibot.dev) |
-| `@vitejs/plugin-basic-ssl` | 2.3.0 | MIT | Copyright (c) Evan You and Vite Contributors | [npm](https://www.npmjs.com/package/@vitejs/plugin-basic-ssl) · [home](https://github.com/vitejs/vite-plugin-basic-ssl/#readme) |
-| `@vitejs/plugin-react` | 6.4.0 | MIT | Copyright (c) Evan You | [npm](https://www.npmjs.com/package/@vitejs/plugin-react) · [home](https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#readme) |
-| `@vscode/test-cli` | 0.0.16 | MIT | Copyright (c) Connor Peet | [npm](https://www.npmjs.com/package/@vscode/test-cli) · [home](https://github.com/Microsoft/vscode-test-cli#readme) |
-| `@vscode/test-electron` | 4.0.0 | MIT | Copyright (c) Visual Studio Code Team | [npm](https://www.npmjs.com/package/@vscode/test-electron) · [home](https://github.com/Microsoft/vscode-test#readme) |
-| `@webgpu/types` | 0.1.74 | BSD-3-Clause | Copyright (c) kainino | [npm](https://www.npmjs.com/package/@webgpu/types) · [home](https://github.com/gpuweb/types) |
-| `astro` | 7.5.3 | MIT | Copyright (c) withastro | [npm](https://www.npmjs.com/package/astro) · [home](https://astro.build) |
-| `bun-pty` | 0.6.3 | MIT | Copyright (c) Dilip Thapa | [npm](https://www.npmjs.com/package/bun-pty) · [home](https://github.com/sursatech/bun-pty#readme) |
-| `cross-env` | 10.1.0 | MIT | Copyright (c) Kent C. Dodds | [npm](https://www.npmjs.com/package/cross-env) · [home](https://github.com/kentcdodds/cross-env#readme) |
-| `esbuild` | 0.28.2 | MIT | Copyright (c) esbuild | [npm](https://www.npmjs.com/package/esbuild) · [home](https://github.com/evanw/esbuild#readme) |
-| `eslint` | 10.17.0 | MIT | Copyright (c) Nicholas C. Zakas | [npm](https://www.npmjs.com/package/eslint) · [home](https://eslint.org) |
-| `eslint-plugin-import` | 2.32.0 | MIT | Copyright (c) Ben Mosher | [npm](https://www.npmjs.com/package/eslint-plugin-import) · [home](https://github.com/import-js/eslint-plugin-import) |
-| `eslint-plugin-notice` | 1.0.0 | MIT | Copyright (c) nickdeis | [npm](https://www.npmjs.com/package/eslint-plugin-notice) · [home](https://github.com/nickdeis/eslint-plugin-notice#readme) |
-| `eslint-plugin-react` | 7.37.5 | MIT | Copyright (c) Yannick Croissant | [npm](https://www.npmjs.com/package/eslint-plugin-react) · [home](https://github.com/jsx-eslint/eslint-plugin-react) |
-| `eslint-plugin-react-hooks` | 7.1.1 | MIT | Copyright (c) react-bot | [npm](https://www.npmjs.com/package/eslint-plugin-react-hooks) · [home](https://react.dev/) |
-| `ghostty-web` | 0.4.0 | MIT | Copyright (c) Coder | [npm](https://www.npmjs.com/package/ghostty-web) · [home](https://github.com/coder/ghostty-web#readme) |
-| `hono` | 5.0.5 | MIT | Copyright (c) Yusuke Wada | [npm](https://www.npmjs.com/package/hono) · [home](https://hono.dev) |
-| `hono-openapi` | 1.7.0 | MIT | Copyright (c) mathuraditya724 | [npm](https://www.npmjs.com/package/hono-openapi) · [home](https://github.com/rhinobase/hono-openapi) |
-| `husky` | 9.1.7 | MIT | Copyright (c) typicode | [npm](https://www.npmjs.com/package/husky) · [home](https://github.com/typicode/husky#readme) |
-| `immer` | 11.2.26 | MIT | Copyright (c) Michel Weststrate | [npm](https://www.npmjs.com/package/immer) · [home](https://github.com/immerjs/immer#readme) |
-| `jarvis` | 0.0.1 | See package | Copyright (c) broofa | [npm](https://www.npmjs.com/package/jarvis) |
-| `javascript-obfuscator` | 5.12.2 | BSD-2-Clause | Copyright (c) Timofei Kachalov | [npm](https://www.npmjs.com/package/javascript-obfuscator) · [home](https://obfuscator.io/) |
-| `jest-matcher-utils` | 30.5.2 | MIT | Copyright (c) aaronabramov | [npm](https://www.npmjs.com/package/jest-matcher-utils) · [home](https://github.com/jestjs/jest#readme) |
-| `jest-message-util` | 30.5.1 | MIT | Copyright (c) aaronabramov | [npm](https://www.npmjs.com/package/jest-message-util) · [home](https://github.com/jestjs/jest#readme) |
-| `lang-map` | 0.4.0 | MIT | Copyright (c) Jon Schlinkert | [npm](https://www.npmjs.com/package/lang-map) · [home](https://github.com/jonschlinkert/lang-map) |
-| `oxlint` | 1.99.0 | MIT | Copyright (c) Boshen and oxc contributors | [npm](https://www.npmjs.com/package/oxlint) · [home](https://oxc.rs/docs/guide/usage/linter) |
-| `oxlint-tsgolint` | 7.1.2000 | MIT | Copyright (c) auvred <aauvred@gmail.com> | [npm](https://www.npmjs.com/package/oxlint-tsgolint) · [home](https://github.com/oxc-project/tsgolint#readme) |
-| `prettier` | 3.10.3 | MIT | Copyright (c) James Long | [npm](https://www.npmjs.com/package/prettier) · [home](https://prettier.io) |
-| `react` | 19.3.1 | MIT | Copyright (c) fb | [npm](https://www.npmjs.com/package/react) · [home](https://react.dev/) |
-| `react-dom` | 19.3.1 | MIT | Copyright (c) fb | [npm](https://www.npmjs.com/package/react-dom) · [home](https://react.dev/) |
-| `rehype-autolink-headings` | 7.1.0 | MIT | Copyright (c) Titus Wormer | [npm](https://www.npmjs.com/package/rehype-autolink-headings) · [home](https://github.com/rehypejs/rehype-autolink-headings#readme) |
-| `remotion` | 4.0.551 | SEE LICENSE IN LICENSE.md | Copyright (c) Jonny Burger <jonny@remotion.dev> | [npm](https://www.npmjs.com/package/remotion) · [home](https://www.remotion.dev/docs/remotion) |
-| `ssim.js` | 5.0.1 | MIT | Copyright (c) Oscar Bartra | [npm](https://www.npmjs.com/package/ssim.js) · [home](https://obartra.github.io/ssim/) |
-| `storybook` | 11.1.0 | MIT | Copyright (c) ndelangen | [npm](https://www.npmjs.com/package/storybook) · [home](https://storybook.js.org) |
-| `storybook-solidjs-vite` | 11.0.3 | MIT | Copyright (c) shilman | [npm](https://www.npmjs.com/package/storybook-solidjs-vite) · [home](https://github.com/solidjs-community/storybook) |
-| `sury` | 11.1.0 | MIT | Copyright (c) Dmitry Zakharov | [npm](https://www.npmjs.com/package/sury) · [home](https://github.com/DZakh/sury#readme) |
-| `tailwindcss` | 4.3.5 | MIT | Copyright (c) malfaitrobin | [npm](https://www.npmjs.com/package/tailwindcss) · [home](https://tailwindcss.com) |
-| `terser` | 5.51.4 | BSD-2-Clause | Copyright (c) Mihai Bazon | [npm](https://www.npmjs.com/package/terser) · [home](https://terser.org) |
-| `toolbeam-docs-theme` | 0.4.8 | MIT | Copyright (c) SST | [npm](https://www.npmjs.com/package/toolbeam-docs-theme) |
-| `topojson-client` | 3.1.0 | ISC | Copyright (c) Mike Bostock | [npm](https://www.npmjs.com/package/topojson-client) · [home](https://github.com/topojson/topojson-client) |
-| `turbo` | 2.11.17 | MIT | Copyright (c) vercel-release-bot | [npm](https://www.npmjs.com/package/turbo) · [home](https://turborepo.dev) |
-| `tw-animate-css` | 1.5.0 | MIT | Copyright (c) Luca Bosin | [npm](https://www.npmjs.com/package/tw-animate-css) · [home](https://github.com/Wombosvideo/tw-animate-css#readme) |
-| `typescript` | 7.1.2 | Apache-2.0 | Copyright (c) Microsoft Corp. | [npm](https://www.npmjs.com/package/typescript) · [home](https://www.typescriptlang.org/) |
-| `vite` | 8.4.6 | MIT | Copyright (c) Evan You | [npm](https://www.npmjs.com/package/vite) · [home](https://vite.dev) |
-| `vite-plugin-icons-spritesheet` | 3.1.0 | MIT | Copyright (c) alemtuzlak | [npm](https://www.npmjs.com/package/vite-plugin-icons-spritesheet) · [home](https://github.com/code-forge-io/vite-plugin-icons-spritesheet#readme) |
-| `vite-plugin-javascript-obfuscator` | 3.1.0 | MIT | Copyright (c) elmeet@163.com | [npm](https://www.npmjs.com/package/vite-plugin-javascript-obfuscator) · [home](https://github.com/elmeet/vite-plugin-javascript-obfuscator#readme) |
-| `vite-plugin-solid` | 2.11.17 | MIT | Copyright (c) Alexandre Mouton-Brady | [npm](https://www.npmjs.com/package/vite-plugin-solid) · [home](https://github.com/solidjs/solid-vite-plugin#readme) |
-| `vite-plugin-static-copy` | 4.1.1 | MIT | Copyright (c) sapphi-red (https://github.com/sapphi-red) | [npm](https://www.npmjs.com/package/vite-plugin-static-copy) · [home](https://github.com/sapphi-red/vite-plugin-static-copy#readme) |
-| `vscode-jsonrpc` | 10.0.2 | MIT | Copyright (c) Microsoft Corporation | [npm](https://www.npmjs.com/package/vscode-jsonrpc) · [home](https://github.com/microsoft/vscode-languageserver-node/tree/main/jsonrpc) |
-| `vscode-languageserver-types` | 3.18.6 | MIT | Copyright (c) Microsoft Corporation | [npm](https://www.npmjs.com/package/vscode-languageserver-types) · [home](https://github.com/microsoft/vscode-languageserver-node/tree/main/types) |
-| `world-atlas` | 2.0.2 | ISC | Copyright (c) Mike Bostock | [npm](https://www.npmjs.com/package/world-atlas) · [home](https://github.com/topojson/world-atlas#readme) |
-| `zod` | 4.6.7 | MIT | Copyright (c) Colin McDonnell | [npm](https://www.npmjs.com/package/zod) · [home](https://zod.dev) |
-| `zod-openapi` | 6.0.3 | MIT | Copyright (c) samchungy | [npm](https://www.npmjs.com/package/zod-openapi) · [home](https://github.com/samchungy/zod-openapi#readme) |
-| `zod-to-json-schema` | 3.25.2 | ISC | Copyright (c) Stefan Terdell | [npm](https://www.npmjs.com/package/zod-to-json-schema) · [home](https://github.com/StefanTerdell/zod-to-json-schema#readme) |
-
-Licence texts ship inside each package in `node_modules/<package>/LICENSE`. ZYRAXON's own code is under [ZSL-X](LICENSE).
+| `@actions/core` | 1.11.1 | MIT | Copyright 2019 GitHub | [npm](https://www.npmjs.com/package/@actions/core) · [home](https://github.com/actions/toolkit/tree/main/packages/core) |
+| `@actions/github` | 6.0.1 | MIT | Copyright 2019 GitHub | [npm](https://www.npmjs.com/package/@actions/github) · [home](https://github.com/actions/toolkit/tree/main/packages/github) |
+| `@agentclientprotocol/sdk` | 0.21.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@agentclientprotocol/sdk) · [home](https://github.com/agentclientprotocol/typescript-sdk#readme) |
+| `@ai-sdk/alibaba` | 1.0.17 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/alibaba) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/amazon-bedrock` | 4.0.112 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/amazon-bedrock) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/anthropic` | 3.0.82 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/anthropic) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/azure` | 3.0.88 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/azure) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/cerebras` | 2.0.41 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/cerebras) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/cohere` | 3.0.27 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/cohere) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/deepinfra` | 2.0.41 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/deepinfra) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/gateway` | 3.0.104 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/gateway) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/google` | 3.0.73 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/google) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/google-vertex` | 4.0.128 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/google-vertex) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/groq` | 3.0.31 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/groq) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/mistral` | 3.0.27 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/mistral) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/openai` | 3.0.48 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/openai) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/openai-compatible` | 2.0.37 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/openai-compatible) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/perplexity` | 3.0.26 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/perplexity) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/provider` | 3.0.8 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/provider) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/provider-utils` | 4.0.23 | Apache-2.0 | Copyright (c) the Apache-2.0 authors | [npm](https://www.npmjs.com/package/@ai-sdk/provider-utils) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/togetherai` | 2.0.41 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/togetherai) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/vercel` | 2.0.39 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/vercel) · [home](https://ai-sdk.dev/docs) |
+| `@ai-sdk/xai` | 3.0.102 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/@ai-sdk/xai) · [home](https://ai-sdk.dev/docs) |
+| `@astrojs/cloudflare` | 12.6.3 | MIT | Copyright (c) 2021 Fred K. Schott | [npm](https://www.npmjs.com/package/@astrojs/cloudflare) · [home](https://docs.astro.build/en/guides/integrations-guide/cloudflare/) |
+| `@astrojs/markdown-remark` | 6.3.1 | MIT | Copyright (c) 2021 Fred K. Schott | [npm](https://www.npmjs.com/package/@astrojs/markdown-remark) · [home](https://astro.build) |
+| `@astrojs/solid-js` | 5.1.0 | MIT | Copyright (c) 2021 Fred K. Schott | [npm](https://www.npmjs.com/package/@astrojs/solid-js) · [home](https://docs.astro.build/en/guides/integrations-guide/solid-js/) |
+| `@astrojs/starlight` | 0.34.3 | MIT | Copyright (c) 2023 [Astro contributors](https://github.com/withastro/starlight/graphs/contributors) | [npm](https://www.npmjs.com/package/@astrojs/starlight) · [home](https://starlight.astro.build) |
+| `@aws-sdk/client-athena` | 3.933.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@aws-sdk/client-athena) · [home](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-athena) |
+| `@aws-sdk/client-firehose` | 3.933.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@aws-sdk/client-firehose) · [home](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-firehose) |
+| `@aws-sdk/client-s3` | 3.1156.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@aws-sdk/client-s3) · [home](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-s3) |
+| `@aws-sdk/client-sts` | 3.782.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@aws-sdk/client-sts) · [home](https://github.com/aws/aws-sdk-js-v3/tree/main/clients/client-sts) |
+| `@aws-sdk/credential-providers` | 3.1057.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@aws-sdk/credential-providers) · [home](https://github.com/aws/aws-sdk-js-v3/tree/main/packages/credential-providers) |
+| `@clack/prompts` | 1.0.0-alpha.1 | MIT | Copyright (c) Nate Moore | [npm](https://www.npmjs.com/package/@clack/prompts) · [home](https://github.com/bombshell-dev/clack/tree/main/packages/prompts#readme) |
+| `@cloudflare/vite-plugin` | 1.15.2 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/@cloudflare/vite-plugin) · [home](https://github.com/cloudflare/workers-sdk/tree/main/packages/vite-plugin-cloudflare#readme) |
+| `@cloudflare/workers-types` | 4.20251008.0 | MIT OR Apache-2.0 | Copyright (c) the MIT OR Apache-2.0 authors | [npm](https://www.npmjs.com/package/@cloudflare/workers-types) · [home](https://github.com/cloudflare/workerd) |
+| `@corvu/drawer` | 0.2.4 | MIT | Copyright (c) 2023-2025 Jasmin Noetzli | [npm](https://www.npmjs.com/package/@corvu/drawer) · [home](https://corvu.dev) |
+| `@dnd-kit/abstract` | 0.5.0 | MIT | Copyright (c) 2021, Claudéric Demers | [npm](https://www.npmjs.com/package/@dnd-kit/abstract) · [home](https://github.com/clauderic/dnd-kit) |
+| `@dnd-kit/dom` | 0.5.0 | MIT | Copyright (c) 2021, Claudéric Demers | [npm](https://www.npmjs.com/package/@dnd-kit/dom) · [home](https://github.com/clauderic/dnd-kit) |
+| `@dnd-kit/helpers` | 0.5.0 | MIT | Copyright (c) 2021, Claudéric Demers | [npm](https://www.npmjs.com/package/@dnd-kit/helpers) · [home](https://github.com/clauderic/dnd-kit) |
+| `@dnd-kit/solid` | 0.5.0 | MIT | Copyright (c) 2021, Claudéric Demers | [npm](https://www.npmjs.com/package/@dnd-kit/solid) · [home](https://github.com/clauderic/dnd-kit) |
+| `@effect/opentelemetry` | 4.0.0-beta.83 | MIT | Copyright (c) 2023 Effectful Technologies Inc | [npm](https://www.npmjs.com/package/@effect/opentelemetry) · [home](https://effect.website) |
+| `@effect/platform-node` | 4.0.0-beta.83 | MIT | Copyright (c) 2023 Effectful Technologies Inc | [npm](https://www.npmjs.com/package/@effect/platform-node) · [home](https://effect.website) |
+| `@effect/platform-node-shared` | 4.0.0-beta.83 | MIT | Copyright (c) 2023 Effectful Technologies Inc | [npm](https://www.npmjs.com/package/@effect/platform-node-shared) · [home](https://effect.website) |
+| `@effect/sql-sqlite-bun` | 4.0.0-beta.83 | MIT | Copyright (c) 2023-present The Contributors | [npm](https://www.npmjs.com/package/@effect/sql-sqlite-bun) · [home](https://effect.website) |
+| `@ff-labs/fff-bun` | 0.9.4 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/@ff-labs/fff-bun) · [home](https://github.com/dmtrKovalenko/fff#readme) |
+| `@fontsource/ibm-plex-mono` | 5.2.5 | OFL-1.1 | copyright statement(s). | [npm](https://www.npmjs.com/package/@fontsource/ibm-plex-mono) · [home](https://fontsource.org/fonts/ibm-plex-mono) |
+| `@hono/standard-validator` | 0.2.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/@hono/standard-validator) · [home](https://github.com/honojs/middleware) |
+| `@ibm/plex` | 6.4.1 | OFL-1.1 | Copyright (c) the OFL-1.1 authors | [npm](https://www.npmjs.com/package/@ibm/plex) · [home](https://github.com/ibm/plex) |
+| `@jsx-email/all` | 2.2.3 | MIT | Copyright 2022 Bu Kinoshita and Zeno Rocha | [npm](https://www.npmjs.com/package/@jsx-email/all) · [home](https://jsx.email/docs/components/all) |
+| `@jsx-email/cli` | 1.4.3 | MIT | Copyright 2022 Bu Kinoshita and Zeno Rocha | [npm](https://www.npmjs.com/package/@jsx-email/cli) · [home](https://jsx.email/docs/core/cli) |
+| `@jsx-email/render` | 1.1.1 | MIT | Copyright 2022 Bu Kinoshita and Zeno Rocha | [npm](https://www.npmjs.com/package/@jsx-email/render) · [home](https://jsx.email/docs/core/render) |
+| `@kobalte/core` | 0.13.11 | MIT | Copyright (c) 2024 jer3m01 <jer3m01@jer3m01.com> | [npm](https://www.npmjs.com/package/@kobalte/core) · [home](https://github.com/kobaltedev/kobalte/tree/main/packages/core#readme) |
+| `@lydell/node-pty` | 1.2.0-beta.12 | MIT | Copyright (c) 2026 Simon Lydell | [npm](https://www.npmjs.com/package/@lydell/node-pty) · [home](git://github.com/lydell/node-pty) |
+| `@modelcontextprotocol/sdk` | 1.29.0 | MIT | Copyright (c) 2024 Anthropic, PBC | [npm](https://www.npmjs.com/package/@modelcontextprotocol/sdk) · [home](https://modelcontextprotocol.io) |
+| `@npmcli/arborist` | 9.4.0 | ISC | Copyright npm, Inc. | [npm](https://www.npmjs.com/package/@npmcli/arborist) · [home](https://github.com/npm/cli) |
+| `@npmcli/config` | 10.8.1 | ISC | Copyright (c) npm, Inc. | [npm](https://www.npmjs.com/package/@npmcli/config) · [home](https://github.com/npm/cli) |
+| `@octokit/auth-app` | 8.0.1 | MIT | Copyright (c) 2019 Octokit contributors | [npm](https://www.npmjs.com/package/@octokit/auth-app) · [home](github:octokit/auth-app.js) |
+| `@octokit/auth-oauth-device` | 8.0.3 | MIT | Copyright (c) 2021 Octokit contributors | [npm](https://www.npmjs.com/package/@octokit/auth-oauth-device) · [home](github:octokit/auth-oauth-device.js) |
+| `@octokit/graphql` | 9.0.2 | MIT | Copyright (c) 2018 Octokit contributors | [npm](https://www.npmjs.com/package/@octokit/graphql) · [home](github:octokit/graphql.js) |
+| `@octokit/rest` | 22.0.0 | MIT | Copyright (c) 2012 Cloud9 IDE, Inc. (Mike de Boer) | [npm](https://www.npmjs.com/package/@octokit/rest) · [home](github:octokit/rest.js) |
+| `@openauthjs/openauth` | 0.0.0-20250322224806 | unknown | Copyright (c) the unknown authors | [npm](https://www.npmjs.com/package/@openauthjs/openauth) |
+| `@openrouter/ai-sdk-provider` | 2.9.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@openrouter/ai-sdk-provider) · [home](https://github.com/OpenRouterTeam/ai-sdk-provider) |
+| `@opentelemetry/api` | 1.9.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/api) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/api) |
+| `@opentelemetry/api-logs` | 0.214.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/api-logs) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/api-logs) |
+| `@opentelemetry/context-async-hooks` | 2.6.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/context-async-hooks) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-context-async-hooks) |
+| `@opentelemetry/exporter-trace-otlp-http` | 0.214.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/exporter-trace-otlp-http) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/exporter-trace-otlp-http) |
+| `@opentelemetry/resources` | 2.6.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/resources) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-resources) |
+| `@opentelemetry/sdk-logs` | 0.214.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/sdk-logs) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/experimental/packages/sdk-logs) |
+| `@opentelemetry/sdk-metrics` | 2.6.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/sdk-metrics) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/sdk-metrics) |
+| `@opentelemetry/sdk-trace-base` | 2.6.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/sdk-trace-base) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-base) |
+| `@opentelemetry/sdk-trace-node` | 2.6.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@opentelemetry/sdk-trace-node) · [home](https://github.com/open-telemetry/opentelemetry-js/tree/main/packages/opentelemetry-sdk-trace-node) |
+| `@opentui/core` | 0.4.5 | MIT | Copyright (c) 2025 opentui | [npm](https://www.npmjs.com/package/@opentui/core) · [home](https://github.com/anomalyco/opentui) |
+| `@opentui/keymap` | 0.4.5 | MIT | Copyright (c) 2025 opentui | [npm](https://www.npmjs.com/package/@opentui/keymap) · [home](https://github.com/anomalyco/opentui) |
+| `@opentui/solid` | 0.4.5 | MIT | Copyright (c) 2025 opentui | [npm](https://www.npmjs.com/package/@opentui/solid) · [home](https://github.com/anomalyco/opentui) |
+| `@parcel/watcher` | 2.5.1 | MIT | Copyright (c) 2017-present Devon Govett | [npm](https://www.npmjs.com/package/@parcel/watcher) · [home](https://github.com/parcel-bundler/watcher) |
+| `@pierre/diffs` | 1.2.10 | apache-2.0 | copyright owner that is granting the License. | [npm](https://www.npmjs.com/package/@pierre/diffs) |
+| `@pierre/trees` | 1.0.0-beta.4 | apache-2.0 | copyright owner that is granting the License. | [npm](https://www.npmjs.com/package/@pierre/trees) |
+| `@planetscale/database` | 1.19.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@planetscale/database) · [home](https://github.com/planetscale/database-js#readme) |
+| `@playwright/mcp` | 0.0.83 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@playwright/mcp) · [home](https://playwright.dev) |
+| `@sentry/solid` | 10.36.0 | MIT | Copyright (c) 2024 Functional Software, Inc. dba Sentry | [npm](https://www.npmjs.com/package/@sentry/solid) · [home](https://github.com/getsentry/sentry-javascript/tree/master/packages/solid) |
+| `@shikijs/stream` | 4.2.0 | MIT | Copyright (c) 2021 Pine Wu | [npm](https://www.npmjs.com/package/@shikijs/stream) · [home](https://github.com/shikijs/shiki#readme) |
+| `@shikijs/transformers` | 3.9.2 | MIT | Copyright (c) 2021 Pine Wu | [npm](https://www.npmjs.com/package/@shikijs/transformers) · [home](https://github.com/shikijs/shiki#readme) |
+| `@silvia-odwyer/photon-node` | 0.3.4 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@silvia-odwyer/photon-node) · [home](https://silvia-odwyer.github.io/photon/) |
+| `@slack/bolt` | 3.22.0 | MIT | Copyright (c) 2016-2018 Robots & Pencils | [npm](https://www.npmjs.com/package/@slack/bolt) · [home](https://slack.dev/bolt-js) |
+| `@smithy/eventstream-codec` | 4.2.7 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@smithy/eventstream-codec) · [home](https://github.com/smithy-lang/smithy-typescript/tree/main/packages/eventstream-codec) |
+| `@smithy/util-utf8` | 4.2.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@smithy/util-utf8) · [home](https://github.com/smithy-lang/smithy-typescript/tree/main/packages/util-utf8) |
+| `@solid-primitives/active-element` | 2.1.3 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/active-element) · [home](https://primitives.solidjs.community/package/active-element) |
+| `@solid-primitives/audio` | 1.4.2 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/audio) · [home](https://primitives.solidjs.community/package/audio) |
+| `@solid-primitives/bounds` | 0.1.3 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/bounds) · [home](https://primitives.solidjs.community/package/bounds) |
+| `@solid-primitives/event-bus` | 1.1.2 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/event-bus) · [home](https://primitives.solidjs.community/package/event-bus) |
+| `@solid-primitives/event-listener` | 2.4.5 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/event-listener) · [home](https://primitives.solidjs.community/package/event-listener) |
+| `@solid-primitives/i18n` | 2.2.1 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/i18n) · [home](https://primitives.solidjs.community/package/i18n) |
+| `@solid-primitives/media` | 2.3.3 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/media) · [home](https://primitives.solidjs.community/package/media) |
+| `@solid-primitives/resize-observer` | 2.1.5 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/resize-observer) · [home](https://primitives.solidjs.community/package/resize-observer) |
+| `@solid-primitives/scheduled` | 1.5.3 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/scheduled) · [home](https://primitives.solidjs.community/package/scheduled) |
+| `@solid-primitives/scroll` | 2.1.3 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/scroll) · [home](https://primitives.solidjs.community/package/scroll) |
+| `@solid-primitives/storage` | 4.3.3 | MIT | Copyright (c) 2021 Solid Core Team | [npm](https://www.npmjs.com/package/@solid-primitives/storage) · [home](https://primitives.solidjs.community/package/storage) |
+| `@solid-primitives/timer` | 1.4.4 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/timer) · [home](https://primitives.solidjs.community/package/timer) |
+| `@solid-primitives/websocket` | 1.3.1 | MIT | Copyright (c) 2021 Solid Primitives Working Group | [npm](https://www.npmjs.com/package/@solid-primitives/websocket) · [home](https://primitives.solidjs.community/package/websocket) |
+| `@solidjs/meta` | 0.29.4 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/@solidjs/meta) · [home](https://github.com/solidjs/solid-meta) |
+| `@solidjs/router` | 0.15.4 | MIT | Copyright (c) 2020-2022 Ryan Carniato | [npm](https://www.npmjs.com/package/@solidjs/router) · [home](https://github.com/solidjs/solid-router#readme) |
+| `@solidjs/start` | 1.3.2 | MIT | Copyright (c) 2021 Ryan Carniato | [npm](https://www.npmjs.com/package/@solidjs/start) · [home](https://start.solidjs.com/) |
+| `@standard-schema/spec` | 1.0.0 | MIT | Copyright (c) 2024 Colin McDonnell | [npm](https://www.npmjs.com/package/@standard-schema/spec) · [home](https://standardschema.dev) |
+| `@stripe/stripe-js` | 8.6.1 | MIT | Copyright (c) 2017 Stripe | [npm](https://www.npmjs.com/package/@stripe/stripe-js) · [home](https://stripe.com/docs/js) |
+| `@tanstack/solid-query` | 5.91.4 | MIT | Copyright (c) 2021-present Tanner Linsley | [npm](https://www.npmjs.com/package/@tanstack/solid-query) · [home](https://tanstack.com/query) |
+| `@tanstack/solid-virtual` | 3.13.32 | MIT | Copyright (c) 2021-present Tanner Linsley | [npm](https://www.npmjs.com/package/@tanstack/solid-virtual) · [home](https://tanstack.com/virtual) |
+| `@thisbeyond/solid-dnd` | 0.7.5 | MIT | Copyright (c) 2021 Martin Pengelly-Phillips | [npm](https://www.npmjs.com/package/@thisbeyond/solid-dnd) · [home](https://github.com/thisbeyond/solid-dnd#readme) |
+| `@tsconfig/bun` | 1.0.11 | MIT | Copyright (c) Microsoft Corporation. | [npm](https://www.npmjs.com/package/@tsconfig/bun) · [home](https://github.com/tsconfig/bases) |
+| `@types/luxon` | 3.7.1 | MIT | Copyright (c) Microsoft Corporation. | [npm](https://www.npmjs.com/package/@types/luxon) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/luxon) |
+| `@types/react` | 18.0.25 | MIT | Copyright (c) Microsoft Corporation. | [npm](https://www.npmjs.com/package/@types/react) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react) |
+| `@types/ws` | 8.18.1 | MIT | Copyright (c) Microsoft Corporation. | [npm](https://www.npmjs.com/package/@types/ws) · [home](https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/ws) |
+| `@upstash/redis` | 1.38.0 | MIT | Copyright (c) 2021 Upstash, Inc. | [npm](https://www.npmjs.com/package/@upstash/redis) · [home](https://github.com/upstash/upstash-redis#readme) |
+| `@wonderwhy-er/desktop-commander` | unresolved | unknown | Copyright (c) the package authors | [npm](https://www.npmjs.com/package/@wonderwhy-er/desktop-commander) |
+| `@xenova/transformers` | 2.17.2 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/@xenova/transformers) · [home](https://github.com/xenova/transformers.js#readme) |
+| `@zip.js/zip.js` | 2.7.62 | BSD-3-Clause | Copyright (c) 2023, Gildas Lormeau | [npm](https://www.npmjs.com/package/@zip.js/zip.js) · [home](https://gildas-lormeau.github.io/zip.js) |
+| `@zyraxon/ecosystem` | 20.10.0 | unknown | Copyright (c) the unknown authors | [npm](https://www.npmjs.com/package/@zyraxon/ecosystem) |
+| `acorn` | 8.15.0 | MIT | Copyright (C) 2012-2022 by various contributors (see AUTHORS) | [npm](https://www.npmjs.com/package/acorn) · [home](https://github.com/acornjs/acorn) |
+| `ai` | 6.0.168 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/ai) · [home](https://ai-sdk.dev/docs) |
+| `ai-gateway-provider` | 3.1.2 | MIT | Copyright (c) 2025 Cloudflare, Inc. | [npm](https://www.npmjs.com/package/ai-gateway-provider) · [home](https://developers.cloudflare.com/ai-gateway/integrations/vercel-ai-sdk/) |
+| `astro` | 5.7.13 | MIT | Copyright (c) 2021 Fred K. Schott | [npm](https://www.npmjs.com/package/astro) · [home](https://astro.build) |
+| `aws4fetch` | 1.0.20 | MIT | Copyright 2018 Michael Hart (michael.hart.au@gmail.com) | [npm](https://www.npmjs.com/package/aws4fetch) · [home](https://github.com/mhart/aws4fetch) |
+| `bonjour-service` | 1.3.0 | MIT | Copyright (https://github.com/onlxltd/bonjour-service) (c) 2021 ON LX Limited | [npm](https://www.npmjs.com/package/bonjour-service) · [home](https://github.com/onlxltd/bonjour-service) |
+| `bun-pty` | 0.4.8 | MIT | Copyright (c) 2025 Dilip Thapa | [npm](https://www.npmjs.com/package/bun-pty) · [home](https://github.com/sursaone/bun-pty#readme) |
+| `chart.js` | 4.5.1 | MIT | Copyright (c) 2014-2024 Chart.js Contributors | [npm](https://www.npmjs.com/package/chart.js) · [home](https://www.chartjs.org) |
+| `chokidar` | 4.0.3 | MIT | Copyright (c) 2012 Paul Miller (https://paulmillr.com), Elan Shanker | [npm](https://www.npmjs.com/package/chokidar) · [home](https://github.com/paulmillr/chokidar) |
+| `chromium-bidi` | 159.0.8129-0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/chromium-bidi) · [home](https://github.com/GoogleChromeLabs/chromium-bidi) |
+| `clipboardy` | 4.0.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/clipboardy) · [home](sindresorhus/clipboardy) |
+| `cross-spawn` | 7.0.6 | MIT | Copyright (c) 2018 Made With MOXY Lda <hello@moxy.studio> | [npm](https://www.npmjs.com/package/cross-spawn) · [home](https://github.com/moxystudio/node-cross-spawn) |
+| `d3-geo` | 3.1.1 | ISC | Copyright 2010-2024 Mike Bostock | [npm](https://www.npmjs.com/package/d3-geo) · [home](https://d3js.org/d3-geo/) |
+| `d3-scale` | 4.0.2 | ISC | Copyright 2010-2021 Mike Bostock | [npm](https://www.npmjs.com/package/d3-scale) · [home](https://d3js.org/d3-scale/) |
+| `decimal.js` | 10.5.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/decimal.js) · [home](https://github.com/MikeMcl/decimal.js) |
+| `diff` | 8.0.2 | BSD-3-Clause | Copyright (c) 2009-2015, Kevin Decker <kpdecker@gmail.com> | [npm](https://www.npmjs.com/package/diff) · [home](git://github.com/kpdecker/jsdiff) |
+| `dompurify` | 3.3.1 | (MPL-2.0 OR Apache-2.0) | Copyright 2025 Dr.-Ing. Mario Heiderich, Cure53 | [npm](https://www.npmjs.com/package/dompurify) · [home](https://github.com/cure53/DOMPurify) |
+| `drizzle-orm` | 1.0.0-rc.2 | Apache-2.0 | Copyright (c) the Apache-2.0 authors | [npm](https://www.npmjs.com/package/drizzle-orm) · [home](https://orm.drizzle.team) |
+| `effect` | 4.0.0-beta.83 | MIT | Copyright (c) 2023 Effectful Technologies Inc | [npm](https://www.npmjs.com/package/effect) · [home](https://effect.website) |
+| `electron-context-menu` | 4.1.2 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/electron-context-menu) · [home](sindresorhus/electron-context-menu) |
+| `electron-log` | 5.4.4 | MIT | Copyright (c) 2016 Alexey Prokhorov | [npm](https://www.npmjs.com/package/electron-log) · [home](https://github.com/megahertz/electron-log#readme) |
+| `electron-store` | 11.0.2 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/electron-store) · [home](sindresorhus/electron-store) |
+| `electron-updater` | 6.8.9 | MIT | Copyright (c) 2015 Loopline Systems | [npm](https://www.npmjs.com/package/electron-updater) · [home](https://github.com/electron-userland/electron-builder) |
+| `electron-window-state` | 5.0.3 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/electron-window-state) · [home](mawie81/electron-window-state) |
+| `entities` | 7.0.1 | BSD-2-Clause | Copyright (c) Felix Böhm | [npm](https://www.npmjs.com/package/entities) · [home](https://github.com/fb55/entities) |
+| `flag-icons` | 7.5.0 | MIT | Copyright (c) 2013 Panayiotis Lipiridis | [npm](https://www.npmjs.com/package/flag-icons) · [home](https://github.com/lipis/flag-icons) |
+| `fuzzysort` | 3.1.0 | MIT | Copyright (c) 2018 Stephen Kamenar | [npm](https://www.npmjs.com/package/fuzzysort) · [home](https://github.com/farzher/fuzzysort) |
+| `ghostty-web` | 0.3.0 | MIT | Copyright (c) 2025 Coder | [npm](https://www.npmjs.com/package/ghostty-web) · [home](https://github.com/coder/ghostty-web#readme) |
+| `gitlab-ai-provider` | 6.11.1 | MIT | Copyright (c) 2011-present GitLab Inc. | [npm](https://www.npmjs.com/package/gitlab-ai-provider) · [home](https://gitlab.com/vglafirov/gitlab-ai-provider#readme) |
+| `glob` | 14.0.3 | BlueOak-1.0.0 | copyright in it. | [npm](https://www.npmjs.com/package/glob) · [home](git@github.com:isaacs/node-glob) |
+| `google-auth-library` | 10.5.0 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/google-auth-library) · [home](googleapis/google-auth-library-nodejs) |
+| `gray-matter` | 4.0.3 | MIT | Copyright (c) 2014-2018, Jon Schlinkert. | [npm](https://www.npmjs.com/package/gray-matter) · [home](https://github.com/jonschlinkert/gray-matter) |
+| `heap-snapshot-toolkit` | 1.1.3 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/heap-snapshot-toolkit) · [home](https://github.com/nolanlawson/heap-snapshot-toolkit#readme) |
+| `hono` | 4.10.7 | MIT | Copyright (c) 2021 - present, Yusuke Wada and Hono contributors | [npm](https://www.npmjs.com/package/hono) · [home](https://hono.dev) |
+| `hono-openapi` | 1.1.2 | MIT | Copyright (c) 2024 Rhinobase | [npm](https://www.npmjs.com/package/hono-openapi) · [home](https://github.com/rhinobase/hono-openapi) |
+| `htmlparser2` | 8.0.2 | MIT | Copyright 2010, 2011, Chris Winberry <chris@winberry.net>. All rights reserved. | [npm](https://www.npmjs.com/package/htmlparser2) · [home](git://github.com/fb55/htmlparser2) |
+| `i18n-iso-countries` | 7.14.0 | MIT | Copyright (c) 2016 widdix GmbH | [npm](https://www.npmjs.com/package/i18n-iso-countries) · [home](https://github.com/michaelwittig/node-i18n-iso-countries) |
+| `ignore` | 7.0.5 | MIT | Copyright (c) 2013 Kael Zhang <i@kael.me>, contributors | [npm](https://www.npmjs.com/package/ignore) · [home](git@github.com:kaelzhang/node-ignore) |
+| `immer` | 11.1.4 | MIT | Copyright (c) 2017 Michel Weststrate | [npm](https://www.npmjs.com/package/immer) · [home](https://github.com/immerjs/immer#readme) |
+| `jose` | 6.0.11 | MIT | Copyright (c) 2018 Filip Skokan | [npm](https://www.npmjs.com/package/jose) · [home](https://github.com/panva/jose) |
+| `js-base64` | 3.7.7 | BSD-3-Clause | Copyright (c) 2014, Dan Kogai | [npm](https://www.npmjs.com/package/js-base64) · [home](https://github.com/dankogai/js-base64) |
+| `jsonc-parser` | 3.3.1 | MIT | Copyright (c) Microsoft | [npm](https://www.npmjs.com/package/jsonc-parser) · [home](https://github.com/microsoft/node-jsonc-parser) |
+| `katex` | 0.16.27 | MIT | Copyright (c) 2013-2020 Khan Academy and other contributors | [npm](https://www.npmjs.com/package/katex) · [home](https://katex.org) |
+| `lang-map` | 0.4.0 | MIT | Copyright (c) 2014-2015, Jon Schlinkert. | [npm](https://www.npmjs.com/package/lang-map) · [home](https://github.com/jonschlinkert/lang-map) |
+| `luxon` | 3.6.1 | MIT | Copyright 2019 JS Foundation and other contributors | [npm](https://www.npmjs.com/package/luxon) · [home](https://github.com/moment/luxon) |
+| `marked` | 17.0.6 | MIT | Copyright (c) 2018+, MarkedJS (https://github.com/markedjs/) | [npm](https://www.npmjs.com/package/marked) · [home](https://marked.js.org) |
+| `marked-katex-extension` | 5.1.6 | MIT | Copyright (c) 2021 @markedjs | [npm](https://www.npmjs.com/package/marked-katex-extension) · [home](https://github.com/UziTech/marked-katex-extension#readme) |
+| `marked-shiki` | 1.2.1 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/marked-shiki) · [home](https://github.com/bent10/marked-extensions/tree/main/packages/shiki) |
+| `mime-types` | 3.0.2 | MIT | Copyright (c) 2014 Jonathan Ong <me@jongleberry.com> | [npm](https://www.npmjs.com/package/mime-types) · [home](jshttp/mime-types) |
+| `minimatch` | 10.2.5 | BlueOak-1.0.0 | copyright in it. | [npm](https://www.npmjs.com/package/minimatch) · [home](git@github.com:isaacs/minimatch) |
+| `monaco-editor` | 0.57.0 | MIT | Copyright (c) 2016 - present Microsoft Corporation | [npm](https://www.npmjs.com/package/monaco-editor) · [home](https://github.com/microsoft/monaco-editor) |
+| `morphdom` | 2.7.8 | MIT | Copyright (c) Patrick Steele-Idem <pnidem@gmail.com> (psteeleidem.com) | [npm](https://www.npmjs.com/package/morphdom) · [home](https://github.com/patrick-steele-idem/morphdom) |
+| `motion` | 12.34.5 | MIT | Copyright (c) 2024 [Motion](https://motion.dev) B.V. | [npm](https://www.npmjs.com/package/motion) · [home](https://github.com/motiondivision/motion) |
+| `motion-dom` | 12.34.3 | MIT | Copyright (c) 2024 [Motion](https://motion.dev) B.V. | [npm](https://www.npmjs.com/package/motion-dom) · [home](https://github.com/motiondivision/motion) |
+| `motion-utils` | 12.29.2 | MIT | Copyright (c) 2024 [Motion](https://motion.dev) B.V. | [npm](https://www.npmjs.com/package/motion-utils) · [home](https://github.com/motiondivision/motion) |
+| `msedge-tts` | 2.0.7 | MIT | Copyright (c) 2023 Migushthe2nd | [npm](https://www.npmjs.com/package/msedge-tts) · [home](https://github.com/Migushthe2nd/MsEdgeTTS) |
+| `nitro` | 3.0.1-alpha.1 | MIT | Copyright (c) Pooya Parsa <pooya@pi0.io> and Nitro contributors | [npm](https://www.npmjs.com/package/nitro) · [home](https://nitro.build) |
+| `npm-package-arg` | 13.0.2 | ISC | Copyright (c) npm, Inc. | [npm](https://www.npmjs.com/package/npm-package-arg) · [home](https://github.com/npm/npm-package-arg) |
+| `opentui-spinner` | 0.0.7 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/opentui-spinner) · [home](https://github.com/msmps/opentui-spinner) |
+| `pacote` | 21.5.1 | ISC | Copyright (c) Isaac Z. Schlueter, Kat Marchán, npm, Inc., and Contributors | [npm](https://www.npmjs.com/package/pacote) · [home](https://github.com/npm/pacote) |
+| `partial-json` | 0.1.7 | MIT | Copyright (c) 2023 Promplate Dev Team | [npm](https://www.npmjs.com/package/partial-json) · [home](https://promplate.dev/partial-json-parser) |
+| `peerjs` | 1.5.5 | MIT | Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com | [npm](https://www.npmjs.com/package/peerjs) · [home](https://peerjs.com) |
+| `playwright` | 1.64.0-alpha-1790635538000 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/playwright) · [home](https://playwright.dev) |
+| `playwright-core` | 1.64.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/playwright-core) · [home](https://playwright.dev) |
+| `postgres` | 3.4.7 | Unlicense | Copyright (c) the Unlicense authors | [npm](https://www.npmjs.com/package/postgres) · [home](https://github.com/porsager/postgres) |
+| `prettier` | 3.9.10 | MIT | Copyright © James Long and contributors | [npm](https://www.npmjs.com/package/prettier) · [home](https://prettier.io) |
+| `react` | 18.2.0 | MIT | Copyright (c) Facebook, Inc. and its affiliates. | [npm](https://www.npmjs.com/package/react) · [home](https://reactjs.org/) |
+| `rehype-autolink-headings` | 7.1.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/rehype-autolink-headings) · [home](rehypejs/rehype-autolink-headings) |
+| `remeda` | 2.26.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/remeda) · [home](https://remedajs.com/) |
+| `remend` | 1.3.0 | Apache-2.0 | Copyright 2023 Vercel, Inc. | [npm](https://www.npmjs.com/package/remend) · [home](https://streamdown.ai/docs/termination) |
+| `semver` | 7.8.5 | ISC | Copyright (c) Isaac Z. Schlueter and Contributors | [npm](https://www.npmjs.com/package/semver) · [home](https://github.com/npm/node-semver) |
+| `shiki` | 4.2.0 | MIT | Copyright (c) 2021 Pine Wu | [npm](https://www.npmjs.com/package/shiki) · [home](https://github.com/shikijs/shiki#readme) |
+| `solid-js` | 1.9.10 | MIT | Copyright (c) 2016-2025 Ryan Carniato | [npm](https://www.npmjs.com/package/solid-js) · [home](https://solidjs.com) |
+| `solid-list` | 0.3.0 | MIT | Copyright (c) 2023-2024 Jasmin Noetzli | [npm](https://www.npmjs.com/package/solid-list) · [home](https://corvu.dev/docs/utilities/list) |
+| `solid-presence` | 0.2.0 | MIT | Copyright (c) 2023-2025 Jasmin Noetzli | [npm](https://www.npmjs.com/package/solid-presence) · [home](https://corvu.dev/docs/utilities/presence) |
+| `solid-stripe` | 0.8.1 | MIT | Copyright (c) 2022 Robert Soriano | [npm](https://www.npmjs.com/package/solid-stripe) · [home](https://github.com/wobsoriano/solid-stripe#readme) |
+| `sql.js` | 1.14.1 | MIT | Copyright (c) 2017 sql.js authors (see AUTHORS) | [npm](https://www.npmjs.com/package/sql.js) · [home](http://github.com/sql-js/sql.js) |
+| `sst` | 4.17.2 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/sst) · [home](https://github.com/anomalyco/sst) |
+| `stripe` | 18.0.0 | MIT | Copyright (C) 2011 Ask Bjørn Hansen | [npm](https://www.npmjs.com/package/stripe) · [home](https://github.com/stripe/stripe-node) |
+| `tailwindcss` | 4.1.11 | MIT | Copyright (c) Tailwind Labs, Inc. | [npm](https://www.npmjs.com/package/tailwindcss) · [home](https://tailwindcss.com) |
+| `toolbeam-docs-theme` | 0.4.8 | MIT | Copyright (c) 2025 SST | [npm](https://www.npmjs.com/package/toolbeam-docs-theme) |
+| `topojson-client` | 3.1.0 | ISC | Copyright 2012-2019 Michael Bostock | [npm](https://www.npmjs.com/package/topojson-client) · [home](https://github.com/topojson/topojson-client) |
+| `tree-sitter-bash` | 0.25.0 | MIT | Copyright (c) 2017 Max Brunsfeld | [npm](https://www.npmjs.com/package/tree-sitter-bash) · [home](https://github.com/tree-sitter/tree-sitter-bash) |
+| `tree-sitter-powershell` | 0.25.10 | MIT | Copyright (c) 2023 Airbus CERT | [npm](https://www.npmjs.com/package/tree-sitter-powershell) |
+| `turndown` | 7.2.0 | MIT | Copyright (c) 2017 Dom Christie | [npm](https://www.npmjs.com/package/turndown) · [home](https://github.com/mixmark-io/turndown) |
+| `typescript` | 6.0.3 | Apache-2.0 | Copyright (c) the Apache-2.0 authors | [npm](https://www.npmjs.com/package/typescript) · [home](https://www.typescriptlang.org/) |
+| `venice-ai-sdk-provider` | 2.1.1 | Apache-2.0 | copyright notice that is included in or attached to the work | [npm](https://www.npmjs.com/package/venice-ai-sdk-provider) · [home](https://github.com/dpuyosa/venice-ai-sdk-provider) |
+| `vite` | 7.1.4 | MIT | Copyright (c) 2019-present, VoidZero Inc. and Vite contributors | [npm](https://www.npmjs.com/package/vite) · [home](https://vite.dev) |
+| `vscode-jsonrpc` | 8.2.1 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/vscode-jsonrpc) · [home](https://github.com/Microsoft/vscode-languageserver-node) |
+| `vscode-languageserver-types` | 3.17.5 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/vscode-languageserver-types) · [home](https://github.com/Microsoft/vscode-languageserver-node) |
+| `web-tree-sitter` | 0.25.10 | MIT | Copyright (c) 2018-2024 Max Brunsfeld | [npm](https://www.npmjs.com/package/web-tree-sitter) · [home](https://github.com/tree-sitter/tree-sitter) |
+| `which` | 6.0.1 | ISC | Copyright (c) Isaac Z. Schlueter and Contributors | [npm](https://www.npmjs.com/package/which) · [home](https://github.com/npm/node-which) |
+| `world-atlas` | 2.0.2 | ISC | Copyright 2013-2019 Michael Bostock | [npm](https://www.npmjs.com/package/world-atlas) · [home](https://github.com/topojson/world-atlas) |
+| `ws` | 8.21.3 | MIT | Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com> | [npm](https://www.npmjs.com/package/ws) · [home](https://github.com/websockets/ws) |
+| `xdg-basedir` | 5.1.0 | MIT | Copyright (c) the MIT authors | [npm](https://www.npmjs.com/package/xdg-basedir) · [home](sindresorhus/xdg-basedir) |
+| `yargs` | 18.0.0 | MIT | Copyright 2010 James Halliday (mail@substack.net); Modified work Copyright 2014 Contributors (ben@npmjs.com) | [npm](https://www.npmjs.com/package/yargs) · [home](https://yargs.js.org/) |
+| `zod` | 4.1.8 | MIT | Copyright (c) 2025 Colin McDonnell | [npm](https://www.npmjs.com/package/zod) · [home](https://zod.dev) |

@@ -1,4 +1,4 @@
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { splitDiagramLines } from "./text-lines.js"
 
 export { parseDiagramTextLines, splitDiagramLines } from "./text-lines.js"

@@ -5,7 +5,7 @@ import { Context, Effect, Layer } from "effect"
 import * as os from "os"
 import { spawn } from "node:child_process"
 import { existsSync } from "node:fs"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 import { join } from "node:path"
 import { Config } from "@/config/config"
 

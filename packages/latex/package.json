@@ -14,12 +14,12 @@
     "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {
-    "@zyraxon-ai/plugin": "workspace:*",
     "@opentui/core": "catalog:",
-    "string-width": "catalog:"
+    "@zyraxon-ai/own-string-width": "workspace:*",
+    "@zyraxon-ai/plugin": "workspace:*"
   },
   "devDependencies": {
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:"
-      }
+  }
 }

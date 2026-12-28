@@ -6,7 +6,13 @@ import { Script } from "@zyraxon-ai/script"
 import { $ } from "bun"
 import { fileURLToPath } from "url"
 
-console.log("=== publishing ===\n")
+// The test workflow sets ZYRAXON_NPM_DRY_RUN=1 to build every tarball without
+// uploading one. npm_config_dry_run reaches the publish scripts this file
+// spawns, so their own `npm publish` calls stay dry as well.
+const dryRun = process.env.ZYRAXON_NPM_DRY_RUN === "1"
+if (dryRun) process.env.npm_config_dry_run = "1"
+
+console.log(dryRun ? "=== publishing (dry run, nothing is uploaded) ===\n" : "=== publishing ===\n")
 
 const dir = fileURLToPath(new URL("..", import.meta.url))
 process.chdir(dir)
@@ -65,7 +71,7 @@ for (const dir of [
   "packages/effect-sqlite-node",
   "packages/http-recorder",
 ]) {
-  await $`npm publish --access public --tag ${Script.channel}`.cwd(dir)
+  await $`npm ${["publish", "--access", "public", "--tag", Script.channel, ...(dryRun ? ["--dry-run"] : [])]}`.cwd(dir)
 }
 
 if (Script.release) {

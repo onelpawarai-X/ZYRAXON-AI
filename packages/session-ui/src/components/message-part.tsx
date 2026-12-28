@@ -16,7 +16,7 @@ import {
   type ComponentProps,
 } from "solid-js"
 import { createStore } from "solid-js/store"
-import stripAnsi from "strip-ansi"
+import stripAnsi from "@zyraxon-ai/own-strip-ansi"
 import { Dynamic } from "solid-js/web"
 import {
   AgentPart,

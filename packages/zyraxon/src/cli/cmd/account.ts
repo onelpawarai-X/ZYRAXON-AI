@@ -7,7 +7,7 @@ import { Account } from "@/account/account"
 import { AccountID, OrgID, PollExpired, type PollResult, type AccountError } from "@/account/schema"
 import { effectCmd } from "../effect-cmd"
 import * as Prompt from "../effect/prompt"
-import open from "open"
+import open from "@zyraxon-ai/own-open"
 
 const openBrowser = (url: string) => Effect.promise(() => open(url).catch(() => undefined))
 

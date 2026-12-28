@@ -24,7 +24,7 @@ beforeAll(() => {
           key: request.headers.get("x-session-api-key") ?? "",
           auth: request.headers.get("authorization") ?? "",
         }
-        return srv.upgrade(request) ? undefined : new Response("no", { status: 400 })
+        return srv.upgrade(request, { data: undefined }) ? undefined : new Response("no", { status: 400 })
       }
       if (url.pathname.endsWith("/events/search")) {
         const desc = url.searchParams.get("sort_order") === "TIMESTAMP_DESC"

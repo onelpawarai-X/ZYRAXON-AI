@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import stringWidth from "string-width"
+import stringWidth from "@zyraxon-ai/own-string-width"
 import { spatialPathClaim } from "../core/spatial.js"
 import { expectDiagram } from "../test/diagram.js"
 import { renderStateDiagram } from "./diagram.js"
