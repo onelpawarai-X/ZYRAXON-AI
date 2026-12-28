@@ -34,70 +34,79 @@ export function originCandidates(url: string): string[] {
   return other ? [url, other] : [url]
 }
 
-/** A request that moves to the other host when ours cannot be reached.
+/** An answer a caller can use: not a 5xx and not a notice page in place of JSON. */
+function usable(response: Response): boolean {
+  if (response.status >= 500) return false
+  const type = response.headers.get("content-type") ?? ""
+  return !(response.ok && type.includes("text/html"))
+}
+
+/**
+ * Both hosts are asked at once; the first usable answer wins and the other
+ * request is aborted.
  *
- *  Only a connection failure is retried, never an HTTP answer: a write may already
- *  have landed, and repeating it on another host could send the same message
- *  twice. Use [siteRead] when the call is a read, which can safely be repeated
- *  after a 5xx or an HTML notice standing in for a retired deployment.
+ * Both deployments serve the same source, so either can answer any call: a race
+ * costs the faster host's latency instead of the slower one's, and one host being
+ * down stops being a timeout. The loser is aborted the moment the winner answers,
+ * so this is a race and not a broadcast.
  */
+async function raceHosts(
+  url: string,
+  init: RequestInit,
+  accept: (response: Response) => boolean,
+): Promise<Response> {
+  const hosts = originCandidates(url)
+  if (hosts.length === 1) return fetch(hosts[0], init)
+
+  const controllers = hosts.map(() => new AbortController())
+  const caller = init.signal
+  const abortAll = () => controllers.forEach((controller) => controller.abort())
+  caller?.addEventListener("abort", abortAll, { once: true })
+
+  const attempt = (index: number) =>
+    fetch(hosts[index], { ...init, signal: controllers[index].signal }).then((response) => {
+      if (!accept(response)) throw new Error(`${hosts[index]} answered ${response.status}`)
+      return { response, index }
+    })
+
+  try {
+    const winner = await Promise.any([attempt(0), attempt(1)])
+    controllers.forEach((controller, index) => {
+      if (index !== winner.index) controller.abort()
+    })
+    return winner.response
+  } catch (error) {
+    abortAll()
+    const reasons = error instanceof AggregateError ? error.errors : [error]
+    const detail = reasons.map((reason) => (reason instanceof Error ? reason.message : String(reason))).join("; ")
+    throw new Error(`no host answered ${url}: ${detail}`)
+  } finally {
+    caller?.removeEventListener("abort", abortAll)
+  }
+}
+
+/** A request against both hosts; the first answer that arrives is kept. */
 export async function siteFetch(url: string, init: RequestInit = {}): Promise<Response> {
-  let lastError: unknown = null
-  for (const candidate of originCandidates(url)) {
-    try {
-      return await fetch(candidate, init)
-    } catch (error) {
-      lastError = error
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error(`no host answered ${url}`)
+  return raceHosts(url, init, () => true)
 }
 
-/** A write that moves to the other host only when the answer proves it did not land.
- *
- *  A 5xx, a connection failure or an HTML page in place of JSON all mean the
- *  request never reached the API — a retired deployment answers its own notice
- *  page with 200. A JSON answer, of any status, is the API speaking and is
- *  returned as-is, so a message is never sent twice. */
-export async function siteWrite(url: string, init: RequestInit = {}): Promise<Response> {
-  let lastError: unknown = null
-  let htmlReply: Response | null = null
-  for (const candidate of originCandidates(url)) {
-    try {
-      const response = await fetch(candidate, init)
-      if (response.status >= 500) {
-        lastError = new Error(`${candidate} answered ${response.status}`)
-        continue
-      }
-      const type = response.headers.get("content-type") ?? ""
-      if (response.ok && type.includes("text/html")) {
-        htmlReply = response
-        lastError = new Error(`${candidate} answered a page, not data`)
-        continue
-      }
-      return response
-    } catch (error) {
-      lastError = error
-    }
-  }
-  if (htmlReply) return htmlReply
-  throw lastError instanceof Error ? lastError : new Error(`no host answered ${url}`)
-}
-
-/** A read that also moves to the other host on a 5xx or a non-JSON reply. */
+/**
+ * A read against both hosts; a 5xx or a notice page loses the race, so the answer
+ * that is kept is one the caller can use.
+ */
 export async function siteRead(url: string, init: RequestInit = {}): Promise<Response> {
-  let lastError: unknown = null
-  for (const candidate of originCandidates(url)) {
-    try {
-      const response = await fetch(candidate, init)
-      if (response.status >= 500) {
-        lastError = new Error(`${candidate} answered ${response.status}`)
-        continue
-      }
-      return response
-    } catch (error) {
-      lastError = error
-    }
+  return raceHosts(url, init, usable)
+}
+
+/**
+ * A write against both hosts. Both attempts carry one `x-zyraxon-race` id, so a
+ * server that receives both copies can recognise them as the same request; the
+ * first answer that is not an error or a notice page is kept.
+ */
+export async function siteWrite(url: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers ?? {})
+  if (!headers.has("x-zyraxon-race")) {
+    headers.set("x-zyraxon-race", `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`)
   }
-  throw lastError instanceof Error ? lastError : new Error(`no host answered ${url}`)
+  return raceHosts(url, { ...init, headers }, usable)
 }

@@ -37,6 +37,7 @@ import { Process } from "@/util/process"
 import { parseGitHubRemote } from "@/util/repository"
 import { Effect } from "effect"
 import { extractResponseText, formatPromptTooLargeError } from "./github.shared"
+import { siteFetch } from "@zyraxon/core/site-origins"
 
 type GitHubAuthor = {
   login: string
@@ -323,7 +324,10 @@ export const githubInstall = Effect.fn("Cli.github.install")(function* () {
         s.stop("Installed GitHub app")
 
         async function getInstallation() {
-          return await fetch(`https://zyraxonaix.lovable.app/get_github_app_installation?owner=${app.owner}&repo=${app.repo}`)
+          // Both hosts are tried at once; the faster answer is the one used.
+          return await siteFetch(
+            `https://zyraxonaix.lovable.app/get_github_app_installation?owner=${app.owner}&repo=${app.repo}`,
+          )
             .then((res) => res.json())
             .then((data) => data.installation)
         }
