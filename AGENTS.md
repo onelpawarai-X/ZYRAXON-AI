@@ -363,8 +363,10 @@ wrong. Fix the copy.
   are contained to those two orphans and are not a release blocker.
 - `release-npm-vscode-test.yml` builds without publishing only because
   `script/publish.ts` honours `ZYRAXON_NPM_DRY_RUN=1`; before that flag existed
-  the "test" workflow ran a real `npm publish` and published 20.7.0. Publishing
-  npm still needs an `NPM_TOKEN` secret, which is currently unset.
+  the "test" workflow ran a real `npm publish`. The publishing workflow itself is
+  configured and has shipped: it passed its publish step on 2026-12-20 and put
+  20.7.0 on npm, so `NPM_TOKEN`, `VSCE_PAT` and `OPENVSX_TOKEN` all work. A test
+  run fails with ENEEDAUTH because that workflow deliberately passes no token.
 - `playwright-base/` is a 79 MB vendored copy of the Playwright monorepo (3133
   files). Anything that links it through `file:` is fragile; keep such a
   dependency only while a source file actually imports it.
