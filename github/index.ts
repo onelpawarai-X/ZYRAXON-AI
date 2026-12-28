@@ -365,7 +365,7 @@ function useIssueId() {
 }
 
 function useShareUrl() {
-  return isMock() ? "https://dev.zyraxonai.lovable.app" : "https://zyraxonaix.lovable.app"
+  return isMock() ? "https://dev.zyraxonaix.lovable.app" : "https://zyraxonaix.lovable.app"
 }
 
 async function getAccessToken() {
@@ -376,7 +376,7 @@ async function getAccessToken() {
 
   let response
   if (isMock()) {
-    response = await fetch("https://api.zyraxonai.lovable.app/exchange_github_app_token_with_pat", {
+    response = await fetch("https://api.zyraxonaix.lovable.app/exchange_github_app_token_with_pat", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${useEnvMock().mockToken}`,
@@ -385,7 +385,7 @@ async function getAccessToken() {
     })
   } else {
     const oidcToken = await core.getIDToken("zyraxon-github-action")
-    response = await fetch("https://api.zyraxonai.lovable.app/exchange_github_app_token", {
+    response = await fetch("https://api.zyraxonaix.lovable.app/exchange_github_app_token", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${oidcToken}`,

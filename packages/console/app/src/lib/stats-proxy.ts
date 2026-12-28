@@ -14,7 +14,7 @@ export async function statsProxy(evt: APIEvent) {
 
   const targetUrl = new URL(req.url)
   targetUrl.protocol = "https:"
-  targetUrl.hostname = Resource.App.stage === "production" ? "stats.zyraxonai.lovable.app" : "stats.dev.zyraxonai.lovable.app"
+  targetUrl.hostname = Resource.App.stage === "production" ? "stats.zyraxonaix.lovable.app" : "stats.dev.zyraxonaix.lovable.app"
   targetUrl.port = ""
 
   if (

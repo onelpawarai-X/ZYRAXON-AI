@@ -692,7 +692,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen ju jep qasje te një grup i modeleve të optimizuara të besueshme për agjentë kodimi.",
   "provider.connect.zyraxonZen.line2": "Me një çelës API merrni modele si Claude, GPT, Gemini, GLM e më shumë.",
   "provider.connect.zyraxonZen.visit.prefix": "Vizitoni ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " për çelësin tuaj.",
   "provider.connect.oauth.code.visit.prefix": "Vizitoni ",
   "provider.connect.oauth.code.visit.link": "këtë lidhje",

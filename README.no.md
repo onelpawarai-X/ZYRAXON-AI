@@ -138,7 +138,7 @@ Hvis du jobber med et prosjekt som er relatert til ZYRAXON og bruker "ZYRAXON" s
 | Author | **onelpawarai** |
 | Based in | Bangladesh · operating globally |
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
-| Website | [zyraxonai.lovable.app](https://zyraxonaix.lovable.app/) |
+| Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
 | Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |

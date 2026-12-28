@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen vă oferă acces la un set organizat de modele optimizate de încredere pentru agenți de codare.",
   "provider.connect.zyraxonZen.line2": "Cu o singură cheie API, veți avea acces la modele precum Claude, GPT, Gemini, GLM și multe altele.",
   "provider.connect.zyraxonZen.visit.prefix": "Vizita",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "pentru a vă colecta cheia API.",
   "provider.connect.oauth.code.visit.prefix": "Vizita",
   "provider.connect.oauth.code.visit.link": "acest link",

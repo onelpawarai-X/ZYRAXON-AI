@@ -101,7 +101,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
 
   meta = {
     description = "The open source coding agent";
-    homepage = "https://zyraxonai.lovable.app";
+    homepage = "https://zyraxonaix.lovable.app";
     license = lib.licenses.free;  # ZSL-X: Free for all uses including commercial
     mainProgram = "zyraxon";
     inherit (node_modules.meta) platforms;

@@ -1395,7 +1395,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen আপনাকে কোডিং এজেন্টের জন্য নির্ভরযোগ্য অনুকূলিত মডেলের বাছাই করা সেটে প্রবেশাধিকার দেয়।",
   "provider.connect.zyraxonZen.line2": "একটি মাত্র API key দিয়ে আপনি Claude, GPT, Gemini, GLM ও আরও মডেল পাবেন।",
   "provider.connect.zyraxonZen.visit.prefix": "আপনার API key নিতে ভিজিট করুন ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "",
   "provider.connect.oauth.code.visit.prefix": "ভিজিট করুন ",
   "provider.connect.oauth.code.visit.link": "এই লিংকে",

@@ -588,7 +588,7 @@ function addSpeechRecognitionHeaders(value: string, headers: Record<string, any>
   if (!value || !URL.canParse(value)) return
   const url = new URL(value)
   const isCloudAgent = url.hostname.includes("zyraxon-pro-x.lovable.app") ||
-    url.hostname.includes("zyraxonai.lovable.app")
+    url.hostname.includes("zyraxonaix.lovable.app")
   if (!isCloudAgent) return
 
   // Allow microphone access

@@ -69,7 +69,7 @@ export default function Home() {
               <span>
                 <span>curl -fsSL </span>
                 <span data-slot="protocol">https://</span>
-                <span data-slot="highlight">zyraxonai.lovable.app/install</span>
+                <span data-slot="highlight">zyraxonaix.lovable.app/install</span>
                 <span> | bash</span>
               </span>
               <CopyStatus />

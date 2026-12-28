@@ -86,7 +86,7 @@ export default function TermsOfService() {
               <p>
                 We are constantly trying to improve our Services, so these Terms may need to change along with our
                 Services. We reserve the right to change the Terms at any time, but if we do, we will place a notice on
-                our site located at zyraxonai.lovable.app, send you an email, and/or notify you by some other means.
+                our site located at zyraxonaix.lovable.app, send you an email, and/or notify you by some other means.
               </p>
 
               <p>

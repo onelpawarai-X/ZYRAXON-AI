@@ -125,7 +125,7 @@ export default function Download() {
                 onClick={handleCopyClick("curl -fsSL https://zyraxonaix.lovable.app/install | bash")}
               >
                 <code>
-                  curl -fsSL https://<strong>zyraxonai.lovable.app/install</strong> | bash
+                  curl -fsSL https://<strong>zyraxonaix.lovable.app/install</strong> | bash
                 </code>
                 <CopyStatus />
               </button>

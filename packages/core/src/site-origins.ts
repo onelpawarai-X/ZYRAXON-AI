@@ -13,7 +13,7 @@
  */
 
 export const PRIMARY_ORIGIN = "https://zyraxonaix.lovable.app"
-export const ALTERNATE_ORIGIN = "https://zyraxonai.lovable.app"
+export const ALTERNATE_ORIGIN = "https://zyraxonaix.lovable.app"
 export const SITE_ORIGINS: readonly string[] = [PRIMARY_ORIGIN, ALTERNATE_ORIGIN]
 
 /** The same URL on the other host, or null when it is not one of ours. */

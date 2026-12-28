@@ -148,7 +148,7 @@ export const dict: Record<string, string> = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON Zen 讓您可以存取一組針對編碼代理精心策劃的可靠最佳化模型。",
   "provider.connect.zyraxonZen.line2": "使用單一 API 金鑰，您就可以存取 Claude、GPT、Gemini、GLM 等模型。",
   "provider.connect.zyraxonZen.visit.prefix": "訪問",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "收集您的 API 金鑰。",
   "provider.connect.oauth.code.visit.prefix": "訪問",
   "provider.connect.oauth.code.visit.link": "這個連結",

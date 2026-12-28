@@ -102,7 +102,7 @@ if (!(root instanceof HTMLElement) && import.meta.env.DEV) {
 }
 
 const getCurrentUrl = () => {
-  if (location.hostname.includes("zyraxonai.lovable.app")) return "http://localhost:4096"
+  if (location.hostname.includes("zyraxonaix.lovable.app")) return "http://localhost:4096"
   if (import.meta.env.DEV)
     return `http://${import.meta.env.VITE_ZYRAXON_SERVER_HOST ?? "localhost"}:${import.meta.env.VITE_ZYRAXON_SERVER_PORT ?? "4096"}`
   // A production build served from a static host has no backend on its own

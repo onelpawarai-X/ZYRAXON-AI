@@ -142,7 +142,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line1": "ZYRAXON जेन आपको कोडिंग एजेंटों के लिए विश्वसनीय अनुकूलित मॉडल के एक क्यूरेट सेट तक पहुंच प्रदान करता है।",
   "provider.connect.zyraxonZen.line2": "एक एकल एपीआई कुंजी के साथ आपको क्लाउड, जीपीटी, मिथुन, जीएलएम और अधिक जैसे मॉडलों तक पहुंच मिलेगी।",
   "provider.connect.zyraxonZen.visit.prefix": "यात्रा",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": "अपने एपीआई कुंजी इकट्ठा करने के लिए।",
   "provider.connect.oauth.code.visit.prefix": "यात्रा",
   "provider.connect.oauth.code.visit.link": "यह लिंक",

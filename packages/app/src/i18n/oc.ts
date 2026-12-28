@@ -153,7 +153,7 @@ export const dict = {
   "provider.connect.zyraxonZen.line2":
     "Amb una sola clau API, tenètz accès als modèls Claude, GPT, Gemini, GLM e mai.",
   "provider.connect.zyraxonZen.visit.prefix": "Anatz a ",
-  "provider.connect.zyraxonZen.visit.link": "zyraxonai.lovable.app/zen",
+  "provider.connect.zyraxonZen.visit.link": "zyraxonaix.lovable.app/zen",
   "provider.connect.zyraxonZen.visit.suffix": " per recobrir la vòstra clau API.",
   "provider.connect.oauth.code.visit.prefix": "Anatz a ",
   "provider.connect.oauth.code.visit.link": "aquete ligam",
