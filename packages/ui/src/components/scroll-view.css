@@ -22,6 +22,8 @@
 }
 
 .scroll-view__thumb {
+  /* The drawn scroll "stick" is gone everywhere; the content still scrolls. */
+  display: none !important;
   position: absolute;
   right: 0;
   top: 0;

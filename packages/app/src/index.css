@@ -427,17 +427,21 @@ html[data-color-scheme="light"] {
   padding: var(--border-size);
   background: linear-gradient(
     90deg,
-    #ff69b4,
-    #ff1493,
-    #e60023,
-    #ff0000,
-    #ffffff,
-    #000000,
-    #ff69b4
+    #ff1744,
+    #ff9100,
+    #ffea00,
+    #76ff03,
+    #00e676,
+    #00e5ff,
+    #2979ff,
+    #651fff,
+    #d500f9,
+    #ff4081,
+    #ff1744
   );
   background-size: 400% 100%;
-  opacity: 0.35;
-  animation: zyraxon-border-cycle 14s linear infinite;
+  opacity: 0.85;
+  animation: zyraxon-border-cycle 10s linear infinite;
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
@@ -514,4 +518,16 @@ html[data-color-scheme="light"] {
    inner edge, next to the content, instead of the outer window edge. */
 :root[dir="rtl"] .settings-v2-rail-item::before {
   transform: translateY(-50%) scaleY(0.4);
+}
+
+/* --- No scrollbar bars anywhere ---
+   Everything still scrolls (wheel, touch, keys); the thin bar that sat beside
+   every menu and panel is gone. */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
