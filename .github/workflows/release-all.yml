@@ -146,6 +146,32 @@ jobs:
                   sys.exit(f'missing build input: {d}')
           print('build entry point ok')
           PY
+
+      # A tag that does not name the version in the tree builds installers whose
+      # version disagrees with the release they attach to, and the mismatch is
+      # only discovered after 20+ minutes of compiling, at the last verification
+      # step of every desktop job. The 20.10.3 release was dispatched as v20.10.2
+      # exactly that way and lost all four desktop builds. Compare the two here,
+      # on the checked-out ref, so a wrong tag fails in seconds instead.
+      - name: The tag names the version this tree builds
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          tag = os.environ['TAG']
+          manifests = ('packages/desktop/package.json', 'packages/app/package.json', 'packages/zyraxon/package.json')
+          versions = {p: json.load(open(p, encoding='utf-8-sig'))['version'] for p in manifests}
+          if len(set(versions.values())) != 1:
+              sys.exit('::error::workspace versions disagree: ' + ', '.join(f'{p} is {v}' for p, v in versions.items()))
+          version = versions['packages/desktop/package.json']
+          if tag != f'v{version}':
+              sys.exit(
+                  f'::error::This tree is version {version}, so the release tag must be v{version}, '
+                  f"but the run was started for '{tag}'. Push v{version} and run this workflow with tag=v{version}."
+              )
+          print(f'tag {tag} names the tree version {version}')
+          PY
   # --------------------------------------------------------------- reset -----
   # Every build job uploads with --clobber, which only replaces a file that has
   # the same name. A renamed artifact (a new product name, a dropped target)
@@ -167,9 +193,25 @@ jobs:
       # one being released.
       version: ${{ steps.version.outputs.value }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+
+      # The tree is the authority for the version: every build script and
+      # electron-builder read it from the manifests. Take it from there and
+      # require the tag to agree, so the release page, the artifacts and the
+      # updater metadata can never name three different versions.
       - name: Resolve the release version
         id: version
-        run: echo "value=${TAG#v}" >> "$GITHUB_OUTPUT"
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("packages/desktop/package.json", encoding="utf-8-sig"))["version"])')
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::tag $TAG does not name the tree version $version"
+            exit 1
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
 
       - name: Delete every existing asset on the release
         env:

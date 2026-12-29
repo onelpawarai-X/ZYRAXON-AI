@@ -30,6 +30,7 @@ re-runs is not a new version.
 | 20.9.0 | 2026-12-27 | Installed apps update themselves again, no fixed time limit on commands or slow model streams, the terminal works without the native module. |
 | 20.10.0 | 2026-12-28 | Solid title and composer with grain around them, command and output copied separately, rainbow chat border, no scroll bars drawn. |
 | 20.10.1 | 2026-12-28 | Terminal fills the row and keeps typed keys, YouTube stream at 60 fps with the best encoder, tooltips above native views, search and MCP connect always answer, themed home box, grain under edit titles. |
+| 20.10.3 | 2026-12-29 | Both site hosts answer at once and the faster answer is kept, the live host is primary everywhere, the terminal row is chat and terminal only, preview reload plus `x_preview_reload`, the updater finds its feed and says so, the CLI drops an import the bundler cannot resolve, and the release workflow builds the tag it is told. |
 
 ## Next, in order
 
@@ -38,9 +39,6 @@ do not invent numbers.
 
 | Version | Kind | Note |
 | --- | --- | --- |
-| 20.10.1 | patch | first follow-up in the 20.10 cycle |
-| 20.10.2 | patch | |
-| 20.10.3 | patch | |
 | 20.10.4 | patch | |
 | 20.10.5 | patch | |
 | 20.10.6 | patch | |
