@@ -193,6 +193,13 @@ export const Terminal = (props: TerminalProps) => {
   // names itself instead of leaving the person guessing.
   const [booting, setBooting] = createSignal(true)
   const [fault, setFault] = createSignal("")
+  // A renderer that never finishes loading looks exactly like one that is still starting,
+  // so the overlay could sit on "Loading terminal…" for ever with nothing to press. The
+  // watchdog turns that into a sentence and a retry, and a successful open clears it.
+  const bootWatchdog = setTimeout(() => {
+    if (booting()) setFault("The terminal renderer did not start.")
+  }, 8_000)
+  onCleanup(() => clearTimeout(bootWatchdog))
   const [local, others] = splitProps(props, [
     "pty",
     "class",
@@ -440,6 +447,7 @@ export const Terminal = (props: TerminalProps) => {
       const active = document.activeElement
       t.open(container)
       setBooting(false)
+      setFault("")
       // A hidden or zero-sized panel makes the renderer fit to nothing, and nothing
       // ever asks it to fit again — that is the blank black terminal. Watching the
       // element means the first real size immediately produces a prompt.

@@ -552,6 +552,14 @@ export function removePersisted(
   }
 }
 
+/**
+ * How long a stored value may take to read back before the UI stops waiting for it.
+ *
+ * Long enough for a cold desktop store on a slow disk, short enough that a broken one is
+ * not a permanent loading screen.
+ */
+const HYDRATE_TIMEOUT_MS = 3_000
+
 export function persisted<T>(
   target: string | PersistTarget,
   store: [Store<T>, SetStoreFunction<T>],
@@ -643,10 +651,28 @@ export function persisted<T>(
   const [state, setState, init] = makePersisted(store, { name: config.key, storage })
 
   const isAsync = init instanceof Promise
+  /**
+   * Whether the stored value has been read back.
+   *
+   * Anything gated on this is showing a loading state, so it must never stay false for
+   * ever. A hydrate that rejects — an IPC channel not registered yet, a corrupt entry, a
+   * desktop preload that never answered — used to leave the resource in its error state,
+   * where `latest` stays `false` and nothing ever reads `error`. The terminal panel gates
+   * its whole body on this flag and only creates a shell once it is true, so a failed read
+   * showed "Loading terminal…" with no way out on every launch.
+   *
+   * A failed or slow read is therefore an empty store: the panel opens, and a write still
+   * lands when it lands.
+   */
   const [ready] = createResource(
     () => init,
     async (initValue) => {
-      if (initValue instanceof Promise) await initValue
+      if (initValue instanceof Promise) {
+        await Promise.race([
+          initValue.catch(() => undefined),
+          new Promise((resolve) => setTimeout(resolve, HYDRATE_TIMEOUT_MS)),
+        ])
+      }
       return true
     },
     { initialValue: !isAsync },
