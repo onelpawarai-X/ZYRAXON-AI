@@ -9,20 +9,26 @@
 name: changes-verify
 
 on:
-  workflow_dispatch:
-    inputs:
-      ref:
-        description: "Branch or commit to verify"
-        required: true
+  push:
+    branches:
+      - verify-tmp
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    name: verify (${{ inputs.ref }})
+    name: verify (${{ matrix.ref }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - mcp-oauth-connect
+          - mcp-fast-signin
+          - mcp-scroll-list
+          - terminal-loading
     defaults:
       run:
         shell: bash
@@ -30,7 +36,7 @@ jobs:
       - name: Checkout the ref under test
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ matrix.ref }}
           fetch-depth: 1
 
       - name: Setup Bun and install dependencies
