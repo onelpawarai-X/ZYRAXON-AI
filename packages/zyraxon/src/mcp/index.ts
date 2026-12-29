@@ -1574,10 +1574,16 @@ const layer = Layer.effect(
         source: discovered.endpoints.source,
       })
 
-      // A configured client ID wins. Otherwise register dynamically, which is what
-      // makes the whole flow a single browser press for most apps.
-      let clientId = oauthConfig?.clientId
-      let clientSecret = oauthConfig?.clientSecret
+      // A configured client ID wins, then a registration this server already issued, and
+      // only then a fresh dynamic registration.
+      //
+      // The registration has always been written to disk and never read back, so every
+      // press asked the vendor for a new client — up to four seconds of the wait before a
+      // browser could open — and left a trail of dead clients behind it. Reusing it is
+      // what the write was for.
+      const storedClient = yield* auth.getForUrl(mcpName, mcpConfig.url)
+      let clientId = oauthConfig?.clientId ?? storedClient?.clientInfo?.clientId
+      let clientSecret = oauthConfig?.clientSecret ?? storedClient?.clientInfo?.clientSecret
       if (!clientId && discovered.endpoints.registrationEndpoint) {
         const registered = yield* McpOAuthDiscovery.registerClient(discovered.endpoints, {
           client_name: "ZYRAXON",
@@ -1949,6 +1955,12 @@ const layer = Layer.effect(
       if (exchanged && !exchanged.ok) {
         pendingOAuthTargets.delete(mcpName)
         pendingOAuthTransports.delete(mcpName)
+        // A client the vendor has revoked would otherwise be reused for ever, and every
+        // press after the revocation would fail the same way. Dropping it means the next
+        // press registers a new one instead of repeating a dead end.
+        if (/invalid_client|client not found|unauthorized_client/i.test(exchanged.error)) {
+          yield* auth.clearClientInfo(mcpName).pipe(Effect.ignore)
+        }
         return { status: "failed", error: `OAuth completion failed: ${exchanged.error}` } satisfies Status
       }
 

@@ -93,6 +93,19 @@ const HOP_TIMEOUT_MS = 4_000
  */
 const DISCOVERY_BUDGET_MS = 15_000
 
+/**
+ * How long a resolved endpoint set stays usable.
+ *
+ * Discovery is the slowest step before a browser can open — up to fifteen seconds of
+ * candidate probing — and the endpoints it finds do not change between a retry and the
+ * press that follows it. Remembering them means a second press, a reconnect after a
+ * dropped token, or the retry inside one connect costs no network at all. Ten minutes
+ * keeps a vendor that moved its issuer from being stuck on the old address for long.
+ */
+const DISCOVERY_CACHE_MS = 10 * 60_000
+
+const discoveryCache = new Map<string, { endpoints: DiscoveryEndpoints; expires: number }>()
+
 /** Everything the walk needs to carry between steps. */
 interface Walk {
   /** every URL requested, in order, for the failure message */
@@ -436,7 +449,11 @@ export const discoverOAuthEndpoints = Effect.fn("discovery.endpoints")(function*
   serverUrl: string,
   configured?: { authorizationUrl: string; tokenUrl: string },
 ) {
-  return yield* walkForEndpoints(serverUrl, configured).pipe(
+  const key = serverUrl.replace(/\/+$/, "")
+  const remembered = discoveryCache.get(key)
+  if (remembered && remembered.expires > Date.now()) return remembered.endpoints
+
+  const endpoints = yield* walkForEndpoints(serverUrl, configured).pipe(
     Effect.timeoutOrElse({
       duration: Duration.millis(DISCOVERY_BUDGET_MS),
       orElse: () =>
@@ -449,6 +466,8 @@ export const discoverOAuthEndpoints = Effect.fn("discovery.endpoints")(function*
         ),
     }),
   )
+  discoveryCache.set(key, { endpoints, expires: Date.now() + DISCOVERY_CACHE_MS })
+  return endpoints
 })
 
 /**
