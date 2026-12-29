@@ -45,11 +45,14 @@ export interface DecodedULID {
 
 /** Default cryptographically secure PRNG backed by Web Crypto. */
 export const defaultPRNG: PRNG = (bytes) => {
-  crypto.getRandomValues(bytes);
+  const source = (globalThis as { crypto?: { getRandomValues?: (array: Uint8Array) => void } }).crypto;
+  if (!source?.getRandomValues) throw new ULIDError("No secure random source is available");
+  source.getRandomValues(bytes);
 };
 
 export function detectPRNG(): PRNG {
-  if (typeof globalThis.crypto?.getRandomValues === "function") return defaultPRNG;
+  const source = (globalThis as { crypto?: { getRandomValues?: unknown } }).crypto;
+  if (typeof source?.getRandomValues === "function") return defaultPRNG;
   throw new ULIDError("No secure random source is available");
 }
 
