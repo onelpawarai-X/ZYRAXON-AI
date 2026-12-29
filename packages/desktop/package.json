@@ -31,6 +31,7 @@
   },
   "main": "./out/main/index.js",
   "dependencies": {
+    "@lydell/node-pty": "catalog:",
     "@playwright/mcp": "0.0.79",
     "@zip.js/zip.js": "2.7.62",
     "chromium-bidi": "catalog:",
@@ -49,7 +50,6 @@
   },
   "devDependencies": {
     "@actions/artifact": "4.0.0",
-    "@lydell/node-pty": "catalog:",
     "@zyraxon-ai/app": "workspace:*",
     "@zyraxon-ai/ui": "workspace:*",
     "@sentry/solid": "catalog:",
