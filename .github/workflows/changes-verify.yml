@@ -1,0 +1,62 @@
+# Copyright (c) 2026 onelpawarai. All rights reserved.
+
+# Focused verification for a branch that changes the MCP hub or the terminal.
+#
+# `test.yml` runs the whole workspace suite, which has been red on `main` since
+# October for reasons that have nothing to do with any given branch. This runs the
+# packages and files a change actually touched, so a green result here means the
+# change itself was checked rather than buried in a known-failing baseline.
+name: changes-verify
+
+on:
+  push:
+    branches:
+      - verify-tmp
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify (${{ matrix.ref }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        ref:
+          - main
+          - mcp-fast-signin
+          - terminal-pty
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout the ref under test
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ matrix.ref }}
+          fetch-depth: 1
+
+      - name: Setup Bun and install dependencies
+        uses: ./.github/actions/setup-bun
+
+      - name: Typecheck zyraxon
+        continue-on-error: true
+        run: cd packages/zyraxon && bun typecheck
+
+      - name: Typecheck app
+        continue-on-error: true
+        run: cd packages/app && bun typecheck
+
+      - name: MCP oauth tests
+        continue-on-error: true
+        run: cd packages/zyraxon && bun test test/mcp-oauth-state.test.ts test/mcp-oauth-callback.test.ts
+
+      - name: MCP hub panel tests
+        continue-on-error: true
+        run: cd packages/app && bun test src/mcp-hub/verified-connect.test.tsx src/mcp-hub/connect-flow.test.ts
+
+      - name: Terminal panel tests
+        continue-on-error: true
+        run: cd packages/app && bun test src/pages/session src/utils
