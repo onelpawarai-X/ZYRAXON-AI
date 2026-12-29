@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-event-listener",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "private": true,
   "type": "module",
   "description": "Typed, target-agnostic event listeners with automatic cleanup, abort-signal support and delegation.",

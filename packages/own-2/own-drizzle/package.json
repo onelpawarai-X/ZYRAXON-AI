@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-drizzle",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "private": true,
   "type": "module",
   "description": "Typed schema, SQL expression builders and query builder for SQLite/Postgres dialects with relations queries and migrations DDL.",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-retry",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "private": true,
   "type": "module",
   "description": "Retry engine: exponential timeouts, forever/max-retry-time strategies, jitter, async-await helpers and abort support.",

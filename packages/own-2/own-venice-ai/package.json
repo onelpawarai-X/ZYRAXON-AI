@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-venice-ai",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "private": true,
   "type": "module",
   "description": "Venice AI provider: venice_parameters, private/anonymous models, model specs and web-search injection.",
