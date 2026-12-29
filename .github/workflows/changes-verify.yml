@@ -25,10 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         ref:
-          - mcp-oauth-connect
+          - main
           - mcp-fast-signin
-          - mcp-scroll-list
-          - terminal-loading
           - terminal-pty
     defaults:
       run:
