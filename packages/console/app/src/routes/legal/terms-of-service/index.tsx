@@ -37,7 +37,8 @@ export default function TermsOfService() {
 
               <p>
                 These Terms of Use (the "Terms") are a binding contract between you and{" "}
-                <strong>ONELPAWARAI</strong> ("Zyraxon," "we" and "us"). Your use of the Services in any
+                <strong>ONELPAWARAI</strong> ("Zyraxon," "we" and "us"), operated by{" "}
+                <strong>ZYRAXON AI Ltd., Bangladesh</strong>. Your use of the Services in any
                 way means that you agree to all of these Terms, and these Terms will remain in effect while you use the
                 Services. These Terms include the provisions in this document as well as those in the Privacy Policy{" "}
                 <a href={language.route("/legal/privacy-policy")}>https://zyraxonaix.lovable.app/legal/privacy-policy</a>.{" "}

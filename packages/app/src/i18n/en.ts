@@ -1110,7 +1110,7 @@ export const dict = {
   "settings.about.row.github.description": "Source code, releases and issue tracker",
   "settings.about.tagline": "The world's all-in-one automation agent",
   "settings.about.description.title": "About ZYRAXON",
-  "settings.about.description": "ZYRAXON is the world's all-in-one automation agent — one install that writes and ships code, drives your machine and browser, connects 8,200+ verified MCP apps, controls vehicles and robots, and runs a live screen vision loop, on Windows, macOS and Linux alike. Built by ZYRAXON Inc.",
+  "settings.about.description": "ZYRAXON is the world's all-in-one automation agent — one install that writes and ships code, drives your machine and browser, connects 8,200+ verified MCP apps, controls vehicles and robots, and runs a live screen vision loop, on Windows, macOS and Linux alike. Built by ZYRAXON AI Ltd., Bangladesh.",
   "settings.remote.title": "Remote access",
   "settings.remote.description": "Open this whole app, settings included, from any browser on any device. The page you open is the live app running on this computer, not a copy.",
   "settings.remote.enable.title": "Allow other devices",

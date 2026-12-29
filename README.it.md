@@ -142,7 +142,7 @@ Se stai lavorando a un progetto correlato a ZYRAXON e che utilizza “ZYRAXON”
 | Email | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com) |
 | Website | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/) |
 | Cloud Agent | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
-| Portfolio | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/) |
+| Portfolio | [ZYRAXON Lab Limited](https://zyraxon-group-x.lovable.app/) |
 | YouTube | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI) |
 | Facebook | [onelpawarai](https://www.facebook.com/onelpawarai) |
 | Access codes | [ZYRAXON Group](https://zyraxon-group-x.lovable.app/) |
@@ -150,5 +150,8 @@ Se stai lavorando a un progetto correlato a ZYRAXON e che utilizza “ZYRAXON”
 ---
 
 <p align="center">
-  <sub>Built by <a href="https://zyraxon-group-x.lovable.app/">ZYRAXON LAB</a> — Bangladesh, operating globally.</sub>
+  <sub>Built by <a href="https://zyraxon-group-x.lovable.app/">ZYRAXON AI Ltd.</a> — Bangladesh, operating globally.</sub><br/>
+  <sub>© 2026 ZYRAXON AI Ltd. All rights reserved.</sub><br/>
+  <sub>ZYRAXON AI Ltd. · ZYRAXON Lab Limited · ZYRAXON Technologies Ltd.</sub><br/>
+  <sub>ZYRAXON, MEKRA and MYRA are marks of onelpawarai. Third-party names belong to their owners.</sub>
 </p>

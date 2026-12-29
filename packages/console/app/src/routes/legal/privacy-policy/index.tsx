@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
               <p class="effective-date">Effective date: Mar 6, 2026</p>
 
               <p>
-                At Zyraxon, we take your privacy seriously. Please read this Privacy Policy to learn how we treat your
+                At Zyraxon (ZYRAXON AI Ltd., Bangladesh), we take your privacy seriously. Please read this Privacy Policy to learn how we treat your
                 personal data.{" "}
                 <strong>
                   By using or accessing our Services in any manner, you acknowledge that you accept the practices and

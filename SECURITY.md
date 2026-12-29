@@ -121,5 +121,8 @@ anonymous or shared-key path, and no dependency on any single vendor.
 ---
 
 <p align="center">
-  <sub>Built by <a href="https://zyraxon-group-x.lovable.app/">ZYRAXON LAB</a> — Bangladesh, operating globally.</sub>
+  <sub>Built by <a href="https://zyraxon-group-x.lovable.app/">ZYRAXON AI Ltd.</a> — Bangladesh, operating globally.</sub><br/>
+  <sub>© 2026 ZYRAXON AI Ltd. All rights reserved.</sub><br/>
+  <sub>ZYRAXON AI Ltd. · ZYRAXON Lab Limited · ZYRAXON Technologies Ltd.</sub><br/>
+  <sub>ZYRAXON, MEKRA and MYRA are marks of onelpawarai. Third-party names belong to their owners.</sub>
 </p>

@@ -873,7 +873,7 @@ agree that your contribution is licensed under it.
 
 ## The team
 
-Maintained by **ZYRAXON LAB**.
+Maintained by **ZYRAXON AI Ltd., Bangladesh**.
 
 |              |                                                                 |
 | :----------- | :-------------------------------------------------------------- |
@@ -882,7 +882,7 @@ Maintained by **ZYRAXON LAB**.
 | Email        | [sayidilxs@gmail.com](mailto:sayidilxs@gmail.com)               |
 | Website      | [zyraxonaix.lovable.app](https://zyraxonaix.lovable.app/)         |
 | Cloud Agent  | [zyraxon-pro-x.lovable.app](https://zyraxon-pro-x.lovable.app/) |
-| Portfolio    | [ZYRAXON LAB](https://zyraxon-group-x.lovable.app/)     |
+| Portfolio    | [ZYRAXON Lab Limited](https://zyraxon-group-x.lovable.app/)     |
 | YouTube      | [@ZYRAXONAI](https://www.youtube.com/@ZYRAXONAI)                |
 | Facebook     | [onelpawarai](https://www.facebook.com/onelpawarai)             |
 | Access codes | [ZYRAXON Group](https://zyraxon-group-x.lovable.app/)           |
