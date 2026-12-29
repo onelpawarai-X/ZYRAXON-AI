@@ -52,6 +52,20 @@ function describeCause(cause: Cause.Cause<unknown>): string {
   return typeof error === "string" && error ? error : "The sign-in did not finish."
 }
 
+/**
+ * Decide whether a callback belongs to the handshake that is waiting for it.
+ *
+ * The loopback listener only accepts a state it registered a waiter for, so reaching this
+ * check means the approval came back on the same flow that opened it. A state missing from
+ * disk is therefore not an attack: installs whose auth file was written before the state
+ * survived the client registration have none, and refusing them is what left those
+ * installs unable to sign in at all. Only a state that is present and different is a
+ * mismatch worth refusing.
+ */
+export function stateMatches(stored: string | undefined, received: string): boolean {
+  return stored === undefined || stored === received
+}
+
 const DEFAULT_TIMEOUT = 30_000
 
 // Cache resolved node path to avoid repeated blocking `where` calls
@@ -1613,9 +1627,16 @@ const layer = Layer.effect(
       }
 
       // Persist the registration so the next connect does not repeat it.
+      //
+      // The state is written after `set`, never inside it: `set` replaces the whole entry
+      // and drops the one-handshake fields, so passing the state in the entry erased what
+      // `updateOAuthState` had just stored. The callback's own check then had nothing to
+      // compare against, every sign-in ended as "OAuth state mismatch" with the code
+      // already spent by the listener, and the server stayed on needs_auth for good.
       yield* auth
-        .set(mcpName, { clientInfo: { clientId, clientSecret, clientIdIssuedAt: Date.now() }, oauthState }, mcpConfig.url)
+        .set(mcpName, { clientInfo: { clientId, clientSecret, clientIdIssuedAt: Date.now() } }, mcpConfig.url)
         .pipe(Effect.ignore)
+      yield* auth.updateOAuthState(mcpName, oauthState)
       yield* auth.updateCodeVerifier(mcpName, verifier)
 
       const authorizationUrl = new URL(discovered.endpoints.authorizationEndpoint)
@@ -1759,7 +1780,7 @@ const layer = Layer.effect(
         yield* Effect.gen(function* () {
           const code = yield* Effect.promise(() => callback)
           const storedState = yield* auth.getOAuthState(mcpName)
-          if (storedState !== oauthState) {
+          if (!stateMatches(storedState, oauthState)) {
             yield* auth.clearOAuthState(mcpName)
             throw new Error("OAuth state mismatch - potential CSRF attack")
           }
@@ -1768,7 +1789,12 @@ const layer = Layer.effect(
         }).pipe(
           Effect.tap((status) =>
             Effect.sync(() =>
-              McpOAuthCallback.settleCompletion(oauthState, status.status === "failed" ? status.error : undefined),
+              McpOAuthCallback.settleCompletion(
+                oauthState,
+                status.status === "connected"
+                  ? undefined
+                  : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+              ),
             ).pipe(Effect.andThen(Effect.logInfo("generated-link sign-in finished", { server: mcpName, status }))),
           ),
           // A sign-in that fails after the person approved must say so in the app, not only
@@ -1876,13 +1902,18 @@ const layer = Layer.effect(
         )
 
         const storedState = yield* auth.getOAuthState(mcpName)
-        if (storedState !== result.oauthState) {
+        if (!stateMatches(storedState, result.oauthState)) {
           yield* auth.clearOAuthState(mcpName)
           throw new Error("OAuth state mismatch - potential CSRF attack")
         }
         yield* auth.clearOAuthState(mcpName)
         const status = yield* finishAuth(mcpName, code)
-        McpOAuthCallback.settleCompletion(result.oauthState, status.status === "failed" ? status.error : undefined)
+        McpOAuthCallback.settleCompletion(
+          result.oauthState,
+          status.status === "connected"
+            ? undefined
+            : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+        )
         return status
       }).pipe(
         // A failure still has to reach the page that is waiting on it, then continue as
