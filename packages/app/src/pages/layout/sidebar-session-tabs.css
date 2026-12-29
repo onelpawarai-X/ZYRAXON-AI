@@ -153,34 +153,25 @@
   z-index: 2;
 }
 
+/* The list scrolls but shows no bar: the visible thumb read as a stick pinned
+   to the right edge of the dock, and with the dock centred in the sidebar it
+   was the only hard vertical line on the surface. */
 .session-scroll {
   position: relative;
-  max-height: 196px;
+  max-height: min(360px, 46vh);
   overflow-y: auto;
   overflow-x: hidden;
   padding: 7px 8px 9px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--dock-accent-border) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .session-scroll::-webkit-scrollbar {
-  width: 5px;
-}
-
-.session-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.session-scroll::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: var(--dock-accent-border);
-}
-
-.session-scroll::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklab, var(--dock-accent) 45%, transparent);
+  width: 0;
+  height: 0;
 }
 
 .session-scroll-fade {
@@ -561,4 +552,109 @@
   border-bottom: 0;
   padding-left: 4px;
   padding-right: 4px;
+}
+
+/* Update shelf — two rows that change without a release, plus the language row.
+   Quiet by default so the sidebar does not read as a settings page; the accent
+   tone appears only when there is something to click. */
+.sidebar-updates {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--dock-hover-border);
+}
+
+.sidebar-updates-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 4px;
+}
+
+.sidebar-updates-icon {
+  color: var(--dock-text-faint);
+}
+
+.sidebar-updates-title {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dock-text-faint);
+}
+
+.sidebar-update-row,
+.sidebar-language-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 9px;
+  color: var(--dock-text-muted);
+  text-align: left;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+}
+
+.sidebar-update-row:hover:not(:disabled),
+.sidebar-language-row:hover {
+  color: var(--dock-text);
+  background: var(--dock-hover);
+}
+
+.sidebar-update-row:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.sidebar-update-row[data-tone="accent"] {
+  color: var(--dock-accent);
+  background: var(--dock-accent-soft);
+  border: 1px solid var(--dock-accent-border);
+}
+
+.sidebar-update-row[data-tone="warning"] {
+  color: #f59e0b;
+}
+
+.sidebar-update-row-icon {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
+.sidebar-update-row-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-update-row-detail {
+  flex-shrink: 0;
+  font-size: 9.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--dock-text-faint);
+}
+
+.sidebar-language-select {
+  flex-shrink: 0;
+  max-width: 45%;
+  padding: 2px 4px;
+  border-radius: 6px;
+  border: 1px solid var(--dock-hover-border);
+  background: transparent;
+  color: var(--dock-text);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sidebar-language-select:hover {
+  border-color: var(--dock-accent-border);
 }

@@ -33,7 +33,6 @@ import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { TooltipV2 } from "@zyraxon-ai/ui/v2/tooltip-v2"
 import { useTitlebarRightMount } from "../titlebar"
 import { StatusPopoverV2 } from "@/components/status-popover"
-import { PromptVaultUpdate } from "@/components/session/prompt-vault-update"
 import { getPreviewActive } from "@/pages/session/preview-state"
 import { getBrowserActive } from "@/pages/session/browser-state"
 
@@ -568,7 +567,6 @@ export function SessionHeaderV2Actions(props: { state: SessionHeaderV2ActionsSta
         />
       </TooltipV2>
       </Show>
-      <PromptVaultUpdate />
       <Show when={props.state.previewVisible}>
         <TooltipV2 class="shrink-0" placement="bottom" value={props.state.previewLabel}>
           <IconButtonV2
