@@ -48,7 +48,7 @@ export async function openBrowser(targetUrl: string): Promise<boolean> {
       child.once("exit", (code) => done(code === 0));
       child.once("spawn", () => {
         child.unref();
-        setTimeout(() => done(true), 900);
+        setTimeout(() => done(true), 250);
       });
     });
 
@@ -65,7 +65,7 @@ export async function openBrowser(targetUrl: string): Promise<boolean> {
         child.unref();
         // `start` detaches the browser and returns immediately, so a short grace
         // period is what separates "opened" from "failed to find a shell".
-        setTimeout(() => resolve(true), 350);
+        setTimeout(() => resolve(true), 200);
       });
     });
 
@@ -194,7 +194,7 @@ function launch(command: string, args: string[]) {
         child.once("spawn", () => {
           child.unref()
           // Chrome stays alive for the whole session, so never wait on exit.
-          setTimeout(() => done(), 900)
+          setTimeout(() => done(), 250)
         })
       }),
     catch: (error) => (error instanceof Error ? error : new Error(String(error))),
@@ -358,25 +358,14 @@ const layer = Layer.effect(
         }
 
         /**
-         * The dynamic opener next: it knows no paths, so it cannot be defeated by an
-         * install in an unexpected place, and it answers for Windows, macOS and Linux
-         * alike. Everything below stays as the fallback for the case where every shell
-         * attempt fails, so a browser still opens through discovery or the OS handler.
-         */
-        const dynamic = yield* Effect.tryPromise({
-          try: () => openBrowser(url),
-          catch: (error) => (error instanceof Error ? error : new Error(String(error))),
-        })
-        if (dynamic) return
-
-        /**
-         * Try the signed-in profile first, then the system handler.
+         * The person's own browser first, then discovery, then the OS handler.
          *
-         * Both are attempted rather than committing to the first: a browser that is present
-         * but will not start still deserves the fallback, and a machine with none of them
-         * still has a default handler. If every attempt fails the error names what was tried,
-         * because "your sign-in did not open" with no reason is the single most confusing
-         * thing this flow can say.
+         * The curated launcher knows where a browser is installed, brings its window to
+         * the front and reports a real failure, so it is what should answer a press. It
+         * used to run second, behind a chain that probes five Linux binaries twice with a
+         * grace period each — up to nine seconds of doing nothing before the browser it
+         * would have launched anyway was asked for. The chain stays as the fallback for a
+         * machine whose browser sits somewhere unexpected.
          */
         const failures: string[] = []
 
@@ -388,20 +377,31 @@ const layer = Layer.effect(
         if (direct._tag === "Success" && direct.success) return
         if (direct._tag === "Failure") failures.push(`could not launch an installed browser (${direct.failure.message})`)
 
+        const dynamic = yield* Effect.tryPromise({
+          try: () => openBrowser(url),
+          catch: (error) => (error instanceof Error ? error : new Error(String(error))),
+        }).pipe(Effect.orElseSucceed(() => false))
+        if (dynamic) return
+
         const subprocess = yield* Effect.tryPromise({
           try: () => open(url),
           catch: (error) => (error instanceof Error ? error : new Error(String(error))),
         })
 
+        // Resolved on spawn, like every other launcher here. The old version waited half a
+        // second on a timer for a handler that had already returned, which was half a second
+        // added to every single sign-in.
         const handed = yield* Effect.callback<boolean, Error>((resume) => {
-          const timer = setTimeout(() => resume(Effect.succeed(true)), 500)
-          subprocess.on("error", (error) => {
-            clearTimeout(timer)
-            resume(Effect.fail(error instanceof Error ? error : new Error(String(error))))
-          })
+          if (subprocess.pid !== undefined) {
+            resume(Effect.succeed(true))
+            return
+          }
+          subprocess.once("spawn", () => resume(Effect.succeed(true)))
+          subprocess.on("error", (error) =>
+            resume(Effect.fail(error instanceof Error ? error : new Error(String(error)))),
+          )
           subprocess.on("exit", (code) => {
             if (code === null || code === 0) return
-            clearTimeout(timer)
             resume(Effect.fail(new Error(`the system browser handler exited with code ${code}`)))
           })
         })

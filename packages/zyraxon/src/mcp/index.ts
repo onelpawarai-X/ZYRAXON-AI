@@ -53,6 +53,16 @@ function describeCause(cause: Cause.Cause<unknown>): string {
 }
 
 /**
+ * Why a sign-in did not finish, in one sentence.
+ *
+ * Only two of the statuses carry a reason of their own; the rest are described by their
+ * name, so a caller always has something to put in front of a person.
+ */
+function statusReason(status: { readonly status: string; readonly error?: string }): string {
+  return status.error ?? `the sign-in finished but the server is still ${status.status}`
+}
+
+/**
  * Decide whether a callback belongs to the handshake that is waiting for it.
  *
  * The loopback listener only accepts a state it registered a waiter for, so reaching this
@@ -1574,10 +1584,16 @@ const layer = Layer.effect(
         source: discovered.endpoints.source,
       })
 
-      // A configured client ID wins. Otherwise register dynamically, which is what
-      // makes the whole flow a single browser press for most apps.
-      let clientId = oauthConfig?.clientId
-      let clientSecret = oauthConfig?.clientSecret
+      // A configured client ID wins, then a registration this server already issued, and
+      // only then a fresh dynamic registration.
+      //
+      // The registration has always been written to disk and never read back, so every
+      // press asked the vendor for a new client — up to four seconds of the wait before a
+      // browser could open — and left a trail of dead clients behind it. Reusing it is
+      // what the write was for.
+      const storedClient = yield* auth.getForUrl(mcpName, mcpConfig.url)
+      let clientId = oauthConfig?.clientId ?? storedClient?.clientInfo?.clientId
+      let clientSecret = oauthConfig?.clientSecret ?? storedClient?.clientInfo?.clientSecret
       if (!clientId && discovered.endpoints.registrationEndpoint) {
         const registered = yield* McpOAuthDiscovery.registerClient(discovered.endpoints, {
           client_name: "ZYRAXON",
@@ -1793,7 +1809,7 @@ const layer = Layer.effect(
                 oauthState,
                 status.status === "connected"
                   ? undefined
-                  : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+                  : statusReason(status),
               ),
             ).pipe(Effect.andThen(Effect.logInfo("generated-link sign-in finished", { server: mcpName, status }))),
           ),
@@ -1912,7 +1928,7 @@ const layer = Layer.effect(
           result.oauthState,
           status.status === "connected"
             ? undefined
-            : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+            : statusReason(status),
         )
         return status
       }).pipe(
@@ -1949,6 +1965,12 @@ const layer = Layer.effect(
       if (exchanged && !exchanged.ok) {
         pendingOAuthTargets.delete(mcpName)
         pendingOAuthTransports.delete(mcpName)
+        // A client the vendor has revoked would otherwise be reused for ever, and every
+        // press after the revocation would fail the same way. Dropping it means the next
+        // press registers a new one instead of repeating a dead end.
+        if (/invalid_client|client not found|unauthorized_client/i.test(exchanged.error)) {
+          yield* auth.clearClientInfo(mcpName).pipe(Effect.ignore)
+        }
         return { status: "failed", error: `OAuth completion failed: ${exchanged.error}` } satisfies Status
       }
 

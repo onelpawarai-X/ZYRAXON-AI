@@ -47,6 +47,13 @@ export interface Interface {
   readonly remove: (mcpName: string) => Effect.Effect<void>
   readonly updateTokens: (mcpName: string, tokens: Tokens, serverUrl?: string) => Effect.Effect<void>
   readonly updateClientInfo: (mcpName: string, clientInfo: ClientInfo, serverUrl?: string) => Effect.Effect<void>
+  /**
+   * Drop the registration this server issued.
+   *
+   * A client the vendor has revoked has to be forgotten, otherwise the next sign-in reuses
+   * it and fails exactly as the last one did, with no way out from the panel.
+   */
+  readonly clearClientInfo: (mcpName: string) => Effect.Effect<void>
   readonly updateCodeVerifier: (mcpName: string, codeVerifier: string) => Effect.Effect<void>
   readonly clearCodeVerifier: (mcpName: string) => Effect.Effect<void>
   readonly updateOAuthState: (mcpName: string, oauthState: string) => Effect.Effect<void>
@@ -270,6 +277,7 @@ const clearField = (field: keyof Entry, spanName: string) =>
     const updateOAuthState = updateField("oauthState", "updateOAuthState")
     const clearCodeVerifier = clearField("codeVerifier", "clearCodeVerifier")
     const clearOAuthState = clearField("oauthState", "clearOAuthState")
+    const clearClientInfo = clearField("clientInfo", "clearClientInfo")
 
     const getOAuthState = Effect.fn("McpAuth.getOAuthState")(function* (mcpName: string) {
       const entry = yield* get(mcpName)
@@ -284,6 +292,7 @@ const clearField = (field: keyof Entry, spanName: string) =>
       remove,
       updateTokens,
       updateClientInfo,
+      clearClientInfo,
       updateCodeVerifier,
       clearCodeVerifier,
       updateOAuthState,
