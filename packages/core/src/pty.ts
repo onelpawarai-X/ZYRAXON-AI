@@ -19,13 +19,39 @@ const BUFFER_LIMIT = 1024 * 1024 * 2
 // Exited sessions stay observable (status, exit code, retained output) until removed explicitly.
 // Cap retention so abandoned terminals do not accumulate unbounded buffers.
 const EXITED_LIMIT = 25
-const native = lazy(() => import("#pty"))
+/**
+ * The PTY implementation this runtime can actually use.
+ *
+ * `bun-pty` is Bun FFI, so it only works inside Bun. The desktop app imports this same
+ * bundle under Electron's Node utility process, where `bun:ffi` is replaced by a no-op
+ * shim: `spawn` fails, the failure is logged, and the pipe backend takes over — a shell
+ * with no TTY, no PowerShell prompt and no resize. Every in-app terminal on the desktop
+ * was that pipe. Node therefore gets `@lydell/node-pty`, the same binding the desktop
+ * already ships for its WSL sessions, and falls back to `#pty` if it cannot be loaded.
+ */
+const native = lazy(async () => {
+  if (typeof (globalThis as { Bun?: unknown }).Bun !== "undefined") return import("#pty")
+  try {
+    return await import("./pty/pty.node")
+  } catch {
+    return import("#pty")
+  }
+})
+
+let warned = false
 // The native PTY can be missing or fail to load in a packaged app; a pipe-based
-// shell keeps the terminal usable instead of ending in a server error.
+// shell keeps the terminal usable instead of ending in a server error. It is said out
+// loud once, because a shell that silently has no TTY looks like a rendering bug.
 const pty = async () => {
   try {
     return await native()
-  } catch {
+  } catch (error) {
+    if (!warned) {
+      warned = true
+      console.warn(
+        `No native PTY available, using a pipe shell: ${error instanceof Error ? error.message : String(error)}`,
+      )
+    }
     return import("./pty/pipe")
   }
 }

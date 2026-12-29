@@ -45,7 +45,20 @@ const result = await Bun.build({
   conditions: ["bun", "node"],
   tsconfig: "./tsconfig.json",
   plugins: [plugin],
-  external: ["node-gyp"],
+  // `@lydell/node-pty` stays out of the bundle on purpose: it is a native binding, and the
+  // packaged app loads it from its own node_modules (the desktop ships it, with the
+  // platform prebuilds). Inlined, the binding's own path arithmetic would point at a file
+  // that does not exist inside the bundle.
+  external: [
+    "node-gyp",
+    "@lydell/node-pty",
+    "@lydell/node-pty-darwin-arm64",
+    "@lydell/node-pty-darwin-x64",
+    "@lydell/node-pty-linux-arm64",
+    "@lydell/node-pty-linux-x64",
+    "@lydell/node-pty-win32-arm64",
+    "@lydell/node-pty-win32-x64",
+  ],
   format: "esm",
   // The desktop app ships this bundle as zyraxon-server.js. Minified, the
   // shipped server keeps its behaviour but no longer reads as plain source.
