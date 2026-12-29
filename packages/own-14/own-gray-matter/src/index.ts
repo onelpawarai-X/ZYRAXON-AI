@@ -27,7 +27,7 @@ export interface MatterOptions {
   strict?: boolean;
 }
 
-export interface MatterFile<T = Record<string, unknown>> {
+export interface MatterFile<T extends Record<string, unknown> = Record<string, unknown>> {
   data: T;
   content: string;
   excerpt?: string;
@@ -251,7 +251,10 @@ function escapeRegExp(value: string): string {
 }
 
 /** Extract front matter from a string. */
-export function matter<T = Record<string, unknown>>(input: string, options: MatterOptions = {}): MatterFile<T> {
+export function matter<T extends Record<string, unknown> = Record<string, unknown>>(
+  input: string,
+  options: MatterOptions = {},
+): MatterFile<T> {
   if (typeof input !== "string") throw new TypeError("gray-matter expects a string");
   const [open, close] = normalizeDelims(options.delims);
   const language = options.language ?? "yaml";
@@ -350,7 +353,10 @@ export function test(input: string, options: Pick<MatterOptions, "delims"> = {})
 }
 
 /** Read a file from disk and extract its front matter. */
-export function read<T = Record<string, unknown>>(file: string, options: MatterOptions & { encoding?: BufferEncoding } = {}): MatterFile<T> {
+export function read<T extends Record<string, unknown> = Record<string, unknown>>(
+  file: string,
+  options: MatterOptions & { encoding?: BufferEncoding } = {},
+): MatterFile<T> {
   return matter<T>(readFileSync(file, options.encoding ?? "utf8"), options);
 }
 
