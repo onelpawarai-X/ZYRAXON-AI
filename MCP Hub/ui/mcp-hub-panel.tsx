@@ -14,6 +14,9 @@ import { needsFullUrl } from "../lib/endpoint"
 import { searchRegistry, supportsZeroSetup, type RegistryServer } from "../lib/registry"
 import { connectDetailFor, connectStepFor, searchVerified, verifiedCount, verifiedHitToApp, VERIFICATION_LABELS, type VerifiedHit } from "../lib/verified-catalog"
 
+/** Rows added each time the end of the verified list comes into view. */
+const VERIFIED_PAGE = 60
+
 export interface McpHubPanelProps {
   runtime: McpRuntime
   /** resolve an app to a real server when the catalog has no endpoint for it */
@@ -398,6 +401,14 @@ export function McpHubPanel(props: McpHubPanelProps) {
   const [verifiedHits, setVerifiedHits] = createSignal<VerifiedHit[]>([])
   const [verifiedTotal, setVerifiedTotal] = createSignal<number | undefined>(undefined)
   const [verifiedBusy, setVerifiedBusy] = createSignal(false)
+  /**
+   * How much of the catalog is on screen.
+   *
+   * The list used to be one fixed page behind a button: nothing was shown until it was
+   * pressed, and nothing past the first sixty rows could be reached at all without typing a
+   * narrower term. It grows by a page whenever the end of the list scrolls into view.
+   */
+  const [verifiedLimit, setVerifiedLimit] = createSignal(VERIFIED_PAGE)
 
   /**
    * The language a Details card reads its guide in.
@@ -1058,12 +1069,60 @@ export function McpHubPanel(props: McpHubPanelProps) {
   const runVerifiedSearch = async () => {
     setVerifiedBusy(true)
     try {
-      setVerifiedHits(await searchVerified(verifiedTerm(), 60))
+      setVerifiedHits(await searchVerified(verifiedTerm(), verifiedLimit()))
     } catch {
       setVerifiedHits([])
     }
     setVerifiedBusy(false)
   }
+
+  /**
+   * Show one more page, if there is one.
+   *
+   * Guarded on the list actually being full: a term that matches four servers would
+   * otherwise keep asking for a page that can never arrive, every time the end of the list
+   * came into view.
+   */
+  const growVerified = () => {
+    if (verifiedBusy()) return
+    if (verifiedHits().length < verifiedLimit()) return
+    const total = verifiedTotal()
+    if (total !== undefined && verifiedHits().length >= total) return
+    setVerifiedLimit(verifiedLimit() + VERIFIED_PAGE)
+    void runVerifiedSearch()
+  }
+
+  /**
+   * Search while typing, and load the first page on open.
+   *
+   * Both used to need the button: the box did nothing on its own, and an untouched panel
+   * showed an empty list under a heading that promised thousands of servers. The delay is
+   * only long enough to let a word be finished.
+   */
+  createEffect(() => {
+    verifiedTerm()
+    const timer = setTimeout(() => {
+      setVerifiedLimit(VERIFIED_PAGE)
+      void runVerifiedSearch()
+    }, 220)
+    onCleanup(() => clearTimeout(timer))
+  })
+
+  /** The row that pulls in the next page when it scrolls into view. */
+  let verifiedSentinel: HTMLDivElement | undefined
+  createEffect(() => {
+    verifiedHits().length
+    const node = verifiedSentinel
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) growVerified()
+      },
+      { rootMargin: "320px" },
+    )
+    observer.observe(node)
+    onCleanup(() => observer.disconnect())
+  })
 
   /**
    * Connect one server from the verified catalog.
@@ -1541,24 +1600,23 @@ export function McpHubPanel(props: McpHubPanelProps) {
               Each one answered a real MCP handshake. Press Connect and it is added and
               tested here — the card tells you what it will ask for first.
             </span>
-            <div class="flex gap-2">
-              <input
-                value={verifiedTerm()}
-                onInput={(e) => setVerifiedTerm(e.currentTarget.value)}
-                onKeyDown={(e) => e.key === "Enter" && runVerifiedSearch()}
-                placeholder="e.g. postgres, notion, github — or leave empty to browse"
-                class="h-8 flex-1 rounded-md border border-[var(--mcp-border)] bg-transparent px-3 text-[13px] outline-none"
-              />
-              <button
-                type="button"
-                disabled={verifiedBusy()}
-                class="rounded-md px-3 py-1.5 text-[13px] disabled:opacity-50"
-                style={{ background: fill() }}
-                onClick={runVerifiedSearch}
-              >
-                {verifiedBusy() ? "Searching…" : "Browse"}
-              </button>
-            </div>
+            {/* No button beside this box: typing searches as it goes, and the list is
+                already loaded when the panel opens. A press was the only way to see
+                anything here, so the panel looked empty until someone guessed it. */}
+            <input
+              value={verifiedTerm()}
+              onInput={(e) => setVerifiedTerm(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === "Enter" && runVerifiedSearch()}
+              placeholder="Search these servers — or scroll to see them all"
+              class="h-8 w-full rounded-md border border-[var(--mcp-border)] bg-transparent px-3 text-[13px] outline-none"
+            />
+            <span class="text-[11px] text-[var(--mcp-text-weak)]">
+              {verifiedBusy()
+                ? "Loading…"
+                : `${verifiedHits().length.toLocaleString("en-US")}${
+                    verifiedTotal() !== undefined ? ` of ${verifiedTotal()!.toLocaleString("en-US")}` : ""
+                  } shown`}
+            </span>
             <For each={verifiedHits()}>
               {(hit) => {
                 const step = connectStepFor(hit.connect_kind)
@@ -1611,6 +1669,12 @@ export function McpHubPanel(props: McpHubPanelProps) {
                 )
               }}
             </For>
+            {/* Grows the list when it comes into view. It sits after the rows rather than
+                on a button, so reaching the end of what is shown is what asks for more. */}
+            <div ref={(node) => (verifiedSentinel = node)} class="h-px w-full" />
+            <Show when={verifiedHits().length >= verifiedLimit() && verifiedHits().length < (verifiedTotal() ?? Infinity)}>
+              <span class="text-center text-[11px] text-[var(--mcp-text-weak)]">Loading more…</span>
+            </Show>
           </div>
         </div>
         </div>
