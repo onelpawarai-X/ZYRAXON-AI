@@ -403,6 +403,12 @@ wrong. Fix the copy.
   `<resources>/icons`, which is a plain directory, so the icons have to be
   copied there through `extraResources`. The copy inside app.asar is not
   reachable from that path, and an installed build shows no icon without it.
+- `release-all.yml` builds the ref it is told, and the desktop jobs take their
+  version from `packages/desktop/package.json` while the CLI takes it from the
+  tag. Dispatch it with the tag that names the tree (`v<version>`), never a
+  neighbouring one: 20.10.3 was dispatched as `v20.10.2`, compiled for 26
+  minutes, and then lost all four desktop builds at their last check. Preflight
+  now refuses the mismatch in seconds and reset reads the version from the tree.
 
 #
 # Surfaces and Materials
