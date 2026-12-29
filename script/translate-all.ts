@@ -62,7 +62,9 @@ const UNSUPPORTED: Record<string, string> = {
   byn: "am", bi: "en", pau: "en", nrf: "fr", kmb: "pt", bjn: "id", mga: "ga",
   sco: "en", gsw: "de", nah: "es", mvf: "mn", myv: "ru", mot: "es", kw: "en",
   srr: "fr", men: "en", tem: "en", vai: "en", mos: "fr", nv: "en", hop: "en",
-  chr: "en", oj: "en", crk: "en", ho: "en", efi: "en", ie: "en", tlh: "en",
+  chr: "en", oj: "en", crk: "en", ho: "en", efi: "en", ie: "it", tlh: "en",
+  tgl: "fil", aym: "ay", mri: "mi", chv: "cv", ido: "eo", kw: "cy", mah: "en",
+  ibp: "en",
 }
 
 function effectiveTarget(target: string) {
@@ -142,6 +144,64 @@ async function translateBatch(values: string[], target: string): Promise<string[
   return values
 }
 
+/**
+ * The `dict-chrome-ex` client answers a single word with the source unchanged
+ * often enough that short UI labels ("View", "Project", "Server") stay English
+ * in an otherwise translated locale. The `gtx` client translates them, and it
+ * keeps the newlines that separate a batch, so a handful of requests finish a
+ * whole locale.
+ */
+async function translateWords(values: string[], target: string): Promise<string[]> {
+  const url = new URL("https://translate.googleapis.com/translate_a/single")
+  url.searchParams.set("client", "gtx")
+  url.searchParams.set("sl", "en")
+  url.searchParams.set("tl", GOOGLE_LOCALE[target] ?? target)
+  url.searchParams.set("dt", "t")
+  url.searchParams.set("q", values.join("\n"))
+
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      const response = await fetch(url, { headers: { "user-agent": "Mozilla/5.0" } })
+      if (response.status >= 400 && response.status < 500) return values
+      if (!response.ok) {
+        await Bun.sleep(1000 * 2 ** attempt)
+        continue
+      }
+      const body = (await response.json()) as unknown
+      const segments = Array.isArray(body) && Array.isArray(body[0]) ? (body[0] as unknown[][]) : []
+      const joined = segments.map((segment) => (typeof segment[0] === "string" ? segment[0] : "")).join("")
+      const lines = joined.split("\n")
+      if (lines.length === values.length) return lines
+      await Bun.sleep(1000 * 2 ** attempt)
+    } catch {
+      await Bun.sleep(1000 * 2 ** attempt)
+    }
+  }
+  return values
+}
+
+const WORD_BATCH = 40
+
+async function fillWords(dictionary: Dictionary, source: Dictionary, engine: string) {
+  if (engine === "en") return dictionary
+  const pending = Object.keys(dictionary).filter(
+    (key) => dictionary[key] === source[key] && !preserved(key) && !source[key].includes("\n"),
+  )
+  for (let start = 0; start < pending.length; start += WORD_BATCH) {
+    const keys = pending.slice(start, start + WORD_BATCH)
+    const translated = await translateWords(
+      keys.map((key) => source[key]),
+      engine,
+    )
+    keys.forEach((key, index) => {
+      const value = translated[index]
+      if (value && value !== source[key]) dictionary[key] = value
+    })
+    await Bun.sleep(60)
+  }
+  return dictionary
+}
+
 const BATCH = 80
 
 async function translateDictionary(
@@ -172,7 +232,8 @@ async function translateDictionary(
         continue
       }
       const raw = translated[cursor++] ?? value
-      output[key] = unmask(raw, masks[index]!.found)
+      // An empty answer is a dropped request, not a translation.
+      output[key] = raw.trim() === "" ? value : unmask(raw, masks[index]!.found)
     }
 
     const percent = Math.min(100, Math.round(((start + batch.length) / entries.length) * 100))
@@ -250,7 +311,17 @@ async function main() {
         current = {}
       }
     }
-    const missing = Object.fromEntries(Object.entries(source).filter(([key]) => !(key in current)))
+    const engine = effectiveTarget(code)
+    const missing = Object.fromEntries(
+      Object.entries(source).filter(([key, value]) => {
+        if (!(key in current) || current[key].trim() === "") return true
+        // A failed request answers with the source unchanged. A multi-word
+        // English sentence is never a legitimate translation of another
+        // language, so it is asked for again instead of being kept.
+        if (engine === "en" || preserved(key)) return false
+        return current[key] === value && value.trim().split(/\s+/).length >= 3
+      }),
+    )
     if (Object.keys(missing).length === 0) {
       console.log(`${code}: already complete (${Object.keys(current).length} keys)`)
       written.push(code)
@@ -258,7 +329,9 @@ async function main() {
     }
 
     const translated = await translateDictionary(missing, code, `${code}`)
-    await writeLocale(code, { ...current, ...translated })
+    const merged = { ...current, ...translated }
+    await fillWords(merged, source, effectiveTarget(code))
+    await writeLocale(code, merged)
     written.push(code)
     console.log(`${code}: wrote ${Object.keys(translated).length} new key(s), ${Object.keys({ ...current, ...translated }).length} total`)
   }

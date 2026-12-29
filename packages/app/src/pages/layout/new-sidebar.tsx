@@ -10,6 +10,7 @@ import { useLanguage } from "@/context/language"
 import { useLayout } from "@/context/layout"
 import { useTabs } from "@/context/tabs"
 import { SidebarSessionTabs } from "./sidebar-session-tabs"
+import { SidebarUpdates } from "./sidebar-updates"
 import { setSidebarPinned, sidebarLocked, sidebarPinned, toggleSidebarLock } from "./sidebar-pin"
 
 const SIDEBAR_MIN = 240
@@ -138,8 +139,11 @@ export function NewSidebarRail(): JSX.Element {
             </Show>
           </button>
         </div>
-        <div class="shrink-0 px-2.5 pt-2">
+        <div class="flex min-h-0 flex-1 flex-col px-2.5 py-3">
           <SidebarSessionTabs />
+        </div>
+        <div class="shrink-0 px-2.5 pb-2.5 pt-1">
+          <SidebarUpdates />
         </div>
       </div>
     </div>
