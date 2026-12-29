@@ -70,14 +70,18 @@ function verifiedConnectButtons(host: HTMLElement): HTMLButtonElement[] {
   return Array.from(section.querySelectorAll("button")).filter((b) => b.textContent?.trim() === "Connect")
 }
 
+/**
+ * Type into the verified box and let the list settle.
+ *
+ * There is no button any more: the box searches as it is typed, after a short pause, and
+ * the first page is already on screen before anything is typed at all.
+ */
 async function browseVerified(host: HTMLElement, term: string) {
-  const input = host.querySelector<HTMLInputElement>('input[placeholder*="postgres, notion, github"]')
+  const input = host.querySelector<HTMLInputElement>('input[placeholder*="Search these servers"]')
   if (!input) throw new Error("verified search box not found")
   input.value = term
   input.dispatchEvent(new Event("input", { bubbles: true }))
-  const browse = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Browse")
-  browse?.click()
-  await new Promise((resolve) => setTimeout(resolve, 250))
+  await new Promise((resolve) => setTimeout(resolve, 320))
 }
 
 /** The modal layer the panel raises above everything else. */
@@ -94,6 +98,19 @@ function pressButton(scope: HTMLElement, label: string) {
 }
 
 describe("verified catalog — pressing Connect", () => {
+  test("the list is on screen before anything is typed or pressed", async () => {
+    const { host, dispose } = await mountPanel()
+    try {
+      // The panel used to show an empty section until its button was pressed, which read
+      // as a catalog with nothing in it. Opening the panel is now enough.
+      await new Promise((resolve) => setTimeout(resolve, 320))
+      expect(verifiedConnectButtons(host).length).toBeGreaterThan(0)
+      expect(host.textContent).toContain("shown")
+    } finally {
+      dispose()
+    }
+  })
+
   test("a no_auth row reaches the connect flow instead of being swallowed by the busy guard", async () => {
     const { host, added, dispose } = await mountPanel()
     try {
