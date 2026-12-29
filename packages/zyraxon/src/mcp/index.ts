@@ -53,6 +53,16 @@ function describeCause(cause: Cause.Cause<unknown>): string {
 }
 
 /**
+ * Why a sign-in did not finish, in one sentence.
+ *
+ * Only two of the statuses carry a reason of their own; the rest are described by their
+ * name, so a caller always has something to put in front of a person.
+ */
+function statusReason(status: { readonly status: string; readonly error?: string }): string {
+  return status.error ?? `the sign-in finished but the server is still ${status.status}`
+}
+
+/**
  * Decide whether a callback belongs to the handshake that is waiting for it.
  *
  * The loopback listener only accepts a state it registered a waiter for, so reaching this
@@ -1799,7 +1809,7 @@ const layer = Layer.effect(
                 oauthState,
                 status.status === "connected"
                   ? undefined
-                  : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+                  : statusReason(status),
               ),
             ).pipe(Effect.andThen(Effect.logInfo("generated-link sign-in finished", { server: mcpName, status }))),
           ),
@@ -1918,7 +1928,7 @@ const layer = Layer.effect(
           result.oauthState,
           status.status === "connected"
             ? undefined
-            : (status.error ?? `the sign-in finished but the server is still ${status.status}`),
+            : statusReason(status),
         )
         return status
       }).pipe(
