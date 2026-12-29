@@ -191,7 +191,7 @@ export function populate(
 }
 
 /** Read and apply one or more `.env` files. */
-export function config(options: DotenvConfigOptions = {}): DotenvConfigOutput {
+export function config(options: DotenvConfigOptions = {}): DotenvConfigOutputAll {
   const paths = options.path ?? ".env";
   const list = Array.isArray(paths) ? paths : [paths];
   const encoding = options.encoding ?? "utf8";

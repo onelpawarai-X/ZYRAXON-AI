@@ -99,7 +99,7 @@ describe("populate and config", () => {
     const result = config({ path: file, processEnv: env });
     expect(result.parsed.OWN14_NAME).toBe("secret-value-app");
     expect(env.OWN14_TOKEN).toBe("secret-value");
-    expect((result as { loaded: string[] }).loaded).toEqual([file]);
+    expect(result.loaded).toEqual([file]);
   });
 
   test("reports missing files and supports multiple paths", () => {
