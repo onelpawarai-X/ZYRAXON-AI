@@ -256,7 +256,7 @@ declare global {
       deepLinks?: string[]
     }
     api?: {
-      getPreviewState?: () => Promise<{ url: string | null; siteName: string | null; siteId: string | null; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }>
+      getPreviewState?: () => Promise<{ url: string | null; siteName: string | null; siteId: string | null; reload?: number; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }>
       listPreviewSources?: () => Promise<
         Array<{ id: string; name: string; appIcon: string | null; thumbnail: string | null }>
       >
@@ -281,8 +281,8 @@ declare global {
         text?: string
       }) => Promise<{ ok: boolean; error?: string }>
       previewWindowGeometry?: (title: string) => Promise<{ x: number; y: number; width: number; height: number } | null>
-      onSitePreviewUpdate?: (cb: (state: { url: string | null; siteName: string | null; siteId: string | null; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }) => void) => () => void
-      setPreviewState?: (state: { url: string | null; siteName: string | null; siteId: string | null; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }) => Promise<void>
+      onSitePreviewUpdate?: (cb: (state: { url: string | null; siteName: string | null; siteId: string | null; reload?: number; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }) => void) => () => void
+      setPreviewState?: (state: { url: string | null; siteName: string | null; siteId: string | null; reload?: number; attachedWindow?: { id: string; name: string } | null; file?: { path: string; name: string; mime: string; kind: "image" | "video" | "audio" | "pdf" | "html" | "text" } | null; origin?: "agent" | "user"; timestamp: string }) => Promise<void>
       promptVaultCheck?: () => Promise<{ ok: true; version: string; fingerprint: string } | { ok: false; error: string }>
       promptVaultRefresh?: () => Promise<{ ok: true } | { ok: false; error: string }>
       openLink?: (url: string) => void
