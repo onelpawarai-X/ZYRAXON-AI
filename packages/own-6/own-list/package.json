@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-list",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "private": true,
   "type": "module",
   "description": "List controller: roving focus, typeahead, multi-select, wrapping, virtual windowing and aria wiring.",

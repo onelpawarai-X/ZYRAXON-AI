@@ -1,6 +1,6 @@
 {
   "name": "mock-filesystem",
-  "version": "20.10.3",
+  "version": "20.10.4",
   "description": "",
   "main": "index.js",
   "scripts": {

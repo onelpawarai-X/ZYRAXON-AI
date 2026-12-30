@@ -1,6 +1,6 @@
 import { afterAll, describe, test } from "bun:test"
 import { expect, sleep, startTestServer } from "../../testkit/src/index.ts"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, realpathSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import {
   CommandError,
@@ -118,7 +118,9 @@ describe("command executor", () => {
 
   test("passes env, cwd and stdin", async () => {
     const executor = new CommandExecutor()
-    const dir = tempDir()
+    // macOS answers /var/... for its temp directory but the child reports the
+    // resolved /private/var/... it actually runs in, so compare real paths.
+    const dir = realpathSync(tempDir())
     const result = await executor.exec(
       process.execPath,
       ["-e", "process.stdout.write(process.env.OWN_TEST + ':' + process.cwd())"],
