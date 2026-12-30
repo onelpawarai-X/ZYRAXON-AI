@@ -868,8 +868,25 @@ export async function cachedContextUpdate(context: Record<string, any>): Promise
 // TOKEN-BASED CONTEXT INJECTION — 100x better than Zyraxon
 // ============================================
 
+// One turn is many steps, and this runs on every one of them: FTS over the
+// whole memory table, the last 20K tokens of conversation, and the epoch
+// digest, all synchronously. Re-running it step by step also makes the system
+// prompt drift inside a single turn, so step 5 sees different memories than
+// step 2 and the model changes its mind about what it was told. Caching the
+// block for the turn fixes both: the prompt is byte-identical across steps,
+// which the provider can also cache, and the work happens once.
+const TURN_CACHE_TTL = 45_000
+const turnCache = new Map<string, { at: number; text: string }>()
+
+function turnKey(userMessage: string, agent: string, sessionId?: string): string {
+  return `${sessionId ?? ""}\u0000${agent}\u0000${userMessage.length}\u0000${userMessage.slice(0, 64)}\u0000${userMessage.slice(-64)}`
+}
+
 export async function autoInjectContext(userMessage: string, agent: string, sessionId?: string): Promise<string> {
   const _t = Date.now()
+  const key = turnKey(userMessage, agent, sessionId)
+  const hit = turnCache.get(key)
+  if (hit && Date.now() - hit.at < TURN_CACHE_TTL) return hit.text
 
   // Try pre-cached context first (instant, no file I/O)
   const cached = await cachedContextGet()
@@ -971,7 +988,10 @@ export async function autoInjectContext(userMessage: string, agent: string, sess
 
   if (parts.length === 0) return ""
   debugAutoLog(`[autoInjectContext] total: ${Date.now() - _t}ms, memories: ${memoryCount}, parts: ${parts.length}`)
-  return `[ZYRAXON ETERNAL MEMORY v5]\n${parts.join("\n\n")}\n[/ZYRAXON ETERNAL MEMORY]\n\n`
+  const text = `[ZYRAXON ETERNAL MEMORY v5]\n${parts.join("\n\n")}\n[/ZYRAXON ETERNAL MEMORY]\n\n`
+  if (turnCache.size > 32) turnCache.clear()
+  turnCache.set(key, { at: Date.now(), text })
+  return text
 }
 
 export async function autoStoreConversation(
