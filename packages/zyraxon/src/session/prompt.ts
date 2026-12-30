@@ -53,6 +53,7 @@ import { TaskTool, type TaskPromptOps } from "@/tool/task"
 import { SessionRunState } from "./run-state"
 import { autoInjectContext, autoStoreConversation } from "../memory/auto-injection"
 import { Directives } from "../memory/directives"
+import { Journal } from "../memory/journal"
 import { pendingBlock as pendingAutomation } from "../automation/event-store"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { EventV2Bridge } from "@/event-v2-bridge"
@@ -1332,6 +1333,27 @@ const layer = Layer.effect(
             ),
           ).pipe(Effect.catchCause(() => Effect.void))
 
+          // The session log: what was said and what every tool actually did, in
+          // order, kept verbatim. Compaction rewrites history; this is the record
+          // the model is pointed at instead of its own recollection of it.
+          const userText = lastUserParts
+            .filter((part): part is SessionV1.TextPart => part.type === "text")
+            .map((part) => part.text)
+            .join("\n")
+          yield* Effect.promise(async () => {
+            await Journal.append(sessionID, "user", userText, { key: lastUser.id })
+            for (const message of msgs) {
+              for (const part of message.parts) {
+                if (part.type !== "tool" || part.state.status !== "completed") continue
+                const input = JSON.stringify(part.state.input ?? {}).slice(0, 220)
+                const output = String(part.state.output ?? "").slice(0, 220)
+                await Journal.append(sessionID, "tool", `${part.tool} ${input}${output ? ` -> ${output}` : ""}`, {
+                  key: part.id,
+                })
+              }
+            }
+          }).pipe(Effect.catchCause(() => Effect.void))
+
           const lastAssistantMsg = msgs.findLast(
             (msg) => msg.info.role === "assistant" && msg.info.id === lastAssistant?.id,
           )
@@ -1599,11 +1621,15 @@ const layer = Layer.effect(
             ])
             yield* Effect.logInfo("loop_timing", { "session.id": sessionID, step, op: "system_prompt_all", ms: Date.now() - _tSysPrompt })
             const rules = yield* Effect.promise(() => Directives.render()).pipe(Effect.catchCause(() => Effect.succeed("")))
+            const sessionLog = yield* Effect.promise(() => Journal.timeline(sessionID)).pipe(
+              Effect.catchCause(() => Effect.succeed("")),
+            )
             const system = [
               ...env,
               subscription,
               ...instructions,
               ...(rules ? [rules] : []),
+              ...(sessionLog ? [sessionLog] : []),
               ...(mcpInstructions ? [mcpInstructions] : []),
               ...(skills ? [skills] : []),
             ]
@@ -1715,6 +1741,9 @@ const layer = Layer.effect(
               if (lastUserText && assistantText) {
                 yield* Effect.promise(() =>
                   autoStoreConversation(lastUserText, assistantText, lastUser.agent, `${lastUser.model.providerID}/${lastUser.model.modelID}`, undefined, sessionID),
+                ).pipe(Effect.catchCause(() => Effect.void))
+                yield* Effect.promise(() =>
+                  Journal.append(sessionID, "assistant", assistantText, { key: handle.message.id }),
                 ).pipe(Effect.catchCause(() => Effect.void))
               }
               // Surface any content-filter finish (e.g. Anthropic stop_reason:

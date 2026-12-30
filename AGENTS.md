@@ -878,6 +878,23 @@ search and the epoch digest on every step made the system prompt drift inside a
 single turn. `session/reminders.ts` only stores a synthetic part when the user
 message does not already carry it.
 
+## Session log
+
+Compaction replaces history with a summary the model writes, so the record of
+what was actually done has to live outside the conversation. `memory/journal.ts`
+appends every user message, every completed tool call with its input and output
+tail, and the assistant's own words, keyed by message or part id so the steps of
+one turn write each of them once. `session/prompt.ts` renders it as
+`[SESSION SO FAR]` on every turn — oldest first, so the model reads the session
+as a story it can continue instead of guessing what it already did.
+
+The block has a budget, and a long session shortens entries rather than dropping
+them: the first entry and every `user` entry keep their full text at every
+compression step, and anything else that falls out collapses into a single line
+that says how many steps are behind it. Full text always stays in `journal.db`,
+so the block is a view of the record, never the record itself.
+
+
 
 #
 # ZYRAXON All-in-One Power
