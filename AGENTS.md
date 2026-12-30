@@ -403,6 +403,12 @@ wrong. Fix the copy.
   `<resources>/icons`, which is a plain directory, so the icons have to be
   copied there through `extraResources`. The copy inside app.asar is not
   reachable from that path, and an installed build shows no icon without it.
+- Both Windows jobs write `latest.yml`, so only one of them may upload it. The
+  updater reads `files[0]` with no arch filter and an x64 build also runs on
+  arm64, so the x64 job owns `latest.yml` and the arm64 job uploads
+  `latest-arm64.yml`. Before that split the last job to finish decided it: on
+  20.10.4 the arm64 job won and x64 clients were offered an installer they
+  cannot run.
 - `release-all.yml` builds the ref it is told, and the desktop jobs take their
   version from `packages/desktop/package.json` while the CLI takes it from the
   tag. Dispatch it with the tag that names the tree (`v<version>`), never a
