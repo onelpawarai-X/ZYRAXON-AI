@@ -52,6 +52,7 @@ import { InstanceState } from "@/effect/instance-state"
 import { TaskTool, type TaskPromptOps } from "@/tool/task"
 import { SessionRunState } from "./run-state"
 import { autoInjectContext, autoStoreConversation } from "../memory/auto-injection"
+import { Directives } from "../memory/directives"
 import { pendingBlock as pendingAutomation } from "../automation/event-store"
 import { RuntimeFlags } from "@/effect/runtime-flags"
 import { EventV2Bridge } from "@/event-v2-bridge"
@@ -1314,6 +1315,23 @@ const layer = Layer.effect(
 
           if (!lastUser) throw new Error("No user message found in stream. This should never happen.")
 
+          // Copy any standing instruction out of the message before anything
+          // else happens to it. Compaction rewrites old turns into a summary,
+          // so the original wording has to be kept somewhere that is not
+          // history; this is that place. Keyed by message id, because the loop
+          // revisits the same message on every step.
+          const lastUserParts =
+            msgs.findLast((message) => message.info.role === "user" && message.info.id === lastUser.id)?.parts ?? []
+          yield* Effect.promise(() =>
+            Directives.capture(
+              lastUserParts
+                .filter((part): part is SessionV1.TextPart => part.type === "text")
+                .map((part) => part.text)
+                .join("\n"),
+              { key: lastUser.id },
+            ),
+          ).pipe(Effect.catchCause(() => Effect.void))
+
           const lastAssistantMsg = msgs.findLast(
             (msg) => msg.info.role === "assistant" && msg.info.id === lastAssistant?.id,
           )
@@ -1580,10 +1598,12 @@ const layer = Layer.effect(
               MessageV2.toModelMessagesEffect(msgs, model),
             ])
             yield* Effect.logInfo("loop_timing", { "session.id": sessionID, step, op: "system_prompt_all", ms: Date.now() - _tSysPrompt })
+            const rules = yield* Effect.promise(() => Directives.render()).pipe(Effect.catchCause(() => Effect.succeed("")))
             const system = [
               ...env,
               subscription,
               ...instructions,
+              ...(rules ? [rules] : []),
               ...(mcpInstructions ? [mcpInstructions] : []),
               ...(skills ? [skills] : []),
             ]
@@ -1604,6 +1624,12 @@ const layer = Layer.effect(
             // still reaches this turn.
             const automationCtx = yield* Effect.promise(() => pendingAutomation())
             if (automationCtx) system.push(automationCtx)
+
+            // The rules again, short, at the very end: the tail of the context is
+            // where a long turn most easily loses them, and where the model looks
+            // hardest.
+            const rulesTail = yield* Effect.promise(() => Directives.tail()).pipe(Effect.catchCause(() => Effect.succeed("")))
+            if (rulesTail) system.push(rulesTail)
 
             // AUTO VISION: Inject latest daemon screenshot as image ONLY in VISION mode
             // The daemon is started ONLY when the user is in VISION mode (see Agent.Activate).

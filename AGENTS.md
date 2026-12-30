@@ -862,6 +862,23 @@ The memory system lives in `packages/zyraxon/src/tool/memory.ts` and
 `packages/zyraxon/src/memory/auto-injection.ts`. Memories are stored
 in the data directory under `memory/`.
 
+## Directive ledger
+
+A standing instruction must never live only in history, because compaction
+replaces old turns with a summary the summariser writes. `memory/directives.ts`
+copies any rule out of the message the moment it is stated, keeps the person's
+own words in `memory/directives.db`, and `session/prompt.ts` re-injects the
+whole list on every turn — once ahead of the memory block, once at the tail.
+Stating a rule a hundred times is one row with `hits = 100`, so the block is
+byte-identical across turns and across restarts; the loop revisits a message on
+every step, so `capture` is keyed by message id.
+
+`autoInjectContext` is cached per turn for the same reason: re-running the FTS
+search and the epoch digest on every step made the system prompt drift inside a
+single turn. `session/reminders.ts` only stores a synthetic part when the user
+message does not already carry it.
+
+
 #
 # ZYRAXON All-in-One Power
 

@@ -28,6 +28,13 @@ export const apply = Effect.fn("SessionReminders.apply")(function* (input: {
       Effect.map((text) => text ?? ""),
     )
 
+  // The loop calls this on every step with the same user message, and the plan
+  // branches below write to the database. Without this guard the same reminder
+  // is stored again on every step, so a long turn collects a dozen copies of it
+  // and the real instruction drowns in the noise.
+  const already = (text: string) =>
+    userMessage.parts.some((part) => part.type === "text" && part.synthetic && part.text === text)
+
   if (!flags.experimentalPlanMode) {
     if (input.agent.name === "plan") {
       userMessage.parts.push({
@@ -59,14 +66,16 @@ export const apply = Effect.fn("SessionReminders.apply")(function* (input: {
     const plan = Session.plan(input.session, ctx)
     const exists = yield* fsys.existsSafe(plan)
     const buildSwitch = yield* vault("build-switch")
+    const text = exists
+      ? `${buildSwitch}\n\nA plan file exists at ${plan}. You should execute on the plan defined within it`
+      : buildSwitch
+    if (already(text)) return input.messages
     const part = yield* sessions.updatePart({
       id: PartID.ascending(),
       messageID: userMessage.info.id,
       sessionID: userMessage.info.sessionID,
       type: "text",
-      text: exists
-        ? `${buildSwitch}\n\nA plan file exists at ${plan}. You should execute on the plan defined within it`
-        : buildSwitch,
+      text,
       synthetic: true,
     })
     userMessage.parts.push(part)
@@ -79,16 +88,18 @@ export const apply = Effect.fn("SessionReminders.apply")(function* (input: {
   const plan = Session.plan(input.session, ctx)
   const exists = yield* fsys.existsSafe(plan)
   if (!exists) yield* fsys.ensureDir(path.dirname(plan)).pipe(Effect.catch(Effect.die))
+  const text = (yield* vault("plan-mode")).replace("${planInfo}", () =>
+    exists
+      ? `A plan file already exists at ${plan}. You can read it and make incremental edits using the edit tool.`
+      : `No plan file exists yet. You should create your plan at ${plan} using the write tool.`,
+  )
+  if (already(text)) return input.messages
   const part = yield* sessions.updatePart({
     id: PartID.ascending(),
     messageID: userMessage.info.id,
     sessionID: userMessage.info.sessionID,
     type: "text",
-    text: (yield* vault("plan-mode")).replace("${planInfo}", () =>
-      exists
-        ? `A plan file already exists at ${plan}. You can read it and make incremental edits using the edit tool.`
-        : `No plan file exists yet. You should create your plan at ${plan} using the write tool.`,
-    ),
+    text,
     synthetic: true,
   })
   userMessage.parts.push(part)
