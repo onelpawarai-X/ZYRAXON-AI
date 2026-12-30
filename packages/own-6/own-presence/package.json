@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-presence",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Presence state machine for enter/exit animations with injectable timing, stacking and reduced-motion support.",

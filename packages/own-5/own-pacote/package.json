@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-pacote",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Package fetcher: packuments, manifest picking, tarball streaming, SRI integrity, disk cache with offline mode and tar extract/pack.",

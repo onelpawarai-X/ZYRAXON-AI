@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-primitives",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Accessible headless component primitives: dialog, popover, menu, listbox, combobox, tabs, accordion, tooltip, switch, slider, checkbox, radio-group, disclosure, toast, progress, focus management.",

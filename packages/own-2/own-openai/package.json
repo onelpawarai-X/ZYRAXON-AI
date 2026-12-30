@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-runtime-openai",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "OpenAI (and OpenAI-compatible) API client with chat, responses, embeddings, images, moderation, SSE streaming, retries and error mapping.",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-signal-exit",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Exit/signal hooks: run cleanup on process exit, SIGINT/SIGTERM/SIGHUP/SIGQUIT, uncaught exceptions and unhandled rejections.",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-scroll",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Scroll position, direction, progress and boundary detection over any scroll target.",
