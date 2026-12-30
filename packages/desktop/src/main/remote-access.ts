@@ -1,23 +1,22 @@
 // Copyright (c) 2026 onelpawarai. All rights reserved.
 
 import { spawn, execFile, type ChildProcess } from "node:child_process"
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto"
+import { randomBytes } from "node:crypto"
 import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs"
-import http from "node:http"
-import net from "node:net"
 import { networkInterfaces } from "node:os"
 import { join } from "node:path"
 import { ipcMain } from "electron"
+import { createRemoteGate } from "./remote-gate"
 import { getStore } from "./store"
 
 /**
  * Remote access: this computer's whole app, opened from any browser.
  *
  * The app's own server stays on loopback with its own private password. This file
- * puts a small front door in front of it: a listener that asks for the username and
- * password the person chose in Settings, then passes the request through. Nothing
- * about the real server changes, so turning access on or off, changing the password
- * or moving the port takes effect at once, with no restart.
+ * puts a front door in front of it (`remote-gate.ts`), asks for the username and
+ * password the person chose in Settings, then passes the request through. Turning
+ * access on or off, changing the password or moving the port takes effect at once,
+ * with no restart.
  *
  * "Internet link" needs no domain: it starts a free Cloudflare quick tunnel to the
  * front door and reports the address it was given.
@@ -25,7 +24,6 @@ import { getStore } from "./store"
 
 const KEY = "remoteAccess"
 const DEFAULT_PORT = 4747
-const COOKIE = "zy_remote"
 
 type Stored = { enabled: boolean; port: number; username: string; password: string; tunnel: boolean }
 
@@ -64,143 +62,17 @@ function lanAddresses() {
   return out
 }
 
-function same(a: string, b: string) {
-  const left = Buffer.from(a)
-  const right = Buffer.from(b)
-  return left.length === right.length && timingSafeEqual(left, right)
-}
-
 export function registerRemoteAccessIpc(input: { internal: Internal; userDataPath: string }) {
-  const secret = randomBytes(32)
   let config = readStored()
-  let listener: http.Server | undefined
-  let listening = false
-  let error = ""
   let tunnelProcess: ChildProcess | undefined
   let tunnelState: TunnelState = { status: "off", url: "", message: "" }
 
-  const cookieFor = () => createHmac("sha256", secret).update(`${config.username}:${config.password}`).digest("hex")
-
-  const credentialsOf = (request: http.IncomingMessage) => {
-    const url = new URL(request.url ?? "/", "http://localhost")
-    const token = url.searchParams.get("auth_token")
-    const header = /^Basic\s+(.+)$/i.exec(request.headers.authorization ?? "")?.[1]
-    const encoded = token ?? header
-    if (encoded) {
-      const decoded = Buffer.from(encoded, "base64").toString("utf8")
-      const split = decoded.indexOf(":")
-      if (split !== -1) return { user: decoded.slice(0, split), pass: decoded.slice(split + 1), viaQuery: !!token }
-    }
-    return undefined
-  }
-
-  const authorized = (request: http.IncomingMessage) => {
-    const given = credentialsOf(request)
-    if (given && same(given.user, config.username) && same(given.pass, config.password)) return { ok: true, viaQuery: given.viaQuery }
-    const cookie = /(?:^|;\s*)zy_remote=([a-f0-9]+)/.exec(request.headers.cookie ?? "")?.[1]
-    if (cookie && same(cookie, cookieFor())) return { ok: true, viaQuery: false }
-    return { ok: false, viaQuery: false }
-  }
-
-  const internalAuth = `Basic ${Buffer.from(`zyraxon:${input.internal.password}`).toString("base64")}`
-  const target = new URL(input.internal.url)
-
-  /** The request as the real server should see it: its own credentials, its own origin. */
-  const forwardPath = (rawUrl: string) => {
-    const url = new URL(rawUrl, "http://localhost")
-    url.searchParams.delete("auth_token")
-    return url.pathname + url.search
-  }
-  const forwardHeaders = (request: http.IncomingMessage) => {
-    const headers = { ...request.headers } as http.OutgoingHttpHeaders
-    headers.host = target.host
-    headers.authorization = internalAuth
-    if (headers.origin) headers.origin = target.origin
-    return headers
-  }
-
-  const deny = (response: http.ServerResponse) => {
-    response.writeHead(401, { "WWW-Authenticate": 'Basic realm="ZYRAXON"', "Content-Type": "text/plain" })
-    response.end("Sign in with the username and password set in ZYRAXON → Settings → Servers.")
-  }
-
-  const startListener = () =>
-    new Promise<void>((resolve) => {
-      const server = http.createServer((request, response) => {
-        const verdict = authorized(request)
-        if (!verdict.ok) return deny(response)
-        // A link carries the password in its query. Take the cookie, then send the
-        // browser to the same page without the token, so the address bar shows a
-        // plain address and every later request rides on the cookie.
-        if (verdict.viaQuery) {
-          const url = new URL(request.url ?? "/", "http://localhost")
-          url.searchParams.delete("auth_token")
-          response.writeHead(302, {
-            location: (url.pathname + url.search) || "/",
-            "set-cookie": `${COOKIE}=${cookieFor()}; Path=/; HttpOnly; SameSite=Lax`,
-          })
-          response.end()
-          return
-        }
-        const upstream = http.request(
-          { host: target.hostname, port: target.port, method: request.method, path: forwardPath(request.url ?? "/"), headers: forwardHeaders(request) },
-          (answer) => {
-            const headers = { ...answer.headers } as http.OutgoingHttpHeaders
-            if (verdict.viaQuery) {
-              const cookie = `${COOKIE}=${cookieFor()}; Path=/; HttpOnly; SameSite=Lax`
-              const existing = headers["set-cookie"]
-              headers["set-cookie"] = Array.isArray(existing) ? [...existing, cookie] : existing ? [String(existing), cookie] : [cookie]
-            }
-            response.writeHead(answer.statusCode ?? 502, headers)
-            answer.pipe(response)
-          },
-        )
-        upstream.on("error", () => {
-          if (!response.headersSent) response.writeHead(502)
-          response.end()
-        })
-        request.pipe(upstream)
-      })
-      server.on("upgrade", (request, socket, head) => {
-        if (!authorized(request).ok) {
-          socket.write('HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm="ZYRAXON"\r\n\r\n')
-          return socket.destroy()
-        }
-        const upstream = net.connect(Number(target.port), target.hostname, () => {
-          const headers = forwardHeaders(request)
-          const lines = [`${request.method} ${forwardPath(request.url ?? "/")} HTTP/1.1`]
-          for (const [name, value] of Object.entries(headers))
-            for (const item of Array.isArray(value) ? value : [value]) if (item !== undefined) lines.push(`${name}: ${item}`)
-          upstream.write(lines.join("\r\n") + "\r\n\r\n")
-          if (head.length) upstream.write(head)
-          socket.pipe(upstream)
-          upstream.pipe(socket)
-        })
-        upstream.on("error", () => socket.destroy())
-        socket.on("error", () => upstream.destroy())
-      })
-      server.once("error", (cause: NodeJS.ErrnoException) => {
-        error = cause.code === "EADDRINUSE" ? `Port ${config.port} is already in use.` : String(cause.message)
-        listening = false
-        resolve()
-      })
-      server.listen(config.port, "0.0.0.0", () => {
-        listener = server
-        listening = true
-        error = ""
-        resolve()
-      })
-    })
-
-  const stopListener = () =>
-    new Promise<void>((resolve) => {
-      if (!listener) return resolve()
-      const current = listener
-      listener = undefined
-      listening = false
-      current.closeAllConnections?.()
-      current.close(() => resolve())
-    })
+  const gate = createRemoteGate({
+    targetUrl: input.internal.url,
+    targetPassword: input.internal.password,
+    port: config.port,
+    credentials: { username: config.username, password: config.password },
+  })
 
   // ── Internet link without a domain: a Cloudflare quick tunnel ─────────────
   const binaryName = process.platform === "win32" ? "cloudflared.exe" : "cloudflared"
@@ -275,10 +147,14 @@ export function registerRemoteAccessIpc(input: { internal: Internal; userDataPat
   }
 
   const apply = async (previous?: Stored) => {
-    const portChanged = previous && previous.port !== config.port
-    if (!config.enabled || portChanged) await stopListener()
-    if (config.enabled && !listener) await startListener()
-    const wantTunnel = config.enabled && config.tunnel && listening
+    const portChanged = previous !== undefined && previous.port !== config.port
+    gate.update({ credentials: { username: config.username, password: config.password }, port: config.port })
+    // A different port means a different socket; the old one has to go first.
+    if (portChanged) await gate.stop()
+    if (!config.enabled) await gate.stop()
+    else if (!gate.state().listening) await gate.start()
+
+    const wantTunnel = config.enabled && config.tunnel && gate.state().listening
     if (!wantTunnel) stopTunnel()
     else if (tunnelState.status === "off" || tunnelState.status === "error" || portChanged) void startTunnel()
   }
@@ -286,8 +162,8 @@ export function registerRemoteAccessIpc(input: { internal: Internal; userDataPat
   const state = (): RemoteAccessState => ({
     ...config,
     addresses: lanAddresses(),
-    listening,
-    error,
+    listening: gate.state().listening,
+    error: gate.state().error,
     tunnelState,
   })
 
@@ -320,7 +196,7 @@ export function registerRemoteAccessIpc(input: { internal: Internal; userDataPat
     config = { ...config, password: randomBytes(9).toString("base64url") }
     getStore().set(KEY, config)
     stopTunnel()
-    await stopListener()
+    gate.update({ credentials: { username: config.username, password: config.password } })
     await apply(config)
     return state()
   })

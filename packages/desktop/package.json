@@ -23,7 +23,7 @@
     "preview": "electron-vite preview",
     "provision:browsers": "bun run scripts/provision-browsers.ts",
     "provision:tools": "bun run scripts/provision-tools.ts",
-    "test:node": "node --import ../../scripts/node-test/loader.mjs --experimental-transform-types --test --test-force-exit test/*.test.ts",
+    "test:node": "node --import ../../scripts/node-test/loader.mjs --experimental-transform-types --test --test-force-exit test/*.test.ts && node --import ../../scripts/node-test/loader.mjs --experimental-transform-types scripts/remote-gate-websocket.ts",
     "tools:merge": "bun run scripts/tools/merge.ts",
     "tools:pack": "bun run scripts/tools/pack.ts",
     "tools:publish": "bun run scripts/tools/publish.ts",

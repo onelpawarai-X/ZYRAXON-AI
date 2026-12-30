@@ -57,11 +57,14 @@ export const RemoteAccessV2: Component = () => {
     setTimeout(() => setResetDone(false), 2000)
   }
 
+  // The link has to exist even when the tunnel is still opening or the machine has
+  // no network address of its own, so this computer is always offered.
   const bases = () => {
     const current = state()
     if (!current) return []
-    const tunnel = current.tunnelState.status === "on" ? [current.tunnelState.url] : []
-    return [...tunnel, ...current.addresses.map((address) => `http://${address}:${current.port}`)]
+    const tunnel = current.tunnelState.status === "on" && current.tunnelState.url ? [current.tunnelState.url] : []
+    const addresses = current.addresses.map((address) => `http://${address}:${current.port}`)
+    return [...tunnel, ...addresses, `http://127.0.0.1:${current.port}`]
   }
 
   const generate = (base: string) => {
