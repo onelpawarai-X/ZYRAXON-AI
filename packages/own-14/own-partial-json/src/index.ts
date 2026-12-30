@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * `@zyraxon-ai/own-partial-json` — tolerant JSON parser for incomplete input.
  *

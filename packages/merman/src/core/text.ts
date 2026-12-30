@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import stringWidth from "@zyraxon-ai/own-string-width"
 import { splitDiagramLines } from "./text-lines.js"
 

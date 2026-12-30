@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type FileNodeType = "file" | "directory"
 export type FileStatus = "added" | "modified" | "deleted" | "renamed" | "untracked" | "conflict" | "clean"
 

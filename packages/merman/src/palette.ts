@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { RGBA } from "@opentui/core"
 import { blendColor } from "./core/color/style.js"
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { VelocityTracker, clamp, createHostClock, type Clock } from "@zyraxon-ai/own-motion-utils"
 
 export interface DragBounds {

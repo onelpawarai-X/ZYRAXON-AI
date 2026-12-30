@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as ProcessSignal from "./process-signal.js"
 
 const handlers = new Map<NodeJS.Signals, Set<() => void>>()

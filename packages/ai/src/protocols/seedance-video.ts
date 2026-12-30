@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Duration, Effect, Schema } from "effect"
 import type { HttpClientResponse } from "effect/http"
 import { Media } from "../media.js"

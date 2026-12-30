@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema, SchemaGetter, Stream } from "effect"
 import {
   ImageFinishEvent,

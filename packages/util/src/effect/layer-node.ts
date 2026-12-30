@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Brand, Context, Effect, Layer, Scope } from "effect"
 import { Teardown } from "../teardown.js"
 

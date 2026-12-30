@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Deploy orchestration: module upload, route sync, secrets, D1 and KV helpers,
  * plus a small CLI. All API access goes through a structurally typed client so

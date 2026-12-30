@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 
 import { NodeFileSystem } from "@effect/platform-node"
 import * as path from "node:path"

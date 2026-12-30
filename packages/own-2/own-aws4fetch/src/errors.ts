@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type Aws4FetchErrorCode =
   | "MISSING_CREDENTIALS"
   | "INVALID_URL"

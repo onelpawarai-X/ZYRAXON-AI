@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { beforeEach, describe, expect, test } from 'bun:test'
 import {
   configure,

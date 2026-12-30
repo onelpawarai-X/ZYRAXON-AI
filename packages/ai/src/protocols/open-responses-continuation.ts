@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { AIError, TransportError } from "../schema/index.js"
 import type {
   ChannelCheckpoint,

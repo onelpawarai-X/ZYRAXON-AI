@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import type { BrowserSandboxOptions } from "@zyraxon-ai/own-browser"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Runtime counters used for devtools and performance assertions. */
 export interface ReactiveMetrics {
   signals: number

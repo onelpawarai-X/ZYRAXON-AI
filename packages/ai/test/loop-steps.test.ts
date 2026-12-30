@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { LanguageModel, LLMEvent, LLMResponse, Message, Usage } from "../src/effect.js"
 import { addUsage, nextRequest, pendingCalls } from "../src/loop.js"

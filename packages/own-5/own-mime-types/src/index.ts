@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * MIME lookup with charsets, compressibility and HTTP header helpers, built on
  * the shared `@zyraxon-ai/own-mime` database.

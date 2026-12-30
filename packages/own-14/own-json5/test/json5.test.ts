@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test";
 import { JSON5, JSON5SyntaxError, parse, stringify } from "../src/index";
 

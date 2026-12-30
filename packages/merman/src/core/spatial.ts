@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { orthogonalPathPoints, type DiagramBounds, type DiagramPoint } from "./geometry.js"
 
 export type SpatialRole = "body" | "boundary" | "terminal" | "route" | "label"

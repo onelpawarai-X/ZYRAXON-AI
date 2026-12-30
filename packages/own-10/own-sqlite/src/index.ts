@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Embedded SQL engine with paged persistence and a write-ahead log.
  *

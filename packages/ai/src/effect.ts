@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Decision } from "./decision.js"
 import { Embedding } from "./embedding.js"
 import { Image } from "./image.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export function activityCalendar(input: {
   activity: readonly { date: string; steps: number }[]
   from: number

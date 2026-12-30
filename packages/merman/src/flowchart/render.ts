@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { drawFlowchartDiagramGrid } from "./drawing.js"
 import type { FlowchartDiagramRenderOptions } from "./options.js"
 import { parseMermaidFlowchartDiagram } from "./parser.js"

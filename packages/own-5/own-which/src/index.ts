@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Cross-platform `PATH` lookup: resolves executables with `PATHEXT` support on
  * Windows, executable-bit checks on POSIX, optional caching and all-match mode.

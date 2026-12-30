@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Binary indexed tree over item sizes. Point updates and prefix sums are O(log n),
  * which keeps measurement-heavy lists cheap compared with rebuilding prefix arrays.

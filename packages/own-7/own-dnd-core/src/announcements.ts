@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface AnnouncementContext {
   activeId: string
   overId: string | null

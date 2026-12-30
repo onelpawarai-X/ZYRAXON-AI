@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * `@zyraxon-ai/own-utilities-proxy-from-env` — resolve the proxy for a URL from the
  * conventional environment variables (`HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`

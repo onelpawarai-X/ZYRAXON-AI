@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { emit, metrics } from './metrics.ts'
 
 export type Accessor<T> = () => T

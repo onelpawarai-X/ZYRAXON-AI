@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { diffWords, type DiffEntry } from "./myers.ts"
 import type { FilePatch, Hunk, HunkLine } from "./patch.ts"
 

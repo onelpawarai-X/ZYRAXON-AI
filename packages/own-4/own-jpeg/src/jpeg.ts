@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import {
   STD_CHROMINANCE_AC_BITS,
   STD_CHROMINANCE_AC_VALUES,

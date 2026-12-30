@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Emitter } from "./events"
 import { BrowserError, type CdpProtocolError } from "./errors"
 import { Metrics } from "./metrics"

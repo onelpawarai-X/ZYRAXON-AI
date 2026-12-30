@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 import { Effect, Queue, Schema } from "effect"
 import { SimulationControlServer } from "../src/control-server"

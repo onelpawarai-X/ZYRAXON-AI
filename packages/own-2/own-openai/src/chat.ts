@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** OpenAI wire types, request mapping and SSE stream parsing. */
 
 import type { JSONSchema, LanguageModelTool, ModelMessage, ToolChoice } from "@zyraxon-ai/own-ai"

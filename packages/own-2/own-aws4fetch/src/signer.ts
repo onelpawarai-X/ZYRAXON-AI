@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { amzDate, canonicalHeaders, canonicalPath, canonicalQuery, parseQuery, uriEncode } from "./canonical.ts"
 import { hmac, sha256Hex } from "./crypto.ts"
 import { Aws4FetchError } from "./errors.ts"

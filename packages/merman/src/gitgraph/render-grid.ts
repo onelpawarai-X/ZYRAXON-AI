@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { StyledText } from "@opentui/core"
 import type { DiagramCanvas } from "../core/canvas.js"
 import { renderDiagramGridStyledText } from "../core/render-grid.js"

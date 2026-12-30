@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, JsonSchema, Schema } from "effect"
 import type { Content } from "@zyraxon-ai/schema/tool"
 import type {

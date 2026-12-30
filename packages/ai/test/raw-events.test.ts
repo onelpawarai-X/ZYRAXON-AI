@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect } from "bun:test"
 import { Effect, Stream } from "effect"
 import { ai } from "../src/effect.js"

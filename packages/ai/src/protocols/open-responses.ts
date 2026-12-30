@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Option, Schema } from "effect"
 import type { Content } from "@zyraxon-ai/schema/tool"
 import { HttpTransport } from "../route/transport/index.js"

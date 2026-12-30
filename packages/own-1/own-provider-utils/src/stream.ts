@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface AsyncQueue<T> {
   push(value: T): void
   close(): void

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { CredentialsError, type AwsCredentials, type CredentialProvider } from "./types.ts"
 
 const DEFAULT_ECS_HOST = "http://169.254.170.2"

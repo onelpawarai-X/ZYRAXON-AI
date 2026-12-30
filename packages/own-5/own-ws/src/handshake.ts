@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * RFC 6455 opening handshake: key generation, accept-key derivation, header
  * validation, subprotocol selection and `permessage-deflate` negotiation.

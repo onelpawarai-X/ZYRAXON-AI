@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { InvalidArgumentError } from "./errors.ts"
 import { RawSQL, quoteIdentifier, sql, type SQL, type SqlValue } from "./sql.ts"
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Option, Schema } from "effect"
 import { withStatics } from "@zyraxon-ai/schema/schema"
 import { Tool } from "@zyraxon-ai/schema/tool"

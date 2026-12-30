@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, describe, expect, test } from 'bun:test'
 import { createRoot } from '@zyraxon-ai/own-reactive'
 import { createWebSocket, safeParse, type SocketLike } from '../src/index.ts'

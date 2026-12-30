@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { configure } from "@zyraxon-ai/ai/providers/groq"
 import { describe, expect } from "bun:test"
 import { Effect } from "effect"

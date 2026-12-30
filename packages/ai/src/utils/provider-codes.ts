@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Option, Schema } from "effect"
 import { Json } from "./json.js"
 import { isRecord } from "./record.js"

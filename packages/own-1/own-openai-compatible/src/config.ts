@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JSONValue, ModelInfo, ProviderOptions } from "@zyraxon-ai/own-provider"
 import type { FetchLike } from "@zyraxon-ai/own-provider-utils"
 import type { HeaderInput, Logger, MetricsSink, RateLimiter, ResponseCache, RetryOptions } from "@zyraxon-ai/own-provider-utils"

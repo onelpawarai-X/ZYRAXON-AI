@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { JSONParseError } from "@zyraxon-ai/own-provider"
 
 export function safeJsonParse<T = unknown>(text: string): { success: true; value: T } | { success: false; error: JSONParseError } {

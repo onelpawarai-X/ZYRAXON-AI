@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { BidiConnection, type BidiConnectionOptions, type BidiErrorPayload, type BidiEvent } from "./connection"
 export {
   BrowserModule,

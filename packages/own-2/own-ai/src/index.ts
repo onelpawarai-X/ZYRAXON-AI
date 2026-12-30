@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./types.ts"
 export * from "./errors.ts"
 export * from "./schema.ts"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { isContextOverflow, isContextOverflowFailure, isRetryable } from "../src/effect.js"
 import { AIError, HttpContext, RateLimitError, TransportError } from "../src/schema/index.js"

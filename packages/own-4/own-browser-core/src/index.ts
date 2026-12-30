@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { BrowserError, isRetryableError, type BrowserErrorCode, type BrowserErrorOptions } from "./errors"
 export { Emitter, type EventMap, type Listener } from "./events"
 export { Metrics, type MetricsSnapshot, type HistogramSnapshot, type Labels } from "./metrics"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JsonSchema } from "../../schema/index.js"
 import { isRecord } from "../../utils/record.js"
 

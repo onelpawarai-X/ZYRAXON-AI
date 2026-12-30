@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Page } from "@zyraxon-ai/own-browser"
 
 export class AssertionError extends Error {

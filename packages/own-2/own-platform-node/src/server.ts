@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** HTTP server with path params, middleware and graceful shutdown. */
 
 import { serve, type ServedServer } from "./node-http.ts"

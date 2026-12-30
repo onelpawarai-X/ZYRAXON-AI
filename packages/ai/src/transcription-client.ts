@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Context } from "effect"
 import { MediaClient } from "./media-client.js"
 import type { TranscriptionEvent, TranscriptionRequest, TranscriptionResponse } from "./transcription.js"

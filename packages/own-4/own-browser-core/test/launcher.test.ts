@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, describe, expect, test } from "bun:test"
 import { existsSync } from "node:fs"
 import { chromiumArgs, findChromiumExecutable, launchChromium, type LaunchedBrowser } from "../src/index.ts"

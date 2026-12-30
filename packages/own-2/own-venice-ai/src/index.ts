@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Venice AI provider: venice_parameters, model specs, private models and web search. */
 
 import type { LanguageModelV3, ProviderV3, Usage } from "@zyraxon-ai/own-ai"

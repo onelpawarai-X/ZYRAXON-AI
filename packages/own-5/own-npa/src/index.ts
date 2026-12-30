@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * npm package spec parsing: registry versions/ranges/tags, git (hosted and
  * remote), tarball URLs, files, directories, `npm:` aliases and `workspace:`

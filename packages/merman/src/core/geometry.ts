@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type DiagramAxis = "x" | "y"
 export type DiagramDirection = "up" | "down" | "left" | "right"
 export type DiagramSide = "left" | "right" | "top" | "bottom"

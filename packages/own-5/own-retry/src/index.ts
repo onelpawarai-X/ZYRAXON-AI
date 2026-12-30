@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Retry engine: exponential timeout generation, callback-style operations and
  * async/await helpers with jitter, abort signals and structured errors.

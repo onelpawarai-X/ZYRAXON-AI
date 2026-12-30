@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * DOM morphing with keyed child reconciliation, lifecycle hooks and a small
  * built-in DOM implementation so the same code runs in the browser, in Bun and

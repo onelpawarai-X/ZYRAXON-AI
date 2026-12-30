@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as Bom from "./bom.js"
 
 import { Effect } from "effect"

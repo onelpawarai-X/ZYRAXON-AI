@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { hashQueryKey, type QueryClient, type QueryState } from "./core.ts"
 
 export interface DehydratedQuery {

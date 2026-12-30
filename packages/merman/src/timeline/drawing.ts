@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { DiagramCanvas } from "../core/canvas.js"
 import { splitDiagramLines } from "../core/text-lines.js"
 import { diagramTextWidth } from "../core/text.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { pathToFileURL } from "node:url"
 
 export function importModule(specifier: string) {

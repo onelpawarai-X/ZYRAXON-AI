@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type Engine = "blink" | "gecko" | "webkit"
 export type Channel = "stable" | "beta" | "canary" | "dev" | "nightly" | "preview"
 

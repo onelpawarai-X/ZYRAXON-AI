@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JSONObject, JSONValue } from "@zyraxon-ai/own-provider"
 
 export type OpenAIContentPart =

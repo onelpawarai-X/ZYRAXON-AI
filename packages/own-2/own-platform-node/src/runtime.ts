@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Node runtime: signal-aware lifecycle, graceful shutdown and exit codes. */
 
 export type Signal = "SIGINT" | "SIGTERM" | "SIGHUP" | "SIGQUIT"

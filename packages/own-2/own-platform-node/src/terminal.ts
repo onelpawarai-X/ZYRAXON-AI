@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Process/terminal management with output capture and exit tracking. */
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Context, Effect, Layer, Schema } from "effect"
 import { RequestExecutor } from "./route/executor.js"
 import { AIError, UnsupportedOperationError } from "./schema/index.js"

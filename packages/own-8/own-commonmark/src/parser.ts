@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Lexer, type MarkedOptions, type Token } from "@zyraxon-ai/own-marked"
 import type {
   CmNode,

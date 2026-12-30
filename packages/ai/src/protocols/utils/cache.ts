@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // Shared counter and lifetime mapping for provider cache lowering.
 import { Effect } from "effect"
 import type { CacheHint, CacheTTL } from "../../schema/index.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * `@zyraxon-ai/own-sts` — the AWS foundation for the cloud group.
  *

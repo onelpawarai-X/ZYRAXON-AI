@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Clock, Effect, Semaphore } from "effect"
 import { mkdir, open } from "node:fs/promises"
 import path from "node:path"

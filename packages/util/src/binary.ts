@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export namespace Binary {
   export function search<T>(array: T[], id: string, compare: (item: T) => string) {
     let left = 0

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, describe, expect, test } from "bun:test";
 import { AwsServiceError } from "@zyraxon-ai/own-sts";
 import { S3Client, encodeS3Key, formatS3Uri, parseS3Uri } from "../src/client";

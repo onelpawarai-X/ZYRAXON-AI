@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Namespaced debug logging with `DEBUG`-style enable/disable patterns, ANSI
  * colours, printf-style formatters, per-namespace timers and JSON output.

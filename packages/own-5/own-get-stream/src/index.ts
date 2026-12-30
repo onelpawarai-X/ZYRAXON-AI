@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Stream collection helpers: drain any readable stream into a buffer, string,
  * array, array buffer or parsed JSON with max-buffer limits and cancellation.

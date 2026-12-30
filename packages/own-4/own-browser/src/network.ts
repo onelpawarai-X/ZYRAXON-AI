@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError, Emitter, Metrics, poll, type CdpSession } from "@zyraxon-ai/own-browser-core"
 
 export interface NetworkResponseInfo {

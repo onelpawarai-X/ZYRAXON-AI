@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 
 // Windows does not deliver POSIX user signals.

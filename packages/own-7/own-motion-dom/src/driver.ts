@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { FrameScheduler, createHostClock, type Clock, type TimerHandle } from "@zyraxon-ai/own-motion-utils"
 import type { Track } from "./animators.ts"
 import type { MotionValue } from "./value.ts"

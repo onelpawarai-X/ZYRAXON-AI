@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Readable, Writable } from "node:stream"
 import { BrowserError } from "./errors"
 import { WebSocketClient, type WebSocketClientOptions } from "./ws"

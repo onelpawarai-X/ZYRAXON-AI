@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { layoutMath } from "./layout"
 import { parseLatex } from "./parser"
 import type { MathLayout, RenderLatexOptions } from "./types"

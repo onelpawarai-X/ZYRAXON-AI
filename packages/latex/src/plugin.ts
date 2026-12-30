@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Plugin } from "@zyraxon-ai/plugin/tui"
 import { createLatexCodeBlockRenderer } from "./markdown"
 

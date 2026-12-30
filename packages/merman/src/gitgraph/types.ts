@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type GitGraphDirection = "LR" | "TB" | "BT"
 export type GitGraphCommitType = "NORMAL" | "REVERSE" | "HIGHLIGHT"
 

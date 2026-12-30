@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Context, Effect, Layer } from "effect"
 import type {
   DecisionAnswer,

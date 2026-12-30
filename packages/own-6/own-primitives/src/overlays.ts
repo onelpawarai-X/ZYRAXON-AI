@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createComputation, createSignal, getOwner, onCleanup, untrack, type Accessor } from '@zyraxon-ai/own-reactive'
 import type { EventTargetLike } from '@zyraxon-ai/own-event-listener'
 import { createList, type ListOptions } from '@zyraxon-ai/own-list'

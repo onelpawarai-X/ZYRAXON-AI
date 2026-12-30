@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 import { register, unregister } from '@zyraxon-ai/own-otel-context'
 import { context, getSpan, SpanKind, SpanStatusCode } from '@zyraxon-ai/own-otel-api'

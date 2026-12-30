@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { mkdir } from "node:fs/promises"
 import { dirname, resolve } from "node:path"
 import {

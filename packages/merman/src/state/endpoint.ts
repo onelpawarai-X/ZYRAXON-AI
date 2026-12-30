@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export function stateDiagramStartMarkerId(scope?: string): string {
   return scope ? `${scope}.__start` : "__start"
 }

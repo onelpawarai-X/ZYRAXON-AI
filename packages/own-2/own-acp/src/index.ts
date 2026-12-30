@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Agent Client Protocol: NDJSON JSON-RPC transport, agent and client roles. */
 
 export * from "./rpc.ts"

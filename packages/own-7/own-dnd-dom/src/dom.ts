@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Transform } from "@zyraxon-ai/own-dnd-core"
 
 export interface DraggableAttributeOptions {

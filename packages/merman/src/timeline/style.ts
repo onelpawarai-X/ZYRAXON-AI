@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { RGBA } from "@opentui/core"
 import { blendColor, numberedStyleKeys, rgba, type DiagramRgb } from "../core/color/style.js"
 import type { TimelineBaseCellStyle, TimelineCellStyle } from "./types.js"

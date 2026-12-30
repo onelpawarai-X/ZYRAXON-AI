@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Exit and signal hooks: run cleanup when the process exits, receives a
  * termination signal, or (optionally) dies from an uncaught error.

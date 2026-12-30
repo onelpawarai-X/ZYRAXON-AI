@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { drawGanttDiagramGrid } from "./drawing.js"
 import { parseMermaidGanttDiagram } from "./parser.js"
 import { renderGanttGridText } from "./render-grid.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { generateKeyPairSync } from "node:crypto"
 import { afterAll, describe, expect, test } from "bun:test"
 import { buildJwtAssertion, createGoogleVertex, TokenProvider } from "../src/index.ts"

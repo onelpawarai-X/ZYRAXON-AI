@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Filesystem service over `node:fs/promises` with typed errors and JSON helpers. */
 
 import * as fs from "node:fs/promises"

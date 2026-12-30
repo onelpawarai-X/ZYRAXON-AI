@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { mergeTheme } from "./expand.js"
 import type { Mode, ThemeDefinition, ThemeDocument } from "./index.js"
 

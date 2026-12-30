@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { constants, createHmac, sign as cryptoSign, verify as cryptoVerify, type KeyObject } from "node:crypto";
 import { JOSEAlgNotAllowed, JOSEInvalidKey, JWSInvalid, JWSSignatureVerificationFailed } from "./errors";
 import { importJWK, isJWK, isKeyObject, publicJwk, secretBytes, type JWK, type KeyLike } from "./jwk";

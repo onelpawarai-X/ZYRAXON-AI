@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { APICallError, TimeoutError, isAbortError } from "@zyraxon-ai/own-provider"
 
 export interface RetryOptions {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Text-to-speech client for the Microsoft Edge read-aloud service.
  *

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 import { createHash } from "node:crypto"
 import { CloudContract } from "../../src/cloud/contract"

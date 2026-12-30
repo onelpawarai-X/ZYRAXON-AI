@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Transports: in-memory duplex, stdio (child process) and HTTP (streamable POST). */
 
 import { spawn, type ChildProcessByStdio } from "node:child_process"

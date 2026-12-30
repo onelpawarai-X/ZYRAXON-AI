@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Layer } from "effect"
 import { DecisionClient } from "./decision-client.js"
 import { EmbeddingClient } from "./embedding-client.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface ScrollStylePort {
   setProperty(name: string, value: string): void
   removeProperty(name: string): void

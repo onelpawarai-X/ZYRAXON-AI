@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test"
 import { ALIBABA_BASE_URL, ALIBABA_MODELS, createAlibaba } from "../src/index.ts"
 

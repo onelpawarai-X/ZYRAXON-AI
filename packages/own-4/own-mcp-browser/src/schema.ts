@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface JsonSchema {
   type?: "object" | "string" | "number" | "integer" | "boolean" | "array" | "null"
   description?: string

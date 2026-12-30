@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { diffSequences, type DiffEntry } from "./myers.ts"
 
 export type HunkLineType = "context" | "add" | "delete"

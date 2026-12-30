@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Exit } from "./core.ts"
 import { makeEffect } from "./effect.ts"
 import type { Effect, RetryOptions } from "./types.ts"

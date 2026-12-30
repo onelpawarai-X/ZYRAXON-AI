@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { RGBA } from "@opentui/core"
 import { blendColor, rgba, type DiagramRgb } from "../core/color/style.js"
 import type { GanttBaseCellStyle, GanttCellStyle } from "./types.js"

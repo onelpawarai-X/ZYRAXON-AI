@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** OpenTelemetry-compatible tracing and metrics for the own stack. */
 
 export * from "./context.ts"

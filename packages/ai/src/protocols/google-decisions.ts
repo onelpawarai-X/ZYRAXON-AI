@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema } from "effect"
 import { DecisionResponse, DecisionUsage, type DecisionPart, type DecisionRequest } from "../decision.js"
 import type { Media } from "../media.js"

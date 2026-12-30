@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect } from "effect"
 import { Base64 } from "effect/encoding"
 import { Media } from "../../media.js"

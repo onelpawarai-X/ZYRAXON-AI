@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * AWS event-stream (application/vnd.amazon.eventstream) codec used by
  * Bedrock's ConverseStream API, implemented on plain Uint8Array maths so the

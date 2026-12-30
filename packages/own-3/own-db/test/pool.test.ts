@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { Metrics, Pool, retry, RetryExhaustedError, retryDelay } from "../src/index.ts"
 import { DbError } from "../src/errors.ts"

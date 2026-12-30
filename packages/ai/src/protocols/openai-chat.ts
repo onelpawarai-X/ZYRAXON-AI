@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Option, Schema } from "effect"
 import { Tool } from "@zyraxon-ai/schema/tool"
 import { Route } from "../route/client.js"

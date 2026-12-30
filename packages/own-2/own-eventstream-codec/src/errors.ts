@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type EventStreamErrorCode =
   | "INCOMPLETE_MESSAGE"
   | "PRELUDE_CRC_MISMATCH"

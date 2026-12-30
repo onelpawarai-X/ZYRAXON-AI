@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { configure } from "../google.js"
 import type { ProviderPackage } from "../../provider-package.js"
 import type { GoogleInteractions } from "../../protocols/google-interactions.js"

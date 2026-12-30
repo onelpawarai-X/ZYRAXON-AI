@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Minimal npmrc/ini parser and serialiser: `key = value`, `key[] = value`,
  * quoted values, comments and environment-variable interpolation.

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as SessionTurn from "./session-turn.js"
 
 /** The fields of a session message that turn measurements read. Client session messages satisfy it as they are. */

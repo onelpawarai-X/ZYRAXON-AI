@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Cause, Effect, Queue, Stream } from "effect"
 import { Headers } from "effect/http"
 import { Socket } from "effect/socket"

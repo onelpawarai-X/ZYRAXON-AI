@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * AWS Security Token Service client (query protocol, SigV4 signed).
  *

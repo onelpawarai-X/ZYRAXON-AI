@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** OpenAI API client: chat, responses, embeddings, images, moderation, retries. */
 
 import { APICallError } from "@zyraxon-ai/own-ai"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type MathDelimiter = "dollar" | "double-dollar" | "paren"
 
 export type InlineNode =

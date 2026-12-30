@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError, sleep, type CdpSession } from "@zyraxon-ai/own-browser-core"
 import type { ArtifactEntry, ArtifactStore } from "./artifacts"
 

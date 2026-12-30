@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { CloseReason, DrawerController } from "./drawer.ts"
 import { ScrollLock } from "./scroll-lock.ts"
 

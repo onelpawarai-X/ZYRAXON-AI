@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 import { DEFAULT_BASE_URL, PATH } from "@zyraxon-ai/ai/protocols/openai-chat"
 import { Effect, Stream } from "effect"

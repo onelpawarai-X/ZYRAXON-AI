@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** OpenRouter provider: routing preferences, cost accounting and model discovery. */
 
 import type { LanguageModelV3, ProviderV3, Usage } from "@zyraxon-ai/own-ai"

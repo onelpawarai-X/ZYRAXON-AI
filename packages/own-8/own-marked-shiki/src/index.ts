@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Syntax highlighting for fenced code in own-marked, powered by own-shiki.
  *

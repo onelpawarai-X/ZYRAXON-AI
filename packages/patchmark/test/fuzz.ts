@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // Seeded Markdown generator and mutator for differential fuzzing against commonmark.js (core) and
 // micromark + micromark-extension-gfm (GFM). Biased toward nesting, lists, emphasis, fences, and tables.
 import * as commonmark from "commonmark"

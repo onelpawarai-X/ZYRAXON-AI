@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./ast"
 export { parse, walk, findAll, textContent } from "./parser"
 export { render, escapeXml, escapeUrl } from "./renderer"

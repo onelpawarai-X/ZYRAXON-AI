@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Config } from "effect"
 import { Auth } from "../src/route.js"
 import type { ProviderAuthOption } from "../src/route/auth-options.js"

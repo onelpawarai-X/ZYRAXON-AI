@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Shared Node platform services: path, filesystem, HTTP client and command execution. */
 
 import { CommandExecutor } from "./command.ts"

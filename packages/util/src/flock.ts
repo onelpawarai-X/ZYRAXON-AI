@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import path from "path"
 import os from "os"
 import { randomBytes, randomUUID } from "crypto"

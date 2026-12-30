@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Schema } from "effect"
 import { NonNegativeInt } from "@zyraxon-ai/schema"
 import { Tool } from "@zyraxon-ai/schema/tool"

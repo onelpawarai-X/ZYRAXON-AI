@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export class JOSEError extends Error {
   code = "ERR_JOSE_GENERIC";
   override name = "JOSEError";

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Renderables: the retained-mode tree drawn into a `CellBuffer`.
  *

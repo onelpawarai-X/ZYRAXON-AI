@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { chromium, browserStatus, device, DEVICES } from "./index"
 import { BrowserError } from "@zyraxon-ai/own-browser"
 

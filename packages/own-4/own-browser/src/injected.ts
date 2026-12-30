@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * The in-page engine. Installed once per document (and re-installed on
  * navigation via Page.addScriptToEvaluateOnNewDocument) so every resolve,

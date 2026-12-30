@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Gitignore engine: parses `.gitignore`-style patterns and answers ignore
  * queries with full git semantics — negation, anchoring, `**`, character

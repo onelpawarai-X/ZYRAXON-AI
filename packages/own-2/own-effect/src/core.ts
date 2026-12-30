@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Structured results, causes and small data types for the effect runtime. */
 
 export type Option<A> = { readonly _tag: "Some"; readonly value: A } | { readonly _tag: "None" }

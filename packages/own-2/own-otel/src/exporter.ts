@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Span processors and OTLP/HTTP JSON exporters (traces + metrics). */
 
 import type { AttributeValue, SpanData, SpanProcessor } from "./tracer.ts"

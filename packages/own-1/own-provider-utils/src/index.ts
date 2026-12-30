@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./cache.ts"
 export * from "./embeddings.ts"
 export * from "./eventstream.ts"

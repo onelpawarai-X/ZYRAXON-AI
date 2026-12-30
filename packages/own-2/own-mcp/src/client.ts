@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** MCP client: lifecycle, tools/resources/prompts and sampling/elicitation handlers. */
 
 import { JsonRpcConnection, type Transport } from "./jsonrpc.ts"

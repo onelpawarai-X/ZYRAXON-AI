@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { BlockKind, InlineNode, ListItemNode, MarkdownBlock } from "./types"
 
 export interface HtmlRenderOptions {

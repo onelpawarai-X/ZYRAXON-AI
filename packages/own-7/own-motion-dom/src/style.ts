@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { buildTransform, formatUnit, isTransformProp, type TransformMap } from "@zyraxon-ai/own-motion-utils"
 
 export const UNITLESS_PROPS = new Set([

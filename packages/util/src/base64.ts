@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // The native codecs (Chromium 140, Firefox 133, Safari 18.2) run about 100 times faster than a string round trip. The
 // type libraries declare them, but older web browsers lack them, so each is read as possibly missing first.
 const nativeEncode: (() => string) | undefined = Uint8Array.prototype.toBase64

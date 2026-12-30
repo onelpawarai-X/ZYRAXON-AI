@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type FrameCallback = (time: number, delta: number) => void
 export type TimerCallback = () => void
 

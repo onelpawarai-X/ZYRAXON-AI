@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { micromark } from "micromark"
 import { normalizeHtml, patchmark, referenceCore } from "./fuzz"
 

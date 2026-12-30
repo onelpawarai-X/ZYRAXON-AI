@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** ACP client: session lifecycle, update handling, fs and terminal capabilities. */
 
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"

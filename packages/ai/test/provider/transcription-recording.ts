@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { HttpRecorder } from "@zyraxon-ai/http-recorder"
 import { Effect } from "effect"
 import { Media } from "../../src/effect.js"

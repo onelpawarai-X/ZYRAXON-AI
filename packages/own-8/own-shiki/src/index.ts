@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./types"
 export * from "./themes"
 export * from "./grammars"

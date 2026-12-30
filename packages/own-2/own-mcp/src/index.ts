@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Model Context Protocol implementation: JSON-RPC 2.0 over stdio/HTTP/memory. */
 
 export * from "./jsonrpc.ts"

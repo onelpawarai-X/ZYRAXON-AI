@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError, poll, sleep } from "@zyraxon-ai/own-browser-core"
 import type { BidiConnection } from "./connection"
 

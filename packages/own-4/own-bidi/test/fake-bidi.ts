@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface FakeBidiState {
   calls: Array<{ method: string; params: Record<string, unknown> }>
   subscribed: string[]

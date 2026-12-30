@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from 'bun:test'
 import { camelize, dasherize, yargs, YargsExitError } from '../src/index.ts'
 

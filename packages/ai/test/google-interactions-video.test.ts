@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect } from "bun:test"
 import { Effect, Layer } from "effect"
 import { Media, VideoClient, ai } from "../src/effect.js"

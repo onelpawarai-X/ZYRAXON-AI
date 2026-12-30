@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect } from "bun:test"
 import { Effect } from "effect"
 import { ai, Message, ToolCallPart } from "../../src/effect.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Virtualizer, type VirtualizerOptions, type VirtualizerSnapshot } from "./virtualizer.ts"
 
 export interface ScrollHost {

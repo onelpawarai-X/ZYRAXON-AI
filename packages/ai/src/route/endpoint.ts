@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { LLMRequest } from "../schema/index.js"
 
 export interface EndpointInput<Body, Request = LLMRequest> {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect } from "bun:test"
 import { Effect, Schema } from "effect"
 import { ai, Message, ToolDefinition } from "../../src/effect.js"

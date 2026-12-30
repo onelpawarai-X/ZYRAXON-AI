@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * WebSocket client and server (RFC 6455 + RFC 7692 permessage-deflate).
  *

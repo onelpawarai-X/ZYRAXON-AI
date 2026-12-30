@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Node platform integration: runtime lifecycle, HTTP server and terminal. */
 
 export * from "./runtime.ts"

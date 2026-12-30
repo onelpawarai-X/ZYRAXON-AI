@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, test } from "bun:test"
 import { expect } from "../../testkit/src/index.ts"
 import { integer, sqliteTable, text, boolean } from "@zyraxon-ai/own-drizzle"

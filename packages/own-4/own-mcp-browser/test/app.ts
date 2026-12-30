@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 const PAGE = `<!doctype html>
 <html>
   <head><title>MCP Fixture</title></head>

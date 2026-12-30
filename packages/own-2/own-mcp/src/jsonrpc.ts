@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** JSON-RPC 2.0 primitives, error codes and an NDJSON connection. */
 
 export type JsonRpcId = string | number

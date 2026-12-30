@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { type Context, Effect, Layer, Stream } from "effect"
 import { resultEvents, type AwaitOptions, type Generation, type Observation } from "./generation.js"
 import { RequestExecutor } from "./route/executor.js"

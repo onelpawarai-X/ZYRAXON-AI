@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Cause, Clock, Duration, Effect, Layer, Stream } from "effect"
 import {
   FetchHttpClient,

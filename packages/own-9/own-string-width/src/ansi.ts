@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Minimal ANSI/VT escape scanner used by the width calculator.
  *

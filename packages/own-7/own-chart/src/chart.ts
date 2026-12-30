@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { bandScale } from "@zyraxon-ai/own-scale"
 import { angleWithin, barRect, bubbleRadius, distance, pieArcs, pointInRect, type Arc } from "./geometry.ts"
 import { buildAxis, datasetValue, stackOffsets, valueExtent } from "./scales.ts"

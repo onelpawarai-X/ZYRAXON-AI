@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 declare module 'source-map-support' {
   export interface RawSourceMap {
     version: number | string

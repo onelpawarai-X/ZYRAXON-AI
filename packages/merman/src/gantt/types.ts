@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type GanttTaskState = "task" | "active" | "critical" | "done" | "milestone"
 
 export interface GanttSection {

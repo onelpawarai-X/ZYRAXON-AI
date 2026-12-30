@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Filesystem globbing: async, sync and streaming walks with ignore patterns,
  * dotfile handling, symlink following, depth limits and cancellation.

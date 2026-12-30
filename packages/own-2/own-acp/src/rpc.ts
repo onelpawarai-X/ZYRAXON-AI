@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** ACP wire protocol: NDJSON JSON-RPC 2.0 with bidirectional requests. */
 
 export type AcpId = string | number

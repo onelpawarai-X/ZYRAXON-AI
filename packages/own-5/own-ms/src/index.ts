@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Millisecond conversion: parse human durations into milliseconds and format
  * milliseconds back into human durations.

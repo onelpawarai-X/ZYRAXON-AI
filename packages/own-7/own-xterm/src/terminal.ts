@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Parser, type TerminalEvents } from "./parser.ts"
 import { Screen, type Cell, type CellAttributes, type CursorState, type ScreenOptions } from "./screen.ts"
 

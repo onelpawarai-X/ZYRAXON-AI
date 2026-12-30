@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { LinkReference, MarkedOptions, Token, TokenizerExtension, TokensList } from "./types"
 import { MarkdownMetrics } from "./types"
 

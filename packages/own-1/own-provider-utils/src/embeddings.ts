@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { EmbeddingModel, LanguageModelUsage } from "@zyraxon-ai/own-provider"
 import { Semaphore } from "./rate-limit.ts"
 

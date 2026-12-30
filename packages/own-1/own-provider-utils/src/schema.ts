@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JSONSchema } from "@zyraxon-ai/own-provider"
 import { InvalidToolInputError, TypeValidationError } from "@zyraxon-ai/own-provider"
 

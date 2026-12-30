@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { ProviderPackage } from "../provider-package.js"
 import { SeedanceVideo } from "../protocols/seedance-video.js"
 import { AuthOptions, type ProviderAuthOption } from "../route/auth-options.js"

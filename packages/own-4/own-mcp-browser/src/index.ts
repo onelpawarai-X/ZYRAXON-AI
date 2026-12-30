@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { McpServer, type McpServerOptions, type McpServerState } from "./server"
 export { BrowserController, type ControllerOptions, type SnapshotResult, type TargetSpec } from "./controller"
 export { browserTools } from "./tools"

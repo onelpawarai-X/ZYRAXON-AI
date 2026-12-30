@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
 import { createServer as createHttpServer, type Server } from 'node:http'
 import { createServer, connect, type Server as NetServer, type Socket } from 'node:net'

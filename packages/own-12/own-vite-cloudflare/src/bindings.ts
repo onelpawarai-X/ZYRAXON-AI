@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Local emulation of the Worker binding surface used by the dev server.
  *

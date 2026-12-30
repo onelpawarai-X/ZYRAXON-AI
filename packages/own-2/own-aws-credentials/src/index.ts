@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { fromEnv, fromIni } from "./ini.ts"
 import { assumeRole, fromContainerMetadata, fromInstanceMetadata, regionFromInstanceMetadata } from "./metadata.ts"
 import { CredentialsError, memoizeProvider, type AwsCredentials, type CredentialProvider } from "./types.ts"

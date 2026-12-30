@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * MIME type database and extension mapping. Ships a large built-in table and
  * supports custom definitions, charsets and multi-extension types.

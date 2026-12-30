@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test"
 import { APICallError, RateLimitError, TimeoutError } from "@zyraxon-ai/own-provider"
 import { HttpClient, InMemoryMetrics, KeyPool, LRUCache, ResponseCache, createHttpClient } from "../src/index.ts"

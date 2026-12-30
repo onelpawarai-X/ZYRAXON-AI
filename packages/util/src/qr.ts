@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // QR Code encoder (ISO/IEC 18004) for byte-mode text at error correction level L, following the structure of
 // Project Nayuki's QR Code generator (MIT): https://www.nayuki.io/page/qr-code-generator-library
 
