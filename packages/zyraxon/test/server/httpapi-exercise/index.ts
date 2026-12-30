@@ -596,6 +596,17 @@ const scenarios: Scenario[] = [
       check(body === false, "background route should be a no-op without running subagents")
     }),
   http.protected.get("/experimental/resource", "experimental.resource.list").json(),
+  http.protected.get("/experimental/background/jobs", "experimental.background.jobs.list").json(),
+  http.protected
+    .post("/experimental/background/jobs/{jobID}/stop", "experimental.background.jobs.stop")
+    .mutating()
+    .at((ctx) => ({
+      path: route("/experimental/background/jobs/{jobID}/stop", { jobID: "job_httpapi_missing" }),
+      headers: ctx.headers(),
+    }))
+    .json(200, (body) => {
+      check(body === false, "stopping a job that is not running should report false")
+    }),
   http.protected
     .post("/sync/history", "sync.history.list")
     .at((ctx) => ({ path: "/sync/history", headers: ctx.headers(), body: {} }))
@@ -1911,13 +1922,25 @@ const llmScenarios = new Set([
   "session.summarize",
 ])
 
+// Routes a plain HTTP request cannot reach. Every entry needs a reason: the gate
+// exists to notice a route nobody exercises, and a WebSocket upgrade route is
+// exercised by the app and the CLI, not by this runner.
+const unexercised: Record<string, string> = {
+  "GET /event/connect": "WebSocket upgrade route, opened by the app and the CLI",
+}
+
 const main = Effect.gen(function* () {
   yield* Effect.addFinalizer(() => Effect.promise(() => disposeApps()).pipe(Effect.andThen(cleanupExercisePaths)))
   const options = parseOptions(Bun.argv.slice(2))
   const modules = yield* Effect.promise(() => runtime())
   const effectRoutes = routeKeys(OpenApi.fromApi(modules.PublicApi))
   const selected = selectedScenarios(options, scenarios)
-  const missing = effectRoutes.filter((route) => !scenarios.some((scenario) => route === routeKey(scenario)))
+  for (const [route, reason] of Object.entries(unexercised)) {
+    if (effectRoutes.includes(route)) console.log(`N/A ${route} — ${reason}`)
+  }
+  const missing = effectRoutes.filter(
+    (route) => !scenarios.some((scenario) => route === routeKey(scenario)) && !Object.hasOwn(unexercised, route),
+  )
   const extra = scenarios.filter((scenario) => !effectRoutes.includes(routeKey(scenario)))
 
   for (const scenario of scenarios) {
