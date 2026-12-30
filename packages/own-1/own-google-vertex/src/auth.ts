@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createSign } from "node:crypto"
 import { LoadSettingError } from "@zyraxon-ai/own-provider"
 import type { FetchLike } from "@zyraxon-ai/own-provider-utils"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, describe, expect, test } from 'bun:test'
 import { context, getSpan, trace, SpanStatusCode, TraceFlags } from '@zyraxon-ai/own-otel-api'
 import { processDetector, Resource } from '@zyraxon-ai/own-otel-resources'

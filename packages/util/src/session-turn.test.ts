@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 import { SessionTurn } from "./session-turn.js"
 

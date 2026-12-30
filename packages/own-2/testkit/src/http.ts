@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Local HTTP server for tests, built on `node:http`.
  *

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Unicode East Asian Width (UAX #11) classification.
  *

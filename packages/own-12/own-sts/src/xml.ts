@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Small, dependency-free XML reader for AWS responses.
  *

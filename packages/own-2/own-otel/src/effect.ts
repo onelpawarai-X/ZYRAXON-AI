@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Effect bridge: adapts own-effect tracers/effects onto the OTel tracer. */
 
 import { makeEffect, type Effect as EffectType, type Exit, type RuntimeContext, type Tracer as EffectTracer, type Span as EffectSpan } from "@zyraxon-ai/own-effect"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { LayerNode } from "@zyraxon-ai/util/effect/layer-node"
 import { makeGlobalNode } from "@zyraxon-ai/util/effect/app-node"
 import { httpClient } from "@zyraxon-ai/util/effect/app-node-platform"

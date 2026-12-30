@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { adler32, crc32, deflateRaw, inflateRaw, PNG, decode, encode, zlibDeflate, zlibInflate } from "../src/index.ts"
 

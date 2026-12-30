@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Cause, Chunk, Exit } from "./core.ts"
 
 export interface Logger {

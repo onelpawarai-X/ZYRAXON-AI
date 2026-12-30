@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Split an ordered token list into runs of consecutive tokens with the same speaker. */
 export const group = <Item>(items: ReadonlyArray<Item>, speaker: (item: Item) => unknown) =>
   items.reduce<Array<Array<Item>>>((turns, item) => {

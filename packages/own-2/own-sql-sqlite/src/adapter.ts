@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Minimal SQLite driver contract shared by the Bun and Node adapters. */
 
 import { createRequire } from "node:module"

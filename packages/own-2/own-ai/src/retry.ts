@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { APICallError, RetryError, isAbortError } from "./errors.ts"
 
 export interface RetryOptions {

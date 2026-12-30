@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { rectBottom, rectRight, type Point, type Rect } from "./geometry.ts"
 
 export interface AutoScrollOptions {

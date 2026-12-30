@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./config.ts"
 export * from "./convert.ts"
 export * from "./types.ts"

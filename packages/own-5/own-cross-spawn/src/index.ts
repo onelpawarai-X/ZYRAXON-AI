@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Portable child-process spawning: shebang handling on POSIX, `PATHEXT` and
  * `cmd.exe` shim quoting on Windows, and clearer ENOENT diagnostics.

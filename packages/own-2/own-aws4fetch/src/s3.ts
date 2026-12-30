@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { AwsClient, type AwsClientOptions } from "./client.ts"
 import { Aws4FetchError } from "./errors.ts"
 

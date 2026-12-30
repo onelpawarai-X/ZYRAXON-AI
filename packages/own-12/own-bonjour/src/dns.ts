@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * DNS wire format for mDNS/DNS-SD.
  *

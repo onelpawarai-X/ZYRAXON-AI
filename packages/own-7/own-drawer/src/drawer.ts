@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { clamp, createHostClock, snap, type Clock } from "@zyraxon-ai/own-motion-utils"
 
 export type DrawerPhase = "closed" | "opening" | "open" | "dragging" | "closing"

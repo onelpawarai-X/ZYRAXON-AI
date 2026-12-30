@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Script, constants } from "node:vm"
 import { registerHooks } from "node:module"
 import { statSync } from "node:fs"

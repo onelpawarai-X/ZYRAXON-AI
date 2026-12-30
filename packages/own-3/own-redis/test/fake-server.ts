@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // Minimal in-memory Redis server (RESP2/RESP3 subset) for exercising the client.
 
 import { createServer, type Server, type Socket } from "node:net"

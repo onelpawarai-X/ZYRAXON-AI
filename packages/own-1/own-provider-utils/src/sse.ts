@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { decodeTextStream, readableFromArray } from "./stream.ts"
 import { parseJson } from "./json.ts"
 

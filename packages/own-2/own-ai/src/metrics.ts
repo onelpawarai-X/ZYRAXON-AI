@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Lightweight metrics for model calls, tokens and tool execution. */
 
 export interface AIRequestMetric {

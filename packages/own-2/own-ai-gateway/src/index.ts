@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Cloudflare AI Gateway provider: URL building, BYOK headers and universal endpoint. */
 
 import type { LanguageModelV3, ProviderV3 } from "@zyraxon-ai/own-ai"

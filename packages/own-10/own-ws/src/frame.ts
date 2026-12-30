@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * RFC 6455 frame codec: header layout, masking, fragmentation state machine and
  * payload validation. Kept free of I/O so it can be unit tested directly.

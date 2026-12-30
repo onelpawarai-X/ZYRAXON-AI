@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { JsonSchema } from "./schema"
 
 export const PROTOCOL_VERSION = "2025-06-18"

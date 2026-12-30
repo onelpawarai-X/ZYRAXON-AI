@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { sleep } from "./retry.ts"
 
 /** Token bucket: `capacity` requests per `refillIntervalMs`. */

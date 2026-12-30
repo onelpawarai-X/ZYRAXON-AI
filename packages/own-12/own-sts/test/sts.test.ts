@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test";
 import { StsClient } from "../src/sts";
 import { AwsServiceError } from "../src/errors";

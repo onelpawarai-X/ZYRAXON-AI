@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { LatexParseError } from "./types"
 
 export const DEFAULT_MAX_SOURCE_LENGTH = 100_000

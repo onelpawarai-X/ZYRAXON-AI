@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * GitHub Flavored Markdown constructs for own-micromark and own-marked.
  *

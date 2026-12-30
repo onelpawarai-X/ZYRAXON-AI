@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Deterministic LRU + TTL cache for model responses. */
 
 export interface CacheEntry<V> {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Schema } from "effect"
 import { Media } from "../media.js"
 import { isRecord } from "./record.js"

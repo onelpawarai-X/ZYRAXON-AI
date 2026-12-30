@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { beforeEach, describe, expect, test } from "bun:test"
 import { join } from "node:path"
 import { emitter, listenerCount, load, onExit, reset, signals, unload } from "../src/index.ts"

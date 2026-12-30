@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export function clampIndex(index: number, length: number): number {
   if (length <= 0) return 0
   return Math.min(Math.max(0, index), length - 1)

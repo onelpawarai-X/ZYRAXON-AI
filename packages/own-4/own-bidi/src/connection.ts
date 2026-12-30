@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError, Emitter, Metrics, WebSocketClient, type WebSocketClientOptions } from "@zyraxon-ai/own-browser-core"
 
 export interface BidiConnectionOptions {

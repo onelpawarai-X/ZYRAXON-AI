@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * POSIX ustar reader/writer with gzip support and zip-slip protection.
  */

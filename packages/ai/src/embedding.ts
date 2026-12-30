@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema } from "effect"
 import { EmbeddingClient, Service, type Execute } from "./embedding-client.js"
 import { Media } from "./media.js"

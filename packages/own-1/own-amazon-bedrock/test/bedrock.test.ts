@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test"
 import { encodeAwsEventStreamMessage } from "@zyraxon-ai/own-provider-utils"
 import { createAmazonBedrock, credentialsFromEnv, signRequest } from "../src/index.ts"

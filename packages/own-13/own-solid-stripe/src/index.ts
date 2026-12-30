@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface Store<T> {
   get(): T
   set(value: T): void

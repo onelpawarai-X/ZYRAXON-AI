@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * RFC 6455 WebSocket client and server-side socket wrapper: handshake,
  * fragmentation, control frames, close handshake and permessage-deflate.

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { ai } from "../src/index.js"
 import { DigitalOcean, OpenAI, OpenRouter, Venice, XAI } from "../src/providers.js"
 

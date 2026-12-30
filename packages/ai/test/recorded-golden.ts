@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { HttpRecorder } from "@zyraxon-ai/http-recorder"
 import { describe } from "bun:test"
 import { Effect } from "effect"

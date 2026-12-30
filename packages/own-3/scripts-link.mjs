@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // Creates the intra-group workspace links bun/npm would normally install.
 // `bun install` does this automatically once packages/own-3/* is in the root
 // workspace list; this script keeps the suites runnable from a bare worktree.

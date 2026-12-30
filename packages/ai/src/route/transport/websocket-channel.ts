@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Effect, Scope, Stream } from "effect"
 import type { Headers } from "effect/http"
 import type { AIError, HttpContext } from "../../schema/index.js"

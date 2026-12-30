@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test";
 import { createPrivateKey, createPublicKey, createVerify, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile } from "node:fs/promises";

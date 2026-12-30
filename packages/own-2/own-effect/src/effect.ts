@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Cause, Exit, type Chunk } from "./core.ts"
 import type {
   Effect,

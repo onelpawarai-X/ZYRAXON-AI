@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, expect, test } from "bun:test"
 import { noTimeoutFetch } from "./no-timeout-fetch.js"
 

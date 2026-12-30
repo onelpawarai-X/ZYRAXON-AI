@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as Media from "./media.js"
 
 import { Effect, FileSystem, Result, Schema, SchemaGetter, Stream } from "effect"

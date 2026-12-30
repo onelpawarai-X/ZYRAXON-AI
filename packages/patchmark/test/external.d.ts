@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 declare module "commonmark" {
   export class Parser {
     parse(input: string): unknown

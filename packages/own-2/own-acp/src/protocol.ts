@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Agent Client Protocol types (protocol version 1). */
 
 export const ACP_PROTOCOL_VERSION = 1

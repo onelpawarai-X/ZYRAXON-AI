@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** HTTP client with retries, timeouts, JSON helpers and SSE/NDJSON streaming. */
 
 export class HttpClientError extends Error {

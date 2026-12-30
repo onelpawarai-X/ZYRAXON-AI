@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Fiber, FiberSet, Queue, Stream } from "effect"
 import { SimulationProtocol } from "./protocol"
 

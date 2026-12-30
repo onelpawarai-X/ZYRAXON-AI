@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as TextBoundary from "./text-boundary.js"
 
 /**

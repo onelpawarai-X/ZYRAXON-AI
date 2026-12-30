@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { ai } from "../../src/effect.js"
 import { GoogleVertexResponses } from "../../src/providers.js"
 

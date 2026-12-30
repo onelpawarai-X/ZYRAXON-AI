@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { Effect, Schema } from "effect"
 import { Backend, Frontend, Handshake, JsonRpc } from "../src/protocol"

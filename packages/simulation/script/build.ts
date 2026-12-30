@@ -1,4 +1,6 @@
 #!/usr/bin/env bun
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 
 import { $ } from "bun"
 import { rm } from "node:fs/promises"

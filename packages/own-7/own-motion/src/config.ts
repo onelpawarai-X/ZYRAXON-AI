@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { AnimateOptions } from "./animate.ts"
 
 export type ReducedMotionOption = "always" | "never" | "user" | "system"

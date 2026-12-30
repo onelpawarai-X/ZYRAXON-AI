@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createHash, createHmac, timingSafeEqual } from "node:crypto"
 
 export function sha256Hex(data: string | Uint8Array): string {

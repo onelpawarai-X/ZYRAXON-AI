@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import path, { dirname, join, type PlatformPath } from "path"
 import { realpathSync } from "fs"
 import { lookup } from "mime-types"

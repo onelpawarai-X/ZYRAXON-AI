@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { ProviderPackage } from "../provider-package.js"
 import { CloudflareRunExtraction } from "../experimental/cloudflare-run-extraction.js"
 import { CloudflareRunDecisions } from "../protocols/cloudflare-run-decisions.js"

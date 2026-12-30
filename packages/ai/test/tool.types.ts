@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema } from "effect"
 import { ai, type ExecutableTool, toDefinitions, tool, ToolRuntime } from "../src/effect.js"
 import * as OpenAIChat from "../src/protocols/openai-chat.js"

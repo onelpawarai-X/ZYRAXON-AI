@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test";
 import { AwsServiceError, AwsTimeoutError } from "@zyraxon-ai/own-sts";
 import { AthenaClient, castRow, castValue } from "../src/client";

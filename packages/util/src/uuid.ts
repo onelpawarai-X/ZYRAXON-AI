@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 const fallback = () => Math.random().toString(16).slice(2)
 
 export function uuid() {

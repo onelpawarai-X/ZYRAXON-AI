@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { SdkPlugins } from "@zyraxon-ai/core/plugin/sdk"
 import { Tool } from "@zyraxon-ai/core/tool"
 import { Plugin } from "@zyraxon-ai/plugin/effect"

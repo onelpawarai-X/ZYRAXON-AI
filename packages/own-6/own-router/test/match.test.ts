@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from 'bun:test'
 import { buildPath, compilePath, joinPaths, matchPath, matchRoutes, rankRoutes, type RouteDef } from '../src/match.ts'
 

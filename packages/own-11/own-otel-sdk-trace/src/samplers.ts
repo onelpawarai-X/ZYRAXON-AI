@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { SpanKind, TraceFlags, TraceState, type Attributes, type Context } from '@zyraxon-ai/own-otel-api'
 import { getSpan } from '@zyraxon-ai/own-otel-api'
 import { SamplingDecision, type Sampler, type SamplingResult, type SpanLink } from './types.ts'

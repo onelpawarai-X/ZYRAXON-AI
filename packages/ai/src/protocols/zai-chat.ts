@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema } from "effect"
 import { Protocol } from "../route/protocol.js"
 import type { LanguageModelCompatibility, LLMRequest, Capabilities } from "../schema/index.js"

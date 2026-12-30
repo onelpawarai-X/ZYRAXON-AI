@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 const TABLE = (() => {
   const table = new Uint32Array(256)
   for (let i = 0; i < 256; i++) {

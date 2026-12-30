@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface StripeClientOptions {
   apiKey: string
   baseUrl?: string

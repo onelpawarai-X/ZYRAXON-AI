@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Stream } from "effect"
 import { LLMClient } from "../../src/route.js"
 import {

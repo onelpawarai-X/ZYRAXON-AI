@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { comparePositions, positionEquals, type EditOperation, type Position, type Range } from "./buffer.ts"
 import { TextModel } from "./model.ts"
 import {

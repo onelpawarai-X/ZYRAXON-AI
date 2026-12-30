@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { KeyObject } from "node:crypto";
 import { JWKSMultipleMatchingKeys, JWKSNoMatchingKey, JWKSTimeout } from "./errors";
 import { importJWK, type JWK } from "./jwk";

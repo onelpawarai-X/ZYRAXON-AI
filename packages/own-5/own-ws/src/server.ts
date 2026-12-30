@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * RFC 6455 server: HTTP upgrade handling, path filtering, client tracking,
  * subprotocol selection and graceful shutdown.

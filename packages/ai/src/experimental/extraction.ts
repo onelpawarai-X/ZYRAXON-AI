@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema } from "effect"
 import { MediaModel, tryRequest } from "../media-model.js"
 import { RequestExecutor } from "../route/executor.js"

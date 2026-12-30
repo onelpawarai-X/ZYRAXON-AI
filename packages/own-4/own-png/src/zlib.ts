@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** CRC-32 (PNG chunks) and Adler-32 (zlib) checksums. */
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256)

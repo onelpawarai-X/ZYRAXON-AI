@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * `@zyraxon-ai/own-azure-identity` — Azure AD token acquisition.
  *

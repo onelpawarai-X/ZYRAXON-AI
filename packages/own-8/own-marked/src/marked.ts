@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Lexer } from "./lexer"
 import { Renderer } from "./renderer"
 import { defaultOptions, MarkdownMetrics, type MarkedOptions, type Token, type TokenizerExtension, type TokensList } from "./types"

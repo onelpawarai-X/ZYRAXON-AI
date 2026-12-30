@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** ACP agent: sessions, streaming updates, permission prompts and client capabilities. */
 
 import { AcpConnection, AcpError, AcpErrorCodes, type AcpTransport } from "./rpc.ts"

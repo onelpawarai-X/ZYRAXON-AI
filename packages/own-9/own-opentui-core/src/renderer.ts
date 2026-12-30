@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Renderer: owns the renderable tree, the back/front buffers and the frame loop.
  *

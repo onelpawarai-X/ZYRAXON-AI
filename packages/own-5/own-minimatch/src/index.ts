@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Glob matcher with brace expansion, extglobs, character classes, `**`,
  * partial matching and case folding.

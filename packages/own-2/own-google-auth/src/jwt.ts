@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createSign, createVerify } from "node:crypto"
 
 export class GoogleAuthError extends Error {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { glob, type GlobOptionsWithFileTypesFalse } from "glob"
 import { Minimatch, minimatch } from "minimatch"
 

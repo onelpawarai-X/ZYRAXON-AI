@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type SessionMention = { id: `ses_${string}` }
 
 // Match complete generated IDs only, including while an assistant is streaming one.

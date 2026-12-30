@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Span model, tracer with async context, and OTLP-ready serialisation. */
 
 import { AsyncLocalStorage } from "node:async_hooks"

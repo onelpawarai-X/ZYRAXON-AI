@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { InvalidArgumentError, NoObjectGeneratedError } from "./errors.ts"
 import { generateText, type GenerateTextOptions } from "./generate-text.ts"
 import { extractJson, StreamingJsonParser } from "./json.ts"

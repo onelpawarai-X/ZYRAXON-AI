@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Schema } from "effect"
 import { CacheTTL, type CacheHint, type LLMRequest } from "../../schema/index.js"
 import { newBreakpoints, take } from "./cache.js"

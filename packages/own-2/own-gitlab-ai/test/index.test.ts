@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, test } from "bun:test"
 import { expect, mockApi, type TestHandler } from "../../testkit/src/index.ts"
 import { GitLabError, createGitLab, parseDuoStream, toDuoPrompt } from "@zyraxon-ai/own-gitlab-ai"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Context } from "effect"
 import { MediaClient } from "./media-client.js"
 import type { SpeechEvent, SpeechRequest, SpeechResponse } from "./speech.js"

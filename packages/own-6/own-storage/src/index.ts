@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createSignal, getOwner, onCleanup, untrack, type Accessor, type Setter } from '@zyraxon-ai/own-reactive'
 
 export interface StorageLike {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { escapeHtml } from '@zyraxon-ai/own-meta'
 
 export interface RawHtml {

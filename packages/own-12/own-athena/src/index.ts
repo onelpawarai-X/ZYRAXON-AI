@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * `@zyraxon-ai/own-athena` — Athena query execution over the JSON 1.1 protocol.
  *

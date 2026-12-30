@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type EcLevel = "L" | "M" | "Q" | "H"
 
 export interface BlockSpec {

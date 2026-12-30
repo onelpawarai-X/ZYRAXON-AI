@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Theme, ThemeRegistration, TokenStyle } from "./types"
 
 /** Scope rules shared by the bundled themes. */

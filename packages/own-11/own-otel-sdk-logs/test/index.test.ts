@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from 'bun:test'
 import { createLogRecord, SeverityNumber } from '@zyraxon-ai/own-otel-api-logs'
 import { Resource } from '@zyraxon-ai/own-otel-resources'

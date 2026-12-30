@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createComputation, createMemo, createSignal, getOwner, onCleanup, type Accessor } from '@zyraxon-ai/own-reactive'
 import { createEventListener, type EventTargetLike } from '@zyraxon-ai/own-event-listener'
 

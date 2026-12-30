@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, beforeEach, describe, expect, test } from "bun:test"
 import * as nodeFs from "node:fs"
 import { createRequire } from "node:module"

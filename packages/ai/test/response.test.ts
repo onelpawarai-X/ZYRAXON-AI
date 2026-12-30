@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { LLMEvent, LLMResponse } from "../src/effect.js"
 import { ResponseFold } from "../src/schema/index.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { LanguageModelUsage, JSONSchema, Prompt } from "@zyraxon-ai/own-provider"
 
 /**

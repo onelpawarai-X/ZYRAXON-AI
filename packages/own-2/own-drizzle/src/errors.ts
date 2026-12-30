@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export class DrizzleError extends Error {
   readonly code: string
   readonly detail: Record<string, unknown>

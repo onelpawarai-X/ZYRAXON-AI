@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { drawTimelineDiagramGrid } from "./drawing.js"
 import { parseMermaidTimelineDiagram } from "./parser.js"
 import { renderTimelineGridText } from "./render-grid.js"

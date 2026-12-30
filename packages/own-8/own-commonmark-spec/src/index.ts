@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * A curated subset of the CommonMark spec (0.31.2) with a runner.
  *

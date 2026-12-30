@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process"
 import { basename } from "node:path"
 import { BrowserError } from "@zyraxon-ai/own-browser-core"

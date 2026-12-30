@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as NpmConfig from "./npm-config.js"
 
 import { fileURLToPath } from "url"

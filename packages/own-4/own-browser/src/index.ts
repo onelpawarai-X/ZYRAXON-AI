@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { Browser, type BrowserOptions, type LaunchBrowserOptions } from "./browser"
 export { BrowserContext, type ContextOptions } from "./context"
 export {

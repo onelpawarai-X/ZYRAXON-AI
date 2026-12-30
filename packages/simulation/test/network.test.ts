@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { expect, test } from "bun:test"
 import { Effect, Exit } from "effect"
 import { TestClock } from "effect/testing"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./buffer.ts"
 export * from "./tokenizer.ts"
 export * from "./model.ts"

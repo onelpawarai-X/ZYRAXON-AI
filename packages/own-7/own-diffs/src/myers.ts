@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type DiffOperation = "equal" | "insert" | "delete"
 
 export interface DiffEntry<T> {

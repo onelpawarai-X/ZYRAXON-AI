@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, test } from "bun:test"
 import { expect } from "../../testkit/src/index.ts"
 import { spawn } from "node:child_process"

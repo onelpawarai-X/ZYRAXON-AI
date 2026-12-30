@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export const kebab = (value: string) =>
   value
     .trim()

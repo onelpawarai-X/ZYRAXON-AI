@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { McpServer, type McpServerOptions } from "@zyraxon-ai/own-mcp-browser"
 import { FileService } from "./files"
 import { ProcessService, RingBuffer, type ProcessServiceOptions } from "./processes"

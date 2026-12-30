@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { LoadSettingError, type ModelInfo, type Provider } from "@zyraxon-ai/own-provider"
 import { createProvider } from "@zyraxon-ai/own-provider"
 import { HttpClient, type FetchLike, type Logger, type MetricsSink, type RateLimiter, type ResponseCache, type RetryOptions } from "@zyraxon-ai/own-provider-utils"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { HttpRecorder } from "@zyraxon-ai/http-recorder"
 import { NodeWS } from "@effect/platform-node"
 import { Effect, Layer } from "effect"

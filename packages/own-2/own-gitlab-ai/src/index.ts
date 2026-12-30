@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** GitLab Duo provider: instance-aware auth, SSE chat streaming and workflow agents. */
 
 import type {

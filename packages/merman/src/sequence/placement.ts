@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { diagramTextWidth } from "../core/text.js"
 import { normalizeSequenceMinParticipantGap } from "./options.js"
 import type {

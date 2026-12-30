@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { EmbeddingModel, LanguageModel, ModelInfo, Provider } from "@zyraxon-ai/own-provider"
 import { createProvider } from "@zyraxon-ai/own-provider"
 import { HttpClient } from "@zyraxon-ai/own-provider-utils"

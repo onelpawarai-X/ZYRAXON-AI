@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { crc32 } from "./crc32.ts"
 import { EventStreamCodecError } from "./errors.ts"
 import { decodeHeaders, encodeHeaders, type MessageHeader } from "./header.ts"

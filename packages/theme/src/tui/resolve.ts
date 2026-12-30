@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { RGBA } from "@opentui/core"
 import { Schema } from "effect"
 import { expandTheme, mergeTheme } from "./expand.js"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { randomBytes } from "node:crypto"
 import { Cause, Exit } from "./core.ts"
 import { EffectAsyncError, nextFiberId, runSyncInternal, setRuntimeHooks } from "./effect.ts"

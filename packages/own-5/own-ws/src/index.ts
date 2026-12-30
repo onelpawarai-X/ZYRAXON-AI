@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Self-owned WebSocket stack: RFC 6455 client, server and frame codec with
  * permessage-deflate, subprotocols and strict protocol validation.

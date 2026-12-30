@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { APICallError, LoadSettingError, type JSONValue, type ModelInfo } from "@zyraxon-ai/own-provider"
 import { createOpenAICompatible, type OpenAICompatibleConfig, type OpenAICompatibleProvider } from "@zyraxon-ai/own-openai-compatible"
 

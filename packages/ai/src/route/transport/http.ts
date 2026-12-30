@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect } from "effect"
 import { Headers, HttpClientRequest } from "effect/http"
 import { Auth } from "../auth.js"

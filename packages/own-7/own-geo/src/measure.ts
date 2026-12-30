@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { forEachCoordinate, radians, degrees, type GeoObject, type GeoPoint } from "./projection.ts"
 
 const EARTH_RADIUS_KM = 6371.0088

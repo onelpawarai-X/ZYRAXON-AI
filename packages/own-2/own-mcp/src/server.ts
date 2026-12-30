@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** MCP server: tools, resources, templates, prompts, logging and server→client requests. */
 
 import { JsonRpcConnection, JsonRpcError, JsonRpcErrorCodes, type Transport } from "./jsonrpc.ts"

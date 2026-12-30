@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Schema } from "effect"
 import { ModelID, ProviderID } from "./ids.js"
 import type { AnyRoute, CompactionOperations } from "../route/client.js"

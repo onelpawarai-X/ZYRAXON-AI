@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { InvalidArgumentError, NoValuesError, NotFoundError } from "./errors.ts"
 import { Column, Table, type RelationDefinition } from "./schema.ts"
 import { RawSQL, and, count, inArray, isColumn, isSQL, quoteIdentifier, sql, toSQL, type SQL, type SqlValue } from "./sql.ts"

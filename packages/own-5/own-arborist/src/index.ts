@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Dependency tree: manifest loading, ideal-tree resolution with hoisting and
  * deduplication, lockfile (v3) round-tripping, installation and diffs.

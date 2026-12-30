@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError, Metrics, type MetricsSnapshot } from "@zyraxon-ai/own-browser-core"
 import { ErrorCodes, failure, isNotification, isRequest, notification, parseMessage, success, type JsonRpcId, type JsonRpcMessage, type JsonRpcResponse } from "./jsonrpc"
 import { describeTool, errorResult, PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS, text, type CallToolResult, type InitializeResult, type ToolDefinition, type ToolDescriptor } from "./protocol"

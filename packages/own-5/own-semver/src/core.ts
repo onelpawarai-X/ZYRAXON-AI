@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Semantic Versioning 2.0.0 core: versions, comparators and ranges.
  */

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type { Accessor, Setter, Equals, Owner, ComputationNode, SignalNode, DepNode, RuntimeConfig } from './graph.ts'
 export {
   batch,

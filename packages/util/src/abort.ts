@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // `controller.abort()` makes a new DOMException that records the caller's stack, and V8 keeps every frame's function
 // and closure alive until something reads `.stack`. Aborting from a Solid cleanup or update then pins the whole batch
 // it ran in, disposed computations and detached DOM included, for as long as the signal is reachable. This reason is

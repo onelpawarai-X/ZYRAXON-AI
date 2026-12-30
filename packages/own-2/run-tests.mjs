@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Typechecks and tests every `own-2` package under Bun or Node.
  *

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { EmbeddingModel, LanguageModel, ModelInfo, Provider } from "./types.ts"
 import { NoSuchModelError } from "./errors.ts"
 import { DEFAULT_PROVIDER_SEPARATOR } from "./version.ts"

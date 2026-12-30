@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Package fetching: packuments, manifest resolution, tarballs, integrity
  * verification, an on-disk cache, offline mode, retries and metrics.

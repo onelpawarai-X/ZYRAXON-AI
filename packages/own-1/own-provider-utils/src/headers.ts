@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type HeaderInput = Record<string, string | undefined | null> | Array<[string, string]> | Headers
 
 export function normalizeHeaders(input?: HeaderInput): Record<string, string> {

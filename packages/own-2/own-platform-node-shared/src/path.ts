@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** POSIX path helpers so platform layers never depend on the host path module. */
 
 export const sep = "/"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, beforeAll, describe, expect, test } from "bun:test"
 import { BidiConnection, BidiSession, deserializeRemoteValue, extractBidiUrl, launchFirefox, type RemoteValue } from "../src/index.ts"
 import { startFakeBidi } from "./fake-bidi.ts"

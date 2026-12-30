@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Retrying `fs` wrapper: queues work under a concurrency cap and retries the
  * transient failures (`EMFILE`, `ENFILE`, `EAGAIN`, `EBUSY`, `ETIMEDOUT`,

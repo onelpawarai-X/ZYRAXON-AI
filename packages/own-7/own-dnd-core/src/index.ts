@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./geometry.ts"
 export * from "./collision.ts"
 export * from "./modifiers.ts"

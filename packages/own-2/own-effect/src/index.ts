@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./core.ts"
 export { SchemaError } from "./types.ts"
 export * from "./effect.ts"

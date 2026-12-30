@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { Message, ToolCallPart, ToolResultPart } from "../src/schema/messages.js"
 import { normalizeToolHistory } from "../src/tool-history.js"

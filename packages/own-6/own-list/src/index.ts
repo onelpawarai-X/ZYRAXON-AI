@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createMemo, createSignal, untrack, type Accessor } from '@zyraxon-ai/own-reactive'
 
 export type SelectionMode = 'single' | 'multiple' | 'none'

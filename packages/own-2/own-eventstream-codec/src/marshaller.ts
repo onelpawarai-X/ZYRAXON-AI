@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { fromUtf8, toUtf8 } from "@zyraxon-ai/own-utf8"
 import { EventStreamCodecError } from "./errors.ts"
 import type { MessageHeader } from "./header.ts"

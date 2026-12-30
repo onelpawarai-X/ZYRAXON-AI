@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BlockParser, BNode, splitTableRow } from "./blocks"
 import { applyTailHeal, computeTailHeal, type TailHeal } from "./heal"
 import { renderBlockKindToHtml } from "./html"

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Renderable } from "@opentui/core"
 import type { SimulationProtocol } from "../protocol"
 

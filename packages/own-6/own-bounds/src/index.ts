@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createComputation, createMemo, createSignal, type Accessor } from '@zyraxon-ai/own-reactive'
 import { createResizeObserver, type RectLike, type TargetInput } from '@zyraxon-ai/own-resize-observer'
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * A small flexbox-inspired layout engine for terminal cells.
  *

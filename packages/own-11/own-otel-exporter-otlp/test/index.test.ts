@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterEach, describe, expect, test } from 'bun:test'
 import { Resource } from '@zyraxon-ai/own-otel-resources'
 import {

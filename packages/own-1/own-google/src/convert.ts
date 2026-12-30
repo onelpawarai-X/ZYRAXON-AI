@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { CallWarning, JSONSchema, JSONValue, LanguageModelCallOptions, Prompt } from "@zyraxon-ai/own-provider"
 import { base64Encode, toGoogleSchema, toolResultToText } from "@zyraxon-ai/own-provider-utils"
 

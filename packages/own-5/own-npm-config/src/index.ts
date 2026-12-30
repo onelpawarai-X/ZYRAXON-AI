@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * npm configuration: layered npmrc files, environment variables, argv,
  * typed definitions, validation and credential helpers.

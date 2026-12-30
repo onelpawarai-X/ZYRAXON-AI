@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { batch, createComputation, createSignal, untrack } from './graph.ts'
 import type { Accessor } from './graph.ts'
 

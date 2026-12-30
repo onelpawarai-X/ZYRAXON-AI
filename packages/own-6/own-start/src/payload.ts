@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** JSON-safe payload serialization for hydration. */
 export function serializePayload(data: unknown): string {
   return JSON.stringify(data ?? null)

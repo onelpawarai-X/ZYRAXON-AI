@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { FlowchartDirection } from "../../flowchart/types.js"
 import type { StateDiagramDirection } from "../../state/types.js"
 

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { bundledGrammars, grammarFor } from "./grammars"
 import { bundledThemeNames, bundledThemes, fontStyleCode, normalizeTheme, resolveStyle } from "./themes"
 import { RuleResolver, tokenizeRaw } from "./tokenizer"

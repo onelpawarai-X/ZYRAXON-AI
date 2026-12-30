@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Assertion library with the `bun:test`/`jest` matcher surface.
  *

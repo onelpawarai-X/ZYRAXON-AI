@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Opens URLs, files and applications with the platform handler: `open` on
  * macOS, `xdg-open`/`gio` on Linux, `start` on Windows and `wslview`/`cmd` on WSL.

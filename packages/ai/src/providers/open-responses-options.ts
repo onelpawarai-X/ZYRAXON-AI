@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Options } from "../protocols/utils/open-responses-options.js"
 
 export type OpenResponsesOptionsInput = Options & { readonly [key: string]: unknown }

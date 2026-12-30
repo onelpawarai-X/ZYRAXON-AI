@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Option, Schema, SchemaGetter, Stream } from "effect"
 import { Route } from "../route/client.js"
 import { Auth } from "../route/auth.js"

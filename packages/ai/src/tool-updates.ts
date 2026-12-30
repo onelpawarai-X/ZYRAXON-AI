@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 // A request's top-level `tools` is shorthand for a leading `Message.tools({ add: tools })`: tool state is one
 // ordered list of declarations, that leading one and then each marker in message order. Folding the whole list
 // gives the tools a route without in-place changes sends. A protocol that can send some changes in place keeps

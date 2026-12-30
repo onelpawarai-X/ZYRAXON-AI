@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Core AI runtime types: provider contract, messages, tools and stream parts. */
 
 export type JSONSchema = Record<string, unknown>

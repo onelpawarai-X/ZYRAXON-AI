@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { getOwner, onCleanup } from '@zyraxon-ai/own-reactive'
 
 export interface DebouncedFunction<T extends (...args: any[]) => any> {

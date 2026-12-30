@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { DiagramPoint } from "../core/geometry.js"
 import type { SpatialIndex, SpatialRole } from "../core/spatial.js"
 

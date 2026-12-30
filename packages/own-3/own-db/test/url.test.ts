@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { DbError, parseDatabaseUrl, redact } from "../src/index.ts"
 

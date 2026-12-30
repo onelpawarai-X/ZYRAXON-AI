@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { drawGitGraphDiagramGrid } from "./drawing.js"
 import { parseMermaidGitGraphDiagram } from "./parser.js"
 import { renderGitGraphGridText } from "./render-grid.js"

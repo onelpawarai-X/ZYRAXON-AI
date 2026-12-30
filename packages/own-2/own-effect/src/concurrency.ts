@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Exit, type Chunk } from "./core.ts"
 import { makeEffect } from "./effect.ts"
 import type { Effect } from "./types.ts"

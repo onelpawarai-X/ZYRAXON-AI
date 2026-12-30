@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { AnimateOptions, AnimatableValue } from "./animate.ts"
 
 export interface VariantTransition extends Omit<AnimateOptions, "onUpdate" | "onComplete" | "scheduler" | "clock"> {}

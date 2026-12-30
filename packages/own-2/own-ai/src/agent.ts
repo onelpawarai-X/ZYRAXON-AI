@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { generateText, hasToolCall, stepCountIs, type GenerateTextOptions } from "./generate-text.ts"
 import { streamText, type StreamTextOptions, type StreamTextResult } from "./stream-text.ts"
 import type { GenerateTextResult, StopCondition, ToolSet } from "./types.ts"

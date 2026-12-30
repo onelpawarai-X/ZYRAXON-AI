@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect } from "effect"
 
 // For callers that must name a port before the process binds it (a layer that reports no URL), unlike the parity

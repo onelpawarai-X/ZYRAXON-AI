@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test";
 import { createPrivateKey, createPublicKey, createVerify, generateKeyPairSync } from "node:crypto";
 import { AppAuthError, createAppAuth, decodeJwt } from "../src/index";

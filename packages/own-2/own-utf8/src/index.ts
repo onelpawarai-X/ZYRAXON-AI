@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * UTF-8 and byte helpers. Replaces `@smithy/util-utf8` and the ad-hoc
  * Buffer/TextEncoder snippets scattered through the workspace.

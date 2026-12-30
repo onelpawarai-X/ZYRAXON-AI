@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { FenwickTree } from "./measurements.ts"
 
 export interface VirtualItem {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from 'bun:test'
 import { createRenderer, detectTerminal, TextRenderable } from '@zyraxon-ai/own-opentui-core'
 import {

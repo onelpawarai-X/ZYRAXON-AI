@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** AWS credential types and the shared provider contract. */
 
 export interface AwsCredentials {

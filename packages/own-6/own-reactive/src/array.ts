@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createComputation, createSignal, readSignal, untrack, type Accessor } from './graph.ts'
 
 interface Row<T, U> {

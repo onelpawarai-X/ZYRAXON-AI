@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Keyboard, mouse and paste parsing for terminal input streams.
  *

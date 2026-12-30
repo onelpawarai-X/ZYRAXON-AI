@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export interface NumberedMermaidLine {
   readonly lineNumber: number
   readonly text: string

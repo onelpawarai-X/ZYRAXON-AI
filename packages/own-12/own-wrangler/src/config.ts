@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Wrangler config loading, environment merging, binding extraction and type
  * generation.

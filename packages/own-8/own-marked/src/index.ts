@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./types"
 export { Lexer } from "./lexer"
 export { Renderer, escapeAttribute, escapeHtml, slugify, smartypants } from "./renderer"

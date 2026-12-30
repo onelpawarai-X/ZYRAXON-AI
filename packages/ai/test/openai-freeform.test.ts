@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { LLMEvent, ToolDefinition } from "../src/effect.js"
 import { OpenAIFreeform } from "../src/protocols/openai-freeform.js"

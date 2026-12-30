@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { base64Decode, base64Encode, checksum, sampledChecksum } from "./encode.js"
 

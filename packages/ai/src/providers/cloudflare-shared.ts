@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Endpoint } from "../route/endpoint.js"
 import { ProviderConfigurationError, type ProviderID } from "../schema/index.js"
 

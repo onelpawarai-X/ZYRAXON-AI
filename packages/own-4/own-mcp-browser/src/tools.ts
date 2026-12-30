@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BrowserError } from "@zyraxon-ai/own-browser"
 import type { BrowserController, TargetSpec } from "./controller"
 import { image, text, type CallToolResult, type ToolDefinition } from "./protocol"

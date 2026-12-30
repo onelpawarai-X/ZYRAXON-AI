@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { ChangeSet, type ChangeSpec, type Assoc } from "./change.ts"
 
 export interface Line {

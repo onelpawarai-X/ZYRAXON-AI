@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { decode as decodePng } from "@zyraxon-ai/own-png"
 import { rsDecode } from "./gf"
 import { alignmentPositions, blocksFor, EC_LEVEL_FROM_BITS, MAX_SUPPORTED_VERSION, sizeForVersion, totalCodewords, type EcLevel } from "./spec"

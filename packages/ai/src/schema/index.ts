@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * from "./ids.js"
 export * from "./options.js"
 export * from "./messages.js"

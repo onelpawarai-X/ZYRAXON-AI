@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Exit } from "./core.ts"
 import { service } from "./effect.ts"
 import type { Context, Effect, Layer as LayerType, RuntimeContext, Tag } from "./types.ts"

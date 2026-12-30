@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { LLMRequest } from "../../schema/index.js"
 
 export const THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"

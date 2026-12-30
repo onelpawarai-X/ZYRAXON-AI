@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BatchNotifier, deepEqual } from "@zyraxon-ai/own-motion-utils"
 
 export interface EventPort {

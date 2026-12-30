@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { BatchNotifier, createHostClock, type Clock, type TimerHandle } from "@zyraxon-ai/own-motion-utils"
 
 export type QueryKey = readonly unknown[]

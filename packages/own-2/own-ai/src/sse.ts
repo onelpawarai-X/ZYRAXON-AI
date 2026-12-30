@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Server-sent events parsing plus the UI message data-stream protocol. */
 
 export interface SSEEvent {

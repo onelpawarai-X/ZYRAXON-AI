@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { RGBA, type StyledText } from "@opentui/core"
 import type { DiagramCanvas } from "../core/canvas.js"
 import { renderDiagramGridStyledTextByStyle } from "../core/render-grid.js"

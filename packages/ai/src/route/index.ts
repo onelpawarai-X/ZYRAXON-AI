@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export { Route, LLMClient } from "./client.js"
 export type {
   RouteLanguageModelInput,

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Server } from "bun"
 const PAGE = `<!doctype html>
 <html>

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test";
 import { Client, PlanetScaleError, PlanetScaleValidationError, castValue } from "../src/client";
 

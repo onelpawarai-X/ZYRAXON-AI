@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { LayerNode } from "./layer-node.js"
 
 export const tags = LayerNode.tags({

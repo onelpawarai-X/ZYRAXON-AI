@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { afterAll, describe, expect, test } from "bun:test"
 import { collectStream, type LanguageModelStreamPart } from "@zyraxon-ai/own-provider"
 import { formatSSE, InMemoryMetrics, s } from "@zyraxon-ai/own-provider-utils"

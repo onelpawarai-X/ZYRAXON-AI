@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Trace/span identifiers, W3C context propagation and sampling. */
 
 const HEX = "0123456789abcdef"

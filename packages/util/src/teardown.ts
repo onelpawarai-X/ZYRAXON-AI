@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export * as Teardown from "./teardown.js"
 
 // Work that shutdown may be waiting on: layers releasing their resources and child processes that have not

@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { MarkedOptions, Token, TokenizerExtension } from "./types"
 
 const ESCAPE_MAP: Record<string, string> = {

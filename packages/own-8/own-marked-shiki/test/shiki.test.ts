@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { Marked } from "@zyraxon-ai/own-marked"
 import { createHighlighterSync } from "@zyraxon-ai/own-shiki"

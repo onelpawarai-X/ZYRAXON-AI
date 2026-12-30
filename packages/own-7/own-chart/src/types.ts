@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type ChartType = "line" | "area" | "bar" | "scatter" | "bubble" | "pie" | "doughnut"
 
 export interface PointDatum {

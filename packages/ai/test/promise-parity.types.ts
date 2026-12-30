@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Effect, Stream } from "effect"
 import type { Client, GenerationHandle, RunOptions } from "../src/index.js"
 import type { Generation, ai } from "../src/effect.js"

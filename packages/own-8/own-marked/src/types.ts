@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** Token and option types shared by the lexer, parser and extensions. */
 
 export interface Token {

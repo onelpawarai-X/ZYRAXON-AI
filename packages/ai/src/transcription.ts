@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { Effect, Schema, Stream } from "effect"
 import { Generation, ProgressEvent, type AwaitOptions } from "./generation.js"
 import { Media } from "./media.js"

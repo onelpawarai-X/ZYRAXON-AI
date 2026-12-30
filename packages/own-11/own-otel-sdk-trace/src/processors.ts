@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import type { Context } from '@zyraxon-ai/own-otel-api'
 import type { Span } from './span.ts'
 import { ExportResultCode, type ExportResult, type ReadableSpan, type SpanExporter, type SpanProcessor } from './types.ts'

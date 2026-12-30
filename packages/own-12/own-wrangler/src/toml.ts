@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * TOML subset parser used for `wrangler.toml`.
  *

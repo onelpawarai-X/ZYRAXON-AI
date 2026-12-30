@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * Colors, text attributes and SGR encoding for the cell renderer.
  */

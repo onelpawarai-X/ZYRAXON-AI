@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * RFC 6455 framing: encoding, incremental decoding, masking, close payloads
  * and UTF-8 validation.

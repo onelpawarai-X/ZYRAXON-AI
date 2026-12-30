@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, test } from "bun:test"
 import { Database, DriverRegistry, createDatabase, drivers, parseDatabaseUrl, type DatabaseDriver } from "../src/index.ts"
 import { openSqliteDriver } from "@zyraxon-ai/own-sqljs"

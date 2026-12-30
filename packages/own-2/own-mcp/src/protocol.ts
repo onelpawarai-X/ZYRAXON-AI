@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /** MCP protocol types (2025-06-18) covering tools, resources, prompts and sampling. */
 
 export const LATEST_PROTOCOL_VERSION = "2025-06-18"

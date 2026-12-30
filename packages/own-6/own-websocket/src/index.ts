@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { createComputation, createSignal, getOwner, onCleanup, untrack, type Accessor } from '@zyraxon-ai/own-reactive'
 
 export type SocketStatus = 'idle' | 'connecting' | 'open' | 'closing' | 'closed' | 'reconnecting'

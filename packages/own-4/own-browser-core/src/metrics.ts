@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 export type Labels = Record<string, string | number | boolean>
 
 interface Series {

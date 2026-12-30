@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 /**
  * JSON with comments: parser, scanner, AST, error recovery, formatter and edit
  * operations.
