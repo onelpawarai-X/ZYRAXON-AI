@@ -32,7 +32,7 @@ re-runs is not a new version.
 | 20.10.1 | 2026-12-28 | Terminal fills the row and keeps typed keys, YouTube stream at 60 fps with the best encoder, tooltips above native views, search and MCP connect always answer, themed home box, grain under edit titles. |
 | 20.10.3 | 2026-12-29 | Both site hosts answer at once and the faster answer is kept, the live host is primary everywhere, the terminal row is chat and terminal only, preview reload plus `x_preview_reload`, the updater finds its feed and says so, the CLI drops an import the bundler cannot resolve, and the release workflow builds the tag it is told. |
 | 20.10.4 | 2026-12-29 | Updates move into the sidebar, the prompt vault is checked from there, all 254 locales carry every key, the own-14 packages typecheck in every consumer, and the repository root no longer ships build output. |
-| 20.10.5 | 2026-12-30 | The rule you state once is kept out of the compacted history and restated every turn, and the session's whole record — every message, tool call and answer — is rendered on every turn so the agent knows what it already did. |
+| 20.10.5 | 2026-12-30 | The rule you state once is kept out of the compacted history and restated every turn, the session's whole record — every message, tool call and answer — is rendered on every turn so the agent knows what it already did, a tool call left running no longer poisons its session, and a shell command moves to the background instead of holding the turn. |
 
 ## Next, in order
 
