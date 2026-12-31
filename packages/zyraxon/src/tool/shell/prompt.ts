@@ -23,6 +23,9 @@ export function parameterSchema() {
     workdir: Schema.optional(Schema.String).annotate({
       description: `The working directory to run the command in. Defaults to the current directory. Use this instead of 'cd' commands.`,
     }),
+    background: Schema.optional(Schema.Boolean).annotate({
+      description: `Run the command in the background and return immediately. Use it for long builds, servers and watchers. Its full output is reported back to you when it finishes; do not poll for it.`,
+    }),
   })
 }
 
