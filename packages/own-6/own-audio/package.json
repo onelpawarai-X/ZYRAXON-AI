@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-audio",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Audio playback controller over an injectable media element: play/pause/seek/rate/volume, buffering and error states.",

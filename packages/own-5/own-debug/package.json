@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-debug",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Namespaced debug logging: DEBUG enable/disable patterns, ANSI colours, formatters, timers and structured JSON mode.",

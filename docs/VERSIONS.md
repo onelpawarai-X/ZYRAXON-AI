@@ -35,6 +35,7 @@ re-runs is not a new version.
 | 20.10.5 | 2026-12-30 | The rule you state once is kept out of the compacted history and restated every turn, the session's whole record — every message, tool call and answer — is rendered on every turn so the agent knows what it already did, a tool call left running no longer poisons its session, and a shell command moves to the background instead of holding the turn. |
 | 20.10.6 | 2026-12-31 | The updater reads the official GitHub release before it trusts its own metadata, checks once a day at launch and on a timer, and installs the downloaded build on quit instead of waiting for a dialog nobody sees. Every mode prompt ends with the same rule: check the newest release last, download in the background, never hold the turn for it. |
 | 20.10.7 | 2026-12-31 | The background panel lists what the agent is doing beside the chat — subagents, shell commands and jobs in tabs over one row list — with a live output view, a stop button and keyboard control, and a running command now streams its tail into the server's job registry so the panel shows real progress. The release workflow also gained a ship guard: when a platform's assets are missing, it re-runs the jobs that did not ship instead of leaving the release red and incomplete. |
+| 20.10.8 | 2026-12-31 | The test suite is green again: the HttpApi exerciser covers the background job routes, the home smoke test asserts the shell the app actually renders, a browser launch that fails on a machine with no display no longer takes the server down with it, and the Windows screen query waits long enough for a cold runner to answer. |
 
 ## Next, in order
 
@@ -43,7 +44,6 @@ do not invent numbers.
 
 | Version | Kind | Note |
 | --- | --- | --- |
-| 20.10.8 | patch | |
 | 20.10.9 | patch | |
 | 20.10.10 | patch | last patch in the cycle |
 | 20.11.1 | minor | a cycle after a patch run opens at `.1`, not `.0` |

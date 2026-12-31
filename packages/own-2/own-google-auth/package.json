@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-google-auth",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Google service-account JWT, OAuth2 refresh, ID-token verification (JWKS), impersonation and authorized fetch.",

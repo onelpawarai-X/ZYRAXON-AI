@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon/ecosystem",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "type": "module",
   "main": "./src/index.tsx",
   "exports": {

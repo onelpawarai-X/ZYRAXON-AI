@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-ai",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Streaming text/tool-call runtime, object generation, embeddings, middleware, provider registry, retries, metrics and caching.",

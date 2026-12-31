@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-effect",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Effect-style runtime: Effect/Fiber/Scope, Context+Layer, Stream, Queue, Ref, Deferred, Semaphore, Schema, Schedule, metrics and tracing.",
