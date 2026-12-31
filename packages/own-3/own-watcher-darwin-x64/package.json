@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-watcher-darwin-x64",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "private": true,
   "type": "module",
   "description": "Platform package for @zyraxon-ai/own-watcher on darwin-x64. Registers the native backend descriptor and delegates to the portable watcher core.",

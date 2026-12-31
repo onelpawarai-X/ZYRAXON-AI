@@ -2,7 +2,7 @@
   "name": "@zyraxon-ai/web",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "scripts": {
     "dev": "astro dev",
     "dev:remote": "VITE_API_URL=https://api.zyraxonaix.lovable.app astro dev",

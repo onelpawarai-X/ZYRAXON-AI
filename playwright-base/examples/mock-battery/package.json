@@ -1,6 +1,6 @@
 {
   "name": "mock-battery",
-  "version": "20.10.4",
+  "version": "20.10.5",
   "description": "",
   "main": "index.js",
   "scripts": {
