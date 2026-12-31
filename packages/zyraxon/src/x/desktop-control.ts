@@ -852,7 +852,10 @@ export async function desktopInfo(): Promise<DesktopResult> {
         "powershell",
         ["-NoProfile", "-NonInteractive", "-Command",
           "Add-Type -AssemblyName System.Windows.Forms; $v = [System.Windows.Forms.SystemInformation]::VirtualScreen; Write-Output ($v.Width.ToString() + '~' + $v.Height.ToString())"],
-        { timeout: 15000 },
+        // Loading WinForms is the slow part, and a cold or busy machine can take far
+        // longer than the launch itself: a 15s cap expired on a CI runner and turned a
+        // working desktop query into a failed one.
+        { timeout: 45000 },
       )
       const [w, h] = out.split("~").map((s) => Number(s.trim()))
       screen = { width: w, height: h }

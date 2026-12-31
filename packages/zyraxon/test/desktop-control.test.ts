@@ -37,7 +37,9 @@ describe("desktop control runs on every platform", () => {
       expect(result.data.screen.width).toBeGreaterThan(0)
       expect(result.data.screen.height).toBeGreaterThan(0)
     }
-  })
+    // Windows answers the screen query through PowerShell, and a cold WinForms load
+    // on a loaded runner outlasts bun's default budget.
+  }, 60_000)
 })
 
 describe("PNG codec round trips real pixels", () => {
