@@ -161,14 +161,14 @@ export const experimentalHandlers = HttpApiBuilder.group(InstanceHttpApi, "exper
     const sessionBackground = Effect.fn("ExperimentalHttpApi.sessionBackground")(function* (ctx: {
       params: { sessionID: SessionID }
     }) {
-      if (!flags.experimentalBackgroundSubagents) return false
-      const jobs = (yield* background.list()).filter(
-        (job) =>
-          job.type === "task" &&
-          job.status === "running" &&
-          job.metadata?.parentSessionId === ctx.params.sessionID &&
-          job.metadata.background !== true,
-      )
+      // Shell commands are user-movable on every build; background subagents
+      // stay behind their own flag.
+      const jobs = (yield* background.list()).filter((job) => {
+        if (job.status !== "running" || job.metadata?.background === true) return false
+        if (job.type === "bash") return job.metadata?.sessionId === String(ctx.params.sessionID)
+        if (!flags.experimentalBackgroundSubagents) return false
+        return job.type === "task" && job.metadata?.parentSessionId === ctx.params.sessionID
+      })
       const promoted = yield* Effect.forEach(jobs, (job) => background.promote(job.id), { concurrency: "unbounded" })
       return promoted.some((job) => job !== undefined)
     })

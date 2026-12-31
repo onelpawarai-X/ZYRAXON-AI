@@ -11,6 +11,7 @@ import { Session } from "@/session/session"
 import { SessionCompaction } from "@/session/compaction"
 import { MessageV2 } from "@/session/message-v2"
 import { SessionPrompt } from "@/session/prompt"
+import { BackgroundJob } from "@/background/job"
 import { SessionRevert } from "@/session/revert"
 import { SessionRunState } from "@/session/run-state"
 import { SessionStatus } from "@/session/status"
@@ -52,6 +53,7 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
     const session = yield* Session.Service
     const shareSvc = yield* SessionShare.Service
     const promptSvc = yield* SessionPrompt.Service
+    const background = yield* BackgroundJob.Service
     const revertSvc = yield* SessionRevert.Service
     const compactSvc = yield* SessionCompaction.Service
     const runState = yield* SessionRunState.Service
@@ -294,11 +296,32 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       return true
     })
 
+    // A new message is the user moving on: a command that is still running in
+    // this session stops holding the turn and keeps going in the background, and
+    // the agent answers the message that just arrived instead.
+    const detachRunningCommands = Effect.fn("SessionHttpApi.detachRunningCommands")(function* (
+      sessionID: SessionID,
+    ) {
+      const jobs = yield* background.list()
+      yield* Effect.forEach(
+        jobs.filter(
+          (job) =>
+            job.type === "bash" &&
+            job.status === "running" &&
+            job.metadata?.background !== true &&
+            job.metadata?.sessionId === String(sessionID),
+        ),
+        (job) => background.promote(job.id),
+        { concurrency: "unbounded", discard: true },
+      )
+    })
+
     const prompt = Effect.fn("SessionHttpApi.prompt")(function* (ctx: {
       params: { sessionID: SessionID }
       payload: typeof PromptPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
+      yield* detachRunningCommands(ctx.params.sessionID)
       const message = yield* promptSvc
         .prompt({
           ...ctx.payload,
@@ -315,6 +338,7 @@ export const sessionHandlers = HttpApiBuilder.group(InstanceHttpApi, "session", 
       payload: typeof PromptPayload.Type
     }) {
       yield* requireSession(ctx.params.sessionID)
+      yield* detachRunningCommands(ctx.params.sessionID)
       yield* promptSvc.prompt({ ...ctx.payload, sessionID: ctx.params.sessionID }).pipe(
         Effect.catchCause((cause) =>
           Effect.gen(function* () {

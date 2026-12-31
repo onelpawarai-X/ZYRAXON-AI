@@ -38,6 +38,30 @@ const toolCall = (tool: SessionMessage.AssistantTool, providerMetadata: Provider
     providerMetadata,
   })
 
+/**
+ * A tool call that never settled (the app closed, the process died, or the run
+ * was stopped mid-call) still sits in history as `pending`/`running`. Providers
+ * reject a history whose tool call has no result, and the session then fails on
+ * every later turn. Close it with an honest error so the conversation can move
+ * on; the real output is gone either way.
+ */
+const unsettledToolResult = (
+  tool: SessionMessage.AssistantTool,
+  providerMetadata: ProviderMetadata | undefined,
+): ToolResultPart =>
+  ToolResultPart.make({
+    id: tool.id,
+    name: tool.name,
+    result: {
+      error: `${tool.name} was interrupted before it returned and its output was not captured. Run it again if the result is still needed.`,
+      content: [],
+      structured: undefined,
+    },
+    resultType: "error",
+    providerExecuted: tool.provider?.executed,
+    providerMetadata,
+  })
+
 const toolResult = (tool: SessionMessage.AssistantTool, providerMetadata: ProviderMetadata | undefined) => {
   if (tool.state.status === "completed") {
     // TODO: Materialize remote and managed URIs before provider-history lowering.
@@ -67,6 +91,7 @@ const toolResult = (tool: SessionMessage.AssistantTool, providerMetadata: Provid
       providerMetadata,
     })
   }
+  return unsettledToolResult(tool, providerMetadata)
 }
 
 const assistant = (message: SessionMessage.Assistant, model: Model) => {
