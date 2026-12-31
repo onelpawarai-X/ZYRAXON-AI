@@ -482,6 +482,16 @@ const scenarios: Scenario[] = [
     .get("/pty/{ptyID}/connect", "pty.connect")
     .at((ctx) => ({ path: route("/pty/{ptyID}/connect", { ptyID: "pty_httpapi_missing" }), headers: ctx.headers() }))
     .status(404, undefined, "none"),
+  http.protected.get("/experimental/background/jobs", "experimental.background.jobs.list").json(200, array),
+  http.protected
+    .post("/experimental/background/jobs/{jobID}/stop", "experimental.background.jobs.stop")
+    .at((ctx) => ({
+      path: route("/experimental/background/jobs/{jobID}/stop", { jobID: "job_httpapi_missing" }),
+      headers: ctx.headers(),
+    }))
+    .json(200, (body) => {
+      check(body === false, "stopping a job that does not exist reports false rather than throwing")
+    }),
   http.protected.get("/experimental/console", "experimental.console.get").json(),
   http.protected.get("/experimental/console/orgs", "experimental.console.listOrgs").json(),
   http.protected
@@ -1917,7 +1927,13 @@ const main = Effect.gen(function* () {
   const modules = yield* Effect.promise(() => runtime())
   const effectRoutes = routeKeys(OpenApi.fromApi(modules.PublicApi))
   const selected = selectedScenarios(options, scenarios)
-  const missing = effectRoutes.filter((route) => !scenarios.some((scenario) => route === routeKey(scenario)))
+  // `/event/connect` is a WebSocket upgrade, and this harness speaks HTTP only, so
+  // it cannot hold the socket the route needs. Every other route must have a
+  // scenario; adding one here without a scenario is what the gate refuses.
+  const unspeakable = new Set(["GET /event/connect"])
+  const missing = effectRoutes.filter(
+    (route) => !unspeakable.has(route) && !scenarios.some((scenario) => route === routeKey(scenario)),
+  )
   const extra = scenarios.filter((scenario) => !effectRoutes.includes(routeKey(scenario)))
 
   for (const scenario of scenarios) {
