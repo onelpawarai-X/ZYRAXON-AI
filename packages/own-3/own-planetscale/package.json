@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-planetscale",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "PlanetScale serverless HTTP driver: typed casting, prepared statements, transactions/sessions, retries with Retry-After, request timeouts, metrics and a pooled DatabaseDriver adapter.",

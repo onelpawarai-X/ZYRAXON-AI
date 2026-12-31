@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-event-bus",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Typed event bus with sync/async emit, reactive subscriptions, scoping and wildcard listeners.",

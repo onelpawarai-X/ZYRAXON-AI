@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-otel",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "OpenTelemetry-compatible tracing and metrics: OTLP/HTTP JSON exporters, batching, sampling, W3C context propagation and Effect bridge.",

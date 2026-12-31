@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-media",
-  "version": "20.10.7",
+  "version": "20.10.8",
   "private": true,
   "type": "module",
   "description": "Media queries, breakpoint maps, dark-mode, reduced-motion and orientation primitives.",
