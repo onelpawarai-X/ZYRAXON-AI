@@ -1,3 +1,5 @@
+// Copyright (c) 2026 onelpawarai. All rights reserved.
+
 import { describe, expect, it } from "bun:test"
 import { toLLMMessages } from "@zyraxon-ai/core/session/runner/to-llm-message"
 import type { SessionMessage } from "@zyraxon-ai/core/session/message"
