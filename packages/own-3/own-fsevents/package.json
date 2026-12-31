@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-fsevents",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "private": true,
   "type": "module",
   "description": "macOS FSEvents-compatible watcher surface with portable fallback: EventEmitter watchers, change flags, event ids and getInfo().",

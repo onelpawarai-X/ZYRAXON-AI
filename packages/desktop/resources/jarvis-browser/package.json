@@ -1,6 +1,6 @@
 {
   "name": "jarvis-browser",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "private": true,
   "description": "Browser automation MCP server for ZYRAXON",
   "dependencies": {

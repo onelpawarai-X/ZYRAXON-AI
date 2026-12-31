@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
   "name": "@zyraxon-ai/own-logo-chrome",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "type": "module",
   "license": "MIT",
   "description": "Self-owned chrome browser logo package: catalogue metadata, original stylised emblem as SVG and PNG (no third-party assets).",

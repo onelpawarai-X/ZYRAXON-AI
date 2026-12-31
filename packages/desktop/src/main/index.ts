@@ -36,6 +36,8 @@ import {
 } from "./server"
 import { decideRestart } from "./server-supervisor"
 import { setupAutoUpdater, showUpdaterDialog } from "./updater"
+import { createReleaseWatcher } from "./release-check"
+import { getStore } from "./store"
 import { safeWebContentsURL } from "./window-state"
 import {
   getLastFocusedWindow,
@@ -333,6 +335,23 @@ const main = Effect.gen(function* () {
   registerPreviewFileProtocol()
   setDockIcon()
   const updater = setupAutoUpdater(stopSidecars)
+  // The daily check names a release; the updater is then asked for that exact
+  // release, so the manual button and the timer agree on what is newest.
+  const releaseStore = getStore("zyraxon.updater")
+  const releases = createReleaseWatcher({
+    currentVersion: app.getVersion(),
+    lastCheck: () => {
+      const value = releaseStore.get("releaseCheckedAt")
+      return typeof value === "number" ? value : undefined
+    },
+    recordCheck: (at) => releaseStore.set("releaseCheckedAt", at),
+    update: (release) => updater.checkRelease(release.version),
+    log: (message, data) => logger.log(message, data),
+  })
+  const checkNow = async () => {
+    await releases.run({ force: true })
+    return updater.getState()
+  }
   registerIpcHandlers({
     killSidecar: () => killSidecar(),
     relaunch,
@@ -360,7 +379,8 @@ const main = Effect.gen(function* () {
     checkAppExists: (appName) => checkAppExists(appName),
     resolveAppPath: async (appName) => resolveAppPath(appName),
     updater,
-    showUpdater: () => showUpdaterDialog(updater, true),
+    checkNow,
+    showUpdater: () => showUpdaterDialog(updater, true, () => releases.run({ force: true })),
     setBackgroundColor: (color) => setBackgroundColor(color),
     exportDebugLogs: () => exportDebugLogs(),
     recordFatalRendererError: (error) => writeLog("renderer", "fatal renderer error", { ...error }, "error"),
@@ -382,6 +402,12 @@ const main = Effect.gen(function* () {
 
   const updateTimer = setInterval(() => void updater.check(), 10 * 60 * 1000)
   updateTimer.unref()
+
+  // The daily check runs at launch and then once a day; the last check is
+  // persisted, so a restart does not count as a new day.
+  void releases.run()
+  const releaseTimer = setInterval(() => void releases.run(), 60 * 60 * 1000)
+  releaseTimer.unref()
 
   // CRITICAL: Create window FIRST, defer net log (it can hang on some systems)
   // The window must appear immediately so the renderer can show the splash screen.

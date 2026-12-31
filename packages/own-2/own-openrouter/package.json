@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-openrouter",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "private": true,
   "type": "module",
   "description": "OpenRouter language-model provider: routing preferences, usage accounting, model/credit discovery and reasoning extraction.",
