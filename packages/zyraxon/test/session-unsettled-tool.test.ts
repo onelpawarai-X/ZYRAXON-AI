@@ -5,14 +5,15 @@ import type { Model } from "@zyraxon-ai/llm"
 
 const model = { provider: "openai", id: "gpt-5" } as unknown as Model
 
-const assistantWith = (state: SessionMessage.AssistantTool["state"]): SessionMessage.Message => ({
-  type: "assistant",
-  id: "msg_01",
-  time: { created: 0 },
-  agent: "build",
-  model: { providerID: "openai", id: "gpt-5" },
-  content: [{ type: "tool", id: "call_1", name: "bash", state, time: { created: 0 } }],
-})
+const assistantWith = (state: SessionMessage.AssistantTool["state"]) =>
+  ({
+    type: "assistant",
+    id: "msg_01",
+    time: { created: 0 },
+    agent: "build",
+    model: { providerID: "openai", id: "gpt-5" },
+    content: [{ type: "tool", id: "call_1", name: "bash", state, time: { created: 0 } }],
+  }) as unknown as SessionMessage.Message
 
 const results = (state: SessionMessage.AssistantTool["state"]) =>
   toLLMMessages([assistantWith(state)], model)
