@@ -522,17 +522,17 @@ jobs:
           gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
   desktop-macos:
-    name: Desktop · macOS (arm64 + x64, ${{ matrix.runner }})
+    name: Desktop · macOS (arm64 + x64)
     needs: reset-assets
-    # GitHub's arm64 macOS pool runs dry often enough that a single runner label
-    # left this release without its macOS assets three times, cancelled with
-    # "not acquired by Runner of type hosted". Two pools now race: the first to
-    # finish attaches the assets and the other clobbers them with the same build.
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.runner }}
+    # One runner builds both architectures, so the label only picks the pool the
+    # job waits in. The arm64 pool runs dry often enough that a job there sat
+    # queued until GitHub cancelled it with "not acquired by Runner of type
+    # hosted", and a cancelled leg turns the whole release red even when every
+    # other platform shipped — which is what racing two pools kept doing. The
+    # Intel pool has answered every time, and `ship-guard` re-runs this job when
+    # even that pool does not, so a cancelled leg is repaired rather than
+    # reported.
+    runs-on: macos-15-intel
     # The build step alone has taken 47-55 minutes on a cold cache, and the
     # installer packaging adds ~6 more, so 60 minutes cut the job off mid
     # packaging and left the release without its macOS assets. Match the other
@@ -933,7 +933,7 @@ jobs:
   # again. It gives up after three attempts naming exactly what is missing, so a
   # genuinely broken build still fails loudly.
   ship-guard:
-    name: Guard \u00b7 every platform shipped
+    name: Guard · every platform shipped
     needs:
       - preflight
       - reset-assets
