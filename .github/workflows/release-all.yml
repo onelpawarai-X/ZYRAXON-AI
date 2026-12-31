@@ -497,12 +497,25 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           cd packages/desktop/dist
-          # electron-builder names the blockmap and latest.yml after the installer,
-          # so ${arch} in artifactName keeps the two targets apart.
-          files=(*.exe *.blockmap latest.yml)
+          # electron-builder names the blockmap after the installer, so ${arch} in
+          # artifactName keeps the two targets apart. latest.yml it does not: both
+          # Windows jobs write one, and a plain --clobber upload would let whichever
+          # finishes last decide which installer every client is offered. On 20.10.4
+          # the arm64 job finished last and x64 clients were handed an arm64
+          # installer, which cannot install there. The updater reads files[0] with no
+          # arch filter, so the x64 job owns latest.yml — an x64 build also runs on
+          # arm64 — and the arm64 job publishes its metadata as latest-arm64.yml
+          # beside its own installer.
+          files=(*.exe *.blockmap)
           if [ ${#files[@]} -eq 0 ]; then
             echo "::error::No Windows artifacts were produced."; ls -la; exit 1
           fi
+          metadata=latest.yml
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            cp latest.yml latest-arm64.yml
+            metadata=latest-arm64.yml
+          fi
+          files+=("$metadata")
           printf '  %s\n' "${files[@]}"
           gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 
