@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-timer",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "private": true,
   "type": "module",
   "description": "Interval/timeout primitives with pausing, drift correction and injectable clock.",

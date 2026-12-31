@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-graceful-fs",
-  "version": "20.10.5",
+  "version": "20.10.6",
   "private": true,
   "type": "module",
   "description": "Retrying fs wrapper: EMFILE/ENFILE/EAGAIN/EBUSY queues, sync and promise APIs, queue metrics and opt-in global patching.",
