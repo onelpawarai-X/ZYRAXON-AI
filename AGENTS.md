@@ -409,6 +409,11 @@ wrong. Fix the copy.
   `latest-arm64.yml`. Before that split the last job to finish decided it: on
   20.10.4 the arm64 job won and x64 clients were offered an installer they
   cannot run.
+- A macOS leg that GitHub cancels before its first step is the release's usual
+  way of going red: no runner was acquired, so no step ever ran and the
+  installers never attached. `ship-guard` now reads the release back and
+  re-runs the jobs that did not ship, so that outcome repairs itself instead of
+  waiting for a hand re-run. Keep it when the matrix changes.
 - `release-all.yml` builds the ref it is told, and the desktop jobs take their
   version from `packages/desktop/package.json` while the CLI takes it from the
   tag. Dispatch it with the tag that names the tree (`v<version>`), never a
