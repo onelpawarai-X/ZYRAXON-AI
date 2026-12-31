@@ -703,14 +703,19 @@ const layer = Layer.effect(
                 forceKillAfter: "3 seconds",
               })
               const handle = yield* spawner.spawn(cmd)
-              yield* Stream.runForEach(Stream.decodeText(handle.all), (chunk) =>
-                Effect.gen(function* () {
-                  output += chunk
-                  if (part.state.status === "running") {
-                    part.state.metadata = { output }
-                    yield* sessions.updatePart(part)
-                  }
-                }),
+              // Read output while the command runs, but wait on the process
+              // itself: a child that keeps stdout open must not hold the turn
+              // after the command has already exited.
+              yield* Effect.forkScoped(
+                Stream.runForEach(Stream.decodeText(handle.all), (chunk) =>
+                  Effect.gen(function* () {
+                    output += chunk
+                    if (part.state.status === "running") {
+                      part.state.metadata = { output }
+                      yield* sessions.updatePart(part)
+                    }
+                  }),
+                ),
               )
               yield* handle.exitCode
             }).pipe(Effect.scoped, Effect.orDie),
