@@ -7,6 +7,7 @@ import pkg from "electron-updater"
 import { UPDATER_ENABLED } from "./constants"
 import { createUpdaterController, type UpdaterReadyRecord } from "./updater-controller"
 import { getLogger } from "./logging"
+import { releaseDownloadUrl } from "./release-check"
 import { getStore } from "./store"
 import { setAppQuitting } from "./windows"
 
@@ -50,6 +51,17 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
     logger.log("auto updater feed set from code", { exists: existsSync(config), config })
   }
 
+  // The GitHub provider resolves the newest release through the Atom feed and
+  // then reads `latest.yml` out of it, which is two answers that can disagree
+  // with the release the app is actually offered. Once GitHub has named a
+  // version, the feed is pinned to that release's own directory, so the check
+  // reads that release's `latest.yml` directly and cannot land on an older one.
+  const pinRelease = (version: string) => {
+    const url = releaseDownloadUrl(version)
+    autoUpdater.setFeedURL({ provider: "generic", url, channel: "latest" })
+    logger.log("auto updater feed pinned to release", { version, url })
+  }
+
   autoUpdater.on("error", (error) => {
     logger.log("auto updater error", { message: error instanceof Error ? error.message : String(error) })
   })
@@ -68,7 +80,7 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
   )
 
   const store = getStore("zyraxon.updater")
-  return createUpdaterController({
+  const controller = createUpdaterController({
     enabled: UPDATER_ENABLED,
     currentVersion: app.getVersion(),
     backend: {
@@ -100,9 +112,26 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
     stop,
     log: (message, data) => logger.log(message, data),
   })
+
+  return Object.assign(controller, {
+    /** Pins the feed to one release and checks it. The manual button and the
+     *  daily check both come through here, so neither depends on the provider
+     *  guessing which release is newest. */
+    checkRelease(version: string) {
+      pinRelease(version)
+      return controller.check()
+    },
+  })
 }
 
-export async function showUpdaterDialog(controller: ReturnType<typeof setupAutoUpdater>, alertOnFail: boolean) {
+export async function showUpdaterDialog(
+  controller: ReturnType<typeof setupAutoUpdater>,
+  alertOnFail: boolean,
+  refresh?: () => Promise<unknown>,
+) {
+  // A manual check asks GitHub which release exists before the updater is
+  // asked, so the button answers the same way the daily check does.
+  if (refresh) await refresh()
   const state = await controller.check()
   if (state.status === "error") {
     if (!alertOnFail) return

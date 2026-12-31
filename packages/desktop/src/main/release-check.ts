@@ -21,6 +21,11 @@ export type ReleaseInfo = {
   url: string
 }
 
+/** The directory a release's own `latest.yml` and assets live in. */
+export function releaseDownloadUrl(version: string) {
+  return `https://github.com/${RELEASE_REPOSITORY}/releases/download/v${normalizeVersion(version)}`
+}
+
 export function normalizeVersion(version: string) {
   return version.trim().replace(/^v/i, "")
 }
@@ -68,7 +73,7 @@ export function createReleaseWatcher(input: {
   fetch?: typeof fetch
   lastCheck: () => number | undefined
   recordCheck: (at: number) => void
-  update: () => Promise<unknown>
+  update: (release: ReleaseInfo) => Promise<unknown>
   log?: (message: string, data?: object) => void
   now?: () => number
   intervalMs?: number
@@ -98,7 +103,7 @@ export function createReleaseWatcher(input: {
           newest: release.version,
           release: release.url,
         })
-        await input.update()
+        await input.update(release)
       } catch (error) {
         input.log?.("release check failed", { message: error instanceof Error ? error.message : String(error) })
       }

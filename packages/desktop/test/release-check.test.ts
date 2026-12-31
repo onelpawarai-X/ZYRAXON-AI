@@ -2,7 +2,13 @@
 
 import { describe, expect, test } from "bun:test"
 import { createServer } from "node:http"
-import { compareVersions, createReleaseWatcher, fetchLatestRelease, normalizeVersion } from "../src/main/release-check"
+import {
+  compareVersions,
+  createReleaseWatcher,
+  fetchLatestRelease,
+  normalizeVersion,
+  releaseDownloadUrl,
+} from "../src/main/release-check"
 
 // A real HTTP server stands in for GitHub: the behaviour under test is which
 // answer the watcher acts on, so the release JSON is served over a live socket
@@ -40,6 +46,15 @@ describe("version comparison", () => {
     expect(normalizeVersion("v20.10.5")).toBe("20.10.5")
     expect(compareVersions("v20.10.5", "20.10.5")).toBe(0)
   })
+
+  test("names the release's own download directory", () => {
+    expect(releaseDownloadUrl("20.10.6")).toBe(
+      "https://github.com/onelpawarai-X/ZYRAXON-AI/releases/download/v20.10.6",
+    )
+    expect(releaseDownloadUrl("v20.10.6")).toBe(
+      "https://github.com/onelpawarai-X/ZYRAXON-AI/releases/download/v20.10.6",
+    )
+  })
 })
 
 describe("the release feed", () => {
@@ -73,18 +88,20 @@ describe("the daily watcher", () => {
       recordCheck: (at) => {
         state.last = at
       },
-      update: async () => {
+      update: async (release) => {
         state.updates += 1
+        state.versions.push(release.version)
       },
       now: () => (state.last ?? 0) + 1,
     })
 
   test("asks the updater for a newer release", async () => {
     const server = await serve(release("v20.10.6"))
-    const state: { last?: number; updates: number } = { updates: 0 }
+    const state: { last?: number; updates: number; versions: string[] } = { updates: 0, versions: [] }
     try {
       await watcher(server.url, "20.10.4", state).run()
       expect(state.updates).toBe(1)
+      expect(state.versions).toEqual(["20.10.6"])
       expect(state.last).toBeDefined()
     } finally {
       await server.close()
@@ -93,7 +110,7 @@ describe("the daily watcher", () => {
 
   test("leaves the updater alone when this build is the newest", async () => {
     const server = await serve(release("v20.10.5"))
-    const state: { last?: number; updates: number } = { updates: 0 }
+    const state: { last?: number; updates: number; versions: string[] } = { updates: 0, versions: [] }
     try {
       await watcher(server.url, "20.10.5", state).run()
       expect(state.updates).toBe(0)
@@ -104,7 +121,7 @@ describe("the daily watcher", () => {
 
   test("does not check twice inside the same day", async () => {
     const server = await serve(release("v20.10.6"))
-    const state: { last?: number; updates: number } = { updates: 0 }
+    const state: { last?: number; updates: number; versions: string[] } = { updates: 0, versions: [] }
     try {
       const daily = watcher(server.url, "20.10.4", state)
       await daily.run()
@@ -119,7 +136,7 @@ describe("the daily watcher", () => {
 
   test("keeps the timer going after a failed check", async () => {
     const server = await serve("{}", 503)
-    const state: { last?: number; updates: number } = { updates: 0 }
+    const state: { last?: number; updates: number; versions: string[] } = { updates: 0, versions: [] }
     try {
       await watcher(server.url, "20.10.4", state).run()
       expect(state.updates).toBe(0)
