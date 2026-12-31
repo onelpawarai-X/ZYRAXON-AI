@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-duckdb",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Embedded analytical SQL engine with a DuckDB-compatible API: typed tables, a SQL parser/planner, WHERE/GROUP BY/HAVING/ORDER BY/LIMIT, aggregates, joins, parameter binding, MVCC-style transactions with savepoints, prepared statements, appenders, snapshots and metrics.",

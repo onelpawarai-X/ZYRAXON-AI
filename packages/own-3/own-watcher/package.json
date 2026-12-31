@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-watcher",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Cross-platform recursive file watcher with glob filtering, debounced batches, polling and fs.watch backends, snapshot diffing, structured events and metrics.",

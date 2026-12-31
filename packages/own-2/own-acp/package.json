@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-acp",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Agent Client Protocol: NDJSON JSON-RPC transport, agent/client roles, sessions, permissions, fs and terminal capabilities.",

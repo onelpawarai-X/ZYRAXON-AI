@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-sqljs",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "sql.js-compatible in-process SQLite (Database/Statement/exec/export) over bun:sqlite or node:sqlite, plus a pooled DatabaseDriver adapter with transactions, prepared-statement cache and metrics.",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/agent-reliability-kernel",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Policy-gated, budget-aware execution and verification primitives for ZYRAXON AI agents.",

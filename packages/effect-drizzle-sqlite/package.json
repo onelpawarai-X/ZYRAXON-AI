@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/package.json",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "name": "@zyraxon-ai/effect-drizzle-sqlite",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",

@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-scheduled",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Debounce, throttle, schedule-once and idle scheduling with cancellation and flush semantics.",

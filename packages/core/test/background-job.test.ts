@@ -58,3 +58,44 @@ describe("BackgroundJob.cancel", () => {
     expect(result?.output).toBe("step one")
   })
 })
+
+/**
+ * A running job's output has to be readable before it settles. The background
+ * view shows the same tail the call shows, and a command that runs for minutes
+ * would otherwise stay blank until it exited.
+ */
+describe("BackgroundJob.report", () => {
+  test("a running job carries the tail it reported", async () => {
+    const result = await Effect.runPromise(
+      withJobs((jobs) =>
+        Effect.gen(function* () {
+          const gate = yield* Deferred.make<void>()
+          yield* jobs.start({ id: "job-3", type: "bash", run: Deferred.await(gate).pipe(Effect.as("finished")) })
+          yield* jobs.report({ id: "job-3", output: "step one" })
+          yield* jobs.report({ id: "job-3", output: "step one\nstep two" })
+          const live = (yield* jobs.list()).find((job) => job.id === "job-3")
+          yield* Deferred.succeed(gate, undefined)
+          yield* Effect.sleep("50 millis")
+          return { live: live?.output, settled: (yield* jobs.get("job-3"))?.output }
+        }),
+      ),
+    )
+    expect(result.live).toBe("step one\nstep two")
+    expect(result.settled).toBe("finished")
+  })
+
+  test("a report for a settled job does not overwrite its result", async () => {
+    const result = await Effect.runPromise(
+      withJobs((jobs) =>
+        Effect.gen(function* () {
+          yield* jobs.start({ id: "job-4", type: "bash", run: Effect.succeed("done") })
+          yield* jobs.wait({ id: "job-4" })
+          yield* jobs.report({ id: "job-4", output: "late chunk" })
+          return yield* jobs.get("job-4")
+        }),
+      ),
+    )
+    expect(result?.status).toBe("completed")
+    expect(result?.output).toBe("done")
+  })
+})

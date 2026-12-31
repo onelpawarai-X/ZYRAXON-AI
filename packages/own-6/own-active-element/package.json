@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-active-element",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "Active element tracking, focus-within helpers and focus history.",

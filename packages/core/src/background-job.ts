@@ -88,6 +88,11 @@ export type WaitResult = {
   timedOut: boolean
 }
 
+export type ReportInput = {
+  id: string
+  output: string
+}
+
 export interface Interface {
   readonly list: () => Effect.Effect<Info[]>
   readonly get: (id: string) => Effect.Effect<Info | undefined>
@@ -97,6 +102,7 @@ export interface Interface {
   readonly waitForPromotion: (id: string) => Effect.Effect<Info>
   readonly promote: (id: string) => Effect.Effect<Info | undefined>
   readonly cancel: (id: string) => Effect.Effect<Info | undefined>
+  readonly report: (input: ReportInput) => Effect.Effect<void>
 }
 
 export class Service extends Context.Service<Service, Interface>()("@zyraxon/BackgroundJob") {}
@@ -201,6 +207,15 @@ export const make = Effect.gen(function* () {
     const job = (yield* SynchronizedRef.get(state.jobs)).get(id)
     if (!job) return
     return snapshot(job)
+  })
+
+  const report: Interface["report"] = Effect.fn("BackgroundJob.report")(function* (input) {
+    yield* SynchronizedRef.update(state.jobs, (jobs) => {
+      const job = jobs.get(input.id)
+      if (!job || job.info.status !== "running") return jobs
+      const next = { ...job, info: { ...job.info, output: input.output } }
+      return new Map(jobs).set(input.id, next)
+    })
   })
 
   const start: Interface["start"] = Effect.fn("BackgroundJob.start")(function* (input) {
@@ -366,7 +381,7 @@ export const make = Effect.gen(function* () {
     return result.info
   })
 
-  return Service.of({ list, get, start, extend, wait, waitForPromotion, promote, cancel })
+  return Service.of({ list, get, start, extend, wait, waitForPromotion, promote, cancel, report })
 })
 
 const layer = Layer.effect(Service, make)
