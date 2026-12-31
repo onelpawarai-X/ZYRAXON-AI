@@ -462,6 +462,7 @@ export const ShellTool = Tool.define(
       const keep = limits.maxBytes * 2
       let full = ""
       let last = ""
+      let reported = 0
       const list: Chunk[] = []
       let used = 0
       let file = ""
@@ -512,50 +513,50 @@ export const ShellTool = Tool.define(
             const handle = yield* spawner.spawn(cmd(input.shell, input.command, input.cwd, input.env))
 
             yield* Effect.forkScoped(
-              Stream.runForEach(Stream.decodeText(handle.all), (chunk) => {
-                const size = Buffer.byteLength(chunk, "utf-8")
-                list.push({ text: chunk, size })
-                used += size
-                while (used > keep && list.length > 1) {
-                  const item = list.shift()
-                  if (!item) break
-                  used -= item.size
-                  cut = true
-                }
-
-                last = preview(last + chunk)
-
-                if (file) {
-                  sink?.write(chunk)
-                } else {
-                  full += chunk
-                  if (Buffer.byteLength(full, "utf-8") > limits.maxBytes) {
-                    return trunc.write(full).pipe(
-                      Effect.andThen((next) =>
-                        Effect.sync(() => {
-                          file = next
-                          cut = true
-                          sink = createWriteStream(next, { flags: "a" })
-                          full = ""
-                        }),
-                      ),
-                      Effect.andThen(
-                        ctx.metadata({
-                          metadata: {
-                            output: last,
-                          },
-                        }),
-                      ),
-                    )
+              Stream.runForEach(Stream.decodeText(handle.all), (chunk) =>
+                Effect.gen(function* () {
+                  const size = Buffer.byteLength(chunk, "utf-8")
+                  list.push({ text: chunk, size })
+                  used += size
+                  while (used > keep && list.length > 1) {
+                    const item = list.shift()
+                    if (!item) break
+                    used -= item.size
+                    cut = true
                   }
-                }
 
-                return ctx.metadata({
-                  metadata: {
-                    output: last,
-                  },
-                })
-              }),
+                  last = preview(last + chunk)
+
+                  // The registry carries the same tail the call shows, so the
+                  // background view can read a running command's output. Throttled:
+                  // a progress bar can emit hundreds of chunks a second and each
+                  // report rewrites the registry entry.
+                  const at = Date.now()
+                  if (at - reported >= 100) {
+                    reported = at
+                    yield* background.report({ id: jobID, output: last })
+                  }
+
+                  if (file) {
+                    sink?.write(chunk)
+                  } else {
+                    full += chunk
+                    if (Buffer.byteLength(full, "utf-8") > limits.maxBytes) {
+                      const next = yield* trunc.write(full)
+                      file = next
+                      cut = true
+                      sink = createWriteStream(next, { flags: "a" })
+                      full = ""
+                    }
+                  }
+
+                  yield* ctx.metadata({
+                    metadata: {
+                      output: last,
+                    },
+                  })
+                }),
+              ),
             )
 
             const abort = Effect.callback<void>((resume) => {
