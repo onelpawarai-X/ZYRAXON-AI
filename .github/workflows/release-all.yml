@@ -25,6 +25,8 @@ on:
 
 permissions:
   contents: write
+  # The ship guard re-runs the jobs that did not ship, which needs the Actions API.
+  actions: write
   # Azure Trusted Signing uses GitHub OIDC to sign the Windows installer.
   id-token: write
 
@@ -920,3 +922,70 @@ jobs:
           fi
           printf '  %s\n' "${files[@]}"
           gh release upload "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+  # ------------------------------------------------------------- ship guard ---
+  # Every job above attaches its own assets, and none of them can start another
+  # job. A macOS leg that GitHub cancels before its first step — "not acquired by
+  # Runner of type hosted" — therefore used to end the whole release red with the
+  # macOS installers missing, and only a human re-running it by hand could repair
+  # that. This job turns it into a repair: it reads the release back, and when a
+  # platform's assets are absent it re-runs the jobs that did not ship and checks
+  # again. It gives up after three attempts naming exactly what is missing, so a
+  # genuinely broken build still fails loudly.
+  ship-guard:
+    name: Guard \u00b7 every platform shipped
+    needs:
+      - preflight
+      - reset-assets
+      - desktop-linux
+      - desktop-macos
+      - desktop-windows
+      - cli-linux
+      - cli-darwin
+      - cli-windows
+    if: always() && needs.reset-assets.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ATTEMPT: ${{ github.run_attempt }}
+    steps:
+      - name: The release carries every platform, or the jobs are re-run
+        run: |
+          set -uo pipefail
+          missing=""
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name')
+            missing=""
+            has() { printf '%s\n' "$names" | grep -qE "$1" || missing="$missing $2"; }
+            has '^latest-linux\.yml$' linux-updater
+            has '\.AppImage$' linux-installer
+            has '^latest\.yml$' windows-x64-updater
+            has 'win-x64-installer\.exe$' windows-x64-installer
+            has '^latest-arm64\.yml$' windows-arm64-updater
+            has 'win-arm64-installer\.exe$' windows-arm64-installer
+            has '^latest-mac\.yml$' macos-updater
+            has '\.dmg$' macos-installer
+            has '^zyraxon-linux-x64\.tar\.gz$' cli-linux
+            has '^zyraxon-darwin-arm64\.zip$' cli-macos
+            has '^zyraxon-windows-x64\.zip$' cli-windows
+            [ -z "$missing" ] && break
+            # The macOS installers land minutes after the last archive, so give the
+            # final uploads a moment before calling anything missing.
+            sleep 20
+          done
+
+          if [ -z "$missing" ]; then
+            echo "every platform is on $TAG"
+            exit 0
+          fi
+
+          if [ "$ATTEMPT" -lt 3 ]; then
+            echo "::warning::$TAG is missing:$missing — re-running the jobs that did not ship (attempt $ATTEMPT of 3)"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/rerun-failed-jobs"
+            exit 0
+          fi
+
+          echo "::error::$TAG is still missing:$missing after $ATTEMPT attempts"
+          exit 1
