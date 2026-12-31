@@ -36,6 +36,8 @@ import {
 } from "./server"
 import { decideRestart } from "./server-supervisor"
 import { setupAutoUpdater, showUpdaterDialog } from "./updater"
+import { createReleaseWatcher } from "./release-check"
+import { getStore } from "./store"
 import { safeWebContentsURL } from "./window-state"
 import {
   getLastFocusedWindow,
@@ -382,6 +384,25 @@ const main = Effect.gen(function* () {
 
   const updateTimer = setInterval(() => void updater.check(), 10 * 60 * 1000)
   updateTimer.unref()
+
+  // The daily check reads the official GitHub release first, so a build that
+  // GitHub says is old is never reported as current. It runs at launch and then
+  // once a day; the last check is persisted, so a restart does not count as a
+  // new day.
+  const releaseStore = getStore("zyraxon.updater")
+  const releases = createReleaseWatcher({
+    currentVersion: app.getVersion(),
+    lastCheck: () => {
+      const value = releaseStore.get("releaseCheckedAt")
+      return typeof value === "number" ? value : undefined
+    },
+    recordCheck: (at) => releaseStore.set("releaseCheckedAt", at),
+    update: () => updater.check(),
+    log: (message, data) => logger.log(message, data),
+  })
+  void releases.run()
+  const releaseTimer = setInterval(() => void releases.run(), 60 * 60 * 1000)
+  releaseTimer.unref()
 
   // CRITICAL: Create window FIRST, defer net log (it can hang on some systems)
   // The window must appear immediately so the renderer can show the splash screen.

@@ -20,38 +20,52 @@ export function setupAutoUpdater(stop: () => Promise<void>) {
   autoUpdater.allowPrerelease = false
   autoUpdater.allowDowngrade = true
   autoUpdater.autoDownload = false
-  autoUpdater.autoInstallOnAppQuit = false
+  // A downloaded update used to wait for a button that a closed window never
+  // pressed, so the next launch was still the old build. Installing on quit is
+  // what makes an update land without the user doing anything.
+  autoUpdater.autoInstallOnAppQuit = true
   autoUpdater.disableWebInstaller = true
   logger.log("auto updater configured", {
     channel: autoUpdater.channel,
     allowPrerelease: autoUpdater.allowPrerelease,
     allowDowngrade: autoUpdater.allowDowngrade,
+    autoInstallOnAppQuit: autoUpdater.autoInstallOnAppQuit,
     currentVersion: app.getVersion(),
   })
 
   // A packaged build reads `app-update.yml` out of its resources. When a release
   // ships without that file electron-updater has no feed at all and every check
   // answers "no update" without an error, which is exactly what an installed app
-  // showed: no banner, no download, nothing. Naming the release feed here makes
-  // the check independent of whether the file was bundled.
+  // showed: no banner, no download, nothing. The feed is therefore always named
+  // here, from the official repository, so a check never depends on whether the
+  // file was bundled and never points anywhere but GitHub.
   if (app.isPackaged) {
     const config = path.join(process.resourcesPath, "app-update.yml")
-    if (!existsSync(config)) {
-      autoUpdater.setFeedURL({
-        provider: "github",
-        owner: "onelpawarai-X",
-        repo: "ZYRAXON-AI",
-        releaseType: "release",
-      })
-      logger.log("auto updater feed set from code", { reason: "app-update.yml missing", config })
-    }
+    autoUpdater.setFeedURL({
+      provider: "github",
+      owner: "onelpawarai-X",
+      repo: "ZYRAXON-AI",
+      releaseType: "release",
+    })
+    logger.log("auto updater feed set from code", { exists: existsSync(config), config })
   }
 
   autoUpdater.on("error", (error) => {
     logger.log("auto updater error", { message: error instanceof Error ? error.message : String(error) })
   })
+  autoUpdater.on("checking-for-update", () => logger.log("auto updater is checking"))
   autoUpdater.on("update-available", (info) => logger.log("auto updater found a release", { version: info.version }))
   autoUpdater.on("update-not-available", () => logger.log("auto updater: current build is the newest"))
+  autoUpdater.on("download-progress", (progress) =>
+    logger.log("auto updater download", {
+      percent: Math.round(progress.percent),
+      transferred: progress.transferred,
+      total: progress.total,
+    }),
+  )
+  autoUpdater.on("update-downloaded", (info) =>
+    logger.log("auto updater downloaded the release; it installs on quit", { version: info.version }),
+  )
 
   const store = getStore("zyraxon.updater")
   return createUpdaterController({
