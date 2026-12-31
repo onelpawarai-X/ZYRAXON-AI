@@ -411,9 +411,11 @@ wrong. Fix the copy.
   cannot run.
 - A macOS leg that GitHub cancels before its first step is the release's usual
   way of going red: no runner was acquired, so no step ever ran and the
-  installers never attached. `ship-guard` now reads the release back and
-  re-runs the jobs that did not ship, so that outcome repairs itself instead of
-  waiting for a hand re-run. Keep it when the matrix changes.
+  installers never attached, and a cancelled leg reddens the run even when every
+  other platform shipped. Two things prevent it: `desktop-macos` runs on the one
+  label that answers (`macos-15-intel`, which builds both architectures), and
+  `ship-guard` reads the release back and re-runs the jobs that did not ship.
+  Keep both when the matrix changes.
 - `release-all.yml` builds the ref it is told, and the desktop jobs take their
   version from `packages/desktop/package.json` while the CLI takes it from the
   tag. Dispatch it with the tag that names the tree (`v<version>`), never a
