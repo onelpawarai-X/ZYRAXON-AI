@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-start",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "SSR/start layer: Web-standard request handler, streaming SSR, hydration payload, signed server functions, islands, middleware, cache headers.",

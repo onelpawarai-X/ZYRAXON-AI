@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-resize-observer",
-  "version": "20.10.6",
+  "version": "20.10.7",
   "private": true,
   "type": "module",
   "description": "ResizeObserver primitive with SSR-safe fallback, shared observer registry and size caching.",
