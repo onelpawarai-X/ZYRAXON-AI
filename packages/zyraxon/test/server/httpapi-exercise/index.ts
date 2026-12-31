@@ -1909,7 +1909,12 @@ const scenarios: Scenario[] = [
     }))
     .json(200, (body) => {
       object(body)
-      check(body.success === true, "open-url should report success")
+      // A machine with no display cannot be given a window, so the only honest
+      // assertion there is that the route answers with a real boolean instead of
+      // claiming nothing. With a display it must report the launch.
+      check(typeof body.success === "boolean", "open-url should report whether a launcher accepted the URL")
+      const display = process.platform !== "linux" || !!process.env["DISPLAY"] || !!process.env["WAYLAND_DISPLAY"]
+      if (display) check(body.success === true, "open-url should report success where a window can open")
     }),
 ]
 

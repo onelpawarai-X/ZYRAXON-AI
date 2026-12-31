@@ -176,8 +176,8 @@ const LINUX_CHROME = ["google-chrome", "google-chrome-stable", "chromium", "chro
 /** Run the command detached and resolve as soon as it is launched. */
 function launch(command: string, args: string[]) {
   return Effect.try({
-    try: () =>
-      new Promise<void>((resolve, reject) => {
+    try: () => {
+      const attempt = new Promise<void>((resolve, reject) => {
         const child = spawn(command, args, { detached: true, stdio: "ignore" })
         let settled = false
         const done = (error?: Error) => {
@@ -196,7 +196,14 @@ function launch(command: string, args: string[]) {
           // Chrome stays alive for the whole session, so never wait on exit.
           setTimeout(() => done(), 250)
         })
-      }),
+      })
+      // A launch that fails before the effect observes it — the normal case on a
+      // machine with no display, where the browser exits at once — reached the
+      // runtime as an unhandled rejection and took the whole process down. The
+      // effect still sees the failure; this only marks it as observed from the start.
+      attempt.catch(() => {})
+      return attempt
+    },
     catch: (error) => (error instanceof Error ? error : new Error(String(error))),
   })
 }
