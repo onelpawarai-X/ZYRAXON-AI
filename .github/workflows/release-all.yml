@@ -983,7 +983,11 @@ jobs:
 
           if [ "$ATTEMPT" -lt 3 ]; then
             echo "::warning::$TAG is missing:$missing — re-running the jobs that did not ship (attempt $ATTEMPT of 3)"
-            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/rerun-failed-jobs"
+            # A run cannot re-run itself: `rerun-failed-jobs` on the run that is
+            # executing answers 403 "This workflow is already running", which is how
+            # a macOS-only gap once ended with the guard red as well. The retry is
+            # therefore started by release-retry.yml, which is a different run and is
+            # allowed to re-run this one's failed jobs.
             exit 0
           fi
 
