@@ -37,6 +37,16 @@ async function collector() {
   return { server, bodies, url: server.url }
 }
 
+// A fixed sleep raced the export on a loaded macOS runner: the request reached
+// the collector after the assertion had already read an empty body list.
+async function until(predicate: () => boolean, timeoutMs = 2_000) {
+  const deadline = Date.now() + timeoutMs
+  while (!predicate()) {
+    if (Date.now() > deadline) throw new Error(`condition not met within ${timeoutMs}ms`)
+    await sleep(5)
+  }
+}
+
 describe("identifiers and propagation", () => {
   test("generates valid 16/8 byte hex identifiers", () => {
     const traceId = generateTraceId()
@@ -165,7 +175,7 @@ describe("batch processor", () => {
     const processor = new BatchSpanProcessor(exporter, { maxBatchSize: 2, scheduledDelayMs: 10 })
     const tracer = new Tracer({ serviceName: "test", processor })
     for (let index = 0; index < 2; index++) tracer.startSpan(`span-${index}`).end()
-    await sleep(20)
+    await until(() => exporter.spans.length === 2)
     expect(exporter.spans).toHaveLength(2)
 
     tracer.startSpan("tail").end()
@@ -211,7 +221,7 @@ describe("OTLP export", () => {
       const exporter = new OtlpHttpTraceExporter({ url, headers: { "x-api-key": "secret" } })
       const tracer = new Tracer({ serviceName: "svc", processor: new SimpleSpanProcessor(exporter) })
       tracer.startSpan("job").end()
-      await sleep(10)
+      await until(() => bodies.length > 0)
       expect(exporter.requests[0]!.url).toBe(`${url}/v1/traces`)
       expect(exporter.requests[0]!.headers["x-api-key"]).toBe("secret")
       const body = bodies[0] as { resourceSpans: Array<{ scopeSpans: Array<{ spans: Array<{ name: string }> }> }> }
