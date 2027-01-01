@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Model } from "@zyraxon-ai/console-core/model.js"
 import { query, action, useParams, createAsync, json } from "@solidjs/router"

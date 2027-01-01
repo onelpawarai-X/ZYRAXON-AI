@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Functions for reporting filesizes. Borrowed from https://github.com/PyFilesystem/pyfilesystem2
 

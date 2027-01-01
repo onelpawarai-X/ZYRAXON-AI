@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Internal wire-shape models for protocol 2025-11-25. Generated; do not edit.
 

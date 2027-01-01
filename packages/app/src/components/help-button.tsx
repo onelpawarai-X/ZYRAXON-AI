@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Icon as IconV2 } from "@zyraxon-ai/ui/v2/icon"
 import { IconButtonV2 } from "@zyraxon-ai/ui/v2/icon-button-v2"

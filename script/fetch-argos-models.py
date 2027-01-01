@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Download every Argos Translate model this project can use.
 

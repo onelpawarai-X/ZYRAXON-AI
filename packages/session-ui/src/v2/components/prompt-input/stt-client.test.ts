@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // The mic records the whole utterance and sends it once, so the pieces that have
 // to be right are the ones that build the bytes the server reads: resampling to

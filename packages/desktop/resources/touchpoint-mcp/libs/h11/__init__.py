@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A highish-level implementation of the HTTP/1.1 wire protocol (RFC 7230),
 # containing no networking code at all, loosely modelled on hyper-h2's generic

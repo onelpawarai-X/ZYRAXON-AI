@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** JSON primitives shared by every ZYRAXON own-stack provider. */
 export type JSONValue = string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue }

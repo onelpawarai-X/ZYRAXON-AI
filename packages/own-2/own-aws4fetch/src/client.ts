@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Aws4FetchError } from "./errors.ts"
 import { AwsV4Signer, type AwsBody, type AwsCredentials, type AwsV4SignerInit } from "./signer.ts"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Pure data + types for the agent collaboration model.
 // Kept JSX-free so tests and non-renderer code can import it without pulling in a JSX runtime.

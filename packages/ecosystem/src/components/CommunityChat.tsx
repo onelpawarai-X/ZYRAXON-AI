@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Component, createSignal, For, Show, onMount, onCleanup, createEffect, createMemo } from "solid-js"
 import Peer, { type MediaConnection, type DataConnection } from "peerjs"

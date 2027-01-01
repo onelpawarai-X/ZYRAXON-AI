@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Simple command line interface to get/set password from a keyring"""
 

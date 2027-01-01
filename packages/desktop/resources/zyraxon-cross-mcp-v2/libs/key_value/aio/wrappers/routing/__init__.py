@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from key_value.aio.wrappers.routing.collection_routing import CollectionRoutingWrapper
 from key_value.aio.wrappers.routing.wrapper import RoutingFunction, RoutingWrapper

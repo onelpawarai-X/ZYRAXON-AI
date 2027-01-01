@@ -1,5 +1,5 @@
 <# SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-   Copyright (c) 2026 onelpawarai. All rights reserved. #>
+   Copyright (c) 2027 onelpawarai. All rights reserved. #>
 
 $osInfo = Get-WmiObject -Class Win32_OperatingSystem
 # check if running on Windows Server

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { RadioGroup as Kobalte } from "@kobalte/core/radio-group"
 import { Show, splitProps, type JSX } from "solid-js"

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Nuphus MCP — ZYRAXON Desktop Automation (38 tools)
 // Desktop: screenshot, window control, mouse, keyboard, clipboard, OCR, vision

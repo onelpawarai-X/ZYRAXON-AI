@@ -1,5 +1,5 @@
 <# SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-   Copyright (c) 2026 onelpawarai. All rights reserved. #>
+   Copyright (c) 2027 onelpawarai. All rights reserved. #>
 
 # ZYRAXON Release Script
 # Builds the app and creates a GitHub release with all necessary files

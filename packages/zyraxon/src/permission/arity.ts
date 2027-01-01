@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export function prefix(tokens: string[]) {
   for (let len = tokens.length; len > 0; len--) {

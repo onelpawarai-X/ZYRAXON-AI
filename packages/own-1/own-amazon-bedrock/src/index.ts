@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { LoadSettingError, type ModelInfo, type Provider } from "@zyraxon-ai/own-provider"
 import { createProvider } from "@zyraxon-ai/own-provider"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { ButtonV2 } from "@zyraxon-ai/ui/v2/button-v2"
 import { For, Show, type Component, createMemo, createSignal, onCleanup, onMount } from "solid-js"

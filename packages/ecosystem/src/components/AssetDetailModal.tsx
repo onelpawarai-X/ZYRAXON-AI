@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Component, createSignal, Show, onCleanup, For } from "solid-js"
 import { IconStar, IconDownload, IconExternalLink, IconX, IconHeart } from "./Icons"

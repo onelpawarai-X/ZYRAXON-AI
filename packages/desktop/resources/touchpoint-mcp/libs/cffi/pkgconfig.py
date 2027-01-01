@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # pkg-config, https://www.freedesktop.org/wiki/Software/pkg-config/ integration for cffi
 import sys, os, subprocess

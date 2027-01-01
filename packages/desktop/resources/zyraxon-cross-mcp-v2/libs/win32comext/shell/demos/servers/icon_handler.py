@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A sample icon handler.  Sets the icon for Python files to a random
 # ICO file.  ICO files are found in the Python directory - generally there will

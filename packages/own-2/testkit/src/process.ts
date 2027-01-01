@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Filesystem, process and timing helpers shared by the own-2 suites. */
 import { spawn } from "node:child_process"

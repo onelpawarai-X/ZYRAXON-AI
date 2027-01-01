@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createHostClock, type Clock } from "@zyraxon-ai/own-motion-utils"
 import { distanceBetween, type Point } from "./geometry.ts"

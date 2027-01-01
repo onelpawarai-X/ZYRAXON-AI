@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { InvalidToolInputError } from "./errors.ts"
 import type { JSONSchema } from "./types.ts"

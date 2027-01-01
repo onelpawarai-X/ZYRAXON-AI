@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: references.py 10168 2025-06-16 09:58:04Z milde $
 # Authors: David Goodger <goodger@python.org>; Dmitry Jemerov

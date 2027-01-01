@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Auto Python Installer — Downloads and installs Python if not found
 // Supports Windows, macOS, Linux. Silent background install.

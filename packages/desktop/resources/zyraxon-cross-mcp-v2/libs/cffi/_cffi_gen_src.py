@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Integrated from the cffi-buildtool project by Rose Davidson
 # (https://github.com/inklesspen/cffi-buildtool), under the following

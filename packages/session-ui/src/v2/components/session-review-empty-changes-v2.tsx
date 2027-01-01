@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { useI18n } from "@zyraxon-ai/ui/context/i18n"
 import { Icon } from "@zyraxon-ai/ui/v2/icon"

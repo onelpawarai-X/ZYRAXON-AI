@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 // ZYRAXON Omniscient Search — symbols, content matches, web and ask entries
 // that plug into the existing command palette entries.
 

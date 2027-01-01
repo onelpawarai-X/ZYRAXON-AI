@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export const concatBytes = (chunks: ReadonlyArray<Uint8Array>) => {
   if (chunks.length === 1) return chunks[0]

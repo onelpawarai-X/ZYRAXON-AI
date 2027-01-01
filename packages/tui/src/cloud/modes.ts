@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** The 11 ZYRAXON modes the cloud accepts on every turn. */
 export const CLOUD_MODES = [

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Minimal, allocation-light metrics registry shared by every client in the group. */
 export interface TimerStats {

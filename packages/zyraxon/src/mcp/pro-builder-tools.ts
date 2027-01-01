@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON Pro Builder MCP Tools
 // Website creation, publishing, and management tools

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { SqliteError, loadBunSqlite, loadNodeSqlite, type SqlValue, type SqliteAdapter, type SqliteStatement } from "./adapter.ts"
 

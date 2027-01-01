@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { NonNegativeInt } from "@zyraxon-ai/core/schema"
 import { EventV2 } from "@zyraxon-ai/core/event"

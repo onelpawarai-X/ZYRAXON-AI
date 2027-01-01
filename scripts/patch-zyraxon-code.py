@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Apply all permanent zyraxon-code build fixes. Idempotent - safe to re-run after session reset.
 These fixes enable cross-compiling the VS Code fork from Linux -> win32-x64."""

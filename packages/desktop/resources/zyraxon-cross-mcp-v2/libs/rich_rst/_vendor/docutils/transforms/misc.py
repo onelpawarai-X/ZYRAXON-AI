@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: misc.py 10265 2025-11-28 13:51:57Z milde $
 # Author: David Goodger <goodger@python.org>

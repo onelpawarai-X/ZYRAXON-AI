@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { DbError, Metrics, retry, type MetricsSnapshot, type RetryOptions } from "@zyraxon-ai/own-db"
 import { castRows, encodeParam, type CastOptions, type FieldDescription, type RawResult } from "./cast.ts"

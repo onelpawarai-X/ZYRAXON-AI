@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { query, useParams, action, createAsync, redirect, useSubmission } from "@solidjs/router"
 import { For, createEffect, createSignal } from "solid-js"

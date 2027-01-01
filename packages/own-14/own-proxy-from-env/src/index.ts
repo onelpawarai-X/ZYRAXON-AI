@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * `@zyraxon-ai/own-utilities-proxy-from-env` — resolve the proxy for a URL from the

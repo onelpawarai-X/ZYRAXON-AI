@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 ALTER TABLE `user` ADD `monthly_limit` int;--> statement-breakpoint
 ALTER TABLE `user` ADD `monthly_usage` bigint;--> statement-breakpoint

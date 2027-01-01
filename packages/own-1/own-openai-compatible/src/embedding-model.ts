@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { EmbeddingCallOptions, EmbeddingModel, EmbeddingResult, JSONValue } from "@zyraxon-ai/own-provider"
 import { APICallError } from "@zyraxon-ai/own-provider"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # The start of a win32gui generic demo.
 # Feel free to contribute more demos back ;-)

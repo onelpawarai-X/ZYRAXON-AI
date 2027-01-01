@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A Python port of the MS knowledge base article Q157234
 # "How to deal with localized and renamed user and group names"

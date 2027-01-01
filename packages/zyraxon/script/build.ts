@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 
 import { $ } from "bun"
@@ -40,7 +40,7 @@ const createEmbeddedWebUIBundle = async () => {
   })
   const entries = files.map((file, i) => `  ${JSON.stringify(file)}: file_${i},`)
   return [
-    `// Copyright (c) 2026 onelpawarai. All rights reserved.`,
+    `// Copyright (c) 2027 onelpawarai. All rights reserved.`,
     // The generated asset imports resolve to bunfs file references at runtime,
     // which TypeScript cannot type; skip checking this build artifact.
     `// @ts-nocheck`,

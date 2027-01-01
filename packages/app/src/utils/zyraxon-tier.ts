@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** The two ZYRAXON models anyone can use with no key. The endpoint marks the same two as free. */
 export const ZYRAXON_FREE_MODELS = ["zyraxon-neural", "zyraxon-pulse"] as const

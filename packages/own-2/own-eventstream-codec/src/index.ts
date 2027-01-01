@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export { crc32 } from "./crc32.ts"
 export { Decoder, Encoder, FRAMING_OVERHEAD, PRELUDE_LENGTH, type Message } from "./codec.ts"

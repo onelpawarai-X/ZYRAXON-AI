@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // A minimal PostgreSQL v3 server used to exercise the client against a real
 // socket: startup, trust/cleartext/MD5/SCRAM auth, simple and extended query,

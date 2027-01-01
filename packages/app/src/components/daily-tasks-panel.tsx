@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Component, createSignal, For, onMount, Show } from "solid-js"
 import { Button } from "@zyraxon-ai/ui/button"

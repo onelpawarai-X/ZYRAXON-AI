@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export function createWorkerTransport<T extends { id: number; key: string }>(input: {
   post: (request: T) => void

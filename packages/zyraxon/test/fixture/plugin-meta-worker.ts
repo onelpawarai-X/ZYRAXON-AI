@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 const raw = process.argv[2]
 if (!raw) throw new Error("Missing worker payload")

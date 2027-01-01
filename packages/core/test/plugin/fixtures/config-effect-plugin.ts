@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { define } from "@zyraxon-ai/plugin/v2/effect"
 import { Effect } from "effect"

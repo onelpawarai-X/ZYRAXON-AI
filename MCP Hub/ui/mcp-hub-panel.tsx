@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // MCP Hub - the connect panel.
 // Rendered by the Hub's plugin entry. Uses ZYRAXON's own UI primitives so it

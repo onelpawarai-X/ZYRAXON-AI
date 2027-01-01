@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Embed the universal skill library (markdown modules) as built-in skills.
 // Usage: node scripts/generate-skill-library.mjs <path to zyraxon-universal-agent-skill>

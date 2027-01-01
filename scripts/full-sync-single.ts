@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * Full local-to-GitHub sync in one commit.

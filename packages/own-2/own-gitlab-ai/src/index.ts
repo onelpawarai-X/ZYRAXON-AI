@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** GitLab Duo provider: instance-aware auth, SSE chat streaming and workflow agents. */
 

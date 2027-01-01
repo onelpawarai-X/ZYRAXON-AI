@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # :Id: $Id: punctuation_chars.py 9270 2022-11-24 20:28:03Z milde $
 # :Copyright: © 2011, 2017 Günter Milde.

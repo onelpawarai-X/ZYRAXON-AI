@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Flag } from "@zyraxon-ai/core/flag/flag"
 import { ConfigV1 } from "@zyraxon-ai/core/v1/config/config"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { A } from "@solidjs/router"
 import { LanguagePicker } from "~/component/language-picker"

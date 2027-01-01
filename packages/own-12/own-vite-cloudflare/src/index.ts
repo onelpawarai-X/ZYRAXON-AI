@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * `@zyraxon-ai/own-vite-cloudflare` — Workers dev server and build plugin.

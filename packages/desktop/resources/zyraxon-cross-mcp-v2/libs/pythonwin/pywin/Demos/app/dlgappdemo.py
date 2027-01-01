@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # dlgappdemo - a demo of a dialog application.
 # This is a demonstration of both a custom "application" module,

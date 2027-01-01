@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { fromUtf8, toUtf8 } from "@zyraxon-ai/own-utf8"
 import { EventStreamCodecError } from "./errors.ts"

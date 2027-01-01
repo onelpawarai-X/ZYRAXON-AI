@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { NodeHttpServer, NodeServices } from "@effect/platform-node"
 import { Config as EffectConfig, Effect, Layer } from "effect"

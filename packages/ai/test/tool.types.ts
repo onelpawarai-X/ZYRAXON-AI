@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Effect, Schema } from "effect"
 import { ai, type ExecutableTool, toDefinitions, tool, ToolRuntime } from "../src/effect.js"

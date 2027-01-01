@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { intro, log, outro, spinner } from "@clack/prompts"
 import { Effect } from "effect"

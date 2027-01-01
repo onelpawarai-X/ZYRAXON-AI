@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Minimal MySQL server used to exercise the client over a real socket:
 // handshake, native/caching_sha2 auth, COM_QUERY, COM_STMT_PREPARE/EXECUTE.

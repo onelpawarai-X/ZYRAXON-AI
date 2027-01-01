@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import zyraxonWordmarkDark from "../asset/logo-ornate-dark.svg"
 import { query } from "@solidjs/router"

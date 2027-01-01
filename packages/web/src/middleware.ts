@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { defineMiddleware } from "astro:middleware"
 import { exactLocale, matchLocale } from "./i18n/locales"

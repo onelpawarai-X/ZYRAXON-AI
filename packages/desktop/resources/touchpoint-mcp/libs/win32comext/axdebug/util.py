@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Utility function for wrapping objects.  Centralising allows me to turn
 # debugging on and off for the entire package in a single spot.

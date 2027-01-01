@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 ALTER TABLE `geo_stat` ADD `provider` varchar(128) DEFAULT 'all' NOT NULL;--> statement-breakpoint
 ALTER TABLE `geo_stat` ADD `model` varchar(256) DEFAULT 'all' NOT NULL;--> statement-breakpoint

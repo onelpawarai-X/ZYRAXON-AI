@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: statemachine.py 10251 2025-09-22 21:00:13Z milde $
 # Author: David Goodger <goodger@python.org>

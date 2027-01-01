@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { AwsClient } from "aws4fetch"
 import { lazy } from "@zyraxon-ai/core/util/lazy"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 p = '/workspace/project/ZYRAXON-AI/packages/zyraxon-code/build/gulpfile.vscode.ts'
 s = open(p).read()

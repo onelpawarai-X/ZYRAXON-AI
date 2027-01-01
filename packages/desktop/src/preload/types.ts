@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { DesktopMenuAction } from "@zyraxon-ai/app/desktop-menu"
 import type { WslServersPlatform } from "@zyraxon-ai/app/wsl/types"

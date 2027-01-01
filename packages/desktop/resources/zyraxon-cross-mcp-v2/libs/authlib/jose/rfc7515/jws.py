@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from authlib.common.encoding import json_b64encode
 from authlib.common.encoding import to_bytes

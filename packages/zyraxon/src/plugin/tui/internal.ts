@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createBuiltinPlugins, type BuiltinTuiPlugin } from "@zyraxon-ai/tui/builtins"
 import type { RuntimeFlags } from "@/effect/runtime-flags"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Deep imports: the @effect/platform-node barrel eagerly pulls in undici,
 // ioredis, and node:sqlite, which runtimes such as workerd cannot load.

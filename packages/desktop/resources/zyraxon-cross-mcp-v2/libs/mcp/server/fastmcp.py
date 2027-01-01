@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Removed in mcp 2: `FastMCP` is now `mcp.server.mcpserver.MCPServer`.
 

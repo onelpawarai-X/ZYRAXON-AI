@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { onMount, splitProps, type ComponentProps } from "solid-js"
 import { ZY_ICONS } from "./zy-icons"

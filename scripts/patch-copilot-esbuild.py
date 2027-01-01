@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Patch copilot/.esbuild.mts so test-only build targets don't fail when test
 sources are absent (fresh clone / production packaging).

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A demo of basic SSPI authentication.
 # There is a 'client' context and a 'server' context - typically these will

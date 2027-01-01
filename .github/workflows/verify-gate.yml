@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Verify a branch automatically, and publish the verdict where GitHub can act on
 # it — a commit status on the head commit and a comment on the pull request.

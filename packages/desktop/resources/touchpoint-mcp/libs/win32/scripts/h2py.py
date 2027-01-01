@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """
 Vendored from https://github.com/python/cpython/blob/3.8/Tools/scripts/h2py.py

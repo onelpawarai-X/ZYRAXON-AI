@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Find out, for every browser-sign-in server, whether it will register a client for us.
 //

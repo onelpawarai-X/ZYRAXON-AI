@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export function joinURL(base: string, path: string): string {
   if (/^https?:\/\//i.test(path)) return path

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { afterAll, describe, test } from "bun:test"
 import { expect, sleep, startTestServer } from "../../testkit/src/index.ts"

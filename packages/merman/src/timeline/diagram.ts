@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { drawTimelineDiagramGrid } from "./drawing.js"
 import { parseMermaidTimelineDiagram } from "./parser.js"

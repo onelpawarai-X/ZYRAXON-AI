@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { PermissionV1 } from "@zyraxon-ai/core/v1/permission"
 import { FSUtil } from "@zyraxon-ai/core/fs-util"

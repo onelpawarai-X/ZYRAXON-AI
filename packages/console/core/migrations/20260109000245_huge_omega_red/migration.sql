@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 CREATE INDEX `workspace_user_id` ON `subscription` (`workspace_id`,`user_id`);--> statement-breakpoint
 ALTER TABLE `user` DROP COLUMN `time_subscribed`;--> statement-breakpoint

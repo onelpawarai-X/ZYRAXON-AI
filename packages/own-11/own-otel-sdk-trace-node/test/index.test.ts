@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { afterEach, describe, expect, test } from 'bun:test'
 import { context, getSpan, trace, SpanStatusCode, TraceFlags } from '@zyraxon-ai/own-otel-api'

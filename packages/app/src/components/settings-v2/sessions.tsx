@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Component, For, Show, createMemo, createResource, createSignal } from "solid-js"
 import { useNavigate } from "@solidjs/router"

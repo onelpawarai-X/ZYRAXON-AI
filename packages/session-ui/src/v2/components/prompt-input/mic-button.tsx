@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createEffect, createSignal, onCleanup, For } from "solid-js"
 import { IconButton } from "@zyraxon-ai/ui/icon-button"

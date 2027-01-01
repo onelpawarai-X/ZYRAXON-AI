@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from .function_resource import FunctionResource, resource
 from .base import Resource, ResourceContent, ResourceResult

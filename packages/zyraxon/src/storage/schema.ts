@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export { AccountTable, AccountStateTable, ControlAccountTable } from "@zyraxon-ai/core/account/sql"
 export { ProjectTable } from "@zyraxon-ai/core/project/sql"

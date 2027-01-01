@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON MCP Server 1: System Intelligence (Cross-Platform)
 // 20 real working tools — Windows, Linux, Mac ALL supported

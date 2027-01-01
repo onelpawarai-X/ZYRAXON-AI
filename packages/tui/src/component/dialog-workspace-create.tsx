@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { ExperimentalWorkspaceAdapterListResponse, Workspace } from "@zyraxon-ai/sdk/v2"
 import { useDialog } from "../ui/dialog"

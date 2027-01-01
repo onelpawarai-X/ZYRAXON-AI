@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # ModuleBrowser.py - A view that provides a module browser for an editor document.
 import pyclbr

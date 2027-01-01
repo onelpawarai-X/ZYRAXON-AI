@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from authlib.common.errors import ContinueIteration
 from authlib.oauth2.rfc6750.errors import InvalidTokenError

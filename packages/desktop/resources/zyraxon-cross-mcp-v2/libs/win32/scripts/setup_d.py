@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Install and register pythonXX_d.dll, pywintypesXX_d.dll and pythoncomXX_d.dll
 #

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from authlib.common.encoding import json_loads
 from authlib.common.urls import add_params_to_uri

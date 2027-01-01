@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import windowState from "electron-window-state"
 import { resolveThemeVariant } from "@zyraxon-ai/ui/theme/resolve"

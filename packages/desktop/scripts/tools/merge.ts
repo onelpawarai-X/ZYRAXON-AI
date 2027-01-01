@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 //
 // Each platform builds its own packs on its own runner, so each writes a
 // `manifest-<platform>-<arch>.json`. This folds those files into the single

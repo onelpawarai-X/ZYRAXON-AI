@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # ZYRAXON build environment setup - idempotent, run anytime after session reset
 set -e

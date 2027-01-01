@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { mkdir, cp, rm, readdir, readFile, writeFile, stat } from "node:fs/promises"
 import { join, relative, dirname, extname } from "node:path"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # ~~strike through~~ (and optionally ~single tilde~)
 from __future__ import annotations

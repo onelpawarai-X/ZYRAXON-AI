@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Split an ordered token list into runs of consecutive tokens with the same speaker. */
 export const group = <Item>(items: ReadonlyArray<Item>, speaker: (item: Item) => unknown) =>

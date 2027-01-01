@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from "bun:test"
 import mime, { Mime, defineType, getAllExtensions, getExtension, getType, mimeDb, types } from "../src/index.ts"

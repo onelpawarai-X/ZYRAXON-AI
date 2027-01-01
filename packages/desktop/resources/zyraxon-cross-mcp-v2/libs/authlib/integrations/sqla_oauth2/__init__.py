@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from .client_mixin import OAuth2ClientMixin
 from .functions import create_bearer_token_validator

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { TextBuffer, detectEol, type EditOperation, type Position, type Range } from "./buffer.ts"
 import { LANGUAGE_REGISTRY, tokenizeDocument, type LanguageDefinition, type Token } from "./tokenizer.ts"

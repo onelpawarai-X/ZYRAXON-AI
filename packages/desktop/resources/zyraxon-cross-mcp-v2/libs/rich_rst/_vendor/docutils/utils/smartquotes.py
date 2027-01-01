@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # :Id: $Id: smartquotes.py 10136 2025-05-20 15:48:27Z milde $
 # :Copyright: © 2010-2023 Günter Milde,

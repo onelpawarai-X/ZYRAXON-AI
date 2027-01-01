@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // strip-bom.js — Removes BOM from all JSON files in node_modules
 // This fixes the Vite PostCSS config loading error caused by

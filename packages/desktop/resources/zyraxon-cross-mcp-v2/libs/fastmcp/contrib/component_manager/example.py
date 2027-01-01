@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from fastmcp import FastMCP
 from fastmcp.contrib.component_manager import set_up_component_manager

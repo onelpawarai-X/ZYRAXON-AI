@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // AI Generate must offer what the main chat offers. The regression this guards
 // against: the editor listed only the zyraxon free models, so a model

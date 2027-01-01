@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import plyer.platforms.win.libs.wifi_defs as wifi_lib
 from plyer.facades import Wifi

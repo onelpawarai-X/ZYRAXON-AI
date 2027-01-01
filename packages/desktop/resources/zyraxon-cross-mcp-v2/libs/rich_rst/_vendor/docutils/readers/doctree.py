@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: doctree.py 10136 2025-05-20 15:48:27Z milde $
 # Author: Martin Blais <blais@furius.ca>

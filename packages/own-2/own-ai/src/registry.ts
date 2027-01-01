@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { InvalidArgumentError, LoadAPIKeyError } from "./errors.ts"
 import type { EmbeddingModelV3, LanguageModelV3, ProviderV3 } from "./types.ts"

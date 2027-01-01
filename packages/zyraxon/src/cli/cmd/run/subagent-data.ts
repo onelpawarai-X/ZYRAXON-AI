@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Event, Message, Part, PermissionRequest, QuestionRequest, ToolPart } from "@zyraxon-ai/sdk/v2"
 import * as Locale from "@/util/locale"

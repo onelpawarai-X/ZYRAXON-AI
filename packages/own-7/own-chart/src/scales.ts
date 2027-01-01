@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { bandScale, linearScale, logScale, ticks as generateTicks } from "@zyraxon-ai/own-scale"
 import {

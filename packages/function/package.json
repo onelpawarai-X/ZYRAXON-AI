@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/function",
-  "version": "20.10.8",
+  "version": "20.10.9",
   "$schema": "https://json.schemastore.org/package.json",
   "private": true,
   "type": "module",

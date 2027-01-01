@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from authlib.common.language import is_valid_language_tag
 from authlib.common.security import is_secure_transport

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { z } from "zod"
 import { and, asc, eq, inArray, isNull, sql, Database } from "./drizzle"

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON Tool Counter — Multi-pattern verification
 // Usage: node verify-tool-count.cjs

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // A locale code means nothing to a language model. "bn-BD" has to become "Bengali"
 // before it goes into a prompt, otherwise the model either ignores it or guesses.

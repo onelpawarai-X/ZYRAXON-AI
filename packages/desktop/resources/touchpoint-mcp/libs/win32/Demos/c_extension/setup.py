@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A sample distutils script to show to build your own
 # extension module which extends pywintypes or pythoncom.

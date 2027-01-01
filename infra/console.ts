@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { deployAws, domain } from "./stage"
 import { EMAILOCTOPUS_API_KEY } from "./app"

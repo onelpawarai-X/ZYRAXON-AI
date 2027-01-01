@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Watcher, matchesTarget, subscribe, type AsyncSubscription, type WatchHandler, type WatcherOptions } from "@zyraxon-ai/own-watcher"
 

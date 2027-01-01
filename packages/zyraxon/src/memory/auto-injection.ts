@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON ETERNAL MEMORY v5 — Token-Based Compaction, 50,000 Year Preservation
 // Zyraxon-inspired but 100x better: token-based selection, incremental LLM summaries,

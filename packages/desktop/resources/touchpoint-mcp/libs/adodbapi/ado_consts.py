@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # ADO enumerated constants documented on MSDN:
 # https://learn.microsoft.com/en-us/sql/ado/reference/ado-api/ado-enumerated-constants

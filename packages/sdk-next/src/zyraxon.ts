@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Zyraxon } from "@zyraxon-ai/client/effect"
 import { AppNodeBuilder } from "@zyraxon-ai/core/effect/app-node-builder"

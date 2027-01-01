@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Separate file because every export in `agent-plugin.ts` must be a function.
 export const PLUGIN_AGENT = {

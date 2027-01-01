@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Crash log stub — all logging silently no-ops
 // In Electron renderer (sandbox:true), file writes via window.require("fs") are blocked

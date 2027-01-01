@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * Shared chunk shapes for OpenAI Chat / OpenAI-compatible Chat fixture tests.

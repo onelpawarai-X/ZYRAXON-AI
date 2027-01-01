@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Accessor, type Component, For, Show, createMemo, createSignal } from "solid-js"
 import { Icon } from "@zyraxon-ai/ui/icon"

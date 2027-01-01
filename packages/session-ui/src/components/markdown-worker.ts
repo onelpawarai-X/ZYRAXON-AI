@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import MarkdownShikiWorkerUrl from "./markdown-shiki.worker.ts?worker&url"
 import { ZyraxonTheme } from "@zyraxon-ai/ui/context/marked"

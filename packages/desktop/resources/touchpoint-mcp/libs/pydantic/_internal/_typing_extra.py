@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Logic for interacting with type annotations, mostly extensions, shims and hacks to wrap Python's typing module."""
 

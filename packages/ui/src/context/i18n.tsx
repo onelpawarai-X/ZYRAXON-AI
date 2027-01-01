@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createContext, useContext, type Accessor, type ParentProps } from "solid-js"
 import { dict as en } from "../i18n/en"

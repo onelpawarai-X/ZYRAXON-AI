@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Streaming tail healing: close inline markers that are still open at the end of the block being written,
 // and hide markers that have nothing after them yet, so a half-written `**` never renders as `****` (a rule).

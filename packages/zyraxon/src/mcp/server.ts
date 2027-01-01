@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON MCP Server — Ultra Tool Registry
 // Provides unified access to all tool categories including DARK EMPEROR ULTRA tools

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Event, Session, SessionV2Info, V2SessionListResponse } from "@zyraxon-ai/sdk/v2/client"
 import type { QueryClient } from "@tanstack/solid-query"

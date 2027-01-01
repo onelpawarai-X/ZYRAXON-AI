@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This module exists to create the "best" dispatch object for a given
 # object.  If "makepy" support for a given object is detected, it is

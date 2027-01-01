@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { siteIcon, makeFaviconImg, attachSitePreview } from "@zyraxon-ai/session-ui/site-preview"

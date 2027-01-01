@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import style from "./content-error.module.css"
 import { type JSX, createSignal } from "solid-js"

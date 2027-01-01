@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Component, createSignal, createEffect, For, Show, onCleanup, onMount, untrack } from "solid-js"
 import { getAllItems, searchItems } from "../services/github"

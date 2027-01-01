@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { useServerSync } from "@/context/server-sync"
 import { decode64 } from "@/utils/base64"

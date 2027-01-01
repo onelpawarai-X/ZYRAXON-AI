@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # GUI Demo - just a worker script to invoke all the other demo/test scripts.
 import sys

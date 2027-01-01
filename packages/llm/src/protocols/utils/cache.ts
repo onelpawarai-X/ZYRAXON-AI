@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Shared helpers for provider cache-marker lowering. Anthropic and Bedrock
 // both enforce a 4-breakpoint cap per request and accept the same `5m`/`1h`

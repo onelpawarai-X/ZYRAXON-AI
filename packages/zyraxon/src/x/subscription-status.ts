@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { getCurrentTier, hasAccess, readSubState, TIER_ORDER, type Tier, TOOL_TIER_MAP } from "../subscription/canonical"
 import { xToolRegistry } from "./x-tool-registry"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from "bun:test"
 import { DbError, classifyMysqlError, classifySqlState, errorCodeOf, isDbError, isRetryable } from "../src/index.ts"

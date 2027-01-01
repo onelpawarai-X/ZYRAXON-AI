@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """
 WebSocket support, derived from httpx-ws (https://github.com/frankie567/httpx-ws).

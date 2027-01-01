@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from dataclasses import dataclass
 from typing import Any, Generic, Literal, Protocol, TypeVar

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Every export in this file must be a plugin function — `getLegacyPlugins`
 // (src/plugin/index.ts) throws on anything else. Test constants live in
