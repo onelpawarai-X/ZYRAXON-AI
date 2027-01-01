@@ -144,7 +144,23 @@ function wrap<Parameters extends Schema.Decoder<unknown>, Result extends Metadat
               ...(truncated.truncated && { outputPath: truncated.outputPath }),
             },
           }
-        }).pipe(Effect.orDie, Effect.withSpan("Tool.execute", { attributes: attrs }))
+        }).pipe(
+          // A bad parameter is the model's mistake, not a crash: it comes back as
+          // a normal tool result carrying the "rewrite the input" prose, so the
+          // turn continues and the model retries. Dying here ended the turn and
+          // surfaced a fiber dump instead of that sentence.
+          Effect.catchIf(
+            (error): error is InvalidArgumentsError => error instanceof InvalidArgumentsError,
+            (error) =>
+              Effect.succeed<ExecuteResult<Result>>({
+                title: `Invalid arguments: ${id}`,
+                metadata: { error: true, invalidArguments: true } as unknown as Result,
+                output: error.message,
+              }),
+          ),
+          Effect.orDie,
+          Effect.withSpan("Tool.execute", { attributes: attrs }),
+        )
       }
       return toolInfo
     })
