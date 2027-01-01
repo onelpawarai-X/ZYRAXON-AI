@@ -394,6 +394,16 @@ wrong. Fix the copy.
 #
 # Release Build Facts
 
+- `bun.lock` is a `lockfileVersion: 3` file written by Bun 1.4.4, the version in
+  the root `packageManager`. Regenerating it with an older local Bun (1.3.14)
+  rewrites it to version 1 and every CI job that installs with
+  `--frozen-lockfile` then dies with `lockfile had changes, but lockfile is
+  frozen`. A version bump alone does not need the lockfile regenerated: the
+  workspace `version` entries in it are not checked by `--frozen-lockfile`.
+- The ship guard at the end of `release-all.yml` cannot re-run its own run —
+  `rerun-failed-jobs` on the run that is executing answers `403 This workflow is
+  already running`. `release-retry.yml` performs that repair from outside, on a
+  `workflow_run` failure, bounded by `run_attempt < 3`.
 - The CLI cross-compile installs optional platform packages with
   `--os="*" --cpu="*"`; bun also filters those by libc, so the musl variants are
   only present when `--libc="*"` is passed too. Without it every
