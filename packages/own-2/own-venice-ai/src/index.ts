@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Venice AI provider: venice_parameters, model specs, private models and web search. */
 

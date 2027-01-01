@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * JSX-free component factory and mount helpers that bind the reactive runtime to

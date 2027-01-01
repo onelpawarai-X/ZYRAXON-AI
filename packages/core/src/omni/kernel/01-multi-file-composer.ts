@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { readFile, readdir, stat } from "node:fs/promises"
 import { join, relative, extname, dirname, basename } from "node:path"

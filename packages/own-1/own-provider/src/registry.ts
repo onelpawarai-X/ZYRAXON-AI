@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { EmbeddingModel, LanguageModel, ModelInfo, Provider } from "./types.ts"
 import { NoSuchModelError } from "./errors.ts"

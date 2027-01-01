@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { randomSpanId, randomTraceId } from '@zyraxon-ai/own-otel-api'
 import type { Clock, IdGenerator } from './types.ts'

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Accordion as Kobalte } from "@kobalte/core/accordion"
 import { Show, splitProps, type Component, type ComponentProps, type ParentProps } from "solid-js"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Location } from "@zyraxon-ai/schema/location"
 import { Reference } from "@zyraxon-ai/schema/reference"

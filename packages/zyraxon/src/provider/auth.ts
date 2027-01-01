@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { LayerNode } from "@zyraxon-ai/core/effect/layer-node"
 import type { AuthOAuthResult, Hooks } from "@zyraxon-ai/plugin"

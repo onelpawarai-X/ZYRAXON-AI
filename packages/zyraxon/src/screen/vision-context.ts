@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // ZYRAXON Vision System — Vision Context Manager
 // Singleton that holds latest frame IMAGE + analysis for automatic injection

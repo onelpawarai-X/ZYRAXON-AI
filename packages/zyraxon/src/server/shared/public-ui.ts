@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Static UI assets the browser fetches without app-managed credentials, e.g.
 // the manifest link in <head>. These bypass auth so the page can install/render

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from "bun:test"
 import { compile, micromark, postprocess, tagfilter, toHtml, micromarkVersion, type MicromarkEvent } from "../src/index"

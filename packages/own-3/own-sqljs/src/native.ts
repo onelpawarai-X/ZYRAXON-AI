@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createRequire } from "node:module"
 import { DbError } from "@zyraxon-ai/own-db"

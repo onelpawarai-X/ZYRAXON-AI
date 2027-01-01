@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 #
 # Start the ZYRAXON server with every piece of state kept inside the workspace.
 #

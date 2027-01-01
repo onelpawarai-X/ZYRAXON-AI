@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Tooltip } from "@zyraxon-ai/ui/tooltip"
 import { createResizeObserver } from "@solid-primitives/resize-observer"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { test, type TestOptions } from "bun:test"
 import { ConfigV1 } from "@zyraxon-ai/core/v1/config/config"

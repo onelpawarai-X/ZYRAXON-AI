@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { useNavigate, useParams, useSearchParams } from "@solidjs/router"
 import { type Component, type ComponentProps, For, createMemo, startTransition } from "solid-js"

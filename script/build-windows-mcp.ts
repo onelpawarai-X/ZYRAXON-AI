@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * Build ZYRAXON Cross-Platform MCP v2 — Wrapper in resources/zyraxon-cross-mcp-v2/

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Page } from "@playwright/test"
 import { summarizeFirstNavigation, type FirstNavigationSample } from "./first-navigation-metrics"

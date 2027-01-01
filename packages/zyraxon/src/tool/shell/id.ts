@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 const kinds = ["bash", "pwsh", "powershell", "cmd", "zsh", "fish", "elvish", "nu", "xonsh", "oil"] as const
 export type Kind = (typeof kinds)[number]

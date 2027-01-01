@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A little test server, complete with typelib, we can use for testing.
 # Originally submitted with bug:

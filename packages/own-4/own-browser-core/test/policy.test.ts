@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from "bun:test"
 import { BrowserError, BrowserSandbox, Metrics, UrlPolicy, backoffDelay, isPrivateAddress, poll, retry } from "../src/index.ts"

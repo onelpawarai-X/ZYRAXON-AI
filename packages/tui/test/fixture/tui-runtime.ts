@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { resolve, type Info, type Resolved } from "../../src/config"
 import { TuiKeybind } from "../../src/config/keybind"

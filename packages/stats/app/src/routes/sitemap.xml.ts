@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { getStatsHomeData } from "@zyraxon-ai/stats-core/domain/home"
 import { runtime } from "@zyraxon-ai/stats-core/runtime"

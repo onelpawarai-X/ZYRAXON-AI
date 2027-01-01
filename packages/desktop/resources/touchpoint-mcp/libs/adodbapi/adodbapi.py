@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """adodbapi - A python DB API 2.0 (PEP 249) interface to Microsoft ADO
 

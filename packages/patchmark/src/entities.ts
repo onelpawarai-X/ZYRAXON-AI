@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Auto-generated HTML5 named character reference map (2,125 entries) + CommonMark entity/URI helpers
 

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // A request's top-level `tools` is shorthand for a leading `Message.tools({ add: tools })`: tool state is one
 // ordered list of declarations, that leading one and then each marker in message order. Folding the whole list

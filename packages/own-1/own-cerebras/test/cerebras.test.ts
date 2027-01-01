@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { afterAll, describe, expect, test } from "bun:test"
 import { CEREBRAS_BASE_URL, CEREBRAS_MODELS, createCerebras } from "../src/index.ts"

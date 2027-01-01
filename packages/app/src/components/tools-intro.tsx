@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { type Component, For, createSignal, onMount } from "solid-js"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"

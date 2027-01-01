@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Verify the group `2-ai-runtime` own-stack packages: every package under
 # packages/own-2 must typecheck standalone and pass its own test suite, and no

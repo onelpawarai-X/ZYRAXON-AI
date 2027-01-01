@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # typedesc.py - classes representing C type descriptions
 from typing import Any, Optional, SupportsInt

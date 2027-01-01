@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from ._rfc7515.registry import JWSRegistry
 from ._rfc7515.model import JWSAlgModel

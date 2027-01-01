@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Component, createMemo } from "solid-js"
 import { useNavigate, useParams } from "@solidjs/router"

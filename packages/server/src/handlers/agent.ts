@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { AgentV2 } from "@zyraxon-ai/core/agent"
 import { Effect } from "effect"

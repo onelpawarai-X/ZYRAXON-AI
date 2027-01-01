@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { test as test1, expect as expect1, mergeTests, mergeExpects } from '@jarvis-browser/test';
 import type { Page } from '@jarvis-browser/test';

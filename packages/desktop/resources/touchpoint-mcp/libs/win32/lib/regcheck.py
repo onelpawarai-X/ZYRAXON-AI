@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This module is very old and useless in this day and age!  It will be
 # removed in a few years (ie, 2009 or so...)

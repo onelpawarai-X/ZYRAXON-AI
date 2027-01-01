@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { getFilename } from "@zyraxon-ai/core/util/path"
 import { useDialog } from "@zyraxon-ai/ui/context/dialog"

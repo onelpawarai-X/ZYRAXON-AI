@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export { BrowserError, isRetryableError, type BrowserErrorCode, type BrowserErrorOptions } from "./errors"
 export { Emitter, type EventMap, type Listener } from "./events"

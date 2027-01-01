@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { expect, mock, test } from "bun:test"
 import type { TuiPluginApi } from "@zyraxon-ai/plugin/tui"

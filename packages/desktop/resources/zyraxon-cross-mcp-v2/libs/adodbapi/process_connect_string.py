@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """a clumsy attempt at a macro language to let the programmer execute code on the server (ex: determine 64bit)"""
 

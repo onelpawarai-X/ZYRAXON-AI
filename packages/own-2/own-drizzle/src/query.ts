@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { InvalidArgumentError, NoValuesError, NotFoundError } from "./errors.ts"
 import { Column, Table, type RelationDefinition } from "./schema.ts"

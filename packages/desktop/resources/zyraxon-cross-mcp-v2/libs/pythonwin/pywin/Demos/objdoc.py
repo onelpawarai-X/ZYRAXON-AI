@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This is a sample file, and shows the basic framework for using an "Object" based
 # document, rather than a "filename" based document.

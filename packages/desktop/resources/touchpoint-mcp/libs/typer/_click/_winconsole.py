@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This module is based on the excellent work by Adam Bartoš who
 # provided a lot of what went into the implementation here in

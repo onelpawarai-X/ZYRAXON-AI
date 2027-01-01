@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Rewrites the copyright year to the current year, everywhere it is stamped.
 //
@@ -13,7 +13,7 @@ import * as path from "node:path"
 const OWNER = "onelpawarai"
 const SPDX = "LicenseRef-ZYRAXON-ZSL-X"
 
-// Matches "Copyright (c) 2026 onelpawarai" and "Copyright (c) 2026-2028 onelpawarai".
+// Matches "Copyright (c) 2027 onelpawarai" and "Copyright (c) 2027-2028 onelpawarai".
 const STAMP = new RegExp(`(Copyright \\(c\\)\\s*)(\\d{4})(-(\\d{4}))?(\\s+${OWNER})`, "g")
 
 // A successor edition only ever exists if its licence text has actually been
@@ -30,7 +30,13 @@ const NO_COMMENT = new Set([
 ])
 
 const SKIP_PATH_SEGMENTS = new Set(["node_modules", ".git", "__pycache__", ".venv", "venv", ".cache"])
-const SKIP_PATH_SUFFIXES = ["src/generated", "src/generated-effect", "src/client/generated"]
+// `.github/workflows` is stamped by hand: a token that is not a workflow-scoped
+// PAT cannot push a change to those files, so the annual automation would build a
+// branch that GitHub rejects ("refusing to allow a GitHub App to create or update
+// workflow ... without `workflows` permission"). Excluding them from both the
+// stamp and the check keeps the 1 January run pushable; the files themselves are
+// still stamped when the year is bumped by a person.
+const SKIP_PATH_SUFFIXES = ["src/generated", "src/generated-effect", "src/client/generated", ".github/workflows"]
 const SKIP_PATH_EXACT = new Set(["LICENSE", "LICENSE.md", "NOTICE", "CHANGELOG.md", "CODE_OF_CONDUCT.md"])
 
 function extensionOf(file: string): string {

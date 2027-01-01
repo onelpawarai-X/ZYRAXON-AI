@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Accordion } from "@zyraxon-ai/ui/accordion"
 import { Button } from "@zyraxon-ai/ui/button"

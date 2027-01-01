@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Per-file profiler for finding candidate test-speed work; see ../../perf/test-suite.md
 // for the benchmark notes, kept wins, and discarded experiments.

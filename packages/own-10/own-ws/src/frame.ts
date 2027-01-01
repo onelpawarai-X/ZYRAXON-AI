@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * RFC 6455 frame codec: header layout, masking, fragmentation state machine and

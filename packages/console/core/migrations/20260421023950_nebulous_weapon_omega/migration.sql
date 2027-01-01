@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 DROP TABLE `model_tpm_limit`;--> statement-breakpoint
 ALTER TABLE `model_tpm_rate_limit` DROP PRIMARY KEY;--> statement-breakpoint

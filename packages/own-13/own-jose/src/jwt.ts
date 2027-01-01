@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { JOSEAlgNotAllowed, JWTClaimValidationFailed, JWTExpired, JWTInvalid } from "./errors";
 import { compactSign, compactVerify, type JWSAlgorithm, type JWSHeaderParameters, type JWSSignOptions } from "./jws";

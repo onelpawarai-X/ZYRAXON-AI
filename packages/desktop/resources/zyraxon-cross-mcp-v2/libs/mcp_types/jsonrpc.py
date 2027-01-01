@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """This module follows the JSON-RPC 2.0 specification: https://www.jsonrpc.org/specification."""
 

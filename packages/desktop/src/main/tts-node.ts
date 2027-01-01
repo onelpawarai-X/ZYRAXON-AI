@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createServer, IncomingMessage, ServerResponse } from "http"
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts"

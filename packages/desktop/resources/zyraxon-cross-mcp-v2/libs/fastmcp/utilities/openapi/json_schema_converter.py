@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """
 Clean OpenAPI 3.0 to JSON Schema converter for the experimental parser.

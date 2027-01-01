@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Build every npm package and every VS Code VSIX, but publish nothing.
 # Run this before the final release workflow.

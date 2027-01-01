@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Full-suite timing harness for the test-speed research in ../../perf/test-suite.md.
 // Use this for periodic sanity checks; use profile-test-files.ts for discovery.

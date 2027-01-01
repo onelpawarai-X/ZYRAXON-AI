@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import fs from "fs/promises"
 import { Flock } from "@zyraxon-ai/core/util/flock"

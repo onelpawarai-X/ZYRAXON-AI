@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createHash, randomBytes } from "node:crypto"
 import { connect as netConnect, type Socket } from "node:net"

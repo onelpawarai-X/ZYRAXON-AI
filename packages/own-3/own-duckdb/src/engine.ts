@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { DbError, Metrics, splitStatements, type MetricsSnapshot } from "@zyraxon-ai/own-db"
 import { SqlParser, type BinaryOp, type Column, type ColumnType, type Expr, type Join, type QueryResultSet, type SelectItem, type SqlValue, type Statement, type Table } from "./parser.ts"

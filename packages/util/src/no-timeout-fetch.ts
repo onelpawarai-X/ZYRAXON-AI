@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Bun's fetch aborts requests after its default idle deadline (about five minutes). Clients that
 // hold requests open for long-running work (session waits, event streams, plugin commands,

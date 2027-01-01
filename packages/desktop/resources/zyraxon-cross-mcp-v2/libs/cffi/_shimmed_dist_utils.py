@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """
 Temporary shim module to indirect the bits of distutils we need from setuptools/distutils while providing useful

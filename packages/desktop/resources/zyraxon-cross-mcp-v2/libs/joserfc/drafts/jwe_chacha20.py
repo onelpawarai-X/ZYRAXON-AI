@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from Crypto.Cipher import ChaCha20_Poly1305
 from .._rfc7516.registry import JWERegistry

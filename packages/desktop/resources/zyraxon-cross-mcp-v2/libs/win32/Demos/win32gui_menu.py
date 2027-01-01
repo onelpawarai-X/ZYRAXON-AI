@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Demonstrates some advanced menu concepts using win32gui.
 # This creates a taskbar icon which has some fancy menus (but note that

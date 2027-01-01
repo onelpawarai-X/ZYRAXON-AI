@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import "./desktop-promo.css"
 import { A, useLocation } from "@solidjs/router"

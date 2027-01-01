@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Demo RegisterDeviceNotification etc.  Creates a hidden window to receive
 # notifications.  See serviceEvents.py for an example of a service doing

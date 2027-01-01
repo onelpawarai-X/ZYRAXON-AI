@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 '''
 https://docs.microsoft.com/en-us/windows/desktop/api/wingdi/nf-wingdi-bitblt

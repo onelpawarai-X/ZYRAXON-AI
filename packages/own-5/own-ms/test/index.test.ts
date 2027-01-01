@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from "bun:test"
 import ms, { format, fromParts, isValid, parse, toMinutes, toParts, toSeconds } from "../src/index.ts"

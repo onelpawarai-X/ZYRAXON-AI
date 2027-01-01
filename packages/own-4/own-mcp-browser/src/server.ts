@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { BrowserError, Metrics, type MetricsSnapshot } from "@zyraxon-ai/own-browser-core"
 import { ErrorCodes, failure, isNotification, isRequest, notification, parseMessage, success, type JsonRpcId, type JsonRpcMessage, type JsonRpcResponse } from "./jsonrpc"

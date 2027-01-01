@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { BrowserWindow } from "electron"
 import { loadTasks, markTaskDelivered, markTaskFailed, type DailyTask } from "./daily-task-storage"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """ZYRAXON Touchpoint MCP — 56 tools. Accessibility-based desktop automation.
 Cross-platform: Windows (UIAutomation), Linux (AT-SPI2), macOS (AX API).

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # comtypes version numbers follow semver (http://semver.org/) and PEP 440
 __version__ = "1.4.16"

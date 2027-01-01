@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Database, eq } from "../src/drizzle/index.js"
 import { BillingTable } from "../src/schema/billing.sql.js"

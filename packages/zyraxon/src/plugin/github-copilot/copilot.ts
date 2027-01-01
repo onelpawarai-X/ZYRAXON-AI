@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Hooks, PluginInput } from "@zyraxon-ai/plugin"
 import type { Model } from "@zyraxon-ai/sdk/v2"

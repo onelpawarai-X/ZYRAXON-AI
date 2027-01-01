@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Lazy: workerd forbids generating random values in global scope, so the id
 // materializes on first call (inside a handler) and stays stable afterwards.

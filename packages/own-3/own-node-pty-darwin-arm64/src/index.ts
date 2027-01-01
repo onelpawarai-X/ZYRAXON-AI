@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { DbError } from "@zyraxon-ai/own-db"
 import { detectPtySupport, spawn as spawnPty, type IPty, type PtyOptions } from "@zyraxon-ai/own-node-pty"

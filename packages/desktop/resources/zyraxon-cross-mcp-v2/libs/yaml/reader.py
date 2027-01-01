@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This module contains abstractions for the input stream. You don't have to
 # looks further, there are no pretty code.

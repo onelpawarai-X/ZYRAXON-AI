@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 //
 // Provisions the bundled media toolchain (ffmpeg + ffprobe) into
 // packages/desktop/resources/bin so every packaged app ships them offline.

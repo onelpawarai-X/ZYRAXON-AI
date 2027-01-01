@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-aws-credentials",
-  "version": "20.10.8",
+  "version": "20.10.9",
   "private": true,
   "type": "module",
   "description": "AWS credential provider chain: env, ini profiles, web identity, ECS/EC2 metadata, AssumeRole (SigV4-signed STS) with caching.",

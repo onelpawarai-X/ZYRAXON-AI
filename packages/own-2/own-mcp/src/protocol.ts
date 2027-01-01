@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** MCP protocol types (2025-06-18) covering tools, resources, prompts and sampling. */
 

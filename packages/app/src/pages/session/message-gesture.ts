@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export const normalizeWheelDelta = (input: { deltaY: number; deltaMode: number; rootHeight: number }) => {
   if (input.deltaMode === 1) return input.deltaY * 40

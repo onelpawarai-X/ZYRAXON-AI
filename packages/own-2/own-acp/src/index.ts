@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Agent Client Protocol: NDJSON JSON-RPC transport, agent and client roles. */
 

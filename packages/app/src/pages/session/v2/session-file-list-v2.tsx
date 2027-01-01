@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { FileIcon } from "@zyraxon-ai/ui/file-icon"
 import "@zyraxon-ai/ui/v2/file-tree-v2.css"

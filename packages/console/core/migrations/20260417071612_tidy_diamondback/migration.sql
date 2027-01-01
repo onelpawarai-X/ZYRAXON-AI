@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 CREATE TABLE `model_rate_limit` (
 	`key` varchar(255) NOT NULL,

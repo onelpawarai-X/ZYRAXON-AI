@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 const LARGE_PASTE_CHARS = 8000
 const LARGE_PASTE_BREAKS = 120

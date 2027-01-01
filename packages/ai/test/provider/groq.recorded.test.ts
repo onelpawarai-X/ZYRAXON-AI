@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { configure } from "@zyraxon-ai/ai/providers/groq"
 import { describe, expect } from "bun:test"

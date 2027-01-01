@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Complete keyring backends for `keyring -b` from `keyring --list-backends`
 # # keyring -b <TAB>

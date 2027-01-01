@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: frontend.py 10196 2025-08-07 06:35:37Z milde $
 # Author: David Goodger <goodger@python.org>

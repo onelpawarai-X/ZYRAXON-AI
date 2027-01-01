@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Open the MCP Connect panel in a real browser, against a stub MCP runtime.
 //

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """
 Server-sent events support, derived from httpx-sse (https://github.com/florimondmanca/httpx-sse).

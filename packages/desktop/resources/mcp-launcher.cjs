@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Stable entry point for every bundled MCP server. The heavy part of each
 // server (Chromium, the Nuphus binary, the vendored Python tree, the desktop

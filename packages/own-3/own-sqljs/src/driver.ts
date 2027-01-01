@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { DbError, LruCache, Metrics, Pool, type DatabaseDriver, type DatabaseOptions, type ExecuteResult, type MetricsSnapshot, type QueryField, type QueryResult } from "@zyraxon-ai/own-db"
 import { Database, type SqlValue } from "./database.ts"

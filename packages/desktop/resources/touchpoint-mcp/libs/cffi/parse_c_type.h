@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 
 /* This part is from file 'cffi/parse_c_type.h'.  It is copied at the

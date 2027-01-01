@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { watch as fsWatch, type FSWatcher } from "node:fs"
 import { DbError, Metrics, type MetricsSnapshot } from "@zyraxon-ai/own-db"

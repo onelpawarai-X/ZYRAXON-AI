@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** LanguageModelV3 + EmbeddingModelV3 implementation over the OpenAI client. */
 

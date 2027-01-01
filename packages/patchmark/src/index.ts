@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export { renderBlockKindToHtml, renderBlocksToHtml, renderInlinesToHtml, escapeHtml } from "./html"
 export { healStreamingInline, computeTailHeal, applyTailHeal, type TailHeal } from "./heal"

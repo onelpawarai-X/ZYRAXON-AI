@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Icon, type IconProps } from "@zyraxon-ai/ui/icon"
 import { Toast, showToast as showLegacyToast, type ToastOptions, type ToastVariant } from "@zyraxon-ai/ui/toast"

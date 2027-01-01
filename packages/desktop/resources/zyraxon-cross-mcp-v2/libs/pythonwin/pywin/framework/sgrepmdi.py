@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # SGrepMDI is by Gordon McMillan (gmcm@hypernet.com)
 # It does basically what Find In Files does in MSVC with a couple enhancements.

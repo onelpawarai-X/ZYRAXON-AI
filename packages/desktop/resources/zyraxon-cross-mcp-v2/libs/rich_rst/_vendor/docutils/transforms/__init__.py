@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: __init__.py 10146 2025-05-27 06:14:22Z milde $
 # Authors: David Goodger <goodger@python.org>; Ueli Schlaepfer

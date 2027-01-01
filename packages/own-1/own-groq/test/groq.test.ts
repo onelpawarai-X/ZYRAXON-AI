@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { afterAll, describe, expect, test } from "bun:test"
 import { createGroq, GROQ_BASE_URL, GROQ_MODELS } from "../src/index.ts"

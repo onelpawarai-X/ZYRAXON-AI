@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { encode as encodePng } from "@zyraxon-ai/own-png"
 import { rsEncode } from "./gf"

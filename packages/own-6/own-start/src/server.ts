@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createHead, serializeTag, type HeadManager, type HeadTag } from '@zyraxon-ai/own-meta'
 import { matchRoutes, type RouteDef } from '@zyraxon-ai/own-router'

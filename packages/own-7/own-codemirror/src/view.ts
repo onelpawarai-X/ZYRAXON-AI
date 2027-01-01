@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { EditorState, type Extension } from "./state.ts"
 import { bracketField, highlightField, lineNumbersFacet, type Token } from "./extensions.ts"

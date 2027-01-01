@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // MCP servers must not connect themselves, and must not inject their tools into a
 // session that never asked for them.

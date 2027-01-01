@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Some raw iter tests.  Some "high-level" iterator tests can be found in
 # testvb.py and testOutlook.py

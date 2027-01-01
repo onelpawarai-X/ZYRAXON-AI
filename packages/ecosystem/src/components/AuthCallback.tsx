@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createSignal, Show, onCleanup, onMount } from "solid-js"
 import { startDeviceFlow, pollDeviceCode, completeDeviceFlowLogin } from "../services/auth"

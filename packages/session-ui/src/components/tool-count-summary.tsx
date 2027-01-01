@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Index, createMemo } from "solid-js"
 import { AnimatedCountLabel } from "./tool-count-label"

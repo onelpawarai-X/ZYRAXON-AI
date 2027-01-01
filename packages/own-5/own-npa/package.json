@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-npa",
-  "version": "20.10.8",
+  "version": "20.10.9",
   "private": true,
   "type": "module",
   "description": "Package spec parser: registry ranges/tags, git, remote tarballs, files, directories, aliases and workspace specs.",

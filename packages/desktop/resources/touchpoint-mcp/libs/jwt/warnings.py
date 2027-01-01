@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 class RemovedInPyjwt3Warning(DeprecationWarning):
     """Warning for features that will be removed in PyJWT 3."""

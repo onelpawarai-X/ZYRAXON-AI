@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Typed event vocabulary for `subscriptions/listen` (2026-07-28, SEP-2575), shared by server and client.
 

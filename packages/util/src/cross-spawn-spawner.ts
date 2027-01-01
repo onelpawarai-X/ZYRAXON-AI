@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { isArrayNonEmpty } from "effect/Array"
 import { fromWritable } from "@effect/platform-node/NodeSink"

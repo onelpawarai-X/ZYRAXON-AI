@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Shared provider config for tests that need zyraxon to talk to a fake LLM
 // over a real HTTP endpoint. Registers a single provider `test` with a single

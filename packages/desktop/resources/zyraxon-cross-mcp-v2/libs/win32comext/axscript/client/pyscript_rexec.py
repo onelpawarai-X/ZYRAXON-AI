@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A version of the ActiveScripting engine that enables rexec support
 # This version supports hosting by IE - however, due to Python's

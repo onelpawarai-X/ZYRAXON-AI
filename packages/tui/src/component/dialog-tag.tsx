@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createMemo, createResource } from "solid-js"
 import { DialogSelect } from "../ui/dialog-select"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { and, Database, eq, gte, inArray, isNull, lt, or, sql, sum } from "@zyraxon-ai/console-core/drizzle/index.js"
 import { UsageTable } from "@zyraxon-ai/console-core/schema/billing.sql.js"

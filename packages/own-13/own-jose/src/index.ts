@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * `@zyraxon-ai/own-jose` — self-owned JOSE implementation on top of `node:crypto`.

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: admonitions.py 9881 2024-08-10 08:12:14Z milde $
 # Author: David Goodger <goodger@python.org>

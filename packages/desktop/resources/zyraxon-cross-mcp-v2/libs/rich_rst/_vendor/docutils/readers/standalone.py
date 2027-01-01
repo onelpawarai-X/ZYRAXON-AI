@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: standalone.py 9539 2024-02-17 10:36:51Z milde $
 # Author: David Goodger <goodger@python.org>

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { TuiConfig } from "@zyraxon-ai/tui/config"
 import { isRecord } from "@zyraxon-ai/tui/util/record"

@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 CREATE TABLE `referral_code` (
 	`workspace_id` varchar(30) PRIMARY KEY,

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 const g = async (args: string[], allowFail = false) => {
   const p = Bun.spawn(["git", ...args], { stdout: "pipe", stderr: "pipe" })

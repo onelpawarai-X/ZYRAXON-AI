@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { mysqlTable, int, primaryKey, varchar, bigint } from "drizzle-orm/mysql-core"
 import { timestamps } from "../drizzle/types"

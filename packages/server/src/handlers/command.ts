@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { CommandV2 } from "@zyraxon-ai/core/command"
 import { HttpApiBuilder } from "effect/unstable/httpapi"

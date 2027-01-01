@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 ARG REGISTRY=ghcr.io/onelpawarai-x
 FROM ${REGISTRY}/build/base:24.04

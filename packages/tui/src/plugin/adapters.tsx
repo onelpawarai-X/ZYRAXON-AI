@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { TuiDialogSelectOption, TuiPluginApi, TuiSlotProps } from "@zyraxon-ai/plugin/tui"
 import type { TuiConfig } from "../config"

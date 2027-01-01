@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Event } from "@zyraxon-ai/sdk/v2/client"
 import { createSimpleContext } from "@zyraxon-ai/ui/context"

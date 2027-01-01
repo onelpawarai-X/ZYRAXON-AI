@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Originally written by Curt Hagenlocher, and various bits
 # and pieces by Mark Hammond (and now Greg Stein has had

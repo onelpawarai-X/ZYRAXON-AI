@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Node test entrypoint. The repository standardises on `bun:test`, which Node
 // cannot load, so this registers the resolver that maps `bun:test` onto a

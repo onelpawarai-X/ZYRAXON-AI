@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # Copyright (c) 2000 David Abrahams. Permission to copy, use, modify, sell
 # and distribute this software is granted provided this copyright

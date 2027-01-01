@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { randomUUID } from "node:crypto"
 import { mkdirSync, rmSync, writeFileSync, existsSync, readFileSync } from "node:fs"

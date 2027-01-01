@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Creates the intra-group workspace links bun/npm would normally install.
 // `bun install` does this automatically once packages/own-3/* is in the root

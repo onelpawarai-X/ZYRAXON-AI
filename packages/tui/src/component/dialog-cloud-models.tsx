@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createSignal, onMount, Show } from "solid-js"
 import * as CloudClient from "@zyraxon-ai/core/cloud/client"

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Context, Effect, Layer, Schema } from "effect"
 import { RequestExecutor } from "./route/executor.js"

@@ -1,4 +1,4 @@
-﻿   /*    Copyright (c) 2026 onelpawarai. All rights reserved. */
+﻿   /*    Copyright (c) 2027 onelpawarai. All rights reserved. */
 
 /* Above the composer region (z-index 70) and modal dialogs (50); the same tier as context-menu, below toasts (1000). */
 [data-popper-positioner]:has([data-component="menu-v2-content"]) {

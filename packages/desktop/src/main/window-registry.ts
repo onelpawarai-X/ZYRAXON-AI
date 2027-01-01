@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Tracks open windows and the persisted window id list used to restore
 // windows (and their per-window persisted state) across app launches.

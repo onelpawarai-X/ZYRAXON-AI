@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 // @ts-nocheck
 // Import all files as file_$i with type: "file"
 import file_0 from "../app/dist/_headers" with { type: "file" };

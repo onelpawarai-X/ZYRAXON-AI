@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { and, Database, eq, inArray, sql } from "@zyraxon-ai/console-core/drizzle/index.js"
 import { ModelTpmRateLimitTable } from "@zyraxon-ai/console-core/schema/ip.sql.js"

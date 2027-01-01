@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from .ec_key import ECKey
 from .jwe_algs import JWE_ALG_ALGORITHMS

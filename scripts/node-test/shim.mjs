@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { test as ntest, describe as ndescribe, it as nit, before as nbefore, after as nafter } from "node:test"
 export { ntest as test, ndescribe as describe, nit as it }

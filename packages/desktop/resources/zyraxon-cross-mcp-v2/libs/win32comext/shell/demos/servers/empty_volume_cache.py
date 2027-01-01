@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # A sample implementation of IEmptyVolumeCache - see
 # https://learn.microsoft.com/en-ca/windows/win32/lwef/disk-cleanup for an overview.

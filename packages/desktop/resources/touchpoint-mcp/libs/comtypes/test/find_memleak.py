@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import gc
 from ctypes import POINTER, Structure, WinDLL, WinError, byref, c_size_t, sizeof

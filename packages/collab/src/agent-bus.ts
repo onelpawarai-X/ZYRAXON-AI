@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Effect, Queue, PubSub, Context, type Scope } from "effect"
 import type { AgentMessage, AgentID, CollabEvent } from "./types"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # :Author: Georg Brandl; Lea Wiemann; Günter Milde
 # :Date: $Date: 2025-05-20 17:48:27 +0200 (Di, 20. Mai 2025) $

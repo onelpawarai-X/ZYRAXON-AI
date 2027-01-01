@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # TestExchange = Exchange Server Dump
 # Note that this code uses "CDO", which is unlikely to get the best choice.

@@ -1,5 +1,5 @@
 <# SPDX-License-Identifier: LicenseRef-ZYRAXON-ZSL-X
-   Copyright (c) 2026 onelpawarai. All rights reserved.
+   Copyright (c) 2027 onelpawarai. All rights reserved.
 
    Creates a local code-signing certificate for testing the Windows installer.
    It is NOT a substitute for a public CA or Azure Trusted Signing: other

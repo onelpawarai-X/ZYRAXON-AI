@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 //
 // End-to-end check of the deferred tool packs without starting Electron:
 // reads the published manifest, downloads every auto pack into a throwaway

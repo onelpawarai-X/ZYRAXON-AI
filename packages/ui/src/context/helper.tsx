@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createContext, createMemo, Show, useContext, type ParentProps, type Accessor } from "solid-js"
 

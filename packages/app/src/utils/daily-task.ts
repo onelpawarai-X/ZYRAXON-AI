@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // A daily task must not merely pre-fill the composer — it must run. The scheduler
 // activation and the prompt seeding happen in different components (the router-root

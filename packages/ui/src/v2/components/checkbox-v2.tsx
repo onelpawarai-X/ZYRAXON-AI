@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Checkbox as Kobalte } from "@kobalte/core/checkbox"
 import { Show, splitProps, type JSX } from "solid-js"

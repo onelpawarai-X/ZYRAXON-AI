@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 ALTER TABLE `geo_stat` DROP COLUMN `period_start`;--> statement-breakpoint
 ALTER TABLE `geo_stat` DROP COLUMN `period_end`;--> statement-breakpoint

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # $Id: __init__.py 10275 2025-12-18 18:44:54Z grubert $
 # Author: David Goodger <goodger@python.org>

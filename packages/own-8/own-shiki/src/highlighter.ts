@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { bundledGrammars, grammarFor } from "./grammars"
 import { bundledThemeNames, bundledThemes, fontStyleCode, normalizeTheme, resolveStyle } from "./themes"

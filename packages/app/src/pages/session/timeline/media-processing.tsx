@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 //
 // A live "processing" indicator shown while a large audio/video attachment is
 // being prepared for the model. Preparing long recordings (re-encoding, and

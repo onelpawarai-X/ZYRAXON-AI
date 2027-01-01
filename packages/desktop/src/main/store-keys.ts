@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 export const SETTINGS_STORE = "zyraxon.settings"
 export const DEFAULT_SERVER_URL_KEY = "defaultServerUrl"

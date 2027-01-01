@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { amzDate, canonicalHeaders, canonicalPath, canonicalQuery, parseQuery, uriEncode } from "./canonical.ts"
 import { hmac, sha256Hex } from "./crypto.ts"

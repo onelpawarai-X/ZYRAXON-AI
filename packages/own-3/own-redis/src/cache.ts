@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { SingleFlight } from "@zyraxon-ai/own-db"
 import type { RedisClient } from "./client.ts"

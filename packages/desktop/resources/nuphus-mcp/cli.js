@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // nuphus-mcp launcher — locates the platform-specific binary in the companion
 // nuphus-mcp-<platform>-<arch> package and spawns it as the MCP stdio server.

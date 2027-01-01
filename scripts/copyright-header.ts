@@ -9,7 +9,7 @@ import { existsSync } from "node:fs"
 import * as path from "node:path"
 
 const OWNER = "onelpawarai"
-const YEAR = "2026"
+const YEAR = String(new Date().getUTCFullYear())
 
 const MARKERS = {
   "ts": `// Copyright (c) ${YEAR} ${OWNER}. All rights reserved.`,

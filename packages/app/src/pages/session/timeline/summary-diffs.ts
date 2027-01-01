@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { SnapshotFileDiff } from "@zyraxon-ai/sdk/v2"
 import type { SummaryDiff } from "./timeline-row"

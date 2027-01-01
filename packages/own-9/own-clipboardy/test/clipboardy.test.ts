@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { describe, expect, test } from 'bun:test'
 import { backendsFor, Clipboard, createClipboard, osc52, type Exec } from '../src/index.ts'

@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 DROP INDEX `referral_workspace_id` ON `referral`;--> statement-breakpoint
 ALTER TABLE `referral` DROP PRIMARY KEY;--> statement-breakpoint

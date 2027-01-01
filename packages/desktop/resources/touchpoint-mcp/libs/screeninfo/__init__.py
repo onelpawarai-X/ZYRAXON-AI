@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 from .common import Enumerator, Monitor
 from .screeninfo import ScreenInfoError, get_monitors

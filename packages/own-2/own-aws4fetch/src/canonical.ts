@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** RFC 3986 encoding, matching the AWS SigV4 canonicalisation rules. */
 export function uriEncode(value: string, encodeSlash = true): string {

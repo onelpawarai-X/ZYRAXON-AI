@@ -1,4 +1,4 @@
--- Copyright (c) 2026 onelpawarai. All rights reserved.
+-- Copyright (c) 2027 onelpawarai. All rights reserved.
 
 ALTER TABLE `billing` ADD `subscription_id` varchar(28);--> statement-breakpoint
 ALTER TABLE `usage` ADD `data` json;--> statement-breakpoint

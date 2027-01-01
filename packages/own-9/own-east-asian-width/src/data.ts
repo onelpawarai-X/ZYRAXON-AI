@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 // Derived from the Unicode Character Database EastAsianWidth.txt (Unicode 15.1).
 // Ranges are stored as flat [start, end, start, end, ...] code point pairs.

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { createMemo, createSignal, For, Show, type JSX } from "solid-js"
 import type { ModelCatalogBenchmark, ModelCatalogEntry } from "./model-catalog"

@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 # This is a stub package designed to roughly emulate the _yaml
 # extension module, which previously existed as a standalone module

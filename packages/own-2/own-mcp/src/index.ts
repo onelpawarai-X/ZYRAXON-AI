@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** Model Context Protocol implementation: JSON-RPC 2.0 over stdio/HTTP/memory. */
 

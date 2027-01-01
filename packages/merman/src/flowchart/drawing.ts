@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { BorderChars, TextAttributes, type BorderCharacters, type BorderStyle } from "@opentui/core"
 import { walkOrthogonalSegment, type DiagramDirection } from "../core/geometry.js"

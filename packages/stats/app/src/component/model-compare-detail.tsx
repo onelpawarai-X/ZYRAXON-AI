@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Link, Meta, Title } from "@solidjs/meta"
 import { ProviderIcon } from "@zyraxon-ai/ui/provider-icon"

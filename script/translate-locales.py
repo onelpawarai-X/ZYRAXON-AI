@@ -199,7 +199,7 @@ def render(key: str, value: str) -> str:
 def write_dictionary(path: Path, data: dict[str, str], type_name: str) -> None:
     body = "\n".join(f"  {render(json.dumps(key), value)}," for key, value in data.items())
     path.write_text(
-        "// Copyright (c) 2026 onelpawarai. All rights reserved.\n"
+        "// Copyright (c) 2027 onelpawarai. All rights reserved.\n"
         "\n"
         'import { dict as en } from "./en"\n'
         "\n"

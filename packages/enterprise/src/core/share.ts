@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { Message, Model, Part, Session, SnapshotFileDiff } from "@zyraxon-ai/sdk/v2"
 import { iife } from "@zyraxon-ai/core/util/iife"

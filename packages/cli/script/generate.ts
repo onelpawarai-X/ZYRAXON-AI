@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 const modelsUrl = process.env.ZYRAXON_MODELS_URL || "https://zyraxonal-provider.lovable.app"
 

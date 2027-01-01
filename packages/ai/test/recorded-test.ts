@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { HttpRecorder } from "@zyraxon-ai/http-recorder"
 import { NodeWS } from "@effect/platform-node"

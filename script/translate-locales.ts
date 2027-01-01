@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /**
  * Fills every locale dictionary ZYRAXON ships by translating the English source.
@@ -258,7 +258,7 @@ async function writeDictionary(file: string, dict: Dictionary, typeName: string)
 
   await Bun.write(
     path.join(root, file),
-    `// Copyright (c) 2026 onelpawarai. All rights reserved.
+    `// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { dict as en } from "./en"
 

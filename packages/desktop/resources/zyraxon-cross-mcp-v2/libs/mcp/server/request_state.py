@@ -1,4 +1,4 @@
-# Copyright (c) 2026 onelpawarai. All rights reserved.
+# Copyright (c) 2027 onelpawarai. All rights reserved.
 
 """Integrity protection for the multi-round-trip `requestState` (MCP 2026-07-28).
 

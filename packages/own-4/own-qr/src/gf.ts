@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 /** GF(256) arithmetic for QR Reed-Solomon codes (primitive polynomial 0x11d). */
 const EXP = new Uint8Array(512)

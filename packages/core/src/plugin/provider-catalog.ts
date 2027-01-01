@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { define } from "./internal"
 import type { ModelV2Info } from "@zyraxon-ai/sdk/v2/types"

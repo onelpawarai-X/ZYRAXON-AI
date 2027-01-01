@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import { DbError, Metrics, Pool, type DatabaseDriver, type DatabaseOptions, type DatabaseUrl, type ExecuteResult, type MetricsSnapshot, type QueryResult } from "@zyraxon-ai/own-db"
 import { MysqlConnection, type MysqlConnectionOptions, type MysqlResultSet } from "./connection.ts"

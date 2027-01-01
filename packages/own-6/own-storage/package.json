@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-storage",
-  "version": "20.10.8",
+  "version": "20.10.9",
   "private": true,
   "type": "module",
   "description": "Reactive storage over pluggable adapters with serialization, cross-tab sync, TTL and quota-safe writes.",

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 onelpawarai. All rights reserved.
+// Copyright (c) 2027 onelpawarai. All rights reserved.
 
 import type { Effect, Stream } from "effect"
 import type { Client, GenerationHandle, RunOptions } from "../src/index.js"
