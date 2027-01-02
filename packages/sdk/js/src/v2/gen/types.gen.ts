@@ -2250,7 +2250,7 @@ export type BackgroundJobInfo = {
   id: string
   type: string
   title?: string
-  status: "running"
+  status: "running" | "completed" | "error" | "cancelled"
   started_at: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
   completed_at?: number | "NaN" | "Infinity" | "-Infinity" | "Infinity" | "-Infinity" | "NaN"
   output?: string
@@ -7554,6 +7554,25 @@ export type EventSubscribeResponses = {
 
 export type EventSubscribeResponse = EventSubscribeResponses[keyof EventSubscribeResponses]
 
+export type EventConnectData = {
+  body?: never
+  path?: never
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/event/connect"
+}
+
+export type EventConnectResponses = {
+  /**
+   * Success
+   */
+  200: boolean
+}
+
+export type EventConnectResponse = EventConnectResponses[keyof EventConnectResponses]
+
 export type ConfigGetData = {
   body?: never
   path?: never
@@ -8068,6 +8087,38 @@ export type ExperimentalBackgroundJobsStopResponses = {
 
 export type ExperimentalBackgroundJobsStopResponse =
   ExperimentalBackgroundJobsStopResponses[keyof ExperimentalBackgroundJobsStopResponses]
+
+export type ExperimentalBackgroundJobsPromoteData = {
+  body?: never
+  path: {
+    jobID: string
+  }
+  query?: {
+    directory?: string
+    workspace?: string
+  }
+  url: "/experimental/background/jobs/{jobID}/promote"
+}
+
+export type ExperimentalBackgroundJobsPromoteErrors = {
+  /**
+   * Bad request
+   */
+  400: BadRequestError
+}
+
+export type ExperimentalBackgroundJobsPromoteError =
+  ExperimentalBackgroundJobsPromoteErrors[keyof ExperimentalBackgroundJobsPromoteErrors]
+
+export type ExperimentalBackgroundJobsPromoteResponses = {
+  /**
+   * Whether the job was moved to the background
+   */
+  200: boolean
+}
+
+export type ExperimentalBackgroundJobsPromoteResponse =
+  ExperimentalBackgroundJobsPromoteResponses[keyof ExperimentalBackgroundJobsPromoteResponses]
 
 export type ExperimentalResourceListData = {
   body?: never

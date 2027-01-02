@@ -116,6 +116,7 @@ export const ExperimentalPaths = {
   sessionBackground: "/experimental/session/:sessionID/background",
   backgroundJobs: "/experimental/background/jobs",
   backgroundJobStop: "/experimental/background/jobs/:jobID/stop",
+  backgroundJobPromote: "/experimental/background/jobs/:jobID/promote",
   resource: "/experimental/resource",
 } as const
 
@@ -283,6 +284,18 @@ export const ExperimentalApi = HttpApi.make("experimental")
             summary: "Stop a background job",
             description:
               "Stop one running background job. The work is interrupted at its next safe point and its partial output is kept.",
+          }),
+        ),
+        HttpApiEndpoint.post("backgroundJobPromote", ExperimentalPaths.backgroundJobPromote, {
+          params: { jobID: Schema.String },
+          query: WorkspaceRoutingQuery,
+          success: described(Schema.Boolean, "Whether the job was moved to the background"),
+        }).annotateMerge(
+          OpenApi.annotations({
+            identifier: "experimental.background.jobs.promote",
+            summary: "Move a job to the background",
+            description:
+              "Detach one running job from the turn that is waiting on it. The work keeps running and its result is reported to the session when it finishes.",
           }),
         ),
         HttpApiEndpoint.get("resource", ExperimentalPaths.resource, {

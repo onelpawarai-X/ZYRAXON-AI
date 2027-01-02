@@ -13,6 +13,8 @@ import type { SessionComposerRegionController } from "./session-composer-region-
 export function SessionComposerRegion(props: {
   controller: SessionComposerRegionController
   promptInput: JSX.Element
+  /** Sits on the composer's own edge, so background work is one click from the chat box. */
+  background?: JSX.Element
 }) {
   const language = useLanguage()
   const controller = props.controller
@@ -133,6 +135,9 @@ export function SessionComposerRegion(props: {
                 "margin-top": `${-controller.lift()}px`,
               }}
             >
+              <Show when={props.background}>
+                <div class="flex justify-end pb-1">{props.background}</div>
+              </Show>
               <Show when={controller.followup()?.items.length}>
                 <SessionFollowupDock
                   items={controller.followup()!.items}

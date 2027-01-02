@@ -2374,6 +2374,7 @@ const queueEnabled = createMemo(() => {
             <div class="relative">
               <SessionComposerRegion
               controller={controller}
+              background={<BackgroundMonitor />}
               promptInput={
                 <Show
                   when={newSessionDesign()}
@@ -2578,7 +2579,6 @@ const queueEnabled = createMemo(() => {
         </Show>
       </div>
 
-      <BackgroundMonitor />
 
       <Show when={!newSessionDesign()}>
         <TerminalPanel />

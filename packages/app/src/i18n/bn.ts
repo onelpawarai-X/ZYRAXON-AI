@@ -1298,6 +1298,7 @@ export const dict = {
   "background.stop": "থামান",
   "background.stopping": "থামানো হচ্ছে…",
   "background.stopped": "ব্যাকগ্রাউন্ড কাজ থামানো হয়েছে",
+  "background.promoteFailed": "কমান্ডটি ব্যাকগ্রাউন্ডে পাঠানো যায়নি",
   "background.status.running": "চলছে",
   "background.status.completed": "সম্পন্ন",
   "background.status.error": "ব্যর্থ",

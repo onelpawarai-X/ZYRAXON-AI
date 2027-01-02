@@ -24,6 +24,7 @@ import type {
   ConfigProvidersResponses,
   ConfigUpdateErrors,
   ConfigUpdateResponses,
+  EventConnectResponses,
   EventSubscribeResponses,
   EventTuiCommandExecute,
   EventTuiPromptAppend,
@@ -31,6 +32,8 @@ import type {
   EventTuiToastShow,
   ExperimentalBackgroundJobsListErrors,
   ExperimentalBackgroundJobsListResponses,
+  ExperimentalBackgroundJobsPromoteErrors,
+  ExperimentalBackgroundJobsPromoteResponses,
   ExperimentalBackgroundJobsStopErrors,
   ExperimentalBackgroundJobsStopResponses,
   ExperimentalCapabilitiesGetErrors,
@@ -994,6 +997,42 @@ export class Jobs extends HeyApiClient {
       ...params,
     })
   }
+
+  /**
+   * Move a job to the background
+   *
+   * Detach one running job from the turn that is waiting on it. The work keeps running and its result is reported to the session when it finishes.
+   */
+  public promote<ThrowOnError extends boolean = false>(
+    parameters: {
+      jobID: string
+      directory?: string
+      workspace?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "jobID" },
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).post<
+      ExperimentalBackgroundJobsPromoteResponses,
+      ExperimentalBackgroundJobsPromoteErrors,
+      ThrowOnError
+    >({
+      url: "/experimental/background/jobs/{jobID}/promote",
+      ...options,
+      ...params,
+    })
+  }
 }
 
 export class Background extends HeyApiClient {
@@ -1530,6 +1569,31 @@ export class Event extends HeyApiClient {
     )
     return (options?.client ?? this.client).sse.get<EventSubscribeResponses, unknown, ThrowOnError>({
       url: "/event",
+      ...options,
+      ...params,
+    })
+  }
+
+  public connect<ThrowOnError extends boolean = false>(
+    parameters?: {
+      directory?: string
+      workspace?: string
+    },
+    options?: Options<never, ThrowOnError>,
+  ) {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "query", key: "directory" },
+            { in: "query", key: "workspace" },
+          ],
+        },
+      ],
+    )
+    return (options?.client ?? this.client).get<EventConnectResponses, unknown, ThrowOnError>({
+      url: "/event/connect",
       ...options,
       ...params,
     })

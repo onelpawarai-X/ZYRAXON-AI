@@ -492,6 +492,15 @@ const scenarios: Scenario[] = [
     .json(200, (body) => {
       check(body === false, "stopping a job that does not exist reports false rather than throwing")
     }),
+  http.protected
+    .post("/experimental/background/jobs/{jobID}/promote", "experimental.background.jobs.promote")
+    .at((ctx) => ({
+      path: route("/experimental/background/jobs/{jobID}/promote", { jobID: "job_httpapi_missing" }),
+      headers: ctx.headers(),
+    }))
+    .json(200, (body) => {
+      check(body === false, "promoting a job that does not exist reports false rather than throwing")
+    }),
   http.protected.get("/experimental/console", "experimental.console.get").json(),
   http.protected.get("/experimental/console/orgs", "experimental.console.listOrgs").json(),
   http.protected

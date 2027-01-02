@@ -2105,6 +2105,7 @@ export function MessageTimeline(props: {
                   defaultOpen={defaultOpen()}
                   toolOpen={toolOpen[part().id] ?? defaultOpen()}
                   onToolOpenChange={(open) => setToolOpen(part().id, open)}
+                  onToolBackground={(toolPart) => moveToolToBackground(toolPart)}
                   deferToolContent
                   virtualizeDiff={false}
                   onContentRendered={onSizeChange}
@@ -2115,6 +2116,23 @@ export function MessageTimeline(props: {
         )}
       </Show>
     )
+  }
+
+  // Moving a command to the background detaches it from this turn without
+  // stopping it: the server keeps the job running and reports its output to the
+  // session when it ends, so the agent can keep talking in the meantime.
+  const moveToolToBackground = async (part: ToolPart) => {
+    const metadata = part.state.status === "running" ? (part.state.metadata ?? {}) : {}
+    const jobID = typeof metadata.jobId === "string" && metadata.jobId ? metadata.jobId : `bash-${part.callID}`
+    try {
+      await sdk().client.experimental.background.jobs.promote({ jobID, directory: sdk().directory })
+    } catch (error) {
+      showToast({
+        variant: "error",
+        title: language.t("background.promoteFailed"),
+        description: error instanceof Error ? error.message : String(error),
+      })
+    }
   }
 
   function TimelineRowFrame(input: { row: Accessor<FramedTimelineRow>; children: JSX.Element }) {

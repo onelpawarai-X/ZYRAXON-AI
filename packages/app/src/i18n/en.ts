@@ -802,6 +802,7 @@ export const dict = {
   "background.stop": "Stop",
   "background.stopping": "Stopping…",
   "background.stopped": "Background job stopped",
+  "background.promoteFailed": "Could not move the command to the background",
   "background.status.running": "running",
   "background.status.completed": "done",
   "background.status.error": "failed",

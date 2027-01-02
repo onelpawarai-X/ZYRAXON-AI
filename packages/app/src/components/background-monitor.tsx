@@ -223,9 +223,9 @@ export function BackgroundMonitor() {
 
   return (
     <Show when={open() || jobs().length > 0}>
-      <div class="pointer-events-auto fixed bottom-5 right-5 z-[80] hidden w-[23rem] max-w-[calc(100vw-2rem)] select-none md:block">
+      <div data-component="background-monitor" class="pointer-events-auto relative select-none">
         <Show when={open()}>
-          <div class="mb-2 overflow-hidden rounded-xl border border-v2-border-border-base bg-v2-background-bg-layer-01 shadow-[var(--v2-elevation-floating)] backdrop-blur-2xl">
+          <div class="absolute bottom-full right-0 z-[80] mb-2 w-[21rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-v2-border-border-base bg-v2-background-bg-layer-01 shadow-[var(--v2-elevation-floating)]">
             <div class="flex h-8 items-center justify-between border-b border-v2-border-border-muted pl-2 pr-1.5">
               <div class="flex items-center gap-2.5">
                 <Show
@@ -356,19 +356,19 @@ export function BackgroundMonitor() {
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open()}
             aria-label={language.t("background.title")}
-            class="flex items-center gap-2 rounded-lg border border-v2-border-border-base bg-v2-background-bg-layer-02 px-2.5 py-1.5 text-[11px] shadow-[var(--v2-elevation-raised)] backdrop-blur-xl transition-colors hover:bg-v2-overlay-simple-overlay-hover"
+            class="flex h-7 items-center gap-1.5 rounded-md px-2 text-[11px] text-v2-text-text-muted transition-colors hover:bg-v2-overlay-simple-overlay-hover hover:text-v2-text-text-base"
+            classList={{ "bg-v2-overlay-simple-overlay-hover text-v2-text-text-base": open() }}
           >
-            <span class="relative flex size-2 items-center justify-center">
+            <span class="relative flex size-1.5 items-center justify-center">
               <Show when={jobs().some((job) => job.status === "running")}>
-                <span class="absolute size-2 animate-ping rounded-full bg-v2-icon-icon-accent/40" />
+                <span class="absolute size-2.5 animate-ping rounded-full bg-v2-icon-icon-accent/40" />
               </Show>
               <span class="size-1.5 rounded-full bg-v2-icon-icon-accent" />
             </span>
-            <span class="font-semibold text-v2-text-text-base">{language.t("background.title")}</span>
-            <span class="tabular-nums text-v2-text-text-muted">
+            <span class="font-medium">{language.t("background.title")}</span>
+            <span class="tabular-nums text-v2-text-text-faint">
               {jobs().filter((job) => job.status === "running").length}
             </span>
-            <span class="text-v2-text-text-faint">{open() ? "esc" : "↵"}</span>
           </button>
         </div>
       </div>

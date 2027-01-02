@@ -367,6 +367,14 @@ export const ShellTool = Tool.define(
     const background = yield* BackgroundJob.Service
     const scope = yield* Scope.Scope
     const defaultTimeoutMs = flags.bashDefaultTimeoutMs ?? 2_000_000_000
+    // A command that is still running this long takes itself to the background:
+    // the user asked to keep talking to the agent while long work runs, so a
+    // turn must not sit on a build for minutes. Override for tests and for
+    // people who want the old blocking behaviour.
+    const autoBackgroundMs = (() => {
+      const value = Number(process.env.ZYRAXON_AUTO_BACKGROUND_MS ?? 60_000)
+      return Number.isFinite(value) && value > 0 ? value : 0
+    })()
 
     const cygpath = Effect.fn("ShellTool.cygpath")(function* (shell: string, text: string) {
       const lines = yield* spawner
@@ -691,18 +699,21 @@ export const ShellTool = Tool.define(
         ),
       })
 
-      const detached = (state: "started" | "promoted"): ShellResult => ({
+      const detached = (state: "started" | "promoted" | "auto"): ShellResult => ({
         title: input.command,
         metadata: {
           output: last || "(running in the background)",
           background: true,
           jobId: jobID,
           ...(state === "started" ? { started: true } : {}),
+          ...(state === "auto" ? { autoBackground: true } : {}),
         },
         output:
           state === "started"
             ? `The command is running in the background as ${jobID}. Its full output will be reported to you when it finishes; do not wait or poll for it.`
-            : `The command was moved to the background as ${jobID} so this turn could continue. It is still running; its full output will be reported to you when it finishes.`,
+            : state === "auto"
+              ? `The command ran longer than ${Math.round(autoBackgroundMs / 1000)}s, so it was moved to the background as ${jobID}. It keeps running; its output will be reported to you when it finishes. Do not wait or poll for it.`
+              : `The command was moved to the background as ${jobID} so this turn could continue. It is still running; its full output will be reported to you when it finishes.`,
       })
 
       if (input.background) {
@@ -710,8 +721,19 @@ export const ShellTool = Tool.define(
         return detached("started")
       }
 
+      let autoMoved = false
+      const auto = Effect.gen(function* () {
+        yield* Effect.sleep(autoBackgroundMs)
+        autoMoved = true
+        yield* background.promote(jobID)
+        return yield* background.waitForPromotion(jobID)
+      })
+
       const outcome = yield* Effect.raceFirst(
-        background.wait({ id: jobID }).pipe(Effect.map((waited) => waited.info)),
+        Effect.raceFirst(
+          background.wait({ id: jobID }).pipe(Effect.map((waited) => waited.info)),
+          autoBackgroundMs > 0 ? auto : Effect.never,
+        ),
         background.waitForPromotion(jobID),
       ).pipe(
         Effect.onInterrupt(() =>
@@ -719,7 +741,7 @@ export const ShellTool = Tool.define(
         ),
       )
 
-      if (outcome?.metadata?.background === true) return detached("promoted")
+      if (outcome?.metadata?.background === true) return detached(autoMoved ? "auto" : "promoted")
       if (outcome?.status === "error") return yield* Effect.die(new Error(outcome.error ?? "Command failed"))
       if (settled) return settled
       return {
