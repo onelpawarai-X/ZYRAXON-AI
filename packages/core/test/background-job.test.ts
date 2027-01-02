@@ -99,3 +99,67 @@ describe("BackgroundJob.report", () => {
     expect(result?.output).toBe("done")
   })
 })
+
+/**
+ * Promoting is what the Background button does to a running command: the turn
+ * stops waiting, the command does not. These drive the real registry, because
+ * the bug being guarded against is a promotion that also ends the work.
+ */
+describe("BackgroundJob.promote", () => {
+  test("a promoted job is detached but keeps running", async () => {
+    const result = await Effect.runPromise(
+      withJobs((jobs) =>
+        Effect.gen(function* () {
+          const gate = yield* Deferred.make<string>()
+          yield* jobs.start({ id: "job-promote", type: "bash", run: Deferred.await(gate) })
+          const promoted = yield* jobs.promote("job-promote")
+          const settled = yield* jobs.waitForPromotion("job-promote")
+          const stillRunning = (yield* jobs.get("job-promote"))?.status
+          yield* Deferred.succeed(gate, "done")
+          const finished = yield* jobs.wait({ id: "job-promote" })
+          return {
+            promoted: promoted?.metadata?.background,
+            settled: settled.metadata?.background,
+            stillRunning,
+            output: finished.info?.output,
+          }
+        }),
+      ),
+    )
+    expect(result.promoted).toBe(true)
+    expect(result.settled).toBe(true)
+    expect(result.stillRunning).toBe("running")
+    expect(result.output).toBe("done")
+  })
+
+  test("promoting twice keeps the job detached without re-running it", async () => {
+    const result = await Effect.runPromise(
+      withJobs((jobs) =>
+        Effect.gen(function* () {
+          yield* jobs.start({ id: "job-twice", type: "bash", run: Effect.never })
+          const first = yield* jobs.promote("job-twice")
+          const second = yield* jobs.promote("job-twice")
+          return { first: first?.metadata?.background, second: second?.metadata?.background }
+        }),
+      ),
+    )
+    expect(result.first).toBe(true)
+    expect(result.second).toBe(true)
+  })
+
+  test("promoting a job that is not running reports nothing", async () => {
+    const result = await Effect.runPromise(
+      withJobs((jobs) =>
+        Effect.gen(function* () {
+          const unknown = yield* jobs.promote("job-missing")
+          yield* jobs.start({ id: "job-done", type: "bash", run: Effect.succeed("finished") })
+          yield* jobs.wait({ id: "job-done" })
+          const done = yield* jobs.promote("job-done")
+          return { unknown, done }
+        }),
+      ),
+    )
+    expect(result.unknown).toBeUndefined()
+    expect(result.done).toBeUndefined()
+  })
+})

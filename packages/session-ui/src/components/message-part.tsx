@@ -199,6 +199,11 @@ export interface MessagePartProps {
   defaultOpen?: boolean
   toolOpen?: boolean
   onToolOpenChange?: (open: boolean) => void
+  /**
+   * Move a still-running tool call to the background. The host supplies it, so a
+   * surface without a job registry simply never renders the control.
+   */
+  onToolBackground?: (part: ToolPart) => void
   deferToolContent?: boolean
   virtualizeDiff?: boolean
   onContentRendered?: () => void
@@ -1682,6 +1687,7 @@ export function Part(props: MessagePartProps) {
         defaultOpen={props.defaultOpen}
         toolOpen={props.toolOpen}
         onToolOpenChange={props.onToolOpenChange}
+        onToolBackground={props.onToolBackground}
         deferToolContent={props.deferToolContent}
         virtualizeDiff={props.virtualizeDiff}
         onContentRendered={props.onContentRendered}
@@ -1705,6 +1711,8 @@ export interface ToolProps {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Detach this call from the turn without stopping it. Only used while running. */
+  onBackground?: () => void
   deferContent?: boolean
   virtualizeDiff?: boolean
   onContentRendered?: () => void
@@ -1869,6 +1877,7 @@ PART_MAPPING["tool"] = function ToolPartDisplay(props) {
               defaultOpen={props.defaultOpen}
               open={controlledOpen()}
               onOpenChange={props.onToolOpenChange ? handleToolOpenChange : undefined}
+              onBackground={props.onToolBackground ? () => props.onToolBackground?.(part()) : undefined}
               deferContent={props.deferToolContent}
               virtualizeDiff={props.virtualizeDiff}
               onContentRendered={props.onContentRendered}
@@ -2465,6 +2474,15 @@ ToolRegistry.register({
     const output = createMemo(() => stripAnsi(props.output || props.metadata.output || "").replace(/\r\n?/g, "\n"))
     const [copied, setCopied] = createSignal<"" | "command" | "output">("")
 
+    const backgrounded = () => props.metadata.background === true
+    const [moving, setMoving] = createSignal(false)
+    const moveToBackground = () => {
+      const run = props.onBackground
+      if (!run || moving()) return
+      setMoving(true)
+      void Promise.resolve(run()).finally(() => setMoving(false))
+    }
+
     const copyPart = async (which: "command" | "output") => {
       const content = which === "command" ? command() : output()
       if (!content) return
@@ -2524,6 +2542,25 @@ ToolRegistry.register({
         <div data-component="bash-output">
           <Show when={command()}>{section("command")}</Show>
           <Show when={output()}>{section("output")}</Show>
+          <Show when={props.status === "running" && props.onBackground && !backgrounded()}>
+            <div data-slot="bash-actions">
+              <ButtonV2
+                data-action="tool-background"
+                type="button"
+                variant="ghost-muted"
+                size="small"
+                disabled={moving()}
+                onClick={moveToBackground}
+              >
+                {moving() ? i18n.t("ui.tool.shell.backgrounding") : i18n.t("ui.tool.shell.background")}
+              </ButtonV2>
+            </div>
+          </Show>
+          <Show when={backgrounded()}>
+            <div data-slot="bash-actions" data-background="true">
+              <span data-slot="bash-background-label">{i18n.t("ui.tool.shell.backgroundStarted")}</span>
+            </div>
+          </Show>
         </div>
       </BasicTool>
     )

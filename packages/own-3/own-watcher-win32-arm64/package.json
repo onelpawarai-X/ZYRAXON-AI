@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-watcher-win32-arm64",
-  "version": "20.10.9",
+  "version": "20.10.10",
   "private": true,
   "type": "module",
   "description": "Platform package for @zyraxon-ai/own-watcher on win32-arm64. Registers the native backend descriptor and delegates to the portable watcher core.",

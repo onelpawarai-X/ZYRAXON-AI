@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-ms",
-  "version": "20.10.9",
+  "version": "20.10.10",
   "private": true,
   "type": "module",
   "description": "Tiny millisecond conversion: parse and format durations with long/short units, strict validation and overflow safety.",

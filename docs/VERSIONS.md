@@ -37,6 +37,7 @@ re-runs is not a new version.
 | 20.10.7 | 2026-12-31 | The background panel lists what the agent is doing beside the chat — subagents, shell commands and jobs in tabs over one row list — with a live output view, a stop button and keyboard control, and a running command now streams its tail into the server's job registry so the panel shows real progress. The release workflow also gained a ship guard: when a platform's assets are missing, it re-runs the jobs that did not ship instead of leaving the release red and incomplete. |
 | 20.10.8 | 2026-12-31 | The test suite is green again: the HttpApi exerciser covers the background job routes, the home smoke test asserts the shell the app actually renders, a browser launch that fails on a machine with no display no longer takes the server down with it, and the Windows screen query waits long enough for a cold runner to answer. |
 | 20.10.9 | 2027-01-02 | Every copyright notice is stamped 2027, and the annual stamp can push again: workflow files are excluded from it because a GitHub App token may not update them, and a new file's header now follows the clock instead of a constant. The release ship guard no longer tries to re-run its own run — `release-retry.yml` re-runs the failed platform jobs from outside, bounded by `run_attempt`. |
+| 20.10.10 | 2027-01-02 | A running command can be sent to the background from the chat itself: every running shell call carries a Background button under its output, the click promotes the job on the server, the turn stops waiting and the command keeps running. The background panel now sits on the composer's edge as one quiet control instead of a floating card in the corner, and a tool call whose arguments do not fit its schema is handed back to the model as a result it can rewrite instead of ending the run. |
 
 ## Next, in order
 
@@ -45,7 +46,6 @@ do not invent numbers.
 
 | Version | Kind | Note |
 | --- | --- | --- |
-| 20.10.10 | patch | last patch in the cycle |
 | 20.11.1 | minor | a cycle after a patch run opens at `.1`, not `.0` |
 | 20.11.2 | patch | |
 | 20.11.3 | patch | |

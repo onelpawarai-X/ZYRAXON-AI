@@ -184,6 +184,16 @@ export const experimentalHandlers = HttpApiBuilder.group(InstanceHttpApi, "exper
       return stopped !== undefined
     })
 
+    const backgroundJobPromote = Effect.fn("ExperimentalHttpApi.backgroundJobPromote")(function* (ctx: {
+      params: { jobID: string }
+    }) {
+      // Promotion is what lets the turn stop waiting on a command without
+      // stopping the command: the job keeps running where it started and the
+      // session is told its result when it ends.
+      const promoted = yield* background.promote(ctx.params.jobID)
+      return promoted !== undefined
+    })
+
     const resource = Effect.fn("ExperimentalHttpApi.resource")(function* () {
       return yield* mcp.resources()
     })
@@ -203,6 +213,7 @@ export const experimentalHandlers = HttpApiBuilder.group(InstanceHttpApi, "exper
       .handle("sessionBackground", sessionBackground)
       .handle("backgroundJobs", backgroundJobs)
       .handle("backgroundJobStop", backgroundJobStop)
+      .handle("backgroundJobPromote", backgroundJobPromote)
       .handle("resource", resource)
   }),
 )
