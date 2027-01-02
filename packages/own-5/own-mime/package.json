@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-mime",
-  "version": "20.10.9",
+  "version": "20.10.10",
   "private": true,
   "type": "module",
   "description": "MIME type database and extension mapping with custom type definitions, charsets and a large built-in extension table.",

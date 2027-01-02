@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/own-testkit",
-  "version": "20.10.9",
+  "version": "20.10.10",
   "private": true,
   "type": "module",
   "description": "Runtime-agnostic test utilities for the own-2 packages: jest-style matchers, a node:http test server and process helpers.",

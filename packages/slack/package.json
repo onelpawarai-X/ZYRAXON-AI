@@ -1,6 +1,6 @@
 {
   "name": "@zyraxon-ai/slack",
-  "version": "20.10.9",
+  "version": "20.10.10",
   "type": "module",
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
